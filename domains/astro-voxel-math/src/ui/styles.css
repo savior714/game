@@ -551,15 +551,20 @@ body {
 @media (max-width: 900px), (orientation: portrait) {
   .app {
     flex-direction: column;
+    /* 세로에서는 3D를 덜 차지하게 해 문제 패널(키패드 포함)이 끝까지 보이게 한다. */
+    --key-size: 52px;
   }
 
   .canvas-wrap {
-    flex: 0 0 55dvh;
-    height: 55dvh;
+    flex: 0 0 42dvh;
+    height: 42dvh;
   }
 
   .panel {
     flex: 1 1 auto;
+    min-height: 0;
+    /* 아주 짧은 세로에서도 마지막 행(제출 버튼)에 닿을 수 있게 스크롤을 허용한다. */
+    overflow-y: auto;
   }
 
   .numpad {
@@ -571,8 +576,30 @@ body {
   }
 }
 
+/* 짧은 세로 화면(작은 폰·분할): 3D를 더 줄여 키패드가 끝까지 들어오게 한다. */
+@media (orientation: portrait) and (max-height: 760px) {
+  .app {
+    --key-size: 46px;
+  }
+
+  .canvas-wrap {
+    flex: 0 0 34dvh;
+    height: 34dvh;
+  }
+}
+
 @media (min-width: 901px) and (orientation: landscape) {
   .app {
     flex-direction: row;
+  }
+
+  /* 가로에서는 캔버스가 왼쪽을 높이 가득 채우고, 패널이 오른쪽에 붙는다. */
+  .canvas-wrap {
+    flex: 0 0 65%;
+    height: 100%;
+  }
+
+  .panel {
+    flex: 1 1 auto;
   }
 }

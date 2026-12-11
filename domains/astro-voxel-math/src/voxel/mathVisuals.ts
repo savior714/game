@@ -42,9 +42,77 @@ const CELL_LIT = '#ffd84d';
 const CUBE_CAPACITY = 96;
 const ROD_CAPACITY = 24;
 const CELL_CAPACITY = 100;
+/** 식 글자(예: "40 − 18")의 발광 픽셀 여유분. */
+const GLYPH_CAPACITY = 128;
 
 /** 한 operand의 막대를 수직으로 쌓는 최대 개수(99까지). */
 const MAX_ROD_STACK = 9;
+
+/** 식 글자 색 — 어두운 하늘 위에서 또렷히 읽히는 밝은 색. */
+const COLOR_GLYPH = '#fff6dc';
+
+/**
+ * 숫자·연산 기호를 복셀로 새기는 3×5 픽셀 글꼴.
+ * '#' = 켜진 복셀. 키 문자는 ''면 공백(1열 건너뜀), 예측 못 한 글자는 무시한다.
+ */
+const GLYPH_W = 3;
+const GLYPH_H = 5;
+const GLYPH_PITCH = 0.09;
+/** 글자 한 픽셀의 한 변. 픽셀 간격보다 작아서 픽셀 사이에 틈이 생긴다(뭉개짐 방지). */
+const GLYPH_BOX = GLYPH_PITCH * 0.72;
+const GLYPH_ADVANCE = (GLYPH_W + 1) * GLYPH_PITCH;
+/** 글꼴 아래쪽 기준 y (조작용 막대는 최대 ~1.4, 프레임 상단 안쪽을 노린다). */
+const GLYPH_BASE_Y = 1.16;
+/** 카메라 쪽으로 당겨 조작 블록 위에 글자가 겹쳐도 앞에 그려지게 한다. */
+const GLYPH_Z = 0.28;
+
+const GLYPH_FONT: Record<string, string> = {
+  '0': '###|#.#|#.#|#.#|###',
+  '1': '.#.|##.|.#.|.#.|###',
+  '2': '###|..#|###|#..|###',
+  '3': '###|..#|###|..#|###',
+  '4': '#.#|#.#|###|..#|..#',
+  '5': '###|#..|###|..#|###',
+  '6': '###|#..|###|#.#|###',
+  '7': '###|..#|..#|..#|..#',
+  '8': '###|#.#|###|#.#|###',
+  '9': '###|#.#|###|..#|###',
+  '+': '...|.#.|###|.#.|...',
+  '-': '...|...|###|...|...',
+  x: '...|#.#|.#.|#.#|...',
+};
+
+/** 문제를 한 줄 식 문자열로 만든다(예: "40 − 18", "9 × 3"). */
+export function problemLabel(problem: MathProblem): string {
+  const op = problem.kind === 'mul' ? 'x' : problem.kind === 'add' ? '+' : '-';
+  return `${problem.a} ${op} ${problem.b}`;
+}
+
+/** 식 문자열을 가운데 정렬한 발광 복셀 글자 좌표로 만든다(결정적·순수). */
+export function equationVoxelPoints(text: string): Array<{ x: number; y: number; z: number }> {
+  const points: Array<{ x: number; y: number; z: number }> = [];
+  const totalWidth = (text.length - 1) * GLYPH_ADVANCE;
+  let originX = -totalWidth / 2;
+  for (const ch of text) {
+    const font = GLYPH_FONT[ch];
+    if (font) {
+      const rows = font.split('|');
+      for (let row = 0; row < GLYPH_H; row += 1) {
+        const line = rows[row]!;
+        for (let col = 0; col < GLYPH_W; col += 1) {
+          if (line[col] !== '#') continue;
+          points.push({
+            x: originX + col * GLYPH_PITCH,
+            y: GLYPH_BASE_Y + (GLYPH_H - 1 - row) * GLYPH_PITCH,
+            z: GLYPH_Z,
+          });
+        }
+      }
+    }
+    originX += GLYPH_ADVANCE;
+  }
+  return points;
+}
 
 export interface MathStageOptions {
   onBadge?: (text: string | null) => void;
@@ -76,12 +144,14 @@ export class MathStage {
   private readonly cubeMesh: InstancedMesh;
   private readonly rodMesh: InstancedMesh;
   private readonly cellMesh: InstancedMesh;
+  private readonly glyphMesh: InstancedMesh;
   private readonly frameGroup = new Group();
   private readonly frameMaterial: MeshStandardMaterial;
 
   private cubes: Ent[] = [];
   private rods: Ent[] = [];
   private cells: Ent[] = [];
+  private glyphs: Ent[] = [];
   private rows = 0;
   private cols = 0;
 
@@ -118,6 +188,17 @@ export class MathStage {
     this.cellMesh.count = 0;
     this.cellMesh.frustumCulled = false;
 
+    const glyphGeo = new BoxGeometry(GLYPH_BOX, GLYPH_BOX, GLYPH_BOX);
+    const glyphMat = new MeshStandardMaterial({
+      roughness: 0.3,
+      metalness: 0.0,
+      emissive: new Color(COLOR_GLYPH),
+      emissiveIntensity: 1.15,
+    });
+    this.glyphMesh = new InstancedMesh(glyphGeo, glyphMat, GLYPH_CAPACITY);
+    this.glyphMesh.count = 0;
+    this.glyphMesh.frustumCulled = false;
+
     this.frameMaterial = new MeshStandardMaterial({
       color: 0x1a2238,
       roughness: 0.6,
@@ -127,7 +208,7 @@ export class MathStage {
     });
     this.buildFrame();
 
-    this.group.add(this.cellMesh, this.rodMesh, this.cubeMesh, this.frameGroup);
+    this.group.add(this.cellMesh, this.rodMesh, this.cubeMesh, this.glyphMesh, this.frameGroup);
     scene.add(this.group);
   }
 
@@ -149,12 +230,18 @@ export class MathStage {
 
   // ---------- 상태 맞춤 ----------
 
+  /** 무대가 지금 새기고 있는 식(예: "40 − 18"). 없으면 null. */
+  get equationText(): string | null {
+    return this.problem ? problemLabel(this.problem) : null;
+  }
+
   setProblem(problem: MathProblem): void {
     this.problem = problem;
     this.animator.clear();
     this.cubes = [];
     this.rods = [];
     this.cells = [];
+    this.glyphs = [];
     this.frameGroup.visible = problem.kind === 'mul';
 
     if (problem.kind === 'mul') {
@@ -167,6 +254,8 @@ export class MathStage {
       this.buildOperand(problem.a, -1.15, COLOR_A);
       this.buildOperand(problem.b, 1.15, COLOR_B);
     }
+    // 조작 블록 위에 이 문제의 식(예: "40 − 18")을 발광 글자로 새긴다.
+    this.buildGlyphs(problemLabel(problem));
 
     // 등장: 아래에서 튀어오르며 커지는 무대
     this.group.scale.setScalar(0.01);
@@ -205,6 +294,13 @@ export class MathStage {
         const y = CELL_PITCH * (9 - row) + CELL_PITCH * 0.5;
         this.cells.push(makeEnt(x, y, 0, CELL_DIM));
       }
+    }
+  }
+
+  /** 식 문자열을 가운데 정렬한 발광 복셀 글자로 만든다. */
+  private buildGlyphs(text: string): void {
+    for (const pt of equationVoxelPoints(text)) {
+      this.glyphs.push(makeEnt(pt.x, pt.y, pt.z, COLOR_GLYPH));
     }
   }
 
@@ -487,6 +583,7 @@ export class MathStage {
     this.cubes = [];
     this.rods = [];
     this.cells = [];
+    this.glyphs = [];
     this.problem = null;
     this.frameGroup.visible = false;
     this.applyAll();
@@ -498,6 +595,7 @@ export class MathStage {
     for (const ent of this.cubes) ent.flash = Math.max(0, ent.flash - dt * 2.2);
     for (const ent of this.rods) ent.flash = Math.max(0, ent.flash - dt * 2.2);
     for (const ent of this.cells) ent.flash = Math.max(0, ent.flash - dt * 2.2);
+    for (const ent of this.glyphs) ent.flash = Math.max(0, ent.flash - dt * 2.2);
     // 살짝 떠다니는 느낌
     this.group.position.y = this.baseY + Math.sin(this.elapsed * 1.1) * 0.035;
     this.applyAll();
@@ -507,6 +605,7 @@ export class MathStage {
     this.writeInstances(this.cubeMesh, this.cubes);
     this.writeInstances(this.rodMesh, this.rods);
     this.writeInstances(this.cellMesh, this.cells);
+    this.writeInstances(this.glyphMesh, this.glyphs);
   }
 
   private writeInstances(mesh: InstancedMesh, ents: Ent[]): void {
@@ -535,6 +634,8 @@ export class MathStage {
     (this.rodMesh.material as MeshStandardMaterial).dispose();
     this.cellMesh.geometry.dispose();
     (this.cellMesh.material as MeshStandardMaterial).dispose();
+    this.glyphMesh.geometry.dispose();
+    (this.glyphMesh.material as MeshStandardMaterial).dispose();
     this.frameMaterial.dispose();
     for (const child of this.frameGroup.children) {
       const mesh = child as Mesh;

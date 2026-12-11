@@ -1,0 +1,69 @@
+import { Scene } from 'three';
+import { describe, expect, it } from 'vitest';
+import type { MathProblem } from '../math/types';
+import { equationVoxelPoints, MathStage, problemLabel } from './mathVisuals';
+
+function problem(kind: MathProblem['kind'], a: number, b: number): MathProblem {
+  const answer = kind === 'add' ? a + b : kind === 'sub' ? a - b : a * b;
+  return { slot: 1, kind, a, b, answer };
+}
+
+describe('problemLabel', () => {
+  it('문제 종류별로 식 문자열을 만든다', () => {
+    expect(problemLabel(problem('sub', 40, 18))).toBe('40 - 18');
+    expect(problemLabel(problem('add', 47, 25))).toBe('47 + 25');
+    expect(problemLabel(problem('mul', 9, 3))).toBe('9 x 3');
+  });
+});
+
+describe('equationVoxelPoints', () => {
+  it('40 − 18의 켜진 복셀 수가 각 글자 픽셀 합과 같다', () => {
+    // 4:9, 0:12, (공백):0, -:3, (공백):0, 1:8, 8:13 → 45
+    expect(equationVoxelPoints('40 - 18')).toHaveLength(45);
+  });
+
+  it('모든 글자 복셀은 같은 앞/뒤 레이어에 놓인다', () => {
+    const zs = new Set(equationVoxelPoints('40 - 18').map((pt) => pt.z));
+    expect(zs.size).toBe(1);
+  });
+
+  it('3×5 글꼴이므로 5줄이 균일한 간격으로 생긴다', () => {
+    const rows = [...new Set(equationVoxelPoints('40 - 18').map((pt) => pt.y))].sort(
+      (x, y) => x - y,
+    );
+    expect(rows).toHaveLength(5);
+    const step = rows[1]! - rows[0]!;
+    for (let i = 0; i < rows.length; i += 1) {
+      expect(Math.abs(rows[i]! - rows[0]! - i * step)).toBeLessThan(1e-9);
+    }
+  });
+
+  it('빼기 기호는 가로 막대 하나(3복셀, 같은 줄)로 그려진다', () => {
+    const pts = equationVoxelPoints('-');
+    expect(pts).toHaveLength(3);
+    expect(new Set(pts.map((p) => p.y)).size).toBe(1);
+  });
+
+  it('글자 줄은 가운데에서 한 칸 이내에 놓인다', () => {
+    const xs = [...new Set(equationVoxelPoints('40 - 18').map((pt) => pt.x))].sort((a, b) => a - b);
+    const min = Math.min(...xs);
+    const max = Math.max(...xs);
+    const center = (min + max) / 2;
+    let gap = Infinity;
+    for (let i = 1; i < xs.length; i += 1) gap = Math.min(gap, xs[i]! - xs[i - 1]!);
+    expect(Math.abs(center)).toBeLessThanOrEqual(gap + 1e-9);
+  });
+});
+
+describe('MathStage 글자 연동', () => {
+  it('문제를 담으면 그 식을 새기고, 지우면 비워진다', () => {
+    const stage = new MathStage(new Scene());
+    stage.setProblem(problem('sub', 40, 18));
+    expect(stage.equationText).toBe('40 - 18');
+    stage.setProblem(problem('mul', 7, 3));
+    expect(stage.equationText).toBe('7 x 3');
+    stage.clear();
+    expect(stage.equationText).toBeNull();
+    stage.dispose();
+  });
+});

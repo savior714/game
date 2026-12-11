@@ -416,6 +416,7 @@ export class AppUI {
 }
 
 const TEMPLATE = `
+<div class="app">
 <button class="museum-btn" aria-label="우주 도감 보기">도감</button>
 <button class="settings-btn" aria-label="부모 설정 길게 누르기">⚙️</button>
 <div class="canvas-wrap"></div>
@@ -482,5 +483,6 @@ const TEMPLATE = `
     </div>
     <button class="big-btn settings-close">닫기</button>
   </div>
+</div>
 </div>
 `;

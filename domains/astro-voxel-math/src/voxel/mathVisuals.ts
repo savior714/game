@@ -8,7 +8,9 @@
  */
 import {
   BoxGeometry,
+  type BufferGeometry,
   Color,
+  Float32BufferAttribute,
   Group,
   InstancedMesh,
   Mesh,
@@ -16,28 +18,70 @@ import {
   Object3D,
   type Scene,
 } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { MathProblem } from '../math/types';
 import { Animator, easeOutBack, easeOutCubic } from '../scene/Animator';
 
 const STAGE_TAG = 'mathstage';
 
-/** 낱개 큐브 한 변 (world unit). */
-const UNIT = 0.135;
+/**
+ * 낱개 큐브 한 변 (world unit).
+ *
+ * 0.135 → 0.17로 키웠다. 예전에는 화면에서 블록 하나가 손톱만 해서
+ * "숫자를 나타내는 복셀"로 읽히지 않았다(가시성 문제).
+ */
+const UNIT = 0.17;
 /** 막대 1개 = 큐브 10개 길이. */
 const ROD_LENGTH = UNIT * 10;
 const ROD_THICKNESS = UNIT * 0.78;
 /** 막대를 수직으로 쌓는 간격. */
-const ROD_PITCH = 0.178;
-/** 큐브를 쌓는 간격. */
-const CUBE_PITCH = UNIT * 1.28;
+const ROD_PITCH = 0.215;
+/**
+ * 큐브 간격. 큐브 한 변보다 확실히 크게 잡아 **블록 사이에 틈**을 남긴다.
+ *
+ * 예전 1.28배(틈 22%)는 플래시 시 1.3배 스케일이 간격을 넘어(0.1755 > 0.1728)
+ * 이웃 블록끼리 겹쳐 한 덩어리로 보였다. 1.42배(틈 30%)로 벌리고,
+ * 플래시 배율도 1.12로 낮춰 어떤 상태에서도 겹치지 않게 한다.
+ */
+const CUBE_PITCH = UNIT * 1.42;
 /** 곱셈 격자 한 칸 간격. */
-const CELL_PITCH = 0.155;
-const CELL_THICKNESS = 0.042;
+const CELL_PITCH = 0.19;
+const CELL_THICKNESS = 0.05;
 
-const COLOR_A = '#ffb14d';
-const COLOR_B = '#6ee0ff';
-const CELL_DIM = '#3d4c74';
+/** operand 색 — 어두운 밤하늘 위에서 대비가 큰 밝은 색. */
+const COLOR_A = '#ffc266';
+const COLOR_B = '#7fe9ff';
+/** 아직 채워지지 않은 격자 셀 — 배경에 묻히지 않을 만큼만 어둡게. */
+const CELL_DIM = '#7d90ba';
 const CELL_LIT = '#ffd84d';
+
+/**
+ * 블록 경계선 색. 각 블록이 "하나씩 합쳐진 형태"로 읽히도록 가장자리를 새긴다.
+ * 큐브·막대·격자 셀 모두 이 색의 얇은 테두리를 두른다.
+ */
+const EDGE_COLOR = '#0b1330';
+/** 경계선 두께 비율(블록 한 변 대비). */
+const EDGE_RATIO = 0.09;
+
+/**
+ * 낱개 큐브를 무대 앞쪽으로 당기는 z 오프셋.
+ * 카메라가 위에서 내려다보므로 z=0에 두면 큐브가 서로 가려져 덩어리로 보인다.
+ * 앞으로 당겨 겹침을 풀고, 각 블록의 윤곽을 살린다.
+ */
+const CUBE_FRONT_Z = 0.62;
+
+/**
+ * 가시성 계약 테스트가 읽는 실제 상수 묶음.
+ * 테스트가 값을 하드코딩하지 않고 소스에서 읽어야 튜닝과 검증이 어긋나지 않는다.
+ */
+export const STAGE_METRICS = {
+  unit: UNIT,
+  pitchV: CUBE_PITCH,
+  pitchH: UNIT * 1.55,
+  edge: UNIT * EDGE_RATIO,
+  flashScale: 1.12,
+  rodSegments: 10,
+} as const;
 
 const CUBE_CAPACITY = 96;
 const ROD_CAPACITY = 24;
@@ -118,6 +162,67 @@ export interface MathStageOptions {
   onBadge?: (text: string | null) => void;
 }
 
+/**
+ * 블록 하나의 지오메트리 — 본체 + 가장자리 테두리.
+ *
+ * 본체를 살짝 작게 만들고 그 바로 바깥에 얇은 테두리 박스를 두른다.
+ * 인스턴스 색은 본체에 칠해지고, 테두리는 색 곱셈으로 어두워져 경계선처럼 보인다.
+ * 이렇게 해야 여러 블록이 맞닿아도 "하나씩 합쳐진 형태"로 읽힌다.
+ */
+function edgedBlock(w: number, h: number, d: number): BufferGeometry {
+  const edge = Math.max(0.006, Math.min(w, h, d) * EDGE_RATIO);
+  const core = new BoxGeometry(w - edge * 2, h - edge * 2, d - edge * 2);
+  const rim = new BoxGeometry(w, h, d);
+  // 본체는 흰색(인스턴스 색 그대로), 테두리는 어두운 색 → 정점 색이 곱해져 경계선이 된다.
+  paintGeometry(core, '#ffffff');
+  paintGeometry(rim, EDGE_COLOR);
+  const merged = mergeGeometries([core, rim], false);
+  core.dispose();
+  rim.dispose();
+  return merged ?? new BoxGeometry(w, h, d);
+}
+
+/** 지오메트리에 단색 정점 색을 입힌다(mergeGeometries가 속성을 보존한다). */
+function paintGeometry(geometry: BufferGeometry, hex: string): void {
+  const color = new Color(hex);
+  const count = geometry.getAttribute('position').count;
+  const array = new Float32Array(count * 3);
+  for (let i = 0; i < count; i += 1) {
+    array[i * 3] = color.r;
+    array[i * 3 + 1] = color.g;
+    array[i * 3 + 2] = color.b;
+  }
+  geometry.setAttribute('color', new Float32BufferAttribute(array, 3));
+}
+
+/**
+ * 막대(10 큐브) 지오메트리 — 매끈한 단일 박스가 아니라 **10개 마디**로 새긴다.
+ *
+ * 예전에는 길이 1.35짜리 사각기둥 하나라서 "10개가 합쳐진 막대"로 보이지 않고
+ * 그냥 긴 판때기였다. 마디마다 경계 홈을 넣어 10개가 합쳐진 형태로 읽히게 한다.
+ */
+function edgedRodGeometry(): BufferGeometry {
+  const segments = 10;
+  const step = ROD_LENGTH / segments;
+  const groove = step * 0.14;
+  const parts: BoxGeometry[] = [];
+  for (let i = 0; i < segments; i += 1) {
+    const length = step - groove;
+    const x = -ROD_LENGTH / 2 + step * (i + 0.5);
+    const body = new BoxGeometry(length, ROD_THICKNESS, ROD_THICKNESS);
+    body.translate(x, 0, 0);
+    paintGeometry(body, '#ffffff');
+    parts.push(body);
+  }
+  // 막대 전체를 감싸는 바깥 테두리 — 10마디를 한 덩어리로 묶어 준다.
+  const outline = new BoxGeometry(ROD_LENGTH, ROD_THICKNESS, ROD_THICKNESS);
+  paintGeometry(outline, EDGE_COLOR);
+  parts.push(outline);
+  const merged = mergeGeometries(parts, false);
+  for (const part of parts) part.dispose();
+  return merged ?? new BoxGeometry(ROD_LENGTH, ROD_THICKNESS, ROD_THICKNESS);
+}
+
 interface Ent {
   x: number;
   y: number;
@@ -165,24 +270,38 @@ export class MathStage {
     this.group.position.set(0, this.baseY, 0);
     this.group.scale.setScalar(0.95);
 
-    const cubeGeo = new BoxGeometry(UNIT, UNIT, UNIT);
-    const cubeMat = new MeshStandardMaterial({ roughness: 0.42, metalness: 0.05 });
+    const cubeGeo = edgedBlock(UNIT, UNIT, UNIT);
+    const cubeMat = new MeshStandardMaterial({
+      roughness: 0.38,
+      metalness: 0.04,
+      // 은은한 자체 발광 — 어두운 배경에서 블록 색이 죽지 않게 한다.
+      emissive: new Color(0x201810),
+      emissiveIntensity: 0.5,
+      vertexColors: true,
+    });
     this.cubeMesh = new InstancedMesh(cubeGeo, cubeMat, CUBE_CAPACITY);
     this.cubeMesh.count = 0;
     this.cubeMesh.frustumCulled = false;
 
-    const rodGeo = new BoxGeometry(ROD_LENGTH, ROD_THICKNESS, ROD_THICKNESS);
-    const rodMat = new MeshStandardMaterial({ roughness: 0.38, metalness: 0.05 });
+    const rodGeo = edgedRodGeometry();
+    const rodMat = new MeshStandardMaterial({
+      roughness: 0.34,
+      metalness: 0.04,
+      emissive: new Color(0x201810),
+      emissiveIntensity: 0.5,
+      vertexColors: true,
+    });
     this.rodMesh = new InstancedMesh(rodGeo, rodMat, ROD_CAPACITY);
     this.rodMesh.count = 0;
     this.rodMesh.frustumCulled = false;
 
-    const cellGeo = new BoxGeometry(CELL_PITCH * 0.82, CELL_THICKNESS, CELL_PITCH * 0.82);
+    const cellGeo = edgedBlock(CELL_PITCH * 0.84, CELL_THICKNESS, CELL_PITCH * 0.84);
     const cellMat = new MeshStandardMaterial({
       roughness: 0.3,
       metalness: 0.1,
-      emissive: new Color(0x111827),
-      emissiveIntensity: 0.6,
+      emissive: new Color(0x1a2440),
+      emissiveIntensity: 0.7,
+      vertexColors: true,
     });
     this.cellMesh = new InstancedMesh(cellGeo, cellMat, CELL_CAPACITY);
     this.cellMesh.count = 0;
@@ -283,7 +402,11 @@ export class MathStage {
       const idx = startIndex + i;
       const col = Math.floor(idx / 5);
       const row = idx % 5;
-      this.cubes.push(makeEnt(baseX + col * CUBE_PITCH, row * CUBE_PITCH, 0, color));
+      // 세로로 5개씩 쌓고, 다음 열은 한 칸 띄운다.
+      // 예전 간격(1.42배)은 정면에서 보면 세로 틈만 보이고 열 사이가 붙어
+      // "한 덩어리 기둥"으로 읽혔다. 열 간격을 1.55배로 더 벌린다.
+      const x = baseX + col * UNIT * 1.55;
+      this.cubes.push(makeEnt(x, row * CUBE_PITCH, CUBE_FRONT_Z, color));
     }
   }
 
@@ -613,7 +736,9 @@ export class MathStage {
     for (let i = 0; i < ents.length; i += 1) {
       const ent = ents[i]!;
       this.dummy.position.set(ent.x, ent.y, ent.z);
-      this.dummy.scale.setScalar(Math.max(0.0005, ent.scale * (1 + ent.flash * 0.3)));
+      // 플래시 배율을 1.3 → 1.12로 낮춘다. 1.3은 블록 간격(1.42배)을 넘어
+      // 이웃 블록과 겹쳐 "덩어리째 붙은" 인상을 만들었다.
+      this.dummy.scale.setScalar(Math.max(0.0005, ent.scale * (1 + ent.flash * 0.12)));
       this.dummy.rotation.set(0, 0, 0);
       this.dummy.updateMatrix();
       mesh.setMatrixAt(i, this.dummy.matrix);

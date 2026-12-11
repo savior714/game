@@ -48,6 +48,9 @@ const ui = new AppUI(root, {
 });
 const scene = new VoxelScene(ui.canvasWrap, {
   onBadge: (text) => ui.showBadge(text),
+  onLabels: (labels) => {
+    ui.renderModuleLabels(labels, labels ? scene.projectToCanvas : null);
+  },
 });
 
 // ---------- 상태 구독 ----------
@@ -77,7 +80,13 @@ store.subscribe((state) => {
       sound.play('voxel');
       window.setTimeout(() => sound.play('correct'), 260);
       const step = state.correctCount - 1;
-      if (step >= 0 && step < 10) scene.revealStep(step);
+      if (step >= 0 && step < 10) {
+        scene.revealStep(step);
+        // 방금 지은 부품이 자리를 잡은 뒤, 다음 부품을 골조로 예고한다.
+        window.setTimeout(() => {
+          if (step + 1 < 10) scene.previewStep(step + 1);
+        }, 950);
+      }
       window.setTimeout(() => scene.celebrate(), 420);
     }
   }
@@ -95,6 +104,7 @@ store.subscribe((state) => {
   }
   if (state.planetIndex !== prevPlanet) {
     prevPlanet = state.planetIndex;
+    ui.renderModuleLabels(null, null);
     if (!state.museumOpen) scene.loadPlanet(state.planetIndex);
   }
   if (state.museumOpen !== prevMuseum) {
@@ -140,14 +150,20 @@ function runFinale(): void {
       sound.play('tap');
     }, i * 900);
   });
+  // 기지가 완성된 순간 — 모든 부품이 한 번 빛나고 이름 라벨이 떠오른다.
+  scene.celebrateBaseComplete();
   window.setTimeout(
     () => {
       ui.setCountdown(null);
+      // 발사 연출 전에 라벨을 정리한다 — 라벨만 허공에 남으면 어색하다.
+      ui.renderModuleLabels(null, null);
       scene.startLaunch();
       sound.play('launch');
     },
     steps.length * 900 + 200,
   );
+  // 라벨은 발사 연출 뒤에 정리한다(로켓과 함께 사라지지 않게).
+  window.setTimeout(() => ui.renderModuleLabels(null, null), steps.length * 900 + 4200);
   window.setTimeout(
     () => {
       store.notifyLaunchComplete();

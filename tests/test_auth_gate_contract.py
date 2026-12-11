@@ -45,6 +45,7 @@ GATED_PAGES = {
 UNGATED_SURFACES = (
     "domains/auth/admin/index.html",
     "ocean-rescue/index.html",
+    "astro-voxel-math/index.html",
 )
 
 

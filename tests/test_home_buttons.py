@@ -259,6 +259,7 @@ def test_pages_without_brand_keep_explicit_home_link() -> None:
     """brand cluster가 없는 페이지에는 명시적 홈 링크가 남아야 한다."""
     explicit_home_pages = [
         ("ocean-rescue/index.html", "../index.html"),
+        ("astro-voxel-math/index.html", "../index.html"),
         ("domains/ocean-rescue/index.html", "../../index.html"),
         ("domains/ocean-rescue/src/index.template.html", "../index.html"),
         ("domains/reward/reward_design_preview.html", "../../index.html"),

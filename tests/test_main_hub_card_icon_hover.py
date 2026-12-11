@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-CARD_ICON_GLYPHS = ("🌊", "✏️", "🪐", "🎮")
+CARD_ICON_GLYPHS = ("🌊", "✏️", "🚀", "🪐", "🎮")
 ICON_REACTION_KEYFRAMES = ("card-icon-react", "card-icon-react-sm")
 
 
@@ -58,9 +58,9 @@ def _frame(block: str, stop: str) -> str:
 def test_hub_card_icons_are_anchored_in_icon_tiles() -> None:
     html = _read("index.html")
 
-    # 네 장의 카드 아이콘 모두 고유 타일 + 글리프 구조를 가진다.
-    assert len(re.findall(r'<div class="card-icon[ "]', html)) == 4
-    assert html.count('class="card-icon-glyph"') == 4
+    # 다섯 장의 카드 아이콘 모두 고유 타일 + 글리프 구조를 가진다.
+    assert len(re.findall(r'<div class="card-icon[ "]', html)) == 5
+    assert html.count('class="card-icon-glyph"') == 5
     for glyph in CARD_ICON_GLYPHS:
         assert f'<span class="card-icon-glyph">{glyph}</span>' in html
 

@@ -929,6 +929,15 @@ svg {
   font-size: 2.25rem;
 }
 
+.card-icon--amber {
+  --card-accent: #ff9f43;
+  --card-accent-soft: rgba(255, 159, 67, 0.18);
+  --card-accent-ring: rgba(255, 159, 67, 0.48);
+  border-color: #ffd9a8;
+  background: #fff4e2;
+  box-shadow: 0 3px 0 #ffd9a8;
+}
+
 .card-icon--cyan {
   --card-accent: #39aebf;
   --card-accent-soft: rgba(80, 194, 213, 0.2);
@@ -1275,6 +1284,26 @@ svg {
 .console-card--ocean .card-category,
 .console-card--ocean .card-action-bar {
   color: #267f91;
+}
+
+.console-card--astro {
+  border-color: #ffdfa8;
+  background: #fffdf6;
+  box-shadow: 0 6px 0 #ffe6b8, 0 16px 34px rgba(255, 176, 60, 0.08);
+}
+
+.console-card--astro .card-category,
+.console-card--astro .card-action-bar {
+  color: #b06a00;
+}
+
+.adventure-art--astro {
+  border: 2px solid #ffd98a;
+  background:
+    radial-gradient(circle at 18% 24%, rgba(255, 255, 255, 0.9) 0 2px, transparent 3px),
+    radial-gradient(circle at 74% 66%, rgba(255, 255, 255, 0.75) 0 1.5px, transparent 3px),
+    radial-gradient(circle at 46% 12%, rgba(255, 255, 255, 0.6) 0 1.5px, transparent 3px),
+    linear-gradient(145deg, #1b2a5c, #0d1436);
 }
 
 .console-card--space {

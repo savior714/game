@@ -6,6 +6,21 @@ import type { MulRange } from '../math/types';
 import type { GameState } from '../state/gameStore';
 import { PLANETS } from '../state/planets';
 
+export interface SceneLabel {
+  name: string;
+  x: number;
+  y: number;
+  z: number;
+  step: number;
+}
+
+/** world 좌표 → 캔버스 픽셀 좌표(+깊이 0~1). 화면 밖이면 null. */
+export type LabelProjector = (
+  x: number,
+  y: number,
+  z: number,
+) => { x: number; y: number; z: number } | null;
+
 export interface AppUIHandlers {
   onDigit(digit: string): void;
   onBackspace(): void;
@@ -45,6 +60,8 @@ export class AppUI {
   private readonly feedbackEl: HTMLElement;
   private readonly stepEl: HTMLElement;
   private readonly badgeEl: HTMLElement;
+  private readonly labelsEl: HTMLElement;
+  private readonly labelEls = new Map<number, HTMLElement>();
   private readonly hintBtn: HTMLButtonElement;
   private readonly numpadEl: HTMLElement;
   private readonly museumBtn: HTMLButtonElement;
@@ -97,6 +114,7 @@ export class AppUI {
     this.feedbackEl = q('.feedback');
     this.stepEl = q('.step-label');
     this.badgeEl = q('.badge');
+    this.labelsEl = q('.module-labels');
     this.hintBtn = q<HTMLButtonElement>('.hint-btn');
     this.numpadEl = q('.numpad');
     this.museumBtn = q<HTMLButtonElement>('.museum-btn');
@@ -365,6 +383,51 @@ export class AppUI {
     this.hintBtn.classList.add('pulsing');
   }
 
+  /**
+   * 기지 완성 라벨 — 3D 좌표를 화면 좌표로 투영해 DOM 라벨을 얹는다.
+   *
+   * 복셀 글꼴은 숫자·연산 기호만 있어 한글 부품 이름을 새길 수 없다.
+   * 별도 3D 텍스트 라이브러리(의존성 추가) 없이 CSS로 해결한다.
+   *
+   * 10개를 한꺼번에 띄우면 좁은 화면에서 서로 겹치므로, step 순서대로 하나씩
+   * 떠올랐다 사라지는 건설 크레딧으로 보여 준다(순서 = 조립 순서).
+   */
+  renderModuleLabels(labels: SceneLabel[] | null, project: LabelProjector | null): void {
+    if (!labels || !project) {
+      this.labelsEl.replaceChildren();
+      this.labelEls.clear();
+      return;
+    }
+    // 최초 1회 요소를 만들고, 이후에는 좌표만 갱신한다(매 프레임 DOM 재생성 방지).
+    if (this.labelEls.size !== labels.length) {
+      this.labelsEl.replaceChildren();
+      this.labelEls.clear();
+      for (const label of labels) {
+        const el = document.createElement('span');
+        el.className = 'module-label';
+        el.textContent = label.name;
+        el.style.animationDelay = `${(label.step * 0.3).toFixed(1)}s`;
+        this.labelsEl.appendChild(el);
+        this.labelEls.set(label.step, el);
+      }
+    }
+    for (const label of labels) {
+      const el = this.labelEls.get(label.step);
+      if (!el) continue;
+      const point = project(label.x, label.y, label.z);
+      if (!point || point.z > 1) {
+        el.style.visibility = 'hidden';
+        continue;
+      }
+      el.style.visibility = 'visible';
+      el.style.left = `${point.x.toFixed(1)}px`;
+      el.style.top = `${point.y.toFixed(1)}px`;
+      // 카메라가 돌아도 라벨이 부품 위에 붙어 있도록 매번 변환을 다시 계산한다.
+      const depthScale = 0.86 + (1 - Math.min(1, Math.max(0, point.z))) * 0.18;
+      el.style.transform = `translate(-50%, -100%) scale(${depthScale.toFixed(3)})`;
+    }
+  }
+
   showBadge(text: string | null): void {
     window.clearTimeout(this.badgeTimer);
     if (!text) {
@@ -419,7 +482,7 @@ const TEMPLATE = `
 <div class="app">
 <button class="museum-btn" aria-label="우주 도감 보기">도감</button>
 <button class="settings-btn" aria-label="부모 설정 길게 누르기">⚙️</button>
-<div class="canvas-wrap"></div>
+<div class="canvas-wrap"><div class="module-labels" aria-hidden="true"></div></div>
 <aside class="panel">
   <div class="planet-head">
     <div class="planet-name"><b></b><span></span></div>

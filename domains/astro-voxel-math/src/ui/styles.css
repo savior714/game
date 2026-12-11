@@ -603,3 +603,56 @@ body {
     flex: 1 1 auto;
   }
 }
+
+/* ---------- 기지 완성 라벨 ---------- */
+
+.module-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 3D 부품 이름 라벨 — 순서대로 떠올랐다 사라지는 건설 크레딧. */
+.module-label {
+  position: absolute;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(8, 16, 38, 0.82);
+  border: 1px solid rgba(126, 231, 255, 0.55);
+  color: #eaf7ff;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  transform-origin: 50% 100%;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  /* 0.3s 간격으로 하나씩: 0.32s 페이드 인 → 2.2s 유지 → 0.5s 페이드 아웃 */
+  animation: module-label-credit 3s ease-in-out both;
+}
+
+@keyframes module-label-credit {
+  0% {
+    opacity: 0;
+    margin-top: 10px;
+  }
+  11% {
+    opacity: 1;
+    margin-top: 0;
+  }
+  73% {
+    opacity: 1;
+    margin-top: 0;
+  }
+  100% {
+    opacity: 0;
+    margin-top: -8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .module-label {
+    animation: none;
+    opacity: 1;
+  }
+}

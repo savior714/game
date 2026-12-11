@@ -5,6 +5,7 @@
 import type { MulRange } from '../math/types';
 import type { GameState } from '../state/gameStore';
 import { PLANETS } from '../state/planets';
+import { type LabelAnchor, layoutLabels } from './labelLayout';
 
 export interface SceneLabel {
   name: string;
@@ -411,19 +412,36 @@ export class AppUI {
         this.labelEls.set(label.step, el);
       }
     }
+
+    // 좌표를 먼저 모은 뒤, 겹치지 않게 재배치한다(좁은 화면에서 4쌍이 겹쳤다).
+    const anchors: LabelAnchor[] = [];
+    const depths = new Map<number, number>();
+    for (const label of labels) {
+      const point = project(label.x, label.y, label.z);
+      if (!point || point.z > 1) continue;
+      anchors.push({ step: label.step, name: label.name, x: point.x, y: point.y });
+      depths.set(label.step, point.z);
+    }
+    const boxes = layoutLabels(anchors, {
+      width: this.labelsEl.clientWidth || 0,
+      height: this.labelsEl.clientHeight || 0,
+    });
+    const placedSteps = new Set(boxes.map((box) => box.step));
+
     for (const label of labels) {
       const el = this.labelEls.get(label.step);
       if (!el) continue;
-      const point = project(label.x, label.y, label.z);
-      if (!point || point.z > 1) {
+      if (!placedSteps.has(label.step)) {
         el.style.visibility = 'hidden';
         continue;
       }
+      const box = boxes.find((item) => item.step === label.step)!;
       el.style.visibility = 'visible';
-      el.style.left = `${point.x.toFixed(1)}px`;
-      el.style.top = `${point.y.toFixed(1)}px`;
+      el.style.left = `${box.x.toFixed(1)}px`;
+      el.style.top = `${box.y.toFixed(1)}px`;
       // 카메라가 돌아도 라벨이 부품 위에 붙어 있도록 매번 변환을 다시 계산한다.
-      const depthScale = 0.86 + (1 - Math.min(1, Math.max(0, point.z))) * 0.18;
+      const depth = depths.get(label.step) ?? 0;
+      const depthScale = 0.86 + (1 - Math.min(1, Math.max(0, depth))) * 0.18;
       el.style.transform = `translate(-50%, -100%) scale(${depthScale.toFixed(3)})`;
     }
   }

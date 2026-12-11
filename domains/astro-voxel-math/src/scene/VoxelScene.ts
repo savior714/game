@@ -529,7 +529,8 @@ export class VoxelScene {
   private resize = (): void => {
     const width = this.container.clientWidth || 1;
     const height = this.container.clientHeight || 1;
-    this.renderer.setSize(width, height, false);
+    // updateStyle 기본값 유지 — CSS 크기는 컨테이너 크기로, 비트맵만 DPR 배율로 키운다.
+    this.renderer.setSize(width, height);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
   };

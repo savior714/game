@@ -52,13 +52,18 @@ const scene = new VoxelScene(ui.canvasWrap, {
 
 // ---------- 상태 구독 ----------
 
+// 문제 식별 키 — 구독 콜백과 초기 1회 설정이 같은 규칙을 써야 첫 입력에서
+// setProblem이 다시 호출돼 스테이지가 통째로 다시 튀어 오르는 일이 없다.
+const problemKey = (problem: { slot: number; a: number; b: number }): string =>
+  `${problem.slot}:${problem.a},${problem.b}`;
+
 let prevResultNonce = store.getState().resultNonce;
 let prevShakeNonce = store.getState().shakeNonce;
 let prevHintNonce = store.getState().hintNonce;
 let prevPhase = store.getState().phase;
 let prevPlanet = store.getState().planetIndex;
 let prevMuseum = store.getState().museumOpen;
-let lastProblemKey = '';
+let lastProblemKey = problemKey(store.currentProblem());
 let lastUnlocked = store.getState().save.unlocked;
 let finaleHandled = false;
 
@@ -117,7 +122,7 @@ store.subscribe((state) => {
 
   // 문제가 바뀌면 3D 무대도 갱신한다.
   const problem = state.problems[Math.min(state.correctCount, state.problems.length - 1)];
-  const key = problem ? `${problem.slot}:${problem.a},${problem.b}` : '';
+  const key = problem ? problemKey(problem) : '';
   if (key !== lastProblemKey) {
     lastProblemKey = key;
     if (problem) scene.setProblem(problem);

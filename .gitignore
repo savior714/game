@@ -42,3 +42,6 @@ node_modules/
 
 # Supabase CLI temp
 supabase/.temp/
+
+# AstroVoxel Math 검증용 로컬 렌더(PNG) — 하네스로 언제든 재생성
+artifacts/astro-voxel-math/

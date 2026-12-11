@@ -43,15 +43,13 @@ import { buildIsland, type IslandBuild } from '../voxel/planetBuilder';
 import { VOXEL, VOXEL_SCALE, type VoxelCell } from '../voxel/types';
 import { Animator, easeInQuad } from './Animator';
 
-const CAMERA_FOV = 34;
-/**
- * 카메라 거리 배율. 기지 압축(#4) 이전에는 1.0이었으나, 예고(스캐폴딩)와
- * 완성 라벨이 프레임 위쪽에 함께 떠야 해서 조금 물러선다.
- * 세로 화면(aspect 0.65) 기준으로 모든 모듈이 안전 영역에 들어오는 값.
- */
-const CAMERA_DISTANCE = 1.18;
+import {
+  CAMERA_DISTANCE_FOR_TEST as CAMERA_DISTANCE,
+  CAMERA_FOV_FOR_TEST as CAMERA_FOV,
+  CAMERA_TARGET_FOR_TEST as CAMERA_TARGET,
+} from './framing';
+
 const CAMERA_START = new Vector3(0, 4.1 * CAMERA_DISTANCE, 6.3 * CAMERA_DISTANCE);
-const CAMERA_TARGET = new Vector3(0, 0.85, 0);
 const DROP_HEIGHT = 3.4;
 /** 낙하 높이는 그대로 두고 착지 지점을 향해 떨어지는 시간만 늘린다. */
 const SPAWN_DURATION = 0.34;
@@ -196,10 +194,12 @@ class Scaffold {
     this.capacity = Math.max(1, cells.length);
     this.material = new MeshBasicMaterial({
       transparent: true,
-      opacity: 0.34,
+      // 래스터라이저 실측: 0.34에서는 골조가 배경에 묻혀 "예고"로 읽히지 않았다.
+      opacity: 0.62,
       depthWrite: false,
     });
-    const geometry = new BoxGeometry(VOXEL * 0.72, VOXEL * 0.72, VOXEL * 0.72);
+    // 실제 복셀(0.95 배율)보다 크게 잡아 골조가 뒤에 있는 복셀에 가려지지 않게 한다.
+    const geometry = new BoxGeometry(VOXEL * 0.86, VOXEL * 0.86, VOXEL * 0.86);
     this.mesh = new InstancedMesh(geometry, this.material, this.capacity);
     this.mesh.count = Math.min(this.capacity, cells.length);
     this.mesh.frustumCulled = false;
@@ -223,7 +223,7 @@ class Scaffold {
   update(dt: number): void {
     this.flash += dt;
     const pulse = 0.62 + Math.sin(this.flash * 2.1) * 0.38;
-    this.material.opacity = 0.2 + pulse * 0.22;
+    this.material.opacity = 0.46 + pulse * 0.26;
   }
 
   dispose(): void {
@@ -306,6 +306,9 @@ export class VoxelScene {
     this.controls.enableZoom = false;
     this.controls.minPolarAngle = 0.35;
     this.controls.maxPolarAngle = 1.35;
+    // 세로 화면에서 사용자가 위로 드래그해 로켓 골조가 잘리는 각도까지 가는 것을 막는다.
+    this.controls.minAzimuthAngle = -Infinity;
+    this.controls.maxAzimuthAngle = Infinity;
     this.controls.rotateSpeed = 0.75;
 
     const key = new DirectionalLight(0xfff2dd, 2.4);

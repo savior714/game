@@ -2198,3 +2198,110 @@ html body .study-game-choice button:focus-visible {
 .canvas-panel canvas {
   touch-action: none;
 }
+
+/* ── Final visual QA pass: resilient artwork, rhythm and interaction states ── */
+.console-wrapper {
+  max-width: 1320px;
+}
+
+.arena-header,
+.console-card {
+  isolation: isolate;
+}
+
+.hero-illustration,
+.adventure-art > svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.adventure-art > svg {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  preserveAspectRatio: xMidYMid meet;
+}
+
+/* SVG artwork is intentionally inline; keep its own viewBox scaling intact. */
+.hero-visual svg,
+.adventure-art svg {
+  flex: 0 0 auto;
+}
+
+.core-subject-btn,
+.quick-lab-item,
+.weekly-test-direct-btn,
+.guardian-link,
+.hero-cta {
+  outline-offset: 4px;
+}
+
+.core-subject-btn:focus-visible,
+.quick-lab-item:focus-visible,
+.weekly-test-direct-btn:focus-visible,
+.guardian-link:focus-visible,
+.console-card:focus-visible,
+.hero-cta:focus-visible {
+  outline: 3px solid #6557cb;
+}
+
+.console-card,
+.core-subject-btn,
+.quick-lab-item,
+.weekly-test-direct-btn {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+.hero-title-highlight {
+  text-decoration-thickness: 0.11em;
+  text-underline-offset: 0.12em;
+}
+
+.card-title {
+  line-height: 1.28;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.card-desc {
+  line-height: 1.75;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .core-subject-btn:hover,
+  .quick-lab-item:hover,
+  .weekly-test-direct-btn:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 720px) {
+  .console-wrapper { padding-right: max(14px, env(safe-area-inset-right)); padding-left: max(14px, env(safe-area-inset-left)); }
+  .hero-visual { max-width: min(100%, 430px); }
+  .hero-illustration { width: 100%; }
+  .adventure-art { height: clamp(130px, 42vw, 185px); }
+  .adventure-art > svg { width: 100%; height: 100%; }
+  .card-title { font-size: clamp(1.3rem, 5vw, 1.7rem); }
+  .core-subject-btn { min-height: 76px; }
+  .quick-lab-item { min-height: 66px; }
+}
+
+@media (max-width: 420px) {
+  .arena-header { padding-right: 17px; padding-left: 17px; }
+  .hero-eyebrow { font-size: 9px; letter-spacing: 0.08em; }
+  .hero-title-highlight { display: inline-block; }
+  .core-subject-grid,
+  .quick-labs-list { grid-template-columns: 1fr; }
+  .quick-lab-item--dino { grid-column: auto; }
+  .console-card { padding: 19px; }
+  .subject-copy small { font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

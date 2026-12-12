@@ -18,6 +18,8 @@ describe('십진 블록 정렬', () => {
   it('낱개 가로·세로 피치와 10개 막대 스택이 같은 격자를 공유한다', () => {
     expect(STAGE_METRICS.pitchH).toBe(STAGE_METRICS.pitchV);
     expect(STAGE_METRICS.rodPitch).toBe(STAGE_METRICS.pitchV);
+    expect(STAGE_METRICS.rodSegments).toBe(10);
+    expect(STAGE_METRICS.rodGrooveRatio).toBeGreaterThanOrEqual(0.3);
     expect(STAGE_METRICS.cubeDepth).toBe(0);
     expect(STAGE_METRICS.stageScale).toBeGreaterThan(1);
   });
@@ -141,6 +143,19 @@ describe('MathStage 블록 렌더 지오메트리', () => {
     camera.lookAt(0, 0.85, 0);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld(true);
+
+    // 막대 내부 홈이 가장 작은 화면에서도 흐려지지 않을 최소 픽셀 폭을 갖는지 확인.
+    const segmentPitch = STAGE_METRICS.unit;
+    const groove = segmentPitch * STAGE_METRICS.rodGrooveRatio;
+    const firstGrooveCenter = (-segmentPitch * STAGE_METRICS.rodSegments) / 2 + segmentPitch;
+    const leftEdge = new Vector3(firstGrooveCenter - groove / 2, 0, 0)
+      .applyMatrix4(stage.group.matrixWorld)
+      .project(camera);
+    const rightEdge = new Vector3(firstGrooveCenter + groove / 2, 0, 0)
+      .applyMatrix4(stage.group.matrixWorld)
+      .project(camera);
+    const groovePixels = Math.abs(leftEdge.x - rightEdge.x) * (390 / 2);
+    expect(groovePixels).toBeGreaterThan(1.5);
 
     const meshes = stage as unknown as {
       cubeMesh: {

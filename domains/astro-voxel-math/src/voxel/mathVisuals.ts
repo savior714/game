@@ -34,6 +34,8 @@ const UNIT = 0.17;
 /** 막대 1개 = 큐브 10개 길이. */
 const ROD_LENGTH = UNIT * 10;
 const ROD_THICKNESS = UNIT * 0.78;
+/** 열 개 막대의 각 단위 사이 간격. 화면상 1px 미만으로 사라지지 않도록 폭의 32%를 비운다. */
+const ROD_GROOVE_RATIO = 0.32;
 /** 모든 블록이 공유하는 정렬 격자 간격. 막대와 단위 큐브의 열을 같은 격자에 둔다. */
 const ROD_PITCH = UNIT * 1.42;
 /**
@@ -90,6 +92,7 @@ export const STAGE_METRICS = {
   edge: UNIT * EDGE_RATIO,
   flashScale: 1.12,
   rodSegments: 10,
+  rodGrooveRatio: ROD_GROOVE_RATIO,
 } as const;
 
 const CUBE_CAPACITY = 96;
@@ -266,7 +269,7 @@ function paintGeometry(geometry: BufferGeometry, hex: string): void {
 function edgedRodGeometry(): BufferGeometry {
   const segments = 10;
   const step = ROD_LENGTH / segments;
-  const groove = step * 0.14;
+  const groove = step * ROD_GROOVE_RATIO;
   const parts: BoxGeometry[] = [];
   for (let i = 0; i < segments; i += 1) {
     const length = step - groove;

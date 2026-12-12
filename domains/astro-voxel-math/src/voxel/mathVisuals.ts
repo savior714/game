@@ -34,14 +34,11 @@ const UNIT = 0.17;
 /** 막대 1개 = 큐브 10개 길이. */
 const ROD_LENGTH = UNIT * 10;
 const ROD_THICKNESS = UNIT * 0.78;
-/** 막대를 수직으로 쌓는 간격. */
-const ROD_PITCH = 0.215;
+/** 모든 블록이 공유하는 정렬 격자 간격. 막대와 단위 큐브의 열을 같은 격자에 둔다. */
+const ROD_PITCH = UNIT * 1.42;
 /**
- * 큐브 간격. 큐브 한 변보다 확실히 크게 잡아 **블록 사이에 틈**을 남긴다.
- *
- * 예전 1.28배(틈 22%)는 플래시 시 1.3배 스케일이 간격을 넘어(0.1755 > 0.1728)
- * 이웃 블록끼리 겹쳐 한 덩어리로 보였다. 1.42배(틈 30%)로 벌리고,
- * 플래시 배율도 1.12로 낮춰 어떤 상태에서도 겹치지 않게 한다.
+ * 큐브와 막대 스택이 공유하는 정렬 격자 간격. 큐브 한 변보다 크게 잡아
+ * 블록 사이 틈은 유지하면서 가로·세로·막대 열의 피치를 일치시킨다.
  */
 const CUBE_PITCH = UNIT * 1.42;
 /** 곱셈 격자 한 칸 간격. */
@@ -64,11 +61,16 @@ const EDGE_COLOR = '#0b1330';
 const EDGE_RATIO = 0.09;
 
 /**
- * 낱개 큐브를 무대 앞쪽으로 당기는 z 오프셋.
- * 카메라가 위에서 내려다보므로 z=0에 두면 큐브가 서로 가려져 덩어리로 보인다.
- * 앞으로 당겨 겹침을 풀고, 각 블록의 윤곽을 살린다.
- */
-const CUBE_FRONT_Z = 0.62;
+/** 십진 블록을 동일한 깊이 평면에 두어 카메라 투영으로 생기는 자리 어긋남을 막는다. */
+const CUBE_FRONT_Z = 0;
+/** 한 수 안에서 막대와 낱개를 분리하는 간격. 투영 시에도 서로 닿지 않게 둔다. */
+const PLACE_GAP = CUBE_PITCH * 1.5;
+/** 두 피연산자 모두 같은 크기의 10/1 자리 레이아웃을 예약해 색이 달라도 자리축을 맞춘다. */
+const OPERAND_SPACING = 2.9;
+const OPERAND_CONTENT_CENTER_OFFSET = (PLACE_GAP + CUBE_PITCH + UNIT / 2) / 2;
+const OPERAND_HALF_WIDTH = ROD_LENGTH / 2 + OPERAND_CONTENT_CENTER_OFFSET;
+/** 산술 무대는 배경 기지보다 더 크게 보여야 하는 주 학습 표식이다. */
+const STAGE_SCALE = 1.1;
 
 /**
  * 가시성 계약 테스트가 읽는 실제 상수 묶음.
@@ -77,7 +79,14 @@ const CUBE_FRONT_Z = 0.62;
 export const STAGE_METRICS = {
   unit: UNIT,
   pitchV: CUBE_PITCH,
-  pitchH: UNIT * 1.55,
+  pitchH: CUBE_PITCH,
+  rodPitch: ROD_PITCH,
+  placeGap: PLACE_GAP,
+  operandSpacing: OPERAND_SPACING,
+  operandContentOffset: OPERAND_CONTENT_CENTER_OFFSET,
+  operandHalfWidth: OPERAND_HALF_WIDTH,
+  cubeDepth: CUBE_FRONT_Z,
+  stageScale: STAGE_SCALE,
   edge: UNIT * EDGE_RATIO,
   flashScale: 1.12,
   rodSegments: 10,
@@ -158,27 +167,80 @@ export function equationVoxelPoints(text: string): Array<{ x: number; y: number;
   return points;
 }
 
+/** 일의 자리 블록을 일정한 십진 격자에 배치한다(최대 9개). */
+export function onesVoxelPositions(
+  count: number,
+  baseX = 0,
+): Array<{ x: number; y: number; z: number }> {
+  return Array.from({ length: Math.max(0, Math.min(9, Math.floor(count))) }, (_, i) => ({
+    x: baseX + Math.floor(i / 5) * CUBE_PITCH,
+    y: (i % 5) * CUBE_PITCH,
+    z: CUBE_FRONT_Z,
+  }));
+}
+
 export interface MathStageOptions {
   onBadge?: (text: string | null) => void;
 }
 
 /**
- * 블록 하나의 지오메트리 — 본체 + 가장자리 테두리.
+ * 블록 하나의 지오메트리 — 색이 드러나는 본체와 테두리 면 스트립.
  *
- * 본체를 살짝 작게 만들고 그 바로 바깥에 얇은 테두리 박스를 두른다.
- * 인스턴스 색은 본체에 칠해지고, 테두리는 색 곱셈으로 어두워져 경계선처럼 보인다.
- * 이렇게 해야 여러 블록이 맞닿아도 "하나씩 합쳐진 형태"로 읽힌다.
+ * 테두리를 바깥쪽 전체 박스로 만들면 그 박스의 면이 안쪽 본체를 완전히
+ * 가려 버린다. 여섯 면의 가장자리 스트립만 어둡게 그리고 중앙은 비워
+ * 인스턴스 색이 항상 보이게 한다. 두 지오메트리는 겹치는 면이 없어 z-fighting도 없다.
  */
 function edgedBlock(w: number, h: number, d: number): BufferGeometry {
   const edge = Math.max(0.006, Math.min(w, h, d) * EDGE_RATIO);
+  const surfaceDepth = Math.max(0.002, Math.min(edge * 0.4, 0.006));
   const core = new BoxGeometry(w - edge * 2, h - edge * 2, d - edge * 2);
-  const rim = new BoxGeometry(w, h, d);
-  // 본체는 흰색(인스턴스 색 그대로), 테두리는 어두운 색 → 정점 색이 곱해져 경계선이 된다.
   paintGeometry(core, '#ffffff');
-  paintGeometry(rim, EDGE_COLOR);
-  const merged = mergeGeometries([core, rim], false);
-  core.dispose();
-  rim.dispose();
+
+  const parts: BufferGeometry[] = [core];
+  const addRim = (
+    width: number,
+    height: number,
+    depth: number,
+    x: number,
+    y: number,
+    z: number,
+  ) => {
+    const part = new BoxGeometry(width, height, depth);
+    part.translate(x, y, z);
+    paintGeometry(part, EDGE_COLOR);
+    parts.push(part);
+  };
+  const hx = w / 2;
+  const hy = h / 2;
+  const hz = d / 2;
+  const rimZ = hz - surfaceDepth / 2;
+  const rimX = hx - surfaceDepth / 2;
+  const rimY = hy - surfaceDepth / 2;
+
+  // 앞·뒤 면: 상하 / 좌우 테두리만 덮어 중앙부는 색상 본체에 맡긴다.
+  for (const z of [-rimZ, rimZ]) {
+    addRim(w, edge, surfaceDepth, 0, hy - edge / 2, z);
+    addRim(w, edge, surfaceDepth, 0, -hy + edge / 2, z);
+    addRim(edge, h - edge * 2, surfaceDepth, -hx + edge / 2, 0, z);
+    addRim(edge, h - edge * 2, surfaceDepth, hx - edge / 2, 0, z);
+  }
+  // 좌·우 면.
+  for (const x of [-rimX, rimX]) {
+    addRim(surfaceDepth, edge, d, x, hy - edge / 2, 0);
+    addRim(surfaceDepth, edge, d, x, -hy + edge / 2, 0);
+    addRim(surfaceDepth, h - edge * 2, edge, x, 0, -hz + edge / 2);
+    addRim(surfaceDepth, h - edge * 2, edge, x, 0, hz - edge / 2);
+  }
+  // 윗·아랫면.
+  for (const y of [-rimY, rimY]) {
+    addRim(edge, surfaceDepth, d - edge * 2, -hx + edge / 2, y, 0);
+    addRim(edge, surfaceDepth, d - edge * 2, hx - edge / 2, y, 0);
+    addRim(w - edge * 2, surfaceDepth, edge, 0, y, -hz + edge / 2);
+    addRim(w - edge * 2, surfaceDepth, edge, 0, y, hz - edge / 2);
+  }
+
+  const merged = mergeGeometries(parts, false);
+  for (const part of parts) part.dispose();
   return merged ?? new BoxGeometry(w, h, d);
 }
 
@@ -214,10 +276,31 @@ function edgedRodGeometry(): BufferGeometry {
     paintGeometry(body, '#ffffff');
     parts.push(body);
   }
-  // 막대 전체를 감싸는 바깥 테두리 — 10마디를 한 덩어리로 묶어 준다.
-  const outline = new BoxGeometry(ROD_LENGTH, ROD_THICKNESS, ROD_THICKNESS);
-  paintGeometry(outline, EDGE_COLOR);
-  parts.push(outline);
+  // 바깥 전체 박스는 마디와 같은 면에서 겹쳐 z-fighting을 만든다.
+  // 대신 막대의 네 모서리를 따라 떠 있는 얇은 레일과 양 끝 캡만 추가한다.
+  const edge = Math.max(0.006, ROD_THICKNESS * EDGE_RATIO);
+  const lip = Math.max(0.002, Math.min(edge * 0.4, 0.006));
+  const half = ROD_THICKNESS / 2;
+  const addRail = (
+    width: number,
+    height: number,
+    depth: number,
+    x: number,
+    y: number,
+    z: number,
+  ) => {
+    const rail = new BoxGeometry(width, height, depth);
+    rail.translate(x, y, z);
+    paintGeometry(rail, EDGE_COLOR);
+    parts.push(rail);
+  };
+  for (const sign of [-1, 1]) {
+    for (const side of [-1, 1]) {
+      addRail(ROD_LENGTH, edge, lip, 0, side * (half - edge / 2), sign * (half + lip / 2));
+      addRail(ROD_LENGTH, lip, edge, 0, sign * (half + lip / 2), side * (half - edge / 2));
+    }
+    addRail(edge, ROD_THICKNESS, ROD_THICKNESS, sign * (ROD_LENGTH / 2 + edge / 2), 0, 0);
+  }
   const merged = mergeGeometries(parts, false);
   for (const part of parts) part.dispose();
   return merged ?? new BoxGeometry(ROD_LENGTH, ROD_THICKNESS, ROD_THICKNESS);
@@ -268,7 +351,7 @@ export class MathStage {
     this.options = opts;
     // 섬 중앙(모듈이 닿지 않는 플라자) 위로 살짝 띄운다.
     this.group.position.set(0, this.baseY, 0);
-    this.group.scale.setScalar(0.95);
+    this.group.scale.setScalar(STAGE_SCALE);
 
     const cubeGeo = edgedBlock(UNIT, UNIT, UNIT);
     const cubeMat = new MeshStandardMaterial({
@@ -370,8 +453,8 @@ export class MathStage {
     } else {
       this.rows = 0;
       this.cols = 0;
-      this.buildOperand(problem.a, -1.15, COLOR_A);
-      this.buildOperand(problem.b, 1.15, COLOR_B);
+      this.buildOperand(problem.a, -OPERAND_SPACING / 2, COLOR_A);
+      this.buildOperand(problem.b, OPERAND_SPACING / 2, COLOR_B);
     }
     // 조작 블록 위에 이 문제의 식(예: "40 − 18")을 발광 글자로 새긴다.
     this.buildGlyphs(problemLabel(problem));
@@ -382,31 +465,26 @@ export class MathStage {
       duration: 0.7,
       ease: easeOutBack,
       tag: STAGE_TAG,
-      onUpdate: (k) => this.group.scale.setScalar(Math.max(0.01, k * 0.8)),
+      onUpdate: (k) => this.group.scale.setScalar(Math.max(0.01, k * STAGE_SCALE)),
     });
     this.applyAll();
   }
 
-  private buildOperand(value: number, cx: number, color: string): void {
+  private buildOperand(value: number, operandCenterX: number, color: string): void {
     const tens = Math.min(MAX_ROD_STACK, Math.floor(value / 10));
     const ones = value % 10;
+    // 두 수의 바깥 경계가 중심 기준으로 대칭이 되도록 자리축을 같은 폭으로 예약한다.
+    const rodCenterX = operandCenterX - OPERAND_CONTENT_CENTER_OFFSET;
     for (let i = 0; i < tens; i += 1) {
-      this.rods.push(makeEnt(cx, i * ROD_PITCH, 0, color));
+      this.rods.push(makeEnt(rodCenterX, i * ROD_PITCH, 0, color));
     }
-    this.buildOnes(ones, cx + ROD_LENGTH / 2 + 0.2, color, 0);
+    this.buildOnes(ones, rodCenterX + ROD_LENGTH / 2 + PLACE_GAP, color);
   }
 
-  /** 일의 자리 큐브 세로 묶음 — 5개씩 다음 칸으로 넘긴다. */
-  private buildOnes(count: number, baseX: number, color: string, startIndex: number): void {
-    for (let i = 0; i < count; i += 1) {
-      const idx = startIndex + i;
-      const col = Math.floor(idx / 5);
-      const row = idx % 5;
-      // 세로로 5개씩 쌓고, 다음 열은 한 칸 띄운다.
-      // 예전 간격(1.42배)은 정면에서 보면 세로 틈만 보이고 열 사이가 붙어
-      // "한 덩어리 기둥"으로 읽혔다. 열 간격을 1.55배로 더 벌린다.
-      const x = baseX + col * UNIT * 1.55;
-      this.cubes.push(makeEnt(x, row * CUBE_PITCH, CUBE_FRONT_Z, color));
+  /** 일의 자리 큐브를 5개씩 쌓는다. 가로·세로 모두 십진 블록 공통 격자를 쓴다. */
+  private buildOnes(count: number, baseX: number, color: string): void {
+    for (const point of onesVoxelPositions(count, baseX)) {
+      this.cubes.push(makeEnt(point.x, point.y, point.z, color));
     }
   }
 

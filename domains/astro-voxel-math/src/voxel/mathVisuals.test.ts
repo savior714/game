@@ -1,12 +1,64 @@
-import { Scene } from 'three';
+import { type BufferGeometry, Matrix4, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { MathProblem } from '../math/types';
-import { equationVoxelPoints, MathStage, problemLabel } from './mathVisuals';
+import {
+  equationVoxelPoints,
+  MathStage,
+  onesVoxelPositions,
+  problemLabel,
+  STAGE_METRICS,
+} from './mathVisuals';
 
 function problem(kind: MathProblem['kind'], a: number, b: number): MathProblem {
   const answer = kind === 'add' ? a + b : kind === 'sub' ? a - b : a * b;
   return { slot: 1, kind, a, b, answer };
 }
+
+describe('십진 블록 정렬', () => {
+  it('낱개 가로·세로 피치와 10개 막대 스택이 같은 격자를 공유한다', () => {
+    expect(STAGE_METRICS.pitchH).toBe(STAGE_METRICS.pitchV);
+    expect(STAGE_METRICS.rodPitch).toBe(STAGE_METRICS.pitchV);
+    expect(STAGE_METRICS.cubeDepth).toBe(0);
+    expect(STAGE_METRICS.stageScale).toBeGreaterThan(1);
+  });
+
+  it('1의 자리 1~9개가 반복 가능한 동일 간격 격자에 놓인다', () => {
+    const positions = onesVoxelPositions(9, -1.25);
+    expect(positions).toHaveLength(9);
+    expect(positions.map(({ x }) => x)).toEqual([
+      -1.25,
+      -1.25,
+      -1.25,
+      -1.25,
+      -1.25,
+      -1.25 + STAGE_METRICS.pitchH,
+      -1.25 + STAGE_METRICS.pitchH,
+      -1.25 + STAGE_METRICS.pitchH,
+      -1.25 + STAGE_METRICS.pitchH,
+    ]);
+    expect(positions.map(({ y }) => y)).toEqual([
+      0,
+      STAGE_METRICS.pitchV,
+      2 * STAGE_METRICS.pitchV,
+      3 * STAGE_METRICS.pitchV,
+      4 * STAGE_METRICS.pitchV,
+      0,
+      STAGE_METRICS.pitchV,
+      2 * STAGE_METRICS.pitchV,
+      3 * STAGE_METRICS.pitchV,
+    ]);
+    expect(new Set(positions.map(({ z }) => z))).toEqual(new Set([0]));
+  });
+
+  it('십의 자리와 일의 자리 간격이 확보되고 두 피연산자의 자리 배치가 대칭이다', () => {
+    expect(STAGE_METRICS.placeGap).toBeGreaterThan(STAGE_METRICS.pitchV);
+    expect(STAGE_METRICS.operandContentOffset).toBeCloseTo(
+      (STAGE_METRICS.placeGap + STAGE_METRICS.pitchV + STAGE_METRICS.unit / 2) / 2,
+      10,
+    );
+    expect(STAGE_METRICS.operandSpacing).toBeGreaterThan(2 * STAGE_METRICS.operandHalfWidth);
+  });
+});
 
 describe('problemLabel', () => {
   it('문제 종류별로 식 문자열을 만든다', () => {
@@ -52,6 +104,83 @@ describe('equationVoxelPoints', () => {
     let gap = Infinity;
     for (let i = 1; i < xs.length; i += 1) gap = Math.min(gap, xs[i]! - xs[i - 1]!);
     expect(Math.abs(center)).toBeLessThanOrEqual(gap + 1e-9);
+  });
+});
+
+describe('MathStage 블록 렌더 지오메트리', () => {
+  it('테두리는 중앙을 덮지 않는 면 스트립으로 만들고 색상 본체를 노출한다', () => {
+    const stage = new MathStage(new Scene());
+    const { cubeMesh, rodMesh } = stage as unknown as {
+      cubeMesh: { geometry: BufferGeometry };
+      rodMesh: { geometry: BufferGeometry };
+    };
+    const colors = cubeMesh.geometry.getAttribute('color');
+    const hasLightCore = Array.from({ length: colors.count }, (_, i) => colors.getX(i)).some(
+      (red) => red > 0.9,
+    );
+    const hasDarkRim = Array.from({ length: colors.count }, (_, i) => colors.getX(i)).some(
+      (red) => red < 0.1,
+    );
+    expect(colors.count).toBeGreaterThan(500);
+    expect(hasLightCore).toBe(true);
+    expect(hasDarkRim).toBe(true);
+    rodMesh.geometry.computeBoundingBox();
+    expect(rodMesh.geometry.getAttribute('position').count).toBeGreaterThan(400);
+    expect(rodMesh.geometry.boundingBox!.max.x).toBeGreaterThan((STAGE_METRICS.unit * 10) / 2);
+    stage.dispose();
+  });
+
+  it('88 + 88의 최댓값 배치가 작은 세로 캔버스 경계 안에 남는다', () => {
+    const stage = new MathStage(new Scene());
+    stage.setProblem(problem('add', 88, 88));
+    stage.group.scale.setScalar(STAGE_METRICS.stageScale);
+    stage.group.updateMatrixWorld(true);
+
+    const camera = new PerspectiveCamera(34, 390 / 218, 0.1, 300);
+    camera.position.set(0, 4.1 * 1.36, 6.3 * 1.36);
+    camera.lookAt(0, 0.85, 0);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
+
+    const meshes = stage as unknown as {
+      cubeMesh: {
+        count: number;
+        geometry: BufferGeometry;
+        getMatrixAt: (index: number, target: Matrix4) => void;
+      };
+      rodMesh: {
+        count: number;
+        geometry: BufferGeometry;
+        getMatrixAt: (index: number, target: Matrix4) => void;
+      };
+      glyphMesh: {
+        count: number;
+        geometry: BufferGeometry;
+        getMatrixAt: (index: number, target: Matrix4) => void;
+      };
+    };
+    const projected: Vector3[] = [];
+    for (const mesh of [meshes.cubeMesh, meshes.rodMesh, meshes.glyphMesh]) {
+      mesh.geometry.computeBoundingBox();
+      const bounds = mesh.geometry.boundingBox!;
+      for (let i = 0; i < mesh.count; i += 1) {
+        const instance = new Matrix4();
+        mesh.getMatrixAt(i, instance);
+        const world = new Matrix4().multiplyMatrices(stage.group.matrixWorld, instance);
+        for (const x of [bounds.min.x, bounds.max.x]) {
+          for (const y of [bounds.min.y, bounds.max.y]) {
+            for (const z of [bounds.min.z, bounds.max.z]) {
+              projected.push(new Vector3(x, y, z).applyMatrix4(world).project(camera));
+            }
+          }
+        }
+      }
+    }
+    expect(Math.min(...projected.map((point) => point.x))).toBeGreaterThan(-1);
+    expect(Math.max(...projected.map((point) => point.x))).toBeLessThan(1);
+    expect(Math.min(...projected.map((point) => point.y))).toBeGreaterThan(-1);
+    expect(Math.max(...projected.map((point) => point.y))).toBeLessThan(0.95);
+    stage.dispose();
   });
 });
 

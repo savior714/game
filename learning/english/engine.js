@@ -18,11 +18,6 @@ const wLv  = w => w[3]; // 맞는 학년 표시(출제 구분에 쓰지 않음)
 const TOTAL = 10;
 const TIME_LIMITS = { choice: 20, spelling: 30, typing: 60 };
 const TIME_LIMIT = TIME_LIMITS.choice; // 기본값. 문제마다 TIME_LIMITS를 씁니다.
-const MIN_DATA = 2;
-const SUBJECT_DIFF_OPTS = { upThreshold: 0.85, downThreshold: 0.75 };
-const STATS_KEY = (typeof ProgressEngine !== 'undefined' && typeof ProgressEngine.createStatsKey === 'function')
-  ? ProgressEngine.createStatsKey('english')
-  : 'aiden_english_stats';
 const RECENT_LIMIT = 10;
 const WEEKLY_RATIO = 0.6;
 const REVIEW_CHANCE = 0.15;
@@ -32,35 +27,6 @@ function initDomainKeys() {
   DOMAIN_KEYS = Object.keys(WORDS);
 }
 initDomainKeys();
-
-/* ═══════════════════════════════════
-   기존 통계 읽기 전용 호환
-   (보호자 기준 난이도 값을 읽을 때만 씁니다. 새 학습 기록은 쓰지 않습니다.)
-═══════════════════════════════════ */
-function loadStats() {
-  if (!DOMAIN_KEYS.length) initDomainKeys();
-  if (typeof ProgressEngine === 'undefined') return {};
-  return ProgressEngine.loadStats(STATS_KEY, DOMAIN_KEYS);
-}
-let stats = loadStats();
-
-function subjectDiffOpts() {
-  if (typeof ProgressEngine === 'undefined' || typeof ProgressEngine.loadGuardianBaseLevel !== 'function') {
-    return SUBJECT_DIFF_OPTS;
-  }
-  const guardianBaseLevel = ProgressEngine.loadGuardianBaseLevel('english');
-  return guardianBaseLevel === null
-    ? SUBJECT_DIFF_OPTS
-    : Object.assign({}, SUBJECT_DIFF_OPTS, { guardianBaseLevel });
-}
-
-function getBaseDiffLevel(cat) {
-  if (typeof ProgressEngine === 'undefined') return 0;
-  return ProgressEngine.getBaseDiffLevel(stats, cat, MIN_DATA, subjectDiffOpts());
-}
-if (typeof window !== 'undefined') {
-  window.getBaseDiffLevel = getBaseDiffLevel;
-}
 
 /* ═══════════════════════════════════
    게임 상태

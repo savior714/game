@@ -56,7 +56,7 @@ function refreshGuardianFromSync() {
   if (currentSubject === 'math') {
     renderMathGoalPresets();
     renderMathProgressSnapshot();
-  } else {
+  } else if (currentSubject !== 'english') {
     syncDifficultySlider(currentSubject);
   }
 }
@@ -90,11 +90,12 @@ function setSubject(sub) {
     renderMathProgressSnapshot();
   }
 
-  // 레거시 난이도 조절 패널 및 미리보기 (수학에서는 숨김, 타 과목에서만 노출)
+  // 레거시 난이도 조절 패널 및 미리보기 (수학에서는 숨김, 영어 재설계 이후 영어에서도 숨김:
+  // 영어는 단어별 단계 기록을 써서 과목 기준 레벨 설정이 없습니다)
   const diffPanel = document.getElementById('difficulty-control-panel');
-  if (diffPanel) diffPanel.style.display = (sub === 'math') ? 'none' : 'block';
+  if (diffPanel) diffPanel.style.display = (sub === 'math' || sub === 'english') ? 'none' : 'block';
   const previewSection = document.getElementById('preview-section');
-  if (previewSection) previewSection.style.display = (sub === 'math') ? 'none' : 'block';
+  if (previewSection) previewSection.style.display = (sub === 'math' || sub === 'english') ? 'none' : 'block';
 
   // 주간 단어 섹션 노출 제어 (영어만)
   const wwSection = document.getElementById('weekly-words-section');
@@ -125,8 +126,8 @@ function setSubject(sub) {
     t.classList.add('active-tab');
   }
 
-  // 보호자 설정 또는 풀이 기록 기준 레벨로 슬라이더 갱신 (수학이 아닐 때만)
-  if (sub !== 'math') {
+  // 보호자 설정 또는 풀이 기록 기준 레벨로 슬라이더 갱신 (수학과 영어가 아닐 때만)
+  if (sub !== 'math' && sub !== 'english') {
     syncDifficultySlider(sub);
   }
 }

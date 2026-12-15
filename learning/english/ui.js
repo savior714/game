@@ -120,11 +120,26 @@ function spawnConfetti() {
    캐릭터 성장 표시
 ═══════════════════════════════════ */
 const CHAR_STAGES = [
-  { points: 0, emoji: '🥚', name: '알' },
-  { points: 3, emoji: '🐣', name: '병아리' },
-  { points: 8, emoji: '🐥', name: '아기 새' },
-  { points: 15, emoji: '🦆', name: '오리' },
-  { points: 25, emoji: '🦉', name: '부엉이 선생님' },
+  {
+    points: 0, name: '알',
+    svg: '<svg viewBox="0 0 120 120" role="img" aria-label="알"><ellipse cx="60" cy="66" rx="30" ry="38" fill="#FFF6E3" stroke="#E7D3A7" stroke-width="3"/><circle cx="50" cy="58" r="5" fill="#F3E2B8"/><circle cx="70" cy="76" r="4" fill="#F3E2B8"/><circle cx="62" cy="88" r="3" fill="#F3E2B8"/></svg>',
+  },
+  {
+    points: 3, name: '병아리',
+    svg: '<svg viewBox="0 0 120 120" role="img" aria-label="병아리"><circle cx="60" cy="52" r="22" fill="#FFD93D"/><path d="M52 34 Q50 24 44 20 M60 32 Q60 22 56 16 M68 34 Q70 24 76 20" fill="none" stroke="#FF9F45" stroke-width="3" stroke-linecap="round"/><circle cx="52" cy="50" r="3" fill="#333333"/><circle cx="68" cy="50" r="3" fill="#333333"/><path d="M54 57 L66 57 L60 65 Z" fill="#FF9F45"/><circle cx="44" cy="58" r="4" fill="#FFB3C1" opacity="0.8"/><circle cx="76" cy="58" r="4" fill="#FFB3C1" opacity="0.8"/><path d="M30 78 L42 66 L54 78 L66 66 L78 78 L90 66 L90 96 Q60 108 30 96 Z" fill="#FFF6E3" stroke="#E7D3A7" stroke-width="3" stroke-linejoin="round"/></svg>',
+  },
+  {
+    points: 8, name: '아기 새',
+    svg: '<svg viewBox="0 0 120 120" role="img" aria-label="아기 새"><ellipse cx="60" cy="78" rx="32" ry="28" fill="#FFD93D"/><ellipse cx="36" cy="78" rx="10" ry="16" fill="#F5C542" transform="rotate(20 36 78)"/><ellipse cx="84" cy="78" rx="10" ry="16" fill="#F5C542" transform="rotate(-20 84 78)"/><circle cx="60" cy="50" r="24" fill="#FFD93D"/><path d="M54 30 Q52 20 46 16 M66 30 Q68 20 74 16" fill="none" stroke="#FF9F45" stroke-width="3" stroke-linecap="round"/><circle cx="52" cy="48" r="3" fill="#333333"/><circle cx="68" cy="48" r="3" fill="#333333"/><path d="M54 55 L66 55 L60 63 Z" fill="#FF9F45"/><circle cx="42" cy="56" r="4" fill="#FFB3C1" opacity="0.8"/><circle cx="78" cy="56" r="4" fill="#FFB3C1" opacity="0.8"/><path d="M48 104 L48 110 M72 104 L72 110" stroke="#FF9F45" stroke-width="3" stroke-linecap="round"/></svg>',
+  },
+  {
+    points: 15, name: '오리',
+    svg: '<svg viewBox="0 0 120 120" role="img" aria-label="오리"><ellipse cx="60" cy="76" rx="36" ry="30" fill="#FFE066"/><ellipse cx="32" cy="76" rx="11" ry="17" fill="#F9D65C" transform="rotate(20 32 76)"/><ellipse cx="88" cy="76" rx="11" ry="17" fill="#F9D65C" transform="rotate(-20 88 76)"/><circle cx="60" cy="48" r="25" fill="#FFE066"/><circle cx="51" cy="46" r="3" fill="#333333"/><circle cx="69" cy="46" r="3" fill="#333333"/><ellipse cx="60" cy="56" rx="10" ry="6" fill="#FF9F45"/><path d="M34 64 Q60 76 86 64 L86 74 Q60 86 34 74 Z" fill="#EF476F"/><rect x="78" y="70" width="10" height="22" rx="4" fill="#EF476F" transform="rotate(-12 83 81)"/><path d="M48 104 L48 110 M72 104 L72 110" stroke="#FF9F45" stroke-width="3" stroke-linecap="round"/></svg>',
+  },
+  {
+    points: 25, name: '부엉이 선생님',
+    svg: '<svg viewBox="0 0 120 120" role="img" aria-label="부엉이 선생님"><polygon points="34,28 28,8 48,18" fill="#38B2A8"/><polygon points="86,28 92,8 72,18" fill="#38B2A8"/><rect x="28" y="22" width="64" height="78" rx="30" fill="#4ECDC4"/><ellipse cx="60" cy="80" rx="20" ry="21" fill="#EAF6F5"/><circle cx="46" cy="50" r="13" fill="#FFFFFF"/><circle cx="74" cy="50" r="13" fill="#FFFFFF"/><circle cx="46" cy="50" r="5" fill="#263238"/><circle cx="74" cy="50" r="5" fill="#263238"/><circle cx="48" cy="48" r="1.6" fill="#FFFFFF"/><circle cx="76" cy="48" r="1.6" fill="#FFFFFF"/><path d="M55 60 L65 60 L60 67 Z" fill="#FF9F45"/><rect x="42" y="90" width="36" height="16" rx="3" fill="#EF476F"/><path d="M60 90 L60 106" stroke="#FFFFFF" stroke-width="2"/></svg>',
+  },
 ];
 
 function charStageFor(points) {
@@ -143,7 +158,7 @@ function updateCharacter(bounce) {
   const store = typeof EnglishStageStore !== 'undefined' ? EnglishStageStore : null;
   const points = store && typeof store.totalPoints === 'function' ? store.totalPoints() : 0;
   const { stage, next } = charStageFor(points);
-  if (DOM.charEmoji) DOM.charEmoji.textContent = stage.emoji;
+  if (DOM.charEmoji) DOM.charEmoji.innerHTML = stage.svg;
   if (DOM.charName) DOM.charName.textContent = stage.name;
   if (DOM.charBar) {
     let pct = 100;

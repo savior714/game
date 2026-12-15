@@ -36,6 +36,12 @@ def test_every_word_icon_is_unique() -> None:
     assert dupes == [], f"duplicate icons: {dupes}"
 
 
+def test_every_word_has_a_picture_file() -> None:
+    words = _words()
+    emoji_words = [w[0] for w in words if not w[2].startswith("./assets/")]
+    assert emoji_words == [], f"words still on emoji icons: {emoji_words[:20]}"
+
+
 def test_every_asset_picture_exists_and_parses() -> None:
     words = _words()
     asset_words = [w for w in words if w[2].startswith("./assets/")]

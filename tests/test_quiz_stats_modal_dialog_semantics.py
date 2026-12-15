@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import pytest
 
-DOMAINS = ["korean", "math", "english", "science"]
+DOMAINS = ["korean", "math", "science"]  # English no longer has a stats modal.
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------------------

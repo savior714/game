@@ -42,6 +42,7 @@
     ...CANONICAL_STATS_KEYS,
     ...Object.keys(LEGACY_STATS_KEY_MAP),
     'aiden_canonical_weekly_vocabulary_v1',
+    'aiden_english_word_stages_v1',
   ];
 
   const SERVER_AUTHORITATIVE_KEYS = new Set([
@@ -63,6 +64,7 @@
     ...COMPANION_REWARD_KEYS,
     ...CANONICAL_STATS_KEYS,
     ...Object.keys(LEGACY_STATS_KEY_MAP),
+    'aiden_english_word_stages_v1',
   ];
 
   function isOnline() {
@@ -575,6 +577,42 @@
     };
   }
 
+  function mergeEnglishStagePayload(local, remote) {
+    const cleanWords = (p) => {
+      const out = {};
+      const words = isPlainObject(p) && isPlainObject(p.words) ? p.words : {};
+      for (const [key, raw] of Object.entries(words)) {
+        if (!key || !isPlainObject(raw)) continue;
+        const stage = Math.floor(Number(raw.stage));
+        if (!(stage >= 1 && stage <= 3)) continue;
+        out[key] = {
+          stage,
+          review: stage === 3 && raw.review === true,
+          nextDir: raw.nextDir === 'en2ko' ? 'en2ko' : 'ko2en',
+          updatedAt: Math.max(0, Number(raw.updatedAt) || 0),
+        };
+      }
+      return out;
+    };
+    const words = { ...cleanWords(remote) };
+    for (const [key, localRec] of Object.entries(cleanWords(local))) {
+      const remoteRec = words[key];
+      if (!remoteRec) { words[key] = localRec; continue; }
+      if (localRec.updatedAt > remoteRec.updatedAt) { words[key] = localRec; continue; }
+      if (localRec.updatedAt === remoteRec.updatedAt) {
+        if (localRec.stage > remoteRec.stage
+          || (localRec.stage === remoteRec.stage && localRec.review && !remoteRec.review)) {
+          words[key] = localRec;
+        }
+      }
+    }
+    return {
+      schemaVersion: 1,
+      words,
+      _updated_at: Math.max(Number(local && local._updated_at) || 0, Number(remote && remote._updated_at) || 0),
+    };
+  }
+
   const DOMAIN_MERGERS = {
     study_rewards: mergeStudyRewardsPayload,
     study_youtube_free_time_session_v1: mergeFreeTimeSessionPayload,
@@ -586,6 +624,7 @@
     aiden_daily_streak: mergeDailyStreakPayload,
     aiden_diversity: mergeDiversityPayload,
     aiden_milestones: mergeMilestonesPayload,
+    aiden_english_word_stages_v1: mergeEnglishStagePayload,
   };
 
   /** 병합된 보상 상태가 클라우드 행과 다른 사실(새 epoch·이벤트·영수증·치유된 잔액·메타)을 담고 있는지 확인한다. */
@@ -699,6 +738,9 @@
         (Number(parsed.lifetime?.totalCorrect) || 0) > 0
         || Object.values(parsed.achieved || {}).some(Boolean)
       );
+    }
+    if (key === 'aiden_english_word_stages_v1') {
+      return isPlainObject(parsed.words) && Object.keys(parsed.words).length > 0;
     }
     if (CANONICAL_STATS_KEYS.includes(key)) {
       for (const dom of Object.values(parsed)) {
@@ -1166,6 +1208,7 @@
     getQueue,
     syncNow,
     mergeStudyRewardsPayload,
+    mergeEnglishStagePayload,
     getLastSyncAt: () => _lastSyncAt,
     isSyncInProgress: () => _syncInProgress,
   };

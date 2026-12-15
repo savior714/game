@@ -119,7 +119,8 @@ def test_quiz_gem_only_from_20_streak_rocket_launch() -> None:
     assert re.search(r"target\.LAUNCH_STREAK\s*=\s*20\b", rocket), (
         "로켓 발사 기준 연속 정답 수(LAUNCH_STREAK) 기본값이 20이 아닙니다."
     )
-    for subject in ("math", "english", "korean", "science"):
+    # English redesign removed the rocket panel, so it has no launch streak.
+    for subject in ("math", "korean", "science"):
         engine = _read_rel(f"learning/{subject}/engine.js")
         assert re.search(r"LAUNCH_STREAK\s*=\s*20\b", engine), (
             f"{subject}/engine.js의 LAUNCH_STREAK가 20이 아닙니다."

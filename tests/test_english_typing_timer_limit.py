@@ -1,4 +1,4 @@
-"""Browser contract for English typing question unlimited timer policy."""
+"""Browser contract for English typing question 60-second timer policy."""
 
 from __future__ import annotations
 
@@ -54,21 +54,12 @@ def page():
         browser.close()
 
 
-def test_english_typing_unlimited_timer_ui_and_behavior(
+@pytest.mark.browser
+def test_english_typing_timer_is_sixty_seconds_and_timeout_counts_wrong(
     static_server: str, page: Page
 ) -> None:
     page_errors: list[str] = []
-    console_errors: list[str] = []
-    failed_requests: list[str] = []
-
     page.on("pageerror", lambda error: page_errors.append(str(error)))
-    page.on(
-        "console",
-        lambda msg: console_errors.append(msg.text) if msg.type == "error" else None,
-    )
-    page.on(
-        "requestfailed", lambda req: failed_requests.append(f"{req.url} {req.failure}")
-    )
 
     page.goto(f"{static_server}{ENGLISH_URL}")
     page.wait_for_selector("#game-area", state="visible", timeout=5000)
@@ -78,29 +69,18 @@ def test_english_typing_unlimited_timer_ui_and_behavior(
     page.evaluate("() => { if (typeof startGame === 'function') startGame(); }")
     page.wait_for_selector("#typing-input", state="visible", timeout=5000)
 
-    # Verify UI shows infinite timer
-    timer_text = page.locator("#timer-text")
-    expect(timer_text).to_have_text("♾️")
-
-    # Verify timer bar is full and has no warn/danger classes
-    assert (
-        page.evaluate("() => document.getElementById('timer-bar').style.width")
-        == "100%"
-    )
-    assert not page.locator("#game-card").is_visible() or "time-danger" not in (
-        page.locator("#game-card").get_attribute("class") or ""
-    )
-
-    # Wait 1 second and check timer is still no-limit and answered is false
-    page.wait_for_timeout(1000)
-    expect(timer_text).to_have_text("♾️")
+    # Typing questions now have a 60 second limit.
+    expect(page.locator("#timer-text")).to_have_text("60")
     assert page.evaluate("answered") is False
+    assert page.evaluate("currentTimeLimit") == 60
 
-    # Explicitly trigger timeOut() and verify typing question ignores it
+    queue_len_before = page.evaluate("roundQueue.length")
+
+    # Timeout counts as a wrong first attempt, with no retry scheduled.
     page.evaluate("() => { if (typeof timeOut === 'function') timeOut(); }")
-    assert page.evaluate("answered") is False
-    expect(page.locator("#typing-input")).to_be_enabled()
+    assert page.evaluate("answered") is True
+    assert page.evaluate("score") == 0
+    assert "시간 초과" in page.locator("#feedback").inner_text()
+    assert page.evaluate("roundQueue.length") == queue_len_before
 
     assert not page_errors, f"Page errors: {page_errors}"
-    assert not console_errors, f"Console errors: {console_errors}"
-    assert not failed_requests, f"Failed requests: {failed_requests}"

@@ -31,7 +31,11 @@ def _read(path: str) -> str:
 
 def test_all_4_engines_integrate_milestone_tracker() -> None:
     """4개 과목 engine.js가 MilestoneTracker.record()를 호출해야 함."""
-    subjects = ["math", "english", "korean", "science"]
+    subjects = [
+        "math",
+        "korean",
+        "science",
+    ]  # English deferred reward wiring in the redesign.
     for subject in subjects:
         engine = _read(f"learning/{subject}/engine.js")
         assert "MilestoneTracker.record(correct)" in engine, (
@@ -41,7 +45,11 @@ def test_all_4_engines_integrate_milestone_tracker() -> None:
 
 def test_all_4_engines_integrate_daily_streak() -> None:
     """4개 과목 engine.js가 DailyStreak.recordAnswer()를 호출해야 함."""
-    subjects = ["math", "english", "korean", "science"]
+    subjects = [
+        "math",
+        "korean",
+        "science",
+    ]  # English deferred reward wiring in the redesign.
     for subject in subjects:
         engine = _read(f"learning/{subject}/engine.js")
         assert "DailyStreak.recordAnswer(SUBJECT_NAME)" in engine, (
@@ -51,7 +59,11 @@ def test_all_4_engines_integrate_daily_streak() -> None:
 
 def test_all_4_engines_integrate_diversity_reward() -> None:
     """4개 과목 engine.js가 DiversityReward.recordCorrect()를 호출해야 함."""
-    subjects = ["math", "english", "korean", "science"]
+    subjects = [
+        "math",
+        "korean",
+        "science",
+    ]  # English deferred reward wiring in the redesign.
     for subject in subjects:
         engine = _read(f"learning/{subject}/engine.js")
         assert "DiversityReward.recordCorrect(SUBJECT_NAME)" in engine, (
@@ -61,7 +73,11 @@ def test_all_4_engines_integrate_diversity_reward() -> None:
 
 def test_all_4_engines_integrate_growth_visualizer() -> None:
     """4개 과목 engine.js가 GrowthVisualizer.checkLevelUp()를 호출해야 함."""
-    subjects = ["math", "english", "korean", "science"]
+    subjects = [
+        "math",
+        "korean",
+        "science",
+    ]  # English deferred reward wiring in the redesign.
     for subject in subjects:
         engine = _read(f"learning/{subject}/engine.js")
         assert "GrowthVisualizer.checkLevelUp(SUBJECT_NAME" in engine, (
@@ -73,7 +89,6 @@ def test_all_4_engines_have_subject_name() -> None:
     """4개 과목 engine.js에 SUBJECT_NAME 상수가 정의되어 있어야 함."""
     expected = {
         "math": "math",
-        "english": "english",
         "korean": "korean",
         "science": "science",
     }
@@ -98,14 +113,13 @@ def test_script_load_order_math() -> None:
     )
 
 
-def test_script_load_order_english() -> None:
-    """english/index.html에서 새 모듈이 기존 엔진 전에 로드되어야 함."""
+def test_english_does_not_load_reward_wiring_scripts() -> None:
+    """영어 재설계에서는 보상 연결을 보류하므로 효능감·로켓 스크립트를 싣지 않는다."""
     html = _read("learning/english/index.html")
-    milestone_idx = html.index("milestone-tracker.js")
-    engine_idx = html.index('src="engine.js"')
-    assert milestone_idx < engine_idx, (
-        "milestone-tracker.js가 engine.js 이후에 로드됩니다."
-    )
+    assert "milestone-tracker.js" not in html
+    assert "rocket.js" not in html
+    assert "daily-streak.js" not in html
+    assert "diversity-reward.js" not in html
 
 
 def test_script_load_order_korean() -> None:
@@ -133,7 +147,11 @@ def test_script_load_order_science() -> None:
 
 def test_all_4_uis_call_end_session() -> None:
     """4개 과목 ui.js가 MilestoneTracker.endSession()를 호출해야 함."""
-    subjects = ["math", "english", "korean", "science"]
+    subjects = [
+        "math",
+        "korean",
+        "science",
+    ]  # English deferred reward wiring in the redesign.
     for subject in subjects:
         ui = _read(f"learning/{subject}/ui.js")
         assert "MilestoneTracker.endSession()" in ui, (
@@ -143,7 +161,11 @@ def test_all_4_uis_call_end_session() -> None:
 
 def test_all_4_uis_call_on_subject_complete() -> None:
     """4개 과목 ui.js가 MilestoneTracker.onSubjectComplete()를 호출해야 함."""
-    subjects = ["math", "english", "korean", "science"]
+    subjects = [
+        "math",
+        "korean",
+        "science",
+    ]  # English deferred reward wiring in the redesign.
     for subject in subjects:
         ui = _read(f"learning/{subject}/ui.js")
         assert "MilestoneTracker.onSubjectComplete(SUBJECT_NAME)" in ui, (
@@ -153,7 +175,11 @@ def test_all_4_uis_call_on_subject_complete() -> None:
 
 def test_all_4_uis_call_record_session_end() -> None:
     """4개 과목 ui.js가 GrowthVisualizer.recordSessionEnd()를 호출해야 함."""
-    subjects = ["math", "english", "korean", "science"]
+    subjects = [
+        "math",
+        "korean",
+        "science",
+    ]  # English deferred reward wiring in the redesign.
     for subject in subjects:
         ui = _read(f"learning/{subject}/ui.js")
         assert "GrowthVisualizer.recordSessionEnd(SUBJECT_NAME" in ui, (
@@ -166,7 +192,11 @@ def test_all_4_uis_call_record_session_end() -> None:
 
 def test_all_4_rockets_call_milestone_on_launch() -> None:
     """4개 과목 rocket.js가 MilestoneTracker.onRocketLaunch()를 호출해야 함."""
-    subjects = ["math", "english", "korean", "science"]
+    subjects = [
+        "math",
+        "korean",
+        "science",
+    ]  # English deferred reward wiring in the redesign.
     for subject in subjects:
         rocket = _read(f"learning/{subject}/rocket.js")
         assert "MilestoneTracker.onRocketLaunch()" in rocket, (

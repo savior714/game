@@ -2,12 +2,12 @@
 주간 시험 단어(isWeekly) 문제의 출제 대상(rendered/scored target)이
 등록한 키워드와 동일한지 검증한다.
 
-production JS(progress-engine.js, words.js, advanced-questions.js, engine.js)를
+production JS(progress-engine.js, words.js, advanced-questions.js, stage-store.js, engine.js)를
 Node `vm` 계열로 직접 로드해 실제 문제 생성 코드를 실행한다.
-- 쇼핑 대화문(shopping_dialogue)은 일반 단어에서만 허용되어야 한다.
-- 주간 단어 문제에서는 `shopping_dialogue`가 절대 생성되지 않아야 한다.
-- 주간 단어 문제의 `word`/`_wordEn`/`answer`(또는 spelling blank)는
-  선택된 `englishWeeklyWords[].en`과 동일해야 한다.
+- 주간 단어에는 문장·쇼핑 대화·비슷한 철자 구별 문제를 적용할 수 있다.
+  쇼핑 대화는 대화문에 맞는 단어일 때만 나오고, 아니면 문장 문제로 바뀐다.
+- 주간 단어 문제의 `word`/`_wordEn`은 선택된 `englishWeeklyWords[].en`과
+  동일해야 하며, 방향이 영어→뜻이면 `answer`는 한국어 뜻이어야 한다.
 """
 
 from __future__ import annotations
@@ -26,10 +26,19 @@ PRODUCTION_FILES = [
     "shared/domain/progress-engine.js",
     "learning/english/words.js",
     "learning/english/advanced-questions.js",
+    "learning/english/stage-store.js",
     "learning/english/engine.js",
 ]
 
-ALLOWED_WEEKLY_TYPES = {"kor2word", "spelling", "minimal_pair", "sentence", "typing"}
+ALLOWED_WEEKLY_TYPES = {
+    "kor2word",
+    "en2ko",
+    "spelling",
+    "minimal_pair",
+    "sentence",
+    "shopping_dialogue",
+    "typing",
+}
 
 WEEKLY_WORD = "planet"
 
@@ -75,6 +84,8 @@ HARNESS = r"""
     recentQuestions.length = 0;
     wrongPatterns.length = 0;
     weeklyTypeHistory = {};
+    localStorage.removeItem('aiden_english_word_stages_v1');
+    if (typeof EnglishStageStore !== 'undefined' && EnglishStageStore.reload) EnglishStageStore.reload();
   }
 
   function setWeekly(words) {
@@ -82,10 +93,9 @@ HARNESS = r"""
     loadWeeklyWords();
   }
 
-  function forceLevel(level) {
-    for (var i = 0; i < level; i++) {
-      stats[currentCat].levels[i] = { attempts: 3, correct: 3, totalTime: 0 };
-    }
+  function forceStage(stage) {
+    var key = EnglishStageStore.keyFor('planet', true);
+    EnglishStageStore.putRecord(key, { stage: stage, review: false, nextDir: 'ko2en' });
   }
 
   var FIXTURE = [{ en: 'planet', ko: '행성', icon: '' }];
@@ -104,11 +114,11 @@ HARNESS = r"""
     };
   }
 
-  function genWeeklyQuestion(level, randValues) {
+  function genWeeklyQuestion(stage, randValues) {
     return withRandom(randValues, function () {
       resetState();
       setWeekly(FIXTURE);
-      forceLevel(level);
+      forceStage(stage);
       return plain(generateQuestion());
     });
   }
@@ -116,38 +126,37 @@ HARNESS = r"""
   var case1 = genWeeklyQuestion(3, [0.0, 0.0, 0.8, 0.0]);
 
   var case2 = [];
-  var levelSeqs = {
-    0: [[0.0, 0.0, 0.1], [0.0, 0.0, 0.4], [0.0, 0.0, 0.9]],
-    1: [[0.0, 0.0, 0.2], [0.0, 0.0, 0.5], [0.0, 0.0, 0.95]],
+  var stageSeqs = {
+    1: [[0.0, 0.0, 0.1], [0.0, 0.0, 0.4], [0.0, 0.0, 0.9]],
     2: [[0.0, 0.0, 0.1], [0.0, 0.0, 0.5], [0.0, 0.0, 0.99]],
     3: [[0.0, 0.0, 0.8], [0.0, 0.0, 0.1], [0.0, 0.0, 0.99]],
-    4: [[0.0, 0.0, 0.7], [0.0, 0.0, 0.5], [0.0, 0.0, 0.99]],
-    5: [[0.0, 0.0, 0.75], [0.0, 0.0, 0.3], [0.0, 0.0, 0.99]],
-    6: [[0.0, 0.0, 0.8], [0.0, 0.0, 0.2], [0.0, 0.0, 0.99]],
   };
-  Object.keys(levelSeqs).forEach(function (level) {
-    levelSeqs[level].forEach(function (seq) {
-      case2.push({ level: Number(level), q: genWeeklyQuestion(Number(level), seq) });
+  Object.keys(stageSeqs).forEach(function (stage) {
+    stageSeqs[stage].forEach(function (seq) {
+      case2.push({ level: Number(stage), q: genWeeklyQuestion(Number(stage), seq) });
     });
   });
 
   var case3 = [];
   resetState();
   setWeekly(FIXTURE);
-  forceLevel(3);
   for (var i = 0; i < 12; i++) {
-    // 매 반복마다 주간 게이트와 단어 선택만 결정적으로 고정하고,
+    // 매 반복마다 주간 게이트와 단어 선택만 결정적으로 고정하고 단계를 순환하며,
     // 그 뒤의 유형 선택·빌드 단계는 결정적 기본 난수를 사용한다.
+    forceStage((i % 3) + 1);
     case3.push(plain(withRandom([0.0, 0.0], function () { return _generateCandidate(); })));
   }
 
   var case5 = null;
-  withRandom([0.8, 0.8, 0.2, 0.0, 0.8], function () {
+  withRandom([0.0, 0.0], function () {
     resetState();
     setWeekly(FIXTURE);
-    forceLevel(3);
-    wrongPatterns.unshift({ cat: currentCat, level: 3, en: 'planet', isWeekly: true });
-    case5 = plain(generateQuestion());
+    forceStage(3);
+    var entry = withRecord(weeklyEntries()[0]);
+    var outcome = applyAttemptResult(entry, false, { attempt: 'first', timedOut: false });
+    var q = plain(withRandom([0.0, 0.0], function () { return _generateCandidate(); }));
+    q.stageAfterWrong = outcome.stageAfter;
+    case5 = q;
   });
 
   var case4 = null;
@@ -219,6 +228,7 @@ def _assert_weekly_contract(q: dict, expected_word: str) -> None:
     assert q["isWeekly"] is True, msg
     assert q["_wordEn"] == expected_word, msg
     assert q["word"] == expected_word, msg
+    # planet은 쇼핑 대화문에 없으므로 쇼핑 대화로 직접 나오지 않고 문장 문제로 바뀝니다.
     assert q["type"] != "shopping_dialogue", msg
     assert q["type"] in ALLOWED_WEEKLY_TYPES, msg
     if q["type"] == "spelling":
@@ -226,6 +236,8 @@ def _assert_weekly_contract(q: dict, expected_word: str) -> None:
         for pos, idx in enumerate(q["blankIndices"]):
             assert 0 <= idx < len(expected_word), msg
             assert q["blanks"][pos]["char"] == expected_word[idx], msg
+    elif q["type"] == "en2ko":
+        assert q["answer"] == "행성", msg
     else:
         assert q["answer"] == expected_word, msg
 
@@ -234,31 +246,34 @@ def test_weekly_question_bound_to_selected_keyword(report: dict) -> None:
     _assert_weekly_contract(report["case1"], WEEKLY_WORD)
 
 
-def test_weekly_question_bound_at_every_level(report: dict) -> None:
+def test_weekly_question_bound_at_every_stage(report: dict) -> None:
     entries = report["case2"]
-    assert len(entries) == 21, f"예상 21개(레벨당 3개), 실제 {len(entries)}"
-    levels_checked = {entry["level"] for entry in entries}
-    assert levels_checked == set(range(7)), (
-        f"레벨 커버리지 부족: {sorted(levels_checked)}"
-    )
+    assert len(entries) == 9, f"예상 9개(단계당 3개), 실제 {len(entries)}"
+    stages_checked = {entry["level"] for entry in entries}
+    assert stages_checked == {1, 2, 3}, f"단계 커버리지 부족: {sorted(stages_checked)}"
     for entry in entries:
         _assert_weekly_contract(entry["q"], WEEKLY_WORD)
 
 
-def test_weekly_type_rotation_never_shopping_dialogue(report: dict) -> None:
+def test_weekly_type_rotation_stays_within_allowed_types(report: dict) -> None:
     questions = report["case3"]
     assert len(questions) >= 12
     types = set()
     for q in questions:
         _assert_weekly_contract(q, WEEKLY_WORD)
         types.add(q["type"])
-    assert types == ALLOWED_WEEKLY_TYPES, (
+    assert types <= ALLOWED_WEEKLY_TYPES, (
         f"주간 유형 순환이 허용 집합을 벗어남: {types}"
     )
+    assert len(types) >= 4, f"단계 순환에도 유형 다양성이 부족함: {types}"
 
 
-def test_weekly_wrongpattern_reinforcement_bound_to_keyword(report: dict) -> None:
-    _assert_weekly_contract(report["case5"], WEEKLY_WORD)
+def test_weekly_wrong_result_lowers_stage_and_stays_bound(report: dict) -> None:
+    q = report["case5"]
+    _assert_weekly_contract(q, WEEKLY_WORD)
+    assert q["stageAfterWrong"] == 2, (
+        "주간 단어 첫 시도 오답은 단계를 한 단계 내려야 함"
+    )
 
 
 def test_ordinary_shopping_dialogue_preserved(report: dict) -> None:

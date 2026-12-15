@@ -50,11 +50,8 @@ FOCUS_VISIBLE_SELECTORS_BY_SUBJECT: dict[str, tuple[str, ...]] = {
     ),
     "english": (
         ".ag-hud__brand:focus-visible",
-        "#stats-btn:focus-visible",
         "#next-btn:focus-visible",
         "#restart-btn:focus-visible",
-        "#close-stats-btn:focus-visible",
-        "#reset-stats-btn:focus-visible",
     ),
     "science": (
         ".ag-hud__brand:focus-visible",
@@ -220,7 +217,7 @@ class TestQuizFocusVisible:
             context.close()
             browser.close()
 
-    @pytest.mark.parametrize("subject", SUBJECTS)
+    @pytest.mark.parametrize("subject", [s for s in SUBJECTS if s != "english"])
     def test_stats_button_has_focus_visible(self, server: str, subject: str) -> None:
         """`#stats-btn` shows solid >=3px outline on keyboard focus."""
         with sync_playwright() as p:

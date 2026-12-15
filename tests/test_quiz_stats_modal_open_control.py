@@ -2,9 +2,9 @@
 Focused browser test: clicking #stats-btn opens the stats modal.
 
 Verifies that the actual user path — clicking the #stats-btn element via
-Playwright — opens the #stats-modal in all four quiz domains (math, korean,
-english, science). This is a parameterized test that runs the same scenario
-against each domain.
+Playwright — opens the #stats-modal in the quiz domains that keep a stats
+modal (math, korean, science). English removed its stats screen in the
+2026 redesign, so it is not part of this scenario.
 
 It also verifies that exactly one stats-open path is wired per domain: one
 real click must invoke renderStatsTable() exactly once. The invocations are
@@ -26,7 +26,7 @@ from playwright.sync_api import sync_playwright
 
 REPO_ROOT = Path(__file__).parent.parent
 
-DOMAINS = ["math", "korean", "english", "science"]
+DOMAINS = ["math", "korean", "science"]
 
 INSTALL_RENDER_COUNTER = """
 () => {

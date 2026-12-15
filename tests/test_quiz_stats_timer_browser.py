@@ -11,7 +11,7 @@ import pytest
 from playwright.sync_api import Page, expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-SUBJECTS = ["math", "korean", "english", "science"]
+SUBJECTS = ["math", "korean", "science"]  # English no longer has a stats modal.
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -149,28 +149,3 @@ def test_stats_after_answer_never_restart_timer(quiz_page: Page, correct: bool):
         page.clock.run_for(121000)
         assert page.evaluate("({ timeLeft, score, answered, stats })") == before
         assert page.evaluate("timerInterval") is None
-
-
-@pytest.mark.browser
-@pytest.mark.parametrize("quiz_page", ["english"], indirect=True)
-def test_stats_do_not_start_an_untimed_typing_question(quiz_page: Page):
-    page = quiz_page
-    # Select the next content variant deterministically; transition via real input.
-    page.evaluate("window.pickQuestionType = () => 'typing'")
-    page.clock.run_for(121000)
-    page.locator("#next-btn").click()
-    expect(page.locator("#typing-input")).to_be_visible()
-    expect(page.locator("#timer-text")).to_have_text("♾️")
-    assert page.evaluate("timerInterval") is None
-    for method in ["button", "escape", "backdrop"]:
-        page.locator("#stats-btn").click()
-        page.clock.run_for(121000)
-        close_stats(page, method)
-        page.clock.run_for(121000)
-        assert page.evaluate("answered") is False
-        assert page.evaluate("timerInterval") is None
-        expect(page.locator("#timer-text")).to_have_text("♾️")
-    page.locator("#typing-input").fill(page.evaluate("answer"))
-    page.locator("#typing-input").press("Enter")
-    expect(page.locator("#next-btn")).to_be_visible()
-    expect(page.locator("#q-score")).to_have_text("1")

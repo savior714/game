@@ -1,46 +1,31 @@
 /**
- * @fileoverview 영어 과목 엔진 - 문제 출제, 정답 평가, 진행률 관리
- * @module english/engine
+ * 영어 과목 엔진 - 출제, 정답 판정, 단어 단계 기록 반영
+ *
+ * 단어마다 확인 단계(1 고르기, 2 빈칸, 3 직접 입력)를 기록합니다.
+ * 단계 기록 자체는 stage-store.js가 맡고, 이 파일은 문제 만들기와
+ * 한 판 문제 구성, 결과 반영을 맡습니다.
  */
 
-/**
- * 영어 단어 데이터
- * @typedef {Array} WordEntry
- * @property {string} 0 - 영어 단어 (en)
- * @property {string} 1 - 한국어 뜻 (ko)
- * @property {string} 2 - 이모지 (emoji)
- * @property {number} 3 - 난이도 레벨 (0-6)
- */
-
-/* ═══════════════════════════════════
-   단어 데이터베이스  [en, ko, emoji, level]
-   level: 0=쉬움(3~5자), 1=보통(5~7자), 2=어려움(7자+)
-═══════════════════════════════════ */
-// WORDS 데이터는 words.js에서 로드됩니다.
-
-
-// 단어 필드 접근자
+// 단어 필드 접근자: [en, ko, icon, grade]
 const wEn  = w => w[0];
 const wKo  = w => w[1];
 const wIco = w => w[2];
-const wLv  = w => w[3];
+const wLv  = w => w[3]; // 맞는 학년 표시(출제 구분에 쓰지 않음)
 
 /* ═══════════════════════════════════
    상수
 ═══════════════════════════════════ */
-const TOTAL              = 10;
-const TIME_LIMIT         = 120;
-const MIN_DATA           = 2;
-const SUBJECT_DIFF_OPTS  = { upThreshold: 0.85, downThreshold: 0.75 };
-const LAUNCH_STREAK      = 20;
-const STATS_KEY          = ProgressEngine.createStatsKey('english');
-const MAX_WRONG_PATTERNS = 5;
-const REINFORCE_PROB     = 0.45;
-const RECENT_LIMIT       = 10;
-const ROCKET_MAX_BOTTOM  = 330;
-const DIFF_LABELS        = ['입문', '기초', '중급', '숙련', '마스터', '초월', '전설'];
-const DIFF_COLORS        = ['#aed581', '#66bb6a', '#4fc3f7', '#29b6f6', '#ffca28', '#ab47bc', '#ef5350'];
-const SUBJECT_NAME = 'english';
+const TOTAL = 10;
+const TIME_LIMITS = { choice: 20, spelling: 30, typing: 60 };
+const TIME_LIMIT = TIME_LIMITS.choice; // 기본값. 문제마다 TIME_LIMITS를 씁니다.
+const MIN_DATA = 2;
+const SUBJECT_DIFF_OPTS = { upThreshold: 0.85, downThreshold: 0.75 };
+const STATS_KEY = (typeof ProgressEngine !== 'undefined' && typeof ProgressEngine.createStatsKey === 'function')
+  ? ProgressEngine.createStatsKey('english')
+  : 'aiden_english_stats';
+const RECENT_LIMIT = 10;
+const WEEKLY_RATIO = 0.6;
+const REVIEW_CHANCE = 0.15;
 let DOMAIN_KEYS = []; // words-loaded 이벤트 후 초기화
 
 function initDomainKeys() {
@@ -49,32 +34,58 @@ function initDomainKeys() {
 initDomainKeys();
 
 /* ═══════════════════════════════════
+   기존 통계 읽기 전용 호환
+   (보호자 기준 난이도 값을 읽을 때만 씁니다. 새 학습 기록은 쓰지 않습니다.)
+═══════════════════════════════════ */
+function loadStats() {
+  if (!DOMAIN_KEYS.length) initDomainKeys();
+  if (typeof ProgressEngine === 'undefined') return {};
+  return ProgressEngine.loadStats(STATS_KEY, DOMAIN_KEYS);
+}
+let stats = loadStats();
+
+function subjectDiffOpts() {
+  if (typeof ProgressEngine === 'undefined' || typeof ProgressEngine.loadGuardianBaseLevel !== 'function') {
+    return SUBJECT_DIFF_OPTS;
+  }
+  const guardianBaseLevel = ProgressEngine.loadGuardianBaseLevel('english');
+  return guardianBaseLevel === null
+    ? SUBJECT_DIFF_OPTS
+    : Object.assign({}, SUBJECT_DIFF_OPTS, { guardianBaseLevel });
+}
+
+function getBaseDiffLevel(cat) {
+  if (typeof ProgressEngine === 'undefined') return 0;
+  return ProgressEngine.getBaseDiffLevel(stats, cat, MIN_DATA, subjectDiffOpts());
+}
+if (typeof window !== 'undefined') {
+  window.getBaseDiffLevel = getBaseDiffLevel;
+}
+
+/* ═══════════════════════════════════
    게임 상태
 ═══════════════════════════════════ */
-let currentQ       = 0;
-let score          = 0;
-let answer         = '';
-let answered       = false;
-let timerInterval  = null;
-let timeLeft       = TIME_LIMIT;
-let currentCat     = 'animals';
-let currentWordData = null; // { cat, level, en, isWeakness }
-var streak         = 0;
-var globalBoost    = 0;
-var launching      = false;
-var crashing       = false;
-var netStreak      = 0;
-var hasNet         = false;
-const NET_STREAK   = 5;
-let wrongPatterns  = [];
-let recentHistory  = []; // 최근 5문제 정답 여부
-let recentQuestions = []; // 최근 10단어 (중복 방지용 키)
-let weeklyWords = []; // 보호자가 등록한 주간 시험 단어
+let currentQ = 0;
+let score = 0;
+let answer = '';
+let answered = false;
+let currentCat = 'animals';
+let currentWordData = null; // { cat, level, en, isWeakness, isWeekly, weeklyItemId, stageKey, stage, attempt }
+let currentEntry = null;    // 지금 문제의 단어 항목
+let currentAttempt = 'first'; // 'first' | 'retry'
+let currentTimedOut = false;
+let recentQuestions = [];   // 최근 출제 키(중복 방지 보조)
+let wrongPatterns = [];     // 기존 코드 호환용 오답 목록
+let weeklyTypeHistory = {}; // 기존 코드 호환용 유형 기록
+
+/* ═══════════════════════════════════
+   주간 단어 불러오기
+═══════════════════════════════════ */
+let weeklyWords = [];
 if (typeof window !== 'undefined') {
   window.getWeeklyWords = () => weeklyWords;
   window.loadWeeklyWords = loadWeeklyWords;
 }
-let weeklyTypeHistory = {}; // 단어/아이템별 출제 유형 기록
 
 function loadWeeklyWords() {
   if (typeof WeeklyVocabularyStore !== 'undefined' && typeof WeeklyVocabularyStore.getCurrentSet === 'function') {
@@ -84,36 +95,31 @@ function loadWeeklyWords() {
         weeklyWords = canonical.items.map(it => {
           const w = it.word || it.answer || '';
           const desc = it.academyDescription !== undefined ? it.academyDescription : (it.prompt || '');
-          const id = it.itemId || it.id;
           return {
-            weeklyItemId: id,
+            weeklyItemId: it.itemId || it.id || null,
             word: w,
             academyDescription: desc,
             en: w,
             ko: it.ko || '',
-            icon: it.icon || ''
+            icon: it.icon || '',
           };
         });
         return;
       }
-    } catch (e) {}
+    } catch (e) { /* 아래 옛 저장 방식으로 넘어갑니다. */ }
   }
-  const saved = localStorage.getItem('englishWeeklyWords');
   try {
+    const store = typeof localStorage !== 'undefined' ? localStorage : null;
+    const saved = store ? store.getItem('englishWeeklyWords') : null;
     const parsed = saved ? JSON.parse(saved) : [];
-    weeklyWords = (Array.isArray(parsed) ? parsed : []).map(w => {
-      const wordVal = w.word || w.answer || w.en || '';
-      const descVal = w.academyDescription !== undefined ? w.academyDescription : (w.prompt || null);
-      const idVal = w.weeklyItemId || w.itemId || w.id || null;
-      return {
-        weeklyItemId: idVal,
-        word: wordVal,
-        academyDescription: descVal,
-        en: wordVal,
-        ko: w.ko || '',
-        icon: w.icon || ''
-      };
-    });
+    weeklyWords = (Array.isArray(parsed) ? parsed : []).map(w => ({
+      weeklyItemId: w.weeklyItemId || w.itemId || w.id || null,
+      word: w.word || w.answer || w.en || '',
+      academyDescription: w.academyDescription !== undefined ? w.academyDescription : (w.prompt || null),
+      en: w.word || w.answer || w.en || '',
+      ko: w.ko || '',
+      icon: w.icon || '',
+    }));
   } catch (e) {
     weeklyWords = [];
   }
@@ -121,358 +127,139 @@ function loadWeeklyWords() {
 loadWeeklyWords();
 
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-  window.addEventListener('weekly-vocabulary-synced', () => {
-    loadWeeklyWords();
-  });
+  window.addEventListener('weekly-vocabulary-synced', () => { loadWeeklyWords(); });
 }
 
 /* ═══════════════════════════════════
-   통계 (localStorage)
+   단어 항목과 단계 기록
 ═══════════════════════════════════ */
-function emptyStats() {
-  return ProgressEngine.emptyStats(DOMAIN_KEYS);
+function stageStore() {
+  return typeof EnglishStageStore !== 'undefined' ? EnglishStageStore : null;
 }
 
-let stats = loadStats();
-
-function loadStats() {
-  if (!DOMAIN_KEYS.length) initDomainKeys();
-  return ProgressEngine.loadStats(STATS_KEY, DOMAIN_KEYS);
+function stageKeyFor(en, isWeekly) {
+  const store = stageStore();
+  if (store && typeof store.keyFor === 'function') return store.keyFor(en, isWeekly);
+  return (isWeekly ? 'w:' : 'g:') + String(en || '').trim().toLowerCase();
 }
 
-function saveStats()  { ProgressEngine.saveStats(STATS_KEY, stats); }
-function resetStats() { stats = emptyStats(); saveStats(); renderStatsTable(); }
-
-/* ═══════════════════════════════════
-   난이도 계산
-═══════════════════════════════════ */
-function subjectDiffOpts() {
-  const guardianBaseLevel = ProgressEngine.loadGuardianBaseLevel('english');
-  return guardianBaseLevel === null
-    ? SUBJECT_DIFF_OPTS
-    : Object.assign({}, SUBJECT_DIFF_OPTS, { guardianBaseLevel });
+function defaultRecord() {
+  return { stage: 1, review: false, nextDir: 'ko2en', updatedAt: 0 };
 }
 
-function getBaseDiffLevel(cat) {
-  return ProgressEngine.getBaseDiffLevel(stats, cat, MIN_DATA, subjectDiffOpts());
+function recordFor(key) {
+  const store = stageStore();
+  if (store && typeof store.getRecord === 'function') return store.getRecord(key);
+  return defaultRecord();
 }
 
-function getDifficultyLevel(cat) {
-  return ProgressEngine.getDifficultyLevel(stats, cat, MIN_DATA, globalBoost, recentHistory, subjectDiffOpts());
+function withRecord(entry) {
+  const key = stageKeyFor(entry.en, entry.isWeekly);
+  const rec = recordFor(key);
+  entry.key = key;
+  entry.stage = rec.stage;
+  entry.review = rec.review === true;
+  entry.nextDir = rec.nextDir === 'en2ko' ? 'en2ko' : 'ko2en';
+  return entry;
 }
 
-/* ═══════════════════════════════════
-   카테고리 선택
-═══════════════════════════════════ */
-function pickCategory() {
-  const cats = Object.keys(WORDS);
-  const w    = {};
-  for (const cat of cats) {
-    w[cat] = 1.0;
-    let totalAttempts = 0, totalCorrect = 0;
-    Object.values(stats[cat].levels).forEach(lv => {
-      totalAttempts += lv.attempts;
-      totalCorrect  += lv.correct;
+const GENERAL_ENTRIES = [];
+(function buildGeneralEntries() {
+  for (const [cat, data] of Object.entries(WORDS)) {
+    for (const tuple of data.words) {
+      GENERAL_ENTRIES.push({
+        en: wEn(tuple), ko: wKo(tuple), icon: wIco(tuple), grade: wLv(tuple),
+        cat, tuple, isWeekly: false, weeklyItemId: null,
+      });
+    }
+  }
+})();
+
+function weeklyEntries() {
+  const seen = new Set();
+  const entries = [];
+  for (const w of weeklyWords) {
+    const en = String(w.en || w.word || '').trim();
+    if (!en) continue;
+    const lower = en.toLowerCase();
+    if (seen.has(lower)) continue;
+    seen.add(lower);
+    const meaning = w.ko || w.academyDescription || '';
+    entries.push({
+      en, ko: meaning, desc: w.academyDescription || '', icon: w.icon || '',
+      grade: 0, cat: 'school', tuple: [en, meaning, w.icon || '', 0],
+      isWeekly: true, weeklyItemId: w.weeklyItemId || null,
     });
-    if (totalAttempts >= MIN_DATA && totalCorrect / totalAttempts < 0.6) w[cat] += 0.5;
   }
-  const total = Object.values(w).reduce((a, b) => a + b, 0);
-  let r = Math.random() * total;
-  for (const [cat, wt] of Object.entries(w)) { r -= wt; if (r <= 0) return cat; }
-  return cats[0];
+  return entries;
+}
+
+function shuffle(list) {
+  const arr = list.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+function pickWeightedDistinct(pool, count, usedKeys, weightOf) {
+  const picked = [];
+  const available = pool.filter(e => !usedKeys.has(stageKeyFor(e.en, e.isWeekly)));
+  while (picked.length < count && available.length > 0) {
+    let total = 0;
+    for (const e of available) total += weightOf(withRecord(e));
+    let r = Math.random() * total;
+    let idx = 0;
+    for (let i = 0; i < available.length; i++) {
+      r -= weightOf(withRecord(available[i]));
+      if (r <= 0) { idx = i; break; }
+    }
+    const [entry] = available.splice(idx, 1);
+    picked.push(withRecord(entry));
+    usedKeys.add(entry.key);
+  }
+  return picked;
+}
+
+/** 한 판(10문제) 구성을 만듭니다. 주간 단어 우선, 복습 단어는 가끔 섞습니다. */
+function buildRoundQueue() {
+  const used = new Set();
+  const weekly = weeklyEntries();
+  const weeklyTarget = weekly.length ? Math.min(weekly.length, Math.round(TOTAL * WEEKLY_RATIO)) : 0;
+  const pickedWeekly = pickWeightedDistinct(weekly, weeklyTarget, used, e => (4 - e.stage));
+  const generalSlots = TOTAL - pickedWeekly.length;
+  const reviewPool = GENERAL_ENTRIES.filter(e => recordFor(stageKeyFor(e.en, false)).review);
+  const pickedGeneral = [];
+  for (let i = 0; i < generalSlots; i++) {
+    if (reviewPool.length && Math.random() < REVIEW_CHANCE) {
+      const one = pickWeightedDistinct(reviewPool, 1, used, () => 1);
+      if (one.length) { pickedGeneral.push(one[0]); continue; }
+    }
+    const one = pickWeightedDistinct(GENERAL_ENTRIES, 1, used, e => (4 - e.stage));
+    if (one.length) pickedGeneral.push(one[0]);
+  }
+  return shuffle([...pickedWeekly, ...pickedGeneral].map(e => withRecord(e)));
 }
 
 /* ═══════════════════════════════════
-   문제 생성 및 유형
-═══════════════════════════════════ */
-const Q_TYPE_ORDER = ['kor2word', 'spelling', 'minimal_pair', 'sentence', 'shopping_dialogue', 'typing'];
-const WEEKLY_Q_TYPE_ORDER = ['kor2word', 'spelling', 'minimal_pair', 'sentence', 'typing'];
-
-function _defaultPickQuestionType(level) {
-  const rows = {
-    0: [0.55, 0.45, 0, 0, 0, 0],
-    1: [0.40, 0.33, 0.12, 0.08, 0.07, 0],
-    2: [0.30, 0.26, 0.15, 0.15, 0.14, 0],
-    3: [0.22, 0.20, 0.18, 0.15, 0.10, 0.15],
-    4: [0.14, 0.16, 0.22, 0.17, 0.16, 0.15],
-    5: [0.08, 0.12, 0.24, 0.21, 0.20, 0.15],
-    6: [0, 0.10, 0.28, 0.27, 0.30, 0.15],
-  };
-  const weights = rows[level] || rows[3];
-  let r = Math.random();
-  for (let i = 0; i < Q_TYPE_ORDER.length; i++) {
-    r -= weights[i];
-    if (r <= 0) return Q_TYPE_ORDER[i];
-  }
-  return 'kor2word';
-}
-var pickQuestionType = _defaultPickQuestionType;
-if (typeof window !== 'undefined') {
-  window.pickQuestionType = pickQuestionType;
-}
-
-function pickWeeklyQuestionType(level) {
-  const activePicker = (typeof window !== 'undefined' && window.pickQuestionType) ? window.pickQuestionType : pickQuestionType;
-  const type = activePicker(level);
-  if (WEEKLY_Q_TYPE_ORDER.indexOf(type) !== -1) return type;
-  return 'spelling';
-}
-
-function buildQuestion(type, word, meta) {
-  const cat = (meta && meta.cat) || 'animals';
-  const en  = wEn(word);
-  const ko  = wKo(word);
-  const ico = wIco(word);
-  if (type === 'minimal_pair') {
-    const choices = EnglishAdvancedQuestions.makeMinimalPairChoices(word, WORDS, wEn, () => makeWordChoices(word, 'en'));
-    return {
-      type, ico, main: ko, hint: '비슷한 철자에 주목하세요!',
-      answer: en, choices, word: en,
-    };
-  }
-  if (type === 'sentence') {
-    const sq = EnglishAdvancedQuestions.buildSentenceQuestion(word, cat, wEn, wKo, wIco);
-    return {
-      type,
-      ...sq,
-      answer: en,
-      choices: makeWordChoices(word, 'en'),
-      word: en,
-    };
-  }
-  if (type === 'shopping_dialogue') {
-    const dialogues = EnglishAdvancedQuestions.SHOP_DIALOGUES;
-    if (!dialogues || dialogues.length === 0) {
-      return buildQuestion('sentence', word, meta);
-    }
-    const matchingDialogues = dialogues.filter(d =>
-      d.answer.some(ans => ans.toLowerCase() === en.toLowerCase())
-    );
-    if (matchingDialogues.length === 0) {
-      return buildQuestion('sentence', word, meta);
-    }
-    const dialogue = matchingDialogues[Math.floor(Math.random() * matchingDialogues.length)];
-    const blankLine = dialogue.line;
-    const correctAnswer = en;
-    const choices = makeWordChoices(word, 'en');
-    return {
-      type,
-      id: dialogue.id,
-      speaker: dialogue.speaker,
-      ico: wIco(word),
-      koHint: wKo(word),
-      line: blankLine,
-      blank: true,
-      answer: correctAnswer,
-      choices,
-      word: en,
-    };
-  }
-  if (type === 'typing') {
-    return { type, ico, main: ko, sub: '영어 철자를 직접 입력하세요. (시간 제한 없음 ⌨️)', answer: en, word: en };
-  }
-  if (type === 'spelling') {
-    const numBlanks = en.length >= 5 && Math.random() < 0.5 ? 2 : 1;
-    const validIndices = [];
-    for (let k = 0; k < en.length; k++) {
-      if (en[k] !== ' ') validIndices.push(k);
-    }
-
-    const blankIndices = [];
-    const targetCount = Math.min(numBlanks, validIndices.length);
-    while (blankIndices.length < targetCount) {
-      const candidate = validIndices[Math.floor(Math.random() * validIndices.length)];
-      if (!blankIndices.includes(candidate)) blankIndices.push(candidate);
-    }
-    blankIndices.sort((a, b) => a - b);
-    
-    const blanks = blankIndices.map(idx => {
-      const char = en[idx].toLowerCase();
-      return { char, choices: makeSpellingChoices(char) };
-    });
-    
-    const correct = blanks.map(b => b.char).join('');
-    
-    return { 
-      type, ico, hint: ko, answer: correct, word: en, 
-      blankIndices, blanks 
-    };
-  }
-  return { type, ico, main: ko, hint: null, answer: en, word: en, choices: makeWordChoices(word, 'en') };
-}
-
-function generateQuestion() {
-  let q = null;
-  let tries = 0;
-
-  while (tries < 20) {
-    const candidate = _generateCandidate();
-    const wordKey = candidate._wordEn; // 단어 자체가 키
-    
-    // 가용 단어 수에 따른 버퍼 크기 조절
-    const catWords = WORDS[candidate._cat].words.filter(w => wLv(w) === candidate._level);
-    const limit = Math.min(RECENT_LIMIT, Math.floor(catWords.length / 2));
-    
-    // 주간 단어면 바로 통과 (최근 단어 체크를 단어 수에 맞춰 완화)
-    if (candidate.isWeekly) {
-      const weeklyLimit = Math.max(1, Math.min(RECENT_LIMIT, Math.floor(weeklyWords.length / 2)));
-      if (!recentQuestions.slice(-weeklyLimit).includes(wordKey) || weeklyWords.length <= 1) {
-        q = candidate; break;
-      }
-    } else {
-      const slice = recentQuestions.slice(-limit);
-      if (!slice.includes(wordKey) || catWords.length <= 1) {
-        q = candidate;
-        break;
-      }
-    }
-    tries++;
-  }
-
-  if (!q) q = _generateCandidate();
-  
-  // 중복 방지 큐에 추가
-  recentQuestions.push(q._wordEn);
-  if (recentQuestions.length > RECENT_LIMIT) recentQuestions.shift();
-
-  return q;
-}
-
-function _generateCandidate() {
-  // 0. 주간 시험 단어 우선 출제 (60% 확률)
-  if (weeklyWords.length > 0 && Math.random() < 0.6) {
-    loadWeeklyWords(); // 실시간 데이터 반영 (나갔다 들어올 때 등)
-    // 오답 기록이 있는 주간 단어 우선 순위 부여
-    const wrongWeekly = wrongPatterns.find(p => p.isWeekly && weeklyWords.some(w => (w.weeklyItemId && p.weeklyItemId ? w.weeklyItemId === p.weeklyItemId : (w.en || w.word) === p.en)));
-    const w = wrongWeekly 
-      ? weeklyWords.find(ww => (ww.weeklyItemId && wrongWeekly.weeklyItemId ? ww.weeklyItemId === wrongWeekly.weeklyItemId : (ww.en || ww.word) === wrongWeekly.en))
-      : weeklyWords[Math.floor(Math.random() * weeklyWords.length)];
-    
-    const wordSpelling = w.word || w.en;
-    const diff = getDifficultyLevel(currentCat);
-    const wordData = [wordSpelling, w.ko || '', w.icon || "", diff];
-    
-    // 유형 순환 (주간 단어는 유형 다각도 노출)
-    const historyKey = w.weeklyItemId || wordSpelling;
-    let type = pickWeeklyQuestionType(diff);
-    const activePicker = (typeof window !== 'undefined' && window.pickQuestionType) ? window.pickQuestionType : pickQuestionType;
-    const isCustomPicker = activePicker !== _defaultPickQuestionType;
-    if (!isCustomPicker && weeklyTypeHistory[historyKey] !== undefined) {
-      const idx = WEEKLY_Q_TYPE_ORDER.indexOf(weeklyTypeHistory[historyKey]);
-      const next = WEEKLY_Q_TYPE_ORDER[(idx + 1 + WEEKLY_Q_TYPE_ORDER.length) % WEEKLY_Q_TYPE_ORDER.length];
-      type = next;
-    }
-    weeklyTypeHistory[historyKey] = type;
-
-    const meta = {
-      cat: currentCat,
-      isWeekly: true,
-      weeklyItemId: w.weeklyItemId || null,
-      word: wordSpelling,
-      academyDescription: w.academyDescription || null
-    };
-
-    const res = buildQuestion(type, wordData, meta);
-    return {
-      ...res,
-      _cat: currentCat,
-      _level: diff,
-      _wordEn: res.type === 'shopping_dialogue' ? wEn(wordData) + '_' + (res.id || '') : wordSpelling,
-      isWeekly: true,
-      weeklyItemId: w.weeklyItemId || null,
-      word: wordSpelling,
-      academyDescription: w.academyDescription || (res.englishDefinition || null)
-    };
-  }
-
-  // 1. 약점 단어 강화 (30% 확률)
-  if (Math.random() < 0.3) {
-    let worstCat = null, minAcc = 2;
-    for (const cat of Object.keys(WORDS)) {
-      const s = stats[cat].weaknesses['overall'] || { attempts: 0, correct: 0 };
-      const acc = s.attempts > 0 ? s.correct / s.attempts : 1;
-      if (s.attempts >= 3 && acc < 0.7 && acc < minAcc) {
-        minAcc = acc; worstCat = cat;
-      }
-    }
-    if (worstCat) {
-      const level = getDifficultyLevel(worstCat);
-      const word = pickWord(worstCat, level);
-      const res = buildQuestion(pickQuestionType(level), word, { cat: worstCat });
-      return { ...res, _cat: worstCat, _level: level, _wordEn: res.type === 'shopping_dialogue' ? wEn(word) + '_' + (res.id || '') : wEn(word), isWeakness: true };
-    }
-  }
-
-  // 2. 틀린 패턴 재출제
-  if (wrongPatterns.length > 0 && Math.random() < REINFORCE_PROB) {
-    const p = wrongPatterns[Math.floor(Math.random() * wrongPatterns.length)];
-    let word = null;
-    let meta = { cat: p.cat };
-    if (p.isWeekly) {
-      const ww = weeklyWords.find(w => (w.weeklyItemId && p.weeklyItemId ? w.weeklyItemId === p.weeklyItemId : (w.word || w.en) === p.en));
-      if (ww) {
-        const wordSpelling = ww.word || ww.en;
-        word = [wordSpelling, ww.ko || '', ww.icon || "", p.level];
-        meta = {
-          cat: p.cat,
-          isWeekly: true,
-          weeklyItemId: ww.weeklyItemId || null,
-          word: wordSpelling,
-          academyDescription: ww.academyDescription || null
-        };
-      }
-    }
-    if (!word) word = WORDS[p.cat].words.find(w => wEn(w) === p.en) || pickWord(p.cat, p.level);
-    
-    const res = buildQuestion(p.isWeekly ? pickWeeklyQuestionType(p.level) : pickQuestionType(p.level), word, meta);
-    const wordSpelling = wEn(word);
-    return {
-      ...res,
-      _cat: p.cat,
-      _level: p.level,
-      _wordEn: res.type === 'shopping_dialogue' ? wordSpelling + '_' + (res.id || '') : wordSpelling,
-      isWeekly: Boolean(p.isWeekly),
-      weeklyItemId: meta.weeklyItemId || (res.weeklyItemId || null),
-      word: wordSpelling,
-      academyDescription: meta.academyDescription || (res.englishDefinition || null)
-    };
-  }
-
-  const cat  = pickCategory();
-  const level = getDifficultyLevel(cat);
-  const word = pickWord(cat, level);
-  const res = buildQuestion(pickQuestionType(level), word, { cat });
-  return { ...res, _cat: cat, _level: level, _wordEn: res.type === 'shopping_dialogue' ? wEn(word) + '_' + (res.id || '') : wEn(word) };
-}
-
-function pickWord(cat, level) {
-  const words = WORDS[cat].words.filter(w => wLv(w) === level);
-  return (words.length > 0 ? words : WORDS[cat].words)[Math.floor(Math.random() * (words.length || WORDS[cat].words.length))];
-}
-
-/* ═══════════════════════════════════
-   보기 생성 및 기록
+   보기 만들기
 ═══════════════════════════════════ */
 function makeWordChoices(word, field) {
   const correctVal = word[field === 'en' ? 0 : 1];
   const confusable = {
     '주황색': ['주홍색'], '주홍색': ['주황색'],
     'orange': ['vermilion'], 'vermilion': ['orange'],
-    '무지개': ['무지개색'], '무지개색': ['무지개']
+    '무지개': ['무지개색'], '무지개색': ['무지개'],
   };
   const exclude = confusable[correctVal] || [];
-
-  const pool = [];
-  for (const data of Object.values(WORDS)) {
-    for (const w of data.words) {
-      const val = w[field === 'en' ? 0 : 1];
-      if (val !== correctVal && !exclude.includes(val)) {
-        pool.push(val);
-      }
-    }
+  const pool = new Set();
+  for (const e of GENERAL_ENTRIES) {
+    const val = field === 'en' ? e.en : e.ko;
+    if (val !== correctVal && !exclude.includes(val)) pool.add(val);
   }
-  const unique = [...new Set(pool)].sort(() => Math.random() - 0.5);
-  return [correctVal, ...unique.slice(0, 3)].sort(() => Math.random() - 0.5);
+  const unique = shuffle([...pool]);
+  return shuffle([correctVal, ...unique.slice(0, 3)]);
 }
 
 function makeSpellingChoices(correct) {
@@ -480,79 +267,215 @@ function makeSpellingChoices(correct) {
   const key = correct.toLowerCase();
   const pool = poolFor(key);
   const wrong = new Set();
-  while (wrong.size < 3) { const c = pool[Math.floor(Math.random() * pool.length)]; if (c !== key) wrong.add(c); }
-  return [key, ...[...wrong]].sort(() => Math.random() - 0.5);
+  let guard = 0;
+  while (wrong.size < 3 && guard++ < 100) {
+    const c = pool[Math.floor(Math.random() * pool.length)];
+    if (c !== key) wrong.add(c);
+  }
+  return shuffle([key, ...[...wrong]]);
+}
+
+/* ═══════════════════════════════════
+   문제 만들기
+═══════════════════════════════════ */
+function buildQuestion(type, word, meta) {
+  const cat = (meta && meta.cat) || 'animals';
+  const en = wEn(word);
+  const ko = wKo(word);
+  const ico = wIco(word);
+  let q;
+  if (type === 'minimal_pair') {
+    const choices = EnglishAdvancedQuestions.makeMinimalPairChoices(word, WORDS, wEn, () => makeWordChoices(word, 'en'));
+    q = { type, ico, main: ko, hint: '비슷한 철자에 주목하세요!', answer: en, choices, word: en };
+  } else if (type === 'sentence') {
+    const sq = EnglishAdvancedQuestions.buildSentenceQuestion(word, cat, wEn, wKo, wIco);
+    q = { type, ico: sq.ico, koHint: sq.koHint, sentenceLine: sq.sentenceLine, answer: en, choices: makeWordChoices(word, 'en'), word: en };
+  } else if (type === 'shopping_dialogue') {
+    const dialogues = EnglishAdvancedQuestions.SHOP_DIALOGUES || [];
+    const matching = dialogues.filter(d => d.answer.some(ans => String(ans).toLowerCase() === String(en).toLowerCase()));
+    if (!matching.length) {
+      q = buildQuestion('sentence', word, meta);
+    } else {
+      const dialogue = matching[Math.floor(Math.random() * matching.length)];
+      q = { type, id: dialogue.id, speaker: dialogue.speaker, ico, koHint: ko, line: dialogue.line, blank: true, answer: en, choices: makeWordChoices(word, 'en'), word: en };
+    }
+  } else if (type === 'typing') {
+    q = { type, ico, main: ko, answer: en, word: en };
+  } else if (type === 'spelling') {
+    const numBlanks = en.length >= 5 && Math.random() < 0.5 ? 2 : 1;
+    const validIndices = [];
+    for (let k = 0; k < en.length; k++) {
+      if (en[k] !== ' ') validIndices.push(k);
+    }
+    const blankIndices = [];
+    const targetCount = Math.min(numBlanks, validIndices.length);
+    let guard = 0;
+    while (blankIndices.length < targetCount && guard++ < 100) {
+      const candidate = validIndices[Math.floor(Math.random() * validIndices.length)];
+      if (!blankIndices.includes(candidate)) blankIndices.push(candidate);
+    }
+    blankIndices.sort((a, b) => a - b);
+    const blanks = blankIndices.map(idx => {
+      const char = en[idx].toLowerCase();
+      return { char, choices: makeSpellingChoices(char) };
+    });
+    q = { type, ico, hint: ko, answer: blanks.map(b => b.char).join(''), word: en, blankIndices, blanks };
+  } else if (type === 'en2ko') {
+    q = { type, ico, main: en, answer: ko, choices: makeWordChoices(word, 'ko'), word: en };
+  } else {
+    q = { type: 'kor2word', ico, main: ko, hint: null, answer: en, choices: makeWordChoices(word, 'en'), word: en };
+  }
+  q._wordEn = en;
+  q._cat = cat;
+  q._level = wLv(word);
+  q.isWeekly = !!(meta && meta.isWeekly);
+  return q;
+}
+
+function kindForEntryDefault(entry) {
+  if (entry.review) return 'kor2word';
+  if (entry.isWeekly && Math.random() < 0.4) {
+    const specials = ['minimal_pair', 'sentence', 'shopping_dialogue'];
+    return specials[Math.floor(Math.random() * specials.length)];
+  }
+  if (entry.stage <= 1) {
+    const store = stageStore();
+    let dir = 'ko2en';
+    if (store && typeof store.toggleDirection === 'function') {
+      dir = store.toggleDirection(entry.key);
+    } else if (Math.random() < 0.5) {
+      dir = 'en2ko';
+    }
+    return dir === 'en2ko' ? 'en2ko' : 'kor2word';
+  }
+  if (entry.stage === 2) return 'spelling';
+  return 'typing';
+}
+
+function _defaultPickQuestionType(level, entry) {
+  return entry ? kindForEntryDefault(entry) : 'kor2word';
+}
+_defaultPickQuestionType.isEnglishDefault = true;
+var pickQuestionType = _defaultPickQuestionType;
+if (typeof window !== 'undefined') {
+  window.pickQuestionType = pickQuestionType;
+}
+
+function forcedQuestionType(entry) {
+  const picker = typeof window !== 'undefined' ? window.pickQuestionType : null;
+  if (!picker || picker.isEnglishDefault || typeof picker !== 'function') return null;
+  try {
+    const result = picker(entry.stage, entry);
+    return typeof result === 'string' && result ? result : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function buildQuestionForEntry(entry) {
+  const meta = { cat: entry.cat, isWeekly: entry.isWeekly };
+  const forced = forcedQuestionType(entry);
+  const kind = entry.review && !forced ? 'kor2word' : (forced || kindForEntryDefault(entry));
+  const q = buildQuestion(kind, entry.tuple, meta);
+  q._entryKey = entry.key;
+  q._stage = entry.stage;
+  q._review = entry.review;
+  q.weeklyItemId = entry.weeklyItemId || null;
+  return q;
+}
+
+function timeLimitForKind(kind) {
+  if (kind === 'typing') return TIME_LIMITS.typing;
+  if (kind === 'spelling') return TIME_LIMITS.spelling;
+  return TIME_LIMITS.choice;
+}
+
+/* ═══════════════════════════════════
+   기존 방식 출제 경로 (시험과 다른 코드에서 부릅니다)
+═══════════════════════════════════ */
+function _generateCandidate() {
+  const weekly = weeklyEntries();
+  let entry;
+  if (weekly.length && Math.random() < WEEKLY_RATIO) {
+    entry = withRecord(weekly[Math.floor(Math.random() * weekly.length)]);
+  } else {
+    entry = withRecord(GENERAL_ENTRIES[Math.floor(Math.random() * GENERAL_ENTRIES.length)]);
+  }
+  return buildQuestionForEntry(entry);
+}
+
+function generateQuestion() {
+  let q = null;
+  let tries = 0;
+  while (tries < 20) {
+    q = _generateCandidate();
+    const key = q._entryKey || q._wordEn;
+    tries++;
+    if (!recentQuestions.includes(key) || tries >= 10) break;
+  }
+  const key = q._entryKey || q._wordEn;
+  recentQuestions.push(key);
+  while (recentQuestions.length > RECENT_LIMIT) recentQuestions.shift();
+  return q;
+}
+
+/* ═══════════════════════════════════
+   결과 반영
+═══════════════════════════════════ */
+function applyAttemptResult(entry, correct, opts) {
+  const options = opts || {};
+  if (!entry) return { stageBefore: 1, stageAfter: 1, review: false };
+  const key = entry.key || stageKeyFor(entry.en, entry.isWeekly);
+  const before = recordFor(key);
+  const stageBefore = Number.isFinite(entry.stage) ? entry.stage : before.stage;
+  const store = stageStore();
+  if (!store || typeof store.applyFirstResult !== 'function') {
+    return { stageBefore, stageAfter: stageBefore, review: entry.review === true };
+  }
+  const isCorrect = correct === true && !options.timedOut;
+  let rec;
+  if (options.attempt === 'retry') {
+    rec = store.applyRetryResult(key, isCorrect, stageBefore, entry.review === true);
+  } else {
+    rec = store.applyFirstResult(key, isCorrect, entry.review === true);
+  }
+  return { stageBefore, stageAfter: rec.stage, review: rec.review === true };
 }
 
 function recordResult(correct, elapsed) {
-  const oldLevel = getDifficultyLevel(currentCat);
-
-  // 공통 결과 기록
-  ProgressEngine.recordResultCore({
-    stats, domainKey: currentCat, level: currentWordData.level,
-    tag: 'overall', correct, elapsed,
-    weaknessesKey: 'overall',
+  if (!currentEntry) return null;
+  const outcome = applyAttemptResult(currentEntry, correct, {
+    attempt: currentAttempt,
+    timedOut: currentTimedOut,
   });
-
-  // 과목별 고유 로직: 약점 극복 피드백
-  const wStats = stats[currentCat].weaknesses['overall'];
-  if (correct && currentWordData.isWeakness && wStats.attempts >= 5 && wStats.correct / wStats.attempts >= 0.8) {
-    showWeaknessClear();
-  }
-
-  saveStats(); updateStreak(correct);
-  if (window.StudyGameAdmission) window.StudyGameAdmission.recordAnswer('english', correct);
-
-  // 효능감 시스템 — 마일스톤/출석/다양성
-  if (typeof MilestoneTracker !== 'undefined') {
-    MilestoneTracker.record(correct);
-  }
-  if (correct && typeof DailyStreak !== 'undefined') {
-    DailyStreak.recordAnswer(SUBJECT_NAME);
-  }
-  if (correct && typeof DiversityReward !== 'undefined') {
-    DiversityReward.recordCorrect(SUBJECT_NAME);
-  }
-
-  // 난이도 상승 감지
-  const newLevel = getDifficultyLevel(currentCat);
-  if (newLevel > oldLevel && typeof GrowthVisualizer !== 'undefined') {
-    GrowthVisualizer.checkLevelUp(SUBJECT_NAME, oldLevel, newLevel);
-  }
-
-  // 그물망 시스템
-  if (correct) {
-    netStreak++;
-    if (netStreak >= NET_STREAK && !hasNet) {
-      hasNet = true; netStreak = 0; showNetBanner();
+  if (currentAttempt === 'first') {
+    const ok = correct === true && !currentTimedOut;
+    if (typeof window !== 'undefined' && window.StudyGameAdmission && typeof window.StudyGameAdmission.recordAnswer === 'function') {
+      window.StudyGameAdmission.recordAnswer('english', ok);
     }
-  } else {
-    netStreak = 0;
+    if (!ok) {
+      wrongPatterns.unshift({
+        cat: currentCat, level: currentWordData ? currentWordData.level : 0,
+        en: currentEntry.en, isWeekly: currentEntry.isWeekly,
+        weeklyItemId: currentEntry.weeklyItemId || null,
+      });
+      while (wrongPatterns.length > 20) wrongPatterns.pop();
+    }
   }
-
-  // 틀린 패턴 기록
-  if (!correct) {
-    wrongPatterns.unshift({
-      cat: currentCat,
-      level: currentWordData.level,
-      en: currentWordData.en,
-      isWeekly: currentWordData.isWeekly,
-      weeklyItemId: currentWordData.weeklyItemId || null
-    });
-    if (wrongPatterns.length > MAX_WRONG_PATTERNS) wrongPatterns.pop();
-  } else {
-    const idx = wrongPatterns.findIndex(p => (
-      p.weeklyItemId && currentWordData.weeklyItemId
-        ? p.weeklyItemId === currentWordData.weeklyItemId
-        : p.en === currentWordData.en
-    ));
-    if (idx !== -1) wrongPatterns.splice(idx, 1);
-  }
-  recentHistory.push(correct); if (recentHistory.length > 5) recentHistory.shift();
+  return outcome;
 }
 
-function showWeaknessClear() {
-  const fb = document.getElementById('feedback');
-  fb.textContent = '✨ 약점 단어 정복! 영어 천재예요! ✨';
-  fb.className = 'weakness-clear-message';
+if (typeof window !== 'undefined') {
+  window.EnglishEngine = {
+    buildQuestion,
+    buildQuestionForEntry,
+    buildRoundQueue,
+    generateQuestion,
+    applyAttemptResult,
+    timeLimitForKind,
+    makeWordChoices,
+    TIME_LIMITS,
+    TOTAL,
+  };
 }
+

@@ -22,21 +22,21 @@
 
 | 역할 | 경로 |
 |---|---|
-| 실험 페이지 | `experiments/space-explorer/index.html` |
-| 모듈 엔트리 | `experiments/space-explorer/main.js` |
-| 천체/궤도 데이터 | `experiments/space-explorer/data.js` |
-| 상태 | `experiments/space-explorer/state.js` |
-| 궤도·자전 계산 | `experiments/space-explorer/simulation.js` |
-| 렌더링 | `experiments/space-explorer/renderer.js` |
-| 셰이더/머티리얼 | `experiments/space-explorer/shaders.js` |
-| 텍스처 로더 | `experiments/space-explorer/textures.js` |
-| 컨트롤 | `experiments/space-explorer/controls.js` |
-| 제스처 | `experiments/space-explorer/interactions.js` |
-| 행성 텍스처 자산 | `experiments/space-explorer/assets/textures/` |
-| three.js 번들 | `experiments/space-explorer/vendor/three/` |
+| 실험 페이지 | `games/space-explorer/index.html` |
+| 모듈 엔트리 | `games/space-explorer/main.js` |
+| 천체/궤도 데이터 | `games/space-explorer/data.js` |
+| 상태 | `games/space-explorer/state.js` |
+| 궤도·자전 계산 | `games/space-explorer/simulation.js` |
+| 렌더링 | `games/space-explorer/renderer.js` |
+| 셰이더/머티리얼 | `games/space-explorer/shaders.js` |
+| 텍스처 로더 | `games/space-explorer/textures.js` |
+| 컨트롤 | `games/space-explorer/controls.js` |
+| 제스처 | `games/space-explorer/interactions.js` |
+| 행성 텍스처 자산 | `games/space-explorer/assets/textures/` |
+| three.js 번들 | `games/space-explorer/vendor/three/` |
 | 배포 라우팅 | `vercel.json` |
 
-루트 `/space-explorer.html`과 `experiments/space-explorer.html`은 현재 배포 entry가 아니다. 실제 코드와 `vercel.json`을 우선한다.
+루트 `/space-explorer.html`과 `games/space-explorer.html`은 현재 배포 entry가 아니다. 실제 코드와 `vercel.json`을 우선한다.
 
 ### 2.1 3D 텍스처 파이프라인
 
@@ -54,12 +54,12 @@
 
 | 역할 | 경로 |
 |---|---|
-| 페이지 셸 | `experiments/space-explorer/dino-escape.html` |
-| 스타일 | `experiments/space-explorer/dino-escape.css` |
-| 엔트리(렌더 루프·HUD·오디오 배선) | `experiments/space-explorer/dino-escape.js` |
-| 규칙·상수 | `experiments/space-explorer/dino/{constants,run-model,player,spawner,storage,util}.js` |
-| 추격 연출(카메라·렉스 스테이징) | `experiments/space-explorer/dino/chase.js` |
-| 3D 월드·모델·파티클 | `experiments/space-explorer/dino/{world,models,entities,particles}.js` |
+| 페이지 셸 | `games/space-explorer/dino-escape.html` |
+| 스타일 | `games/space-explorer/dino-escape.css` |
+| 엔트리(렌더 루프·HUD·오디오 배선) | `games/space-explorer/dino-escape.js` |
+| 규칙·상수 | `games/space-explorer/dino/{constants,run-model,player,spawner,storage,util}.js` |
+| 추격 연출(카메라·렉스 스테이징) | `games/space-explorer/dino/chase.js` |
+| 3D 월드·모델·파티클 | `games/space-explorer/dino/{world,models,entities,particles}.js` |
 | 프레임 회귀 검사 | `scripts/dino/frame-check.mjs` |
 
 - 카메라와 렉스 위치는 `chase.js`가 단독으로 소유한다. 엔트리에 카메라 수식을 다시 넣지 않는다.
@@ -102,7 +102,7 @@
 - resize, visibility, pointer/touch lifecycle은 cleanup 가능한 소유권을 가져야 한다.
 - 터치 제스처는 브라우저 기본 동작과 충돌하지 않게 한다.
 - pointer/touch 종료·취소에서 임시 상태를 정리한다.
-- Space Explorer는 `experiments/`에 유지하며 Core Quiz/shared runtime으로 자동 승격하지 않는다.
+- Space Explorer는 `games/`에 유지하며 Core Quiz/shared runtime으로 자동 승격하지 않는다.
 
 ## 4. 유지보수 예외
 

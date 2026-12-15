@@ -47,19 +47,19 @@ skill goal
 ## 🧭 현재 엔트리/라우팅
 
 - 메인 허브: `index.html`
-- 우주 탐험 페이지: `experiments/space-explorer/index.html`
-- 우주 탐험 모듈 엔트리: `experiments/space-explorer/main.js`
-- 전기 발전 실험실: `experiments/electricity/index.html`
-- 전기 발전 실험실 3D 월드: `experiments/electricity/world.js`
-- 전기 발전 실험실 물리 엔진: `experiments/electricity/electricity-physics.js`
-- 자석 실험실: `experiments/magnet/index.html`
-- 자석 실험실 물리 엔진: `experiments/magnet/magnet-physics.js`
-- 과목별 학습: `domains/{math,english,korean,science}/index.html`
-- 보호자 관리: `domains/reward/guardian/index.html`
-- Ocean Rescue source/package: `domains/ocean-rescue/`
-- Ocean Rescue production artifact: `ocean-rescue/index.html`
+- 우주 탐험 페이지: `games/space-explorer/index.html`
+- 우주 탐험 모듈 엔트리: `games/space-explorer/main.js`
+- 전기 발전 실험실: `games/electricity/index.html`
+- 전기 발전 실험실 3D 월드: `games/electricity/world.js`
+- 전기 발전 실험실 물리 엔진: `games/electricity/electricity-physics.js`
+- 자석 실험실: `games/magnet/index.html`
+- 자석 실험실 물리 엔진: `games/magnet/magnet-physics.js`
+- 과목별 학습: `learning/{math,english,korean,science}/index.html`
+- 보호자 관리: `learning/reward/guardian/index.html`
+- Ocean Rescue source/package: `games/ocean-rescue/source/`
+- Ocean Rescue production artifact: `games/ocean-rescue/index.html`
 - 배포 라우팅 설정: `vercel.json`
-- 로그인 gate: `domains/auth/auth-gate.js`
+- 로그인 gate: `learning/auth/auth-gate.js`
 - 검증 진입점: 루트 `verify.sh`
 - 주요 상태 분류:
   - Ocean Rescue | 운영중·active feature
@@ -70,13 +70,13 @@ skill goal
 | 구분 | 경로 | 상태 | 용도 |
 |---|---|---|---|
 | 메인 허브 | `index.html` | 운영중 | 학습·보상·게임 진입점 |
-| Core Quiz 4과목 | `domains/{math,english,korean,science}/index.html` | 운영중 | adaptive learning의 학습 surface |
-| Guardian / Reward | `domains/reward/guardian/index.html` | 운영중 | 성장·목표·보상 관리 |
-| Ocean Rescue | `ocean-rescue/index.html` | 운영중·active feature | 학습 완료 후 reward game |
-| 우주 탐험 실험 페이지 | `experiments/space-explorer/index.html` | 배포된 artifact·`PAUSED_REFERENCE_ONLY` | 참고 전용 |
-| 전기 발전 실험실 | `experiments/electricity/index.html` | 운영중 | 전기 발전 일곱 가지 실험 |
-| 자석 실험실 | `experiments/magnet/index.html` | 운영중 | 자기장·자석 놀이 실험 |
-| 과거 우주 탐험 alias | `/space-explorer.html`, `experiments/space-explorer.html` | 없음 | 레거시 경로 |
+| Core Quiz 4과목 | `learning/{math,english,korean,science}/index.html` | 운영중 | adaptive learning의 학습 surface |
+| Guardian / Reward | `learning/reward/guardian/index.html` | 운영중 | 성장·목표·보상 관리 |
+| Ocean Rescue | `games/ocean-rescue/index.html` | 운영중·active feature | 학습 완료 후 reward game |
+| 우주 탐험 실험 페이지 | `games/space-explorer/index.html` | 배포된 artifact·`PAUSED_REFERENCE_ONLY` | 참고 전용 |
+| 전기 발전 실험실 | `games/electricity/index.html` | 운영중 | 전기 발전 일곱 가지 실험 |
+| 자석 실험실 | `games/magnet/index.html` | 운영중 | 자기장·자석 놀이 실험 |
+| 과거 우주 탐험 alias | `/space-explorer.html`, `games/space-explorer.html` | 없음 | 레거시 경로 |
 
 과거 alias나 plan의 WP 번호를 현재 runtime entry 또는 다음 작업의 근거로 사용하지 않습니다.
 
@@ -97,7 +97,7 @@ Ocean Rescue는 제품 차원에서 active feature지만, **현재 기본 구현
 제약:
 
 - Node는 Ocean Rescue build-time/tooling boundary에 한정합니다.
-- `ocean-rescue/index.html`은 production build pipeline이 생성하는 artifact입니다.
+- `games/ocean-rescue/index.html`은 production build pipeline이 생성하는 artifact입니다.
 - generated artifact, provenance, registry identity를 손으로 우회 편집하지 않습니다.
 - Vite/ESM/TypeScript migration 참고는 [`docs/plans/PLAN_ocean_rescue_vite_esm_typescript_migration.md`](docs/plans/PLAN_ocean_rescue_vite_esm_typescript_migration.md)를 사용하되, 그 문서가 현재 제품 우선순위를 소유하지 않습니다.
 
@@ -122,8 +122,8 @@ bash ./verify.sh
 
 - `/`: 사용자 runtime HTML/CSS/JS entry
 - `shared/`: 과목/제품 공용 domain·UI 로직
-- `domains/`: Core Quiz, reward, Ocean Rescue 등 기능 도메인
-- `experiments/`: surface별 실험 영역. Space Explorer는 paused 상태이며, 디렉터리 전체가 동결된 것은 아니다.
+- `learning/`: Core Quiz, reward, Ocean Rescue 등 기능 도메인
+- `games/`: surface별 실험 영역. Space Explorer는 paused 상태이며, 디렉터리 전체가 동결된 것은 아니다.
 - `ocean-rescue/`: Ocean Rescue production standalone artifact
 - `docs/`: 제품 SSOT, feature spec, 기술 참고
 - `tests/`: 제품·회귀 계약

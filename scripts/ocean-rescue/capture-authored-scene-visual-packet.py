@@ -50,12 +50,12 @@ STATES = ["worried", "relief-1", "relief-2", "free"]
 OUTPUT_DIR = REPO_ROOT / "artifacts" / "ocean-rescue" / "visual-evidence" / "authored-scene-v1"
 
 PRODUCTION_FILES = [
-    "ocean-rescue/index.html",
-    "domains/ocean-rescue/src/render-runtime.js",
-    "domains/ocean-rescue/src/sea-turtle.js",
-    "domains/ocean-rescue/src/sea-turtle-scene.js",
-    "domains/ocean-rescue/package.json",
-    "domains/ocean-rescue/package-lock.json",
+    "games/ocean-rescue/index.html",
+    "games/ocean-rescue/source/src/render-runtime.js",
+    "games/ocean-rescue/source/src/sea-turtle.js",
+    "games/ocean-rescue/source/src/sea-turtle-scene.js",
+    "games/ocean-rescue/source/package.json",
+    "games/ocean-rescue/source/package-lock.json",
 ]
 
 CHROME_TIMEOUT_SECONDS = 120
@@ -871,7 +871,7 @@ def main():
                 "Pixel SHA-256s not distinct: {}".format(pixel_shas)
             )
 
-        single_html_sha = sha256_of(REPO_ROOT / "ocean-rescue" / "index.html")
+        single_html_sha = sha256_of(REPO_ROOT / "games" / "ocean-rescue" / "index.html")
 
         manifest = {
             "schemaVersion": 2,

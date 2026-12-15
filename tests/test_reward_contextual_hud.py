@@ -15,8 +15,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-REWARD_UI_PATH = REPO_ROOT / "domains" / "reward" / "reward_ui.js"
-REWARD_CSS_PATH = REPO_ROOT / "domains" / "reward" / "reward.css"
+REWARD_UI_PATH = REPO_ROOT / "learning" / "reward" / "reward_ui.js"
+REWARD_CSS_PATH = REPO_ROOT / "learning" / "reward" / "reward.css"
 
 
 class ElementFinder(HTMLParser):
@@ -46,10 +46,10 @@ def test_main_hub_has_full_reward_mount() -> None:
 def test_core_learning_screens_have_compact_hud_and_gem_only_mount() -> None:
     """Core learning screens must have compact HUD with single owner and gem-only reward mount."""
     expected_subjects = {
-        "domains/math/index.html": "수학 놀이",
-        "domains/korean/index.html": "국어 놀이",
-        "domains/english/index.html": "영어 놀이",
-        "domains/science/index.html": "과학 놀이",
+        "learning/math/index.html": "수학 놀이",
+        "learning/korean/index.html": "국어 놀이",
+        "learning/english/index.html": "영어 놀이",
+        "learning/science/index.html": "과학 놀이",
     }
 
     for rel_path, subject_title in expected_subjects.items():
@@ -166,10 +166,10 @@ def test_apply_body_top_offset_does_not_modify_body_padding() -> None:
 def test_no_mount_pages_do_not_have_reward_mount() -> None:
     """Immersive and game pages should not have #reward-inventory-mount by default."""
     no_mount_pages = [
-        "ocean-rescue/index.html",
-        "experiments/bubble/index.html",
-        "experiments/marble/index.html",
-        "domains/english/weekly-test/index.html",
+        "games/ocean-rescue/index.html",
+        "games/bubble/index.html",
+        "games/marble/index.html",
+        "learning/english/weekly-test/index.html",
     ]
 
     for rel_path in no_mount_pages:

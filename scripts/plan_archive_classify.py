@@ -33,7 +33,7 @@ def classify_archive_subdir(filename: str) -> str:
         return "ui-design"
 
     # Auth / 인증 관련
-    if any(k in n for k in ("auth", "login", "signup", "oauth", "supabase")):
+    if any(k in n for k in ("auth", "login", "signup", "oauth", "server/db/supabase")):
         return "auth"
 
     # Game / 과목별 게임

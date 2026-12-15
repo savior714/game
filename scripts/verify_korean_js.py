@@ -84,7 +84,7 @@ class Finding:
 
 def collect_targets(root: Path, dirs: list[str], all_flag: bool) -> list[Path]:
     if all_flag:
-        patterns = ["domains/**/*.js", "shared/**/*.js", "experiments/**/*.js"]
+        patterns = ["learning/**/*.js", "shared/**/*.js", "games/**/*.js"]
         targets = []
         for pat in patterns:
             targets.extend([p for p in root.glob(pat) if p.is_file() and "node_modules" not in p.parts])
@@ -271,13 +271,13 @@ def main() -> int:
     parser.add_argument(
         "--dir",
         action="append",
-        default=["domains", "shared"],
-        help="Directory to scan (can be repeated, default: domains shared)",
+        default=["learning", "shared"],
+        help="Directory to scan (can be repeated, default: learning shared)",
     )
     parser.add_argument(
         "--all",
         action="store_true",
-        help="Scan all JS files in domains/, shared/, experiments/",
+        help="Scan all JS files in learning/, shared/, games/",
     )
     parser.add_argument(
         "--strict",

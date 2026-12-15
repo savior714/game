@@ -111,9 +111,9 @@ def test_styles_css_top_hud_and_header_readability() -> None:
 
 
 def test_reward_inventory_dark_mode_stylesheet_contrast() -> None:
-    """Ensure domains/reward/reward.css enforces high contrast across all inventory items."""
-    reward_css = (ROOT / "domains/reward/reward.css").read_text(encoding="utf-8")
-    reward_ui = (ROOT / "domains/reward/reward_ui.js").read_text(encoding="utf-8")
+    """Ensure learning/reward/reward.css enforces high contrast across all inventory items."""
+    reward_css = (ROOT / "learning/reward/reward.css").read_text(encoding="utf-8")
+    reward_ui = (ROOT / "learning/reward/reward_ui.js").read_text(encoding="utf-8")
 
     # 1. Dark mode rules in reward.css explicitly prevent #1a1a1a from leaking into dark mode
     assert ".dark #reward-inventory .inventory-item .val" in reward_css
@@ -151,13 +151,13 @@ def test_index_html_top_header_accessibility_markup() -> None:
 def test_domain_base_stylesheets_muted_contrast() -> None:
     """Ensure domain base.css files use high-contrast text tokens."""
     for domain in ("math", "english", "korean", "science"):
-        base_css = (ROOT / f"domains/{domain}/base.css").read_text(encoding="utf-8")
+        base_css = (ROOT / f"learning/{domain}/base.css").read_text(encoding="utf-8")
         assert "--muted: #CBD5E1;" in base_css, (
-            f"domains/{domain}/base.css must define high-contrast --muted"
+            f"learning/{domain}/base.css must define high-contrast --muted"
         )
         assert ".brand-category" in base_css
         assert "#CBD5E1" in base_css, (
-            f"domains/{domain}/base.css brand-category must use #CBD5E1"
+            f"learning/{domain}/base.css brand-category must use #CBD5E1"
         )
 
 

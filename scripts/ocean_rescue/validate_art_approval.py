@@ -20,10 +20,10 @@ from typing import Any
 SCHEMA_VERSION = 1
 REQUIRED_DECISION = "approved"
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CANONICAL_SOURCE_ROOT = Path("domains/ocean-rescue/assets/source")
+CANONICAL_SOURCE_ROOT = Path("games/ocean-rescue/source/assets/source")
 CANONICAL_PACKET = CANONICAL_SOURCE_ROOT / "art-packet.json"
 CANONICAL_CONTACT_SHEET = Path(
-    "domains/ocean-rescue/assets/review/proof-art-contact-sheet.html"
+    "games/ocean-rescue/source/assets/review/proof-art-contact-sheet.html"
 )
 FULL_COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 
@@ -51,6 +51,19 @@ def git_bytes(commit: str, repo_path: Path) -> bytes:
         capture_output=True,
     )
     if result.returncode != 0:
+        # The source tree moved from domains/ocean-rescue/ to
+        # games/ocean-rescue/source/ in the layout reset. An approval
+        # recorded before the move names the predecessor commit, where
+        # the same bytes live under the legacy path.
+        legacy_prefix = "games/ocean-rescue/source/"
+        if repo_path.as_posix().startswith(legacy_prefix):
+            legacy_path = "domains/ocean-rescue/" + repo_path.as_posix()[len(legacy_prefix):]
+            legacy = subprocess.run(
+                ["git", "-C", str(REPO_ROOT), "show", f"{commit}:{legacy_path}"],
+                capture_output=True,
+            )
+            if legacy.returncode == 0:
+                return legacy.stdout
         detail = result.stderr.decode("utf-8", errors="replace").strip()
         fail(
             "reapproval required: approved source commit cannot provide "

@@ -44,7 +44,7 @@ if str(TESTS_DIR) not in sys.path:
 from test_ocean_rescue_wp11_dev_server import ViteServerFixture  # noqa: E402
 
 REPO_ROOT = TESTS_DIR.parent
-SRC_DIR = REPO_ROOT / "domains" / "ocean-rescue" / "src"
+SRC_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 ESM_APP = SRC_DIR / "esm" / "app.js"
 LEGACY_APP = SRC_DIR / "app.js"
 CONTROLLER = SRC_DIR / "controllers" / "pause-timer-resume.ts"

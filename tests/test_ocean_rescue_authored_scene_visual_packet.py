@@ -340,8 +340,8 @@ class TestOutputPolicy:
     def test_no_production_write(self):
         content = read_file(SCRIPT_PATH)
         prod_paths = [
-            "ocean-rescue/index.html",
-            "domains/ocean-rescue/src/",
+            "games/ocean-rescue/index.html",
+            "games/ocean-rescue/source/src/",
         ]
         for prod_path in prod_paths:
             assert prod_path not in content or "artifacts" in content, (

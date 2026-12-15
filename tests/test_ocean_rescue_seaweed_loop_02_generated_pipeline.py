@@ -6,9 +6,11 @@ import json
 import pathlib
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-ATLAS_JSON = REPO_ROOT / "domains/ocean-rescue/assets/generated/scene/scene-0.json"
-MANIFEST_JSON = REPO_ROOT / "domains/ocean-rescue/assets/generated/atlas-manifest.json"
-REGISTRY_JS = REPO_ROOT / "domains/ocean-rescue/src/render-assets.generated.js"
+ATLAS_JSON = REPO_ROOT / "games/ocean-rescue/source/assets/generated/scene/scene-0.json"
+MANIFEST_JSON = (
+    REPO_ROOT / "games/ocean-rescue/source/assets/generated/atlas-manifest.json"
+)
+REGISTRY_JS = REPO_ROOT / "games/ocean-rescue/source/src/render-assets.generated.js"
 
 
 def test_seaweed_loop_02_in_scene_atlas_json():

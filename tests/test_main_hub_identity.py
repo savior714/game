@@ -15,7 +15,7 @@ def test_templates_index_is_aidengame_hub_page() -> None:
     assert "국어 놀이" in html
     assert "과학 놀이" in html
     assert "태양계 탐험 (실험)" in html
-    assert "experiments/space-explorer/index.html" in html
+    assert "games/space-explorer/index.html" in html
     # 허브는 이미 홈이다: 상단 크롬에 별도 홈 버튼을 두지 않고 brand 링크만 남긴다
     assert 'id="main-top-nav"' not in html
     assert "ag-hud__home" not in html
@@ -35,14 +35,14 @@ def test_templates_index_is_aidengame_hub_page() -> None:
 
     assert "Ocean Rescue" in html
     assert "잠수정을 타고 바다 생물을 구조해요" in html
-    assert html.count("./ocean-rescue/index.html") == 1
+    assert html.count("./games/ocean-rescue/index.html") == 1
     assert 'aria-labelledby="ocean-rescue-card-title"' in html
     assert 'id="ocean-rescue-card-title"' in html
-    assert (ROOT / "ocean-rescue" / "index.html").is_file()
+    assert (ROOT / "games" / "ocean-rescue" / "index.html").is_file()
 
-    ocean_rescue_position = html.index("./ocean-rescue/index.html")
+    ocean_rescue_position = html.index("./games/ocean-rescue/index.html")
     space_experiment_position = html.index(
-        "./experiments/space-explorer/index.html",
+        "./games/space-explorer/index.html",
         ocean_rescue_position,
     )
     assert ocean_rescue_position < space_experiment_position
@@ -51,7 +51,7 @@ def test_templates_index_is_aidengame_hub_page() -> None:
 def test_main_hub_unified_topbar_structure() -> None:
     html = (TEMPLATES / "index.html").read_text(encoding="utf-8")
     styles = (TEMPLATES / "styles.css").read_text(encoding="utf-8")
-    reward_ui = (ROOT / "domains" / "reward" / "reward_ui.js").read_text(
+    reward_ui = (ROOT / "learning" / "reward" / "reward_ui.js").read_text(
         encoding="utf-8"
     )
 

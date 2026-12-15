@@ -2,12 +2,12 @@
 
 Verifies:
 1. Starting state has old weekly set (2026-09-18) in localStorage.
-2. Direct entry to domains/english/index.html:
+2. Direct entry to learning/english/index.html:
    - Authenticated user pulls new remote set (2026-09-25) via SyncEngine.
    - Local store is updated to new set.
    - General English weekly reinforce words use the new set without code changes.
    - Old set words do not leak.
-3. Direct entry to domains/english/weekly-test/index.html:
+3. Direct entry to learning/english/weekly-test/index.html:
    - Authenticated user pulls new remote set (2026-09-25).
    - Weekly test displays new set ID and first question prompt from the new set.
    - No old set prompt/word leakage.
@@ -137,7 +137,7 @@ def _setup_supabase_routes(page: Page) -> None:
 def test_browser_direct_entry_english_pulls_new_set(
     static_server: str, browser_context
 ) -> None:
-    """Direct entry to domains/english/index.html updates store and consumes new words."""
+    """Direct entry to learning/english/index.html updates store and consumes new words."""
     page = browser_context.new_page()
     page_errors: list[str] = []
     page.on("pageerror", lambda err: page_errors.append(str(err)))
@@ -174,8 +174,8 @@ def test_browser_direct_entry_english_pulls_new_set(
         }}"""
     )
 
-    # Direct entry to domains/english/index.html
-    page.goto(f"{static_server}/domains/english/index.html")
+    # Direct entry to learning/english/index.html
+    page.goto(f"{static_server}/learning/english/index.html")
     _wait_for_auth_ready(page)
 
     page.evaluate(
@@ -227,7 +227,7 @@ def test_browser_direct_entry_english_pulls_new_set(
 def test_browser_direct_entry_weekly_test_pulls_new_set(
     static_server: str, browser_context
 ) -> None:
-    """Direct entry to domains/english/weekly-test/index.html binds new set prompt immediately."""
+    """Direct entry to learning/english/weekly-test/index.html binds new set prompt immediately."""
     page = browser_context.new_page()
     page_errors: list[str] = []
     page.on("pageerror", lambda err: page_errors.append(str(err)))
@@ -265,7 +265,7 @@ def test_browser_direct_entry_weekly_test_pulls_new_set(
     )
 
     # Direct entry to weekly test
-    page.goto(f"{static_server}/domains/english/weekly-test/index.html")
+    page.goto(f"{static_server}/learning/english/weekly-test/index.html")
     _wait_for_auth_ready(page)
 
     page.evaluate(

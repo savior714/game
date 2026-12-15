@@ -7,9 +7,9 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REWARD_JS = ROOT / "domains" / "reward" / "reward.js"
-REWARD_UI_JS = ROOT / "domains" / "reward" / "reward_ui.js"
-REWARD_CSS = ROOT / "domains" / "reward" / "reward.css"
+REWARD_JS = ROOT / "learning" / "reward" / "reward.js"
+REWARD_UI_JS = ROOT / "learning" / "reward" / "reward_ui.js"
+REWARD_CSS = ROOT / "learning" / "reward" / "reward.css"
 BULK_MJS = ROOT / "tests" / "test_reward_bulk_consume.mjs"
 
 

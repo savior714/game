@@ -90,7 +90,7 @@ class TestStatsModalInertness:
     """Background must be inert while stats modal is open, and restored per-element on close."""
 
     def test_inert_lifecycle(self, server, page):
-        url = f"{server}/domains/korean/index.html"
+        url = f"{server}/learning/korean/index.html"
 
         page.goto(url)
         page.wait_for_load_state("domcontentloaded")
@@ -235,7 +235,7 @@ class TestStatsModalInertness:
         )
 
     def test_inert_restore_tracks_element_identity_after_reorder(self, server, page):
-        url = f"{server}/domains/korean/index.html"
+        url = f"{server}/learning/korean/index.html"
 
         page.goto(url)
         page.wait_for_load_state("domcontentloaded")

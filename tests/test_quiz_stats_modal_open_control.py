@@ -121,7 +121,7 @@ class TestStatsButtonClickOpensModal:
     def test_stats_button_click_opens_modal(self, server, page, domain):
         """Clicking #stats-btn via Playwright opens the stats modal and
         renders the stats table exactly once."""
-        url = f"{server}/domains/{domain}/index.html"
+        url = f"{server}/learning/{domain}/index.html"
 
         page.goto(url)
         page.wait_for_load_state("domcontentloaded")

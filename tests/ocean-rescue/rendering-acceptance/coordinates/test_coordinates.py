@@ -53,7 +53,7 @@ def _close(a: float, b: float, tol: float) -> bool:
 def _run_production_js_mapping(
     cases: list[dict], with_render_runtime: bool = False
 ) -> list[dict[str, float]]:
-    """Execute production domains/ocean-rescue/src/pointer-input.js via Node.js."""
+    """Execute production games/ocean-rescue/source/src/pointer-input.js via Node.js."""
     import shutil
     import subprocess
 
@@ -63,7 +63,7 @@ def _run_production_js_mapping(
 
     repo_root = Path(__file__).resolve().parents[4]
     pointer_js_path = (
-        repo_root / "domains" / "ocean-rescue" / "src" / "pointer-input.js"
+        repo_root / "games" / "ocean-rescue" / "source" / "src" / "pointer-input.js"
     )
     assert pointer_js_path.is_file(), f"pointer-input.js missing at {pointer_js_path}"
 

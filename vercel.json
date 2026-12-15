@@ -2,8 +2,8 @@
   "rewrites": [],
   "redirects": [
     {
-      "source": "/domains/guardian/:path*",
-      "destination": "/domains/reward/guardian/:path*",
+      "source": "/learning/guardian/:path*",
+      "destination": "/learning/reward/guardian/:path*",
       "permanent": true
     }
   ]

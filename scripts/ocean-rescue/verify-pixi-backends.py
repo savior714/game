@@ -28,15 +28,15 @@ def resolve_chrome():
 
 def validate_package():
     package = json.loads(
-        (REPO_ROOT / "domains/ocean-rescue/package.json").read_text(encoding="utf-8")
+        (REPO_ROOT / "games/ocean-rescue/source/package.json").read_text(encoding="utf-8")
     )
     lock = json.loads(
-        (REPO_ROOT / "domains/ocean-rescue/package-lock.json").read_text(encoding="utf-8")
+        (REPO_ROOT / "games/ocean-rescue/source/package-lock.json").read_text(encoding="utf-8")
     )
     assert package["dependencies"]["pixi.js"] == "8.19.0", "package.json pixi.js != 8.19.0"
     assert lock["packages"]["node_modules/pixi.js"]["version"] == "8.19.0", "lock pixi.js != 8.19.0"
 
-    installed_json = REPO_ROOT / "domains/ocean-rescue/node_modules/pixi.js/package.json"
+    installed_json = REPO_ROOT / "games/ocean-rescue/source/node_modules/pixi.js/package.json"
     assert installed_json.is_file(), "installed pixi.js package is missing"
     installed = json.loads(installed_json.read_text(encoding="utf-8"))
     assert installed["version"] == "8.19.0", f"installed pixi.js != 8.19.0 (got {installed.get('version')})"

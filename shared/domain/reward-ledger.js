@@ -197,15 +197,15 @@
     try {
       const loc = typeof location !== 'undefined' && location ? String(location.pathname || '') : '';
       if (!loc) return null;
-      if (loc.includes('/domains/english/weekly-test')) return 'weekly-test';
-      if (loc.includes('/domains/math')) return 'math';
-      if (loc.includes('/domains/english')) return 'english';
-      if (loc.includes('/domains/korean')) return 'korean';
-      if (loc.includes('/domains/science')) return 'science';
-      if (loc.includes('/domains/reward/guardian')) return 'guardian';
+      if (loc.includes('/learning/english/weekly-test')) return 'weekly-test';
+      if (loc.includes('/learning/math')) return 'math';
+      if (loc.includes('/learning/english')) return 'english';
+      if (loc.includes('/learning/korean')) return 'korean';
+      if (loc.includes('/learning/science')) return 'science';
+      if (loc.includes('/learning/reward/guardian')) return 'guardian';
       if (loc.includes('/ocean-rescue')) return 'ocean-rescue';
-      if (loc.includes('/experiments/marble')) return 'marble';
-      if (loc.includes('/experiments/bubble')) return 'bubble';
+      if (loc.includes('/games/marble')) return 'marble';
+      if (loc.includes('/games/bubble')) return 'bubble';
       if (loc === '/' || loc.endsWith('/index.html')) return 'hub';
       return safeLabel(loc, 80);
     } catch (_e) {

@@ -3,15 +3,15 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BUBBLE_INDEX = ROOT / "experiments/bubble/index.html"
-REWARD_SCRIPT = ROOT / "domains/reward/reward.js"
-REWARD_UI_SCRIPT = ROOT / "domains/reward/reward_ui.js"
-GUARDIAN_SCRIPT = ROOT / "domains/reward/guardian/guardian.js"
-SYNC_SCRIPT = ROOT / "domains/sync/sync-engine.js"
+BUBBLE_INDEX = ROOT / "games/bubble/index.html"
+REWARD_SCRIPT = ROOT / "learning/reward/reward.js"
+REWARD_UI_SCRIPT = ROOT / "learning/reward/reward_ui.js"
+GUARDIAN_SCRIPT = ROOT / "learning/reward/guardian/guardian.js"
+SYNC_SCRIPT = ROOT / "learning/sync/sync-engine.js"
 
 
 def test_bubble_game_entry_exists():
-    """Ensure experiments/bubble/index.html entry file exists."""
+    """Ensure games/bubble/index.html entry file exists."""
     assert BUBBLE_INDEX.is_file(), f"Bubble game index file missing at {BUBBLE_INDEX}"
     content = BUBBLE_INDEX.read_text(encoding="utf-8")
     assert "closeBubble" in content, (
@@ -20,7 +20,7 @@ def test_bubble_game_entry_exists():
 
 
 def test_bubble_game_animation_loop_contract():
-    """Ensure experiments/bubble/index.html defines loop, update, render and startLoop lifecycle."""
+    """Ensure games/bubble/index.html defines loop, update, render and startLoop lifecycle."""
     content = BUBBLE_INDEX.read_text(encoding="utf-8")
     assert "function loop(" in content, "Bubble game must define loop function"
     assert "function update(" in content, "Bubble game must define update function"
@@ -45,7 +45,7 @@ def test_reward_system_bubble_integration():
     assert "openBubbleModal" in reward_ui_content
     assert "StudyGameAdmission.request('bubble')" in reward_ui_content
     admission = (ROOT / "shared/ui/study-game-admission.js").read_text(encoding="utf-8")
-    assert "experiments/bubble/index.html" in admission
+    assert "games/bubble/index.html" in admission
 
     guardian_content = GUARDIAN_SCRIPT.read_text(encoding="utf-8")
     assert "bubble_plays" in guardian_content
@@ -66,7 +66,7 @@ def test_ensure_default_shop_items_on_load():
 
 def test_reward_inventory_single_line_layout_contract():
     """Ensure reward.css and reward_ui.js strictly enforce nowrap layout for single-line top inventory bar."""
-    css_content = (ROOT / "domains/reward/reward.css").read_text(encoding="utf-8")
+    css_content = (ROOT / "learning/reward/reward.css").read_text(encoding="utf-8")
     assert "flex-wrap: nowrap !important" in css_content, (
         "reward.css must enforce flex-wrap: nowrap !important on inventory-left and inventory-content"
     )

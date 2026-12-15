@@ -36,10 +36,10 @@ HARNESS_URL_PATH = "/tests/ocean-rescue/rendering-acceptance/crab-scene-runtime.
 TASK_ID = "AIDENGAME-OCEAN-RESCUE-CRAB-MISSION-INTERACTION-GEOMETRY-ALIGNMENT-01"
 
 PRODUCTION_FILES = [
-    "ocean-rescue/index.html",
-    "domains/ocean-rescue/src/render-runtime.js",
-    "domains/ocean-rescue/src/crab.js",
-    "domains/ocean-rescue/src/crab-scene.js",
+    "games/ocean-rescue/index.html",
+    "games/ocean-rescue/source/src/render-runtime.js",
+    "games/ocean-rescue/source/src/crab.js",
+    "games/ocean-rescue/source/src/crab-scene.js",
 ]
 
 CHROME_TIMEOUT_SECONDS = 60

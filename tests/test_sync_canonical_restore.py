@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SYNC_ENGINE = ROOT / "domains" / "sync" / "sync-engine.js"
+SYNC_ENGINE = ROOT / "learning" / "sync" / "sync-engine.js"
 
 HARNESS = r"""
 const fs = require('fs');

@@ -15,8 +15,8 @@ import vm from "node:vm";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..", "..");
-const pageDir = path.join(root, "experiments", "electricity");
-const vendorDir = path.join(root, "experiments", "space-explorer", "vendor", "three");
+const pageDir = path.join(root, "games", "electricity");
+const vendorDir = path.join(root, "games", "space-explorer", "vendor", "three");
 
 // index.html 의 importmap 과 동일하게 bare specifier "three" / "three/addons/" 해석
 const loaderSource = `

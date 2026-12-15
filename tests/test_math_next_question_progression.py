@@ -49,7 +49,7 @@ def math_page(static_server: str):
         page = context.new_page()
         page_errors: list[str] = []
         page.on("pageerror", lambda error: page_errors.append(str(error)))
-        page.goto(f"{static_server}/domains/math/index.html")
+        page.goto(f"{static_server}/learning/math/index.html")
         page.wait_for_selector("#question", state="visible", timeout=5000)
 
         yield page, page_errors

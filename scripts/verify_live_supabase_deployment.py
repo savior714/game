@@ -6,7 +6,7 @@ Verifies against the live production Supabase instance (rxjefpmvlygunrukccgg):
 2. Token Lifecycle: Minting, single plaintext exposure, hash storage, invalid token rejection, revocation.
 3. Ingestion Lifecycle: Full state machine (NEW -> NO_OP -> REVISION -> NEEDS_CONFIRMATION -> CONFIRMED -> 26_ITEMS_UNBOUNDED -> NEW_DATE).
 4. Guardian Verification: Guardian RPC mutation & token management.
-5. Browser Consumer Verification: Direct entry to domains/english and weekly-test with server-canonical wins.
+5. Browser Consumer Verification: Direct entry to learning/english and weekly-test with server-canonical wins.
 """
 
 from __future__ import annotations
@@ -546,7 +546,7 @@ def _run_browser_verification(
                 "items": [{"word": "stale_local_word", "prompt": "stale prompt"}],
             }
 
-            page.goto(f"{base_url}/domains/english/index.html")
+            page.goto(f"{base_url}/learning/english/index.html")
             page.wait_for_load_state("networkidle")
 
             page.evaluate(
@@ -591,16 +591,16 @@ def _run_browser_verification(
             assert parsed_local["setId"] == expected_set_id, (
                 f"Server canonical did not win: {parsed_local.get('setId')}"
             )
-            print("✓ domains/english: Server canonical won against stale local set")
+            print("✓ learning/english: Server canonical won against stale local set")
 
             # Direct entry to weekly-test
-            page.goto(f"{base_url}/domains/english/weekly-test/index.html")
+            page.goto(f"{base_url}/learning/english/weekly-test/index.html")
             page.wait_for_load_state("networkidle")
             time.sleep(1)
 
             # Assert test page consumed the active weekly set
             test_page_title = page.title()
-            print(f"✓ domains/english/weekly-test loaded: {test_page_title}")
+            print(f"✓ learning/english/weekly-test loaded: {test_page_title}")
 
             assert len(page_errors) == 0, f"Page errors encountered: {page_errors}"
             print(

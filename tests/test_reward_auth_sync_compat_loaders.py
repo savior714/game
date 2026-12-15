@@ -6,8 +6,8 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-AUTH_LOADER = ROOT / "domains/reward/auth.js"
-SYNC_LOADER = ROOT / "domains/reward/sync-engine.js"
+AUTH_LOADER = ROOT / "learning/reward/auth.js"
+SYNC_LOADER = ROOT / "learning/reward/sync-engine.js"
 
 HARNESS = r"""
 const fs = require('fs');
@@ -38,8 +38,8 @@ function run(order) {
   const document = {
     currentScript: null,
     querySelector(selector) {
-      if (selector.includes('reward/auth.js')) return { src: 'https://example.test/domains/reward/auth.js' };
-      if (selector.includes('reward/sync-engine.js')) return { src: 'https://example.test/domains/reward/sync-engine.js' };
+      if (selector.includes('reward/auth.js')) return { src: 'https://example.test/learning/reward/auth.js' };
+      if (selector.includes('reward/sync-engine.js')) return { src: 'https://example.test/learning/reward/sync-engine.js' };
       return null;
     },
     createElement(tag) {
@@ -50,10 +50,10 @@ function run(order) {
       appendChild(element) {
         appended.push(element.src);
         if (element.id) elementsById[element.id] = element;
-        if (element.src.endsWith('/domains/auth/auth.js')) {
+        if (element.src.endsWith('/learning/auth/auth.js')) {
           window.Auth = { getUser() { return null; } };
           if (element.onload) element.onload();
-        } else if (element.src.endsWith('/domains/sync/sync-engine.js')) {
+        } else if (element.src.endsWith('/learning/sync/sync-engine.js')) {
           window.SyncEngine = { pushStats() {} };
           if (element.onload) element.onload();
         }
@@ -67,8 +67,8 @@ function run(order) {
     sync: fs.readFileSync(process.argv[3], 'utf8'),
   };
   const sourceUrls = {
-    auth: 'https://example.test/domains/reward/auth.js',
-    sync: 'https://example.test/domains/reward/sync-engine.js',
+    auth: 'https://example.test/learning/reward/auth.js',
+    sync: 'https://example.test/learning/reward/sync-engine.js',
   };
 
   for (const name of order) {
@@ -117,8 +117,8 @@ def test_compat_loaders_resolve_canonical_paths_in_auth_then_sync_order(
     assert proc.returncode == 0, proc.stderr
     result = json.loads(proc.stdout.strip())
     expected = [
-        "https://example.test/domains/auth/auth.js",
-        "https://example.test/domains/sync/sync-engine.js",
+        "https://example.test/learning/auth/auth.js",
+        "https://example.test/learning/sync/sync-engine.js",
     ]
     for lane in (result["syncFirst"], result["authFirst"]):
         assert lane["appended"] == expected

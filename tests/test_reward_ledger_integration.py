@@ -333,12 +333,14 @@ def _run_harness(tmp_path: Path) -> dict:
             _node(),
             str(harness),
             str(ROOT / "shared" / "domain" / "reward-ledger.js"),
-            str(ROOT / "domains" / "reward" / "reward.js"),
-            str(ROOT / "domains" / "sync" / "sync-engine.js"),
+            str(ROOT / "learning" / "reward" / "reward.js"),
+            str(ROOT / "learning" / "sync" / "sync-engine.js"),
             str(ROOT / "shared" / "domain" / "free-time-allowance.js"),
             str(ROOT / "shared" / "domain" / "free-time-session.js"),
             str(ROOT / "shared" / "domain" / "external-tab-launcher.js"),
-            str(ROOT / "domains" / "reward" / "free-time-session-start-transaction.js"),
+            str(
+                ROOT / "learning" / "reward" / "free-time-session-start-transaction.js"
+            ),
         ],
         capture_output=True,
         text=True,

@@ -22,8 +22,7 @@ const FreeTimeSession = require(resolve(
 const StartTransaction = require(resolve(
   __dirname,
   "..",
-  "domains",
-  "reward",
+  "learning", "reward",
   "free-time-session-start-transaction.js",
 ));
 

@@ -14,23 +14,23 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[2]
-PIXI_SKILLS = "domains/ocean-rescue/node_modules/pixi.js/skills/"
+PIXI_SKILLS = "games/ocean-rescue/source/node_modules/pixi.js/skills/"
 FORBIDDEN_PARTS = {".git", "__pycache__", ".pytest_cache"}
 PROTECTED = {
-    "domains/ocean-rescue/package.json",
-    "domains/ocean-rescue/pnpm-lock.yaml",
-    "domains/ocean-rescue/tsconfig.json",
-    "domains/ocean-rescue/vite.config.ts",
-    "domains/ocean-rescue/vite.bundle.ts",
-    "domains/ocean-rescue/vite.production.config.ts",
-    "domains/ocean-rescue/vite.shadow.config.ts",
-    "domains/ocean-rescue/src/build-manifest.json",
-    "domains/ocean-rescue/src/build-manifest.legacy.json",
-    "domains/ocean-rescue/src/contracts/pointer-input.ts",
-    "domains/ocean-rescue/src/pointer-input.js",
-    "domains/ocean-rescue/src/state/state.ts",
-    "domains/ocean-rescue/src/state.js",
-    "domains/ocean-rescue/src/missions.js",
+    "games/ocean-rescue/source/package.json",
+    "games/ocean-rescue/source/pnpm-lock.yaml",
+    "games/ocean-rescue/source/tsconfig.json",
+    "games/ocean-rescue/source/vite.config.ts",
+    "games/ocean-rescue/source/vite.bundle.ts",
+    "games/ocean-rescue/source/vite.production.config.ts",
+    "games/ocean-rescue/source/vite.shadow.config.ts",
+    "games/ocean-rescue/source/src/build-manifest.json",
+    "games/ocean-rescue/source/src/build-manifest.legacy.json",
+    "games/ocean-rescue/source/src/contracts/pointer-input.ts",
+    "games/ocean-rescue/source/src/pointer-input.js",
+    "games/ocean-rescue/source/src/state/state.ts",
+    "games/ocean-rescue/source/src/state.js",
+    "games/ocean-rescue/source/src/missions.js",
 }
 BAD_NEW_NAMES = {
     "package.json", "package-lock.json", "npm-shrinkwrap.json", "yarn.lock",

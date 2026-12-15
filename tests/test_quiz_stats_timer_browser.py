@@ -53,7 +53,7 @@ def quiz_page(static_server: str, request: pytest.FixtureRequest):
         page.clock.install(time=now)
         page.clock.pause_at(now + timedelta(seconds=1))
         try:
-            page.goto(f"{static_server}/domains/{request.param}/index.html")
+            page.goto(f"{static_server}/learning/{request.param}/index.html")
             expect(page.locator("#question")).not_to_be_empty()
             yield page
             assert errors == []

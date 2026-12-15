@@ -70,7 +70,7 @@ from test_ocean_rescue_wp02_browser_baseline import (  # noqa: E402
 )
 
 REPO_ROOT = TESTS_DIR.parent
-OCEAN_DIR = REPO_ROOT / "domains" / "ocean-rescue"
+OCEAN_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source"
 SRC_DIR = OCEAN_DIR / "src"
 ESM_DIR = SRC_DIR / "esm"
 CONTRACTS_DIR = SRC_DIR / "contracts"
@@ -85,7 +85,7 @@ POINTER_ADAPTER = ESM_DIR / "pointer-input.js"
 RENDER_ADAPTER = ESM_DIR / "render-runtime.js"
 APP = SRC_DIR / "app.js"
 ESM_APP = ESM_DIR / "app.js"
-ARTIFACT = REPO_ROOT / "ocean-rescue" / "index.html"
+ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
 SEA_TURTLE_SCENE = SRC_DIR / "sea-turtle-scene.js"
 CRAB_SCENE = SRC_DIR / "crab-scene.js"
 
@@ -425,7 +425,7 @@ _POINTER_BOOTSTRAP = textwrap.dedent(
     const vm = require("vm");
     const assert = require("assert");
 
-    const POINTER_SOURCE = fs.readFileSync("domains/ocean-rescue/src/pointer-input.js", "utf8");
+    const POINTER_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/pointer-input.js", "utf8");
 
     function loadPointer(renderer, baseOcean) {
       const window = { OceanRescue: baseOcean ? Object.assign({}, baseOcean) : {} };

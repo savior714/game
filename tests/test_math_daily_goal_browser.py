@@ -59,7 +59,7 @@ def tablet_math_page(static_server: str):
             ),
         )
 
-        page.goto(f"{static_server}/domains/math/index.html")
+        page.goto(f"{static_server}/learning/math/index.html")
         page.wait_for_selector("#question", state="visible", timeout=5000)
 
         yield page, page_errors, console_errors

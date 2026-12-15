@@ -5,7 +5,7 @@ Node VM fake-DOM suite (``test_ocean_rescue_young_whale_interaction.py``), but
 no committed Playwright test drives the three-debris session against the real
 production artifact. This module closes that gap:
 
-- serves the tracked ``ocean-rescue/index.html`` artifact over HTTP;
+- serves the tracked ``games/ocean-rescue/index.html`` artifact over HTTP;
 - seeds the persisted progression contract so Young Whale is unlocked
   (Sea Turtle and Crab completed) and the profile is already chosen;
 - selects Young Whale and a GUP through the real UI;

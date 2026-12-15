@@ -243,7 +243,7 @@ def main():
 #### Task 0.1: DISCUSS 파서와 Blueprint 골격 생성 함수 구현 [Unit: Atomic]
 - Task-ID: [DTB-001] | Status: todo | Priority: 1 | Labels: tooling | RetryPolicy: none
 - **Pre-read**: 이 Task만 — `write`/`patch` 전 **전부** Read
-  1. `[rule]` `.agents/domains/infra/seeding.md`
+  1. `[rule]` `.agents/learning/infra/seeding.md`
   2. `[script]` `scripts/plan_loop/discuss_to_blueprint.py`
   3. `[project_skill]` `.agents/skills/discuss/SKILL.md`
 - **Action**: Create File | **Target**: `scripts/plan_loop/discuss_to_blueprint.py`

@@ -24,14 +24,18 @@ if str(TESTS_DIR) not in sys.path:
 from test_ocean_rescue_wp02_browser_baseline import HTTPServerFixture  # noqa: E402
 
 REPO_ROOT = TESTS_DIR.parent
-ARTIFACT = REPO_ROOT / "ocean-rescue" / "index.html"
-TEMPLATE = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "index.template.html"
-STYLE = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "style.css"
-APP_JS = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "app.js"
-MISSIONS_CATALOG = (
-    REPO_ROOT / "domains" / "ocean-rescue" / "src" / "missions" / "catalog.ts"
+ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
+TEMPLATE = (
+    REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "index.template.html"
 )
-GUPS_CATALOG = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "gups" / "catalog.ts"
+STYLE = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "style.css"
+APP_JS = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "app.js"
+MISSIONS_CATALOG = (
+    REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "missions" / "catalog.ts"
+)
+GUPS_CATALOG = (
+    REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "gups" / "catalog.ts"
+)
 
 STEP_CONTRACT = {
     "profile": {"number": "1", "glyph": "★", "label": "CREW"},

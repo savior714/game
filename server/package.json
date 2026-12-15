@@ -1,0 +1,11 @@
+{
+  "name": "aiden-game-server",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.ts"
+  }
+}

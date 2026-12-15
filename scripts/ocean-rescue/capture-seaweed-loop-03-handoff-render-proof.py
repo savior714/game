@@ -41,9 +41,9 @@ if sys.platform == "darwin":
         os.environ["DYLD_LIBRARY_PATH"] = ":".join(new_paths + ([current_dyld] if current_dyld else []))
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-INBOX_SVG = REPO_ROOT / "domains/ocean-rescue/assets/handoff/inbox/scene-seaweed-loop-03-01.svg"
-BRIEF_MD = REPO_ROOT / "domains/ocean-rescue/assets/handoff/briefs/scene-seaweed-loop-03-01.md"
-PROOF_DIR = REPO_ROOT / "domains/ocean-rescue/assets/review/proof-seaweed-loop-03-handoff"
+INBOX_SVG = REPO_ROOT / "games/ocean-rescue/source/assets/handoff/inbox/scene-seaweed-loop-03-01.svg"
+BRIEF_MD = REPO_ROOT / "games/ocean-rescue/source/assets/handoff/briefs/scene-seaweed-loop-03-01.md"
+PROOF_DIR = REPO_ROOT / "games/ocean-rescue/source/assets/review/proof-seaweed-loop-03-handoff"
 
 
 def sha256_bytes(data: bytes) -> str:

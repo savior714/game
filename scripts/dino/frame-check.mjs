@@ -1,7 +1,7 @@
 /**
  * Chase-framing regression check.
  *
- * Runs the same camera director the game uses (experiments/space-explorer/
+ * Runs the same camera director the game uses (games/space-explorer/
  * dino/chase.js), steps it at a fixed 60 Hz with the real staging rules, and
  * projects the T-Rex and the runner into the camera frustum. Catches the
  * classic chase-camera bugs: the predator drifting out of frame, the pair
@@ -15,7 +15,7 @@ import {
   CHASE,
   createChaseDirector,
   rexStaging,
-} from "../../experiments/space-explorer/dino/chase.js";
+} from "../../games/space-explorer/dino/chase.js";
 
 const ASPECT = 16 / 9;
 const DT = 1 / 60;

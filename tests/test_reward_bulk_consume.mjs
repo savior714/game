@@ -9,7 +9,7 @@ import { dirname, resolve } from "node:path";
 import vm from "node:vm";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const source = readFileSync(resolve(root, "domains/reward/reward.js"), "utf8");
+const source = readFileSync(resolve(root, "learning/reward/reward.js"), "utf8");
 const storage = new Map([
   ["study_rewards", JSON.stringify({
     gems: 0,

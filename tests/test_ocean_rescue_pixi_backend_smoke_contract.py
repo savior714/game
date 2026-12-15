@@ -12,8 +12,8 @@ BACKEND_DIR = REPO_ROOT / "tests/ocean-rescue/rendering-acceptance/backend"
 HTML_PATH = BACKEND_DIR / "pixi-backend-smoke.html"
 MJS_PATH = BACKEND_DIR / "pixi-backend-smoke.mjs"
 RUNNER_PATH = REPO_ROOT / "scripts/ocean-rescue/verify-pixi-backends.py"
-PKG_PATH = REPO_ROOT / "domains/ocean-rescue/package.json"
-LOCK_PATH = REPO_ROOT / "domains/ocean-rescue/pnpm-lock.yaml"
+PKG_PATH = REPO_ROOT / "games/ocean-rescue/source/package.json"
+LOCK_PATH = REPO_ROOT / "games/ocean-rescue/source/pnpm-lock.yaml"
 
 CDN_HOSTNAMES = [
     "cdn.jsdelivr.net",
@@ -67,7 +67,7 @@ def test_csp_exists_in_html():
 def test_unsafe_eval_bundle_is_local():
     content = HTML_PATH.read_text(encoding="utf-8")
     assert (
-        "/domains/ocean-rescue/node_modules/pixi.js/dist/packages/unsafe-eval.min.js"
+        "/games/ocean-rescue/source/node_modules/pixi.js/dist/packages/unsafe-eval.min.js"
         in content
     )
 

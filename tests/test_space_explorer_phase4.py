@@ -10,7 +10,7 @@ import struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SPACE_DIR = ROOT / "experiments" / "space-explorer"
+SPACE_DIR = ROOT / "games" / "space-explorer"
 TEXTURES = SPACE_DIR / "assets" / "textures"
 DATA = SPACE_DIR / "data.js"
 

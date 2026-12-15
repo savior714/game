@@ -84,7 +84,7 @@ class TestRewardModalViewportAndNavigation:
         )
         page = context.new_page()
         try:
-            page.goto(f"{server}/domains/math/index.html")
+            page.goto(f"{server}/learning/math/index.html")
             page.wait_for_load_state("domcontentloaded")
             page.wait_for_selector("#question", state="visible", timeout=7000)
 
@@ -161,7 +161,7 @@ class TestRewardModalViewportAndNavigation:
         )
         page = context.new_page()
         try:
-            page.goto(f"{server}/domains/math/index.html")
+            page.goto(f"{server}/learning/math/index.html")
             page.wait_for_load_state("domcontentloaded")
             page.wait_for_selector("#question", state="visible", timeout=7000)
 
@@ -227,7 +227,7 @@ class TestRewardModalViewportAndNavigation:
         )
         page = context.new_page()
         try:
-            page.goto(f"{server}/domains/math/index.html")
+            page.goto(f"{server}/learning/math/index.html")
             page.wait_for_load_state("domcontentloaded")
             page.wait_for_selector("#question", state="visible", timeout=7000)
 
@@ -241,7 +241,7 @@ class TestRewardModalViewportAndNavigation:
             page.wait_for_selector(
                 ".reward-marble-modal", state="detached", timeout=5000
             )
-            assert "/domains/math/index.html" in page.url
+            assert "/learning/math/index.html" in page.url
 
             # Sub-test C2: Marble postMessage closeMarble
             page.evaluate("() => window.RewardSystemUI.openMarbleModal()")
@@ -252,7 +252,7 @@ class TestRewardModalViewportAndNavigation:
             page.wait_for_selector(
                 ".reward-marble-modal", state="detached", timeout=5000
             )
-            assert "/domains/math/index.html" in page.url
+            assert "/learning/math/index.html" in page.url
 
             # Sub-test C3: Bubble outer close button
             page.evaluate("() => window.RewardSystemUI.openBubbleModal()")
@@ -264,7 +264,7 @@ class TestRewardModalViewportAndNavigation:
             page.wait_for_selector(
                 ".reward-bubble-modal", state="detached", timeout=5000
             )
-            assert "/domains/math/index.html" in page.url
+            assert "/learning/math/index.html" in page.url
 
             # Sub-test C4: Bubble postMessage closeBubble
             page.evaluate("() => window.RewardSystemUI.openBubbleModal()")
@@ -275,7 +275,7 @@ class TestRewardModalViewportAndNavigation:
             page.wait_for_selector(
                 ".reward-bubble-modal", state="detached", timeout=5000
             )
-            assert "/domains/math/index.html" in page.url
+            assert "/learning/math/index.html" in page.url
         finally:
             context.close()
 
@@ -287,7 +287,7 @@ class TestRewardModalViewportAndNavigation:
         )
         page = context.new_page()
         try:
-            page.goto(f"{server}/domains/math/index.html")
+            page.goto(f"{server}/learning/math/index.html")
             page.wait_for_load_state("domcontentloaded")
             page.wait_for_selector("#question", state="visible", timeout=7000)
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import MathSkills from '../domains/math/skills.js';
+import MathSkills from '../learning/math/skills.js';
 
 test('MathSkills taxonomy has 12 valid skills with 2022 curriculum references', () => {
   const skills = MathSkills.MATH_SKILLS;

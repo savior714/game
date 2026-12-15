@@ -22,7 +22,7 @@ _MISSIONS_BOOTSTRAP = textwrap.dedent(
     const assert = require("assert");
 
     const MISSIONS_SOURCE = fs.readFileSync(
-      "domains/ocean-rescue/src/missions.js",
+      "games/ocean-rescue/source/src/missions.js",
       "utf8"
     );
 
@@ -69,10 +69,10 @@ _APP_BOOTSTRAP = textwrap.dedent(
     const vm = require("vm");
     const assert = require("assert");
 
-    const STATE_SOURCE = fs.readFileSync("domains/ocean-rescue/src/state.js", "utf8");
-    const MISSIONS_SOURCE = fs.readFileSync("domains/ocean-rescue/src/missions.js", "utf8");
-    const POINTER_INPUT_SOURCE = fs.readFileSync("domains/ocean-rescue/src/pointer-input.js", "utf8");
-    const APP_SOURCE = fs.readFileSync("domains/ocean-rescue/src/app.js", "utf8");
+    const STATE_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/state.js", "utf8");
+    const MISSIONS_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/missions.js", "utf8");
+    const POINTER_INPUT_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/pointer-input.js", "utf8");
+    const APP_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/app.js", "utf8");
 
     function makeElement(tagName) {
       const el = {

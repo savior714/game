@@ -6,25 +6,25 @@ ROOT = Path(__file__).resolve().parents[1]
 
 GAME_PAGES = {
     "index.html": {"subject": "hub", "hud_class": "ag-hud--full"},
-    "domains/math/index.html": {"subject": "math", "hud_class": "ag-hud--compact"},
-    "domains/english/index.html": {
+    "learning/math/index.html": {"subject": "math", "hud_class": "ag-hud--compact"},
+    "learning/english/index.html": {
         "subject": "english",
         "hud_class": "ag-hud--compact",
     },
-    "domains/korean/index.html": {"subject": "korean", "hud_class": "ag-hud--compact"},
-    "domains/science/index.html": {
+    "learning/korean/index.html": {"subject": "korean", "hud_class": "ag-hud--compact"},
+    "learning/science/index.html": {
         "subject": "science",
         "hud_class": "ag-hud--compact",
     },
-    "domains/english/weekly-test/index.html": {
+    "learning/english/weekly-test/index.html": {
         "subject": "weekly-test",
         "hud_class": "ag-hud--compact",
     },
-    "experiments/space-explorer/index.html": {
+    "games/space-explorer/index.html": {
         "subject": "space",
         "hud_class": "ag-hud--immersive",
     },
-    "domains/reward/guardian/index.html": {
+    "learning/reward/guardian/index.html": {
         "subject": "guardian",
         "hud_class": "ag-hud--full",
     },
@@ -162,10 +162,10 @@ def test_main_hub_preserves_reward_full_surface():
 
 def test_learning_pages_preserve_gem_only_surface():
     for rel_path in (
-        "domains/math/index.html",
-        "domains/english/index.html",
-        "domains/korean/index.html",
-        "domains/science/index.html",
+        "learning/math/index.html",
+        "learning/english/index.html",
+        "learning/korean/index.html",
+        "learning/science/index.html",
     ):
         html = (ROOT / rel_path).read_text(encoding="utf-8")
         assert 'data-reward-surface="gem-only"' in html, (

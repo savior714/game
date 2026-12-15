@@ -93,7 +93,7 @@ class TestStatsModalEscapeDismiss:
 
     def test_escape_closes_modal_and_restores_focus(self, server, page):
         """Trusted Escape on #stats-btn -> open -> press Escape -> modal hidden, focus on #stats-btn."""
-        url = f"{server}/domains/korean/index.html"
+        url = f"{server}/learning/korean/index.html"
 
         page.goto(url)
         page.wait_for_load_state("domcontentloaded")

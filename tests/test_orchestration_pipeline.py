@@ -36,10 +36,11 @@ class TestDispatcher:
             description="Refactor",
             file_groups=[
                 FileGroup(
-                    domain_path="domains/math/", files=["domains/math/index.html"]
+                    domain_path="learning/math/", files=["learning/math/index.html"]
                 ),
                 FileGroup(
-                    domain_path="domains/english/", files=["domains/english/index.html"]
+                    domain_path="learning/english/",
+                    files=["learning/english/index.html"],
                 ),
             ],
         )
@@ -55,12 +56,12 @@ class TestDispatcher:
         raw = [
             {
                 "task_id": "T1",
-                "output": "domains/math/index.html\nChanged layout",
+                "output": "learning/math/index.html\nChanged layout",
                 "error": False,
             },
             {
                 "task_id": "T2",
-                "output": "domains/english/index.html\nUpdated styles",
+                "output": "learning/english/index.html\nUpdated styles",
                 "error": False,
             },
         ]
@@ -80,8 +81,8 @@ class TestDispatcher:
             WorkSpec(
                 description="test",
                 file_groups=[
-                    FileGroup(domain_path="domains/math/", files=["f1"]),
-                    FileGroup(domain_path="domains/english/", files=["f2"]),
+                    FileGroup(domain_path="learning/math/", files=["f1"]),
+                    FileGroup(domain_path="learning/english/", files=["f2"]),
                 ],
             )
         )
@@ -205,7 +206,7 @@ class TestPipelineOrchestrator:
             description="test",
             file_groups=[
                 FileGroup(
-                    domain_path="domains/math/", files=["domains/math/index.html"]
+                    domain_path="learning/math/", files=["learning/math/index.html"]
                 )
             ],
         )
@@ -218,10 +219,11 @@ class TestPipelineOrchestrator:
             description="Refactor UI",
             file_groups=[
                 FileGroup(
-                    domain_path="domains/math/", files=["domains/math/index.html"]
+                    domain_path="learning/math/", files=["learning/math/index.html"]
                 ),
                 FileGroup(
-                    domain_path="domains/english/", files=["domains/english/index.html"]
+                    domain_path="learning/english/",
+                    files=["learning/english/index.html"],
                 ),
             ],
         )
@@ -230,12 +232,12 @@ class TestPipelineOrchestrator:
             return [
                 {
                     "task_id": "T1",
-                    "output": "domains/math/index.html\nRan just route-gate-check before editing. Updated layout",
+                    "output": "learning/math/index.html\nRan just route-gate-check before editing. Updated layout",
                     "error": False,
                 },
                 {
                     "task_id": "T2",
-                    "output": "domains/english/index.html\nRan just route-gate-check before editing. Updated styles",
+                    "output": "learning/english/index.html\nRan just route-gate-check before editing. Updated styles",
                     "error": False,
                 },
             ]
@@ -252,7 +254,7 @@ class TestPipelineOrchestrator:
             description="Refactor",
             file_groups=[
                 FileGroup(
-                    domain_path="domains/math/", files=["domains/math/index.html"]
+                    domain_path="learning/math/", files=["learning/math/index.html"]
                 )
             ],
         )
@@ -264,7 +266,7 @@ class TestPipelineOrchestrator:
             return [
                 {
                     "task_id": "T1",
-                    "output": 'domains/math/index.html\nEdit tool: "No changes to apply"',
+                    "output": 'learning/math/index.html\nEdit tool: "No changes to apply"',
                     "error": False,
                 },
             ]
@@ -295,7 +297,7 @@ class TestPipelineOrchestrator:
             description="test",
             file_groups=[
                 FileGroup(
-                    domain_path="domains/math/", files=["domains/math/index.html"]
+                    domain_path="learning/math/", files=["learning/math/index.html"]
                 )
             ],
         )
@@ -310,7 +312,7 @@ class TestPipelineOrchestrator:
             description="test",
             file_groups=[
                 FileGroup(
-                    domain_path="domains/math/", files=["domains/math/index.html"]
+                    domain_path="learning/math/", files=["learning/math/index.html"]
                 )
             ],
         )
@@ -326,7 +328,7 @@ class TestPipelineOrchestrator:
             return [
                 {
                     "task_id": "T1",
-                    "output": "domains/math/index.html\nissue",
+                    "output": "learning/math/index.html\nissue",
                     "error": False,
                 }
             ]

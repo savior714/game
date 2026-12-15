@@ -176,7 +176,7 @@ class DiffResult:
             stripped = line.strip()
             if stripped.startswith(("diff --git", "---", "+++")):
                 continue
-            if stripped.startswith("domains/") or stripped.startswith("shared/"):
+            if stripped.startswith("learning/") or stripped.startswith("shared/"):
                 if not any(stripped in f for f in files):
                     files.append(stripped)
             elif stripped:

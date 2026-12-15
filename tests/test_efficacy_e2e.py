@@ -33,7 +33,7 @@ def test_all_4_engines_integrate_milestone_tracker() -> None:
     """4개 과목 engine.js가 MilestoneTracker.record()를 호출해야 함."""
     subjects = ["math", "english", "korean", "science"]
     for subject in subjects:
-        engine = _read(f"domains/{subject}/engine.js")
+        engine = _read(f"learning/{subject}/engine.js")
         assert "MilestoneTracker.record(correct)" in engine, (
             f"{subject}/engine.js에 MilestoneTracker.record(correct) 연동이 없습니다."
         )
@@ -43,7 +43,7 @@ def test_all_4_engines_integrate_daily_streak() -> None:
     """4개 과목 engine.js가 DailyStreak.recordAnswer()를 호출해야 함."""
     subjects = ["math", "english", "korean", "science"]
     for subject in subjects:
-        engine = _read(f"domains/{subject}/engine.js")
+        engine = _read(f"learning/{subject}/engine.js")
         assert "DailyStreak.recordAnswer(SUBJECT_NAME)" in engine, (
             f"{subject}/engine.js에 DailyStreak.recordAnswer(SUBJECT_NAME) 연동이 없습니다."
         )
@@ -53,7 +53,7 @@ def test_all_4_engines_integrate_diversity_reward() -> None:
     """4개 과목 engine.js가 DiversityReward.recordCorrect()를 호출해야 함."""
     subjects = ["math", "english", "korean", "science"]
     for subject in subjects:
-        engine = _read(f"domains/{subject}/engine.js")
+        engine = _read(f"learning/{subject}/engine.js")
         assert "DiversityReward.recordCorrect(SUBJECT_NAME)" in engine, (
             f"{subject}/engine.js에 DiversityReward.recordCorrect(SUBJECT_NAME) 연동이 없습니다."
         )
@@ -63,7 +63,7 @@ def test_all_4_engines_integrate_growth_visualizer() -> None:
     """4개 과목 engine.js가 GrowthVisualizer.checkLevelUp()를 호출해야 함."""
     subjects = ["math", "english", "korean", "science"]
     for subject in subjects:
-        engine = _read(f"domains/{subject}/engine.js")
+        engine = _read(f"learning/{subject}/engine.js")
         assert "GrowthVisualizer.checkLevelUp(SUBJECT_NAME" in engine, (
             f"{subject}/engine.js에 GrowthVisualizer.checkLevelUp() 연동이 없습니다."
         )
@@ -78,7 +78,7 @@ def test_all_4_engines_have_subject_name() -> None:
         "science": "science",
     }
     for subject, name in expected.items():
-        engine = _read(f"domains/{subject}/engine.js")
+        engine = _read(f"learning/{subject}/engine.js")
         assert f"const SUBJECT_NAME = '{name}'" in engine, (
             f"{subject}/engine.js에 const SUBJECT_NAME = '{name}'이 없습니다."
         )
@@ -89,7 +89,7 @@ def test_all_4_engines_have_subject_name() -> None:
 
 def test_script_load_order_math() -> None:
     """math/index.html에서 새 모듈이 기존 엔진 전에 로드되어야 함."""
-    html = _read("domains/math/index.html")
+    html = _read("learning/math/index.html")
     milestone_idx = html.index("milestone-tracker.js")
     engine_idx = html.index('src="engine.js"')
     assert milestone_idx < engine_idx, (
@@ -100,7 +100,7 @@ def test_script_load_order_math() -> None:
 
 def test_script_load_order_english() -> None:
     """english/index.html에서 새 모듈이 기존 엔진 전에 로드되어야 함."""
-    html = _read("domains/english/index.html")
+    html = _read("learning/english/index.html")
     milestone_idx = html.index("milestone-tracker.js")
     engine_idx = html.index('src="engine.js"')
     assert milestone_idx < engine_idx, (
@@ -110,7 +110,7 @@ def test_script_load_order_english() -> None:
 
 def test_script_load_order_korean() -> None:
     """korean/index.html에서 새 모듈이 기존 엔진 전에 로드되어야 함."""
-    html = _read("domains/korean/index.html")
+    html = _read("learning/korean/index.html")
     milestone_idx = html.index("milestone-tracker.js")
     engine_idx = html.index('src="engine.js"')
     assert milestone_idx < engine_idx, (
@@ -120,7 +120,7 @@ def test_script_load_order_korean() -> None:
 
 def test_script_load_order_science() -> None:
     """science/index.html에서 새 모듈이 기존 엔진 전에 로드되어야 함."""
-    html = _read("domains/science/index.html")
+    html = _read("learning/science/index.html")
     milestone_idx = html.index("milestone-tracker.js")
     engine_idx = html.index('src="engine.js"')
     assert milestone_idx < engine_idx, (
@@ -135,7 +135,7 @@ def test_all_4_uis_call_end_session() -> None:
     """4개 과목 ui.js가 MilestoneTracker.endSession()를 호출해야 함."""
     subjects = ["math", "english", "korean", "science"]
     for subject in subjects:
-        ui = _read(f"domains/{subject}/ui.js")
+        ui = _read(f"learning/{subject}/ui.js")
         assert "MilestoneTracker.endSession()" in ui, (
             f"{subject}/ui.js에 MilestoneTracker.endSession() 연동이 없습니다."
         )
@@ -145,7 +145,7 @@ def test_all_4_uis_call_on_subject_complete() -> None:
     """4개 과목 ui.js가 MilestoneTracker.onSubjectComplete()를 호출해야 함."""
     subjects = ["math", "english", "korean", "science"]
     for subject in subjects:
-        ui = _read(f"domains/{subject}/ui.js")
+        ui = _read(f"learning/{subject}/ui.js")
         assert "MilestoneTracker.onSubjectComplete(SUBJECT_NAME)" in ui, (
             f"{subject}/ui.js에 MilestoneTracker.onSubjectComplete() 연동이 없습니다."
         )
@@ -155,7 +155,7 @@ def test_all_4_uis_call_record_session_end() -> None:
     """4개 과목 ui.js가 GrowthVisualizer.recordSessionEnd()를 호출해야 함."""
     subjects = ["math", "english", "korean", "science"]
     for subject in subjects:
-        ui = _read(f"domains/{subject}/ui.js")
+        ui = _read(f"learning/{subject}/ui.js")
         assert "GrowthVisualizer.recordSessionEnd(SUBJECT_NAME" in ui, (
             f"{subject}/ui.js에 GrowthVisualizer.recordSessionEnd() 연동이 없습니다."
         )
@@ -168,7 +168,7 @@ def test_all_4_rockets_call_milestone_on_launch() -> None:
     """4개 과목 rocket.js가 MilestoneTracker.onRocketLaunch()를 호출해야 함."""
     subjects = ["math", "english", "korean", "science"]
     for subject in subjects:
-        rocket = _read(f"domains/{subject}/rocket.js")
+        rocket = _read(f"learning/{subject}/rocket.js")
         assert "MilestoneTracker.onRocketLaunch()" in rocket, (
             f"{subject}/rocket.js에 MilestoneTracker.onRocketLaunch() 연동이 없습니다."
         )
@@ -179,7 +179,7 @@ def test_all_4_rockets_call_milestone_on_launch() -> None:
 
 def test_guardian_has_growth_tab() -> None:
     """guardian/index.html에 성장 탭 버튼이 있어야 함."""
-    html = _read("domains/reward/guardian/index.html")
+    html = _read("learning/reward/guardian/index.html")
     assert 'id="tab-growth"' in html, (
         "guardian/index.html에 id='tab-growth' 탭 버튼이 없습니다."
     )
@@ -187,7 +187,7 @@ def test_guardian_has_growth_tab() -> None:
 
 def test_guardian_has_growth_panel() -> None:
     """guardian/index.html에 성장 패널(id='growth-panel')이 있어야 함."""
-    html = _read("domains/reward/guardian/index.html")
+    html = _read("learning/reward/guardian/index.html")
     assert 'id="growth-panel"' in html, (
         "guardian/index.html에 id='growth-panel' 패널이 없습니다."
     )
@@ -195,7 +195,7 @@ def test_guardian_has_growth_panel() -> None:
 
 def test_guardian_js_has_show_growth_tab() -> None:
     """guardian.js에 showGrowthTab 함수가 있어야 함."""
-    js = _read("domains/reward/guardian/guardian.js")
+    js = _read("learning/reward/guardian/guardian.js")
     assert "function showGrowthTab" in js, (
         "guardian.js에 showGrowthTab 함수가 없습니다."
     )
@@ -203,7 +203,7 @@ def test_guardian_js_has_show_growth_tab() -> None:
 
 def test_guardian_js_has_render_growth_summary() -> None:
     """guardian.js에 renderGrowthSummary 함수가 있어야 함."""
-    js = _read("domains/reward/guardian/guardian.js")
+    js = _read("learning/reward/guardian/guardian.js")
     assert "function renderGrowthSummary" in js, (
         "guardian.js에 renderGrowthSummary 함수가 없습니다."
     )
@@ -211,7 +211,7 @@ def test_guardian_js_has_render_growth_summary() -> None:
 
 def test_guardian_loads_growth_visualizer() -> None:
     """guardian/index.html이 growth-visualizer.js를 로드해야 함."""
-    html = _read("domains/reward/guardian/index.html")
+    html = _read("learning/reward/guardian/index.html")
     assert "growth-visualizer.js" in html, (
         "guardian/index.html이 growth-visualizer.js를 로드하지 않습니다."
     )

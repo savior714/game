@@ -8,7 +8,7 @@ import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SPACE_DIR = ROOT / "experiments" / "space-explorer"
+SPACE_DIR = ROOT / "games" / "space-explorer"
 
 
 def run_node(source: str) -> dict:

@@ -19,7 +19,7 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SOURCE_ROOT = REPO_ROOT / "domains/ocean-rescue/assets/source"
+SOURCE_ROOT = REPO_ROOT / "games/ocean-rescue/source/assets/source"
 PACKET_PATH = SOURCE_ROOT / "art-packet.json"
 APPROVAL_PATH = SOURCE_ROOT / "art-approval.json"
 APPROVAL_VALIDATOR = Path(__file__).resolve().parent / "validate_art_approval.py"

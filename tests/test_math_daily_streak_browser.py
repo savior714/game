@@ -66,7 +66,7 @@ def test_child_math_streak_display_and_reload_persistence(static_server: str) ->
             """
         )
 
-        page.goto(f"{static_server}/domains/math/index.html")
+        page.goto(f"{static_server}/learning/math/index.html")
         page.wait_for_selector("#question", state="visible", timeout=5000)
 
         streak_el = page.locator("#daily-goal-streak")
@@ -99,7 +99,7 @@ def test_real_daily_goal_completion_increments_streak_and_idempotency(
         page.goto(f"{static_server}/index.html")
         page.evaluate("() => localStorage.clear()")
 
-        page.goto(f"{static_server}/domains/math/index.html")
+        page.goto(f"{static_server}/learning/math/index.html")
         page.wait_for_selector("#question", state="visible", timeout=5000)
 
         streak_el = page.locator("#daily-goal-streak")
@@ -215,7 +215,7 @@ def test_guardian_math_streak_same_display_and_read_only(
             """
         )
 
-        page.goto(f"{static_server}/domains/reward/guardian/index.html")
+        page.goto(f"{static_server}/learning/reward/guardian/index.html")
         page.wait_for_selector(
             "#math-progress-snapshot-section", state="visible", timeout=5000
         )
@@ -265,7 +265,7 @@ def test_guardian_preset_selection_does_not_mutate_streak_or_stats(
             """
         )
 
-        page.goto(f"{static_server}/domains/reward/guardian/index.html")
+        page.goto(f"{static_server}/learning/reward/guardian/index.html")
         page.wait_for_selector("#preset-btn-challenge", state="visible", timeout=5000)
 
         # Click challenge preset (7)
@@ -299,7 +299,7 @@ def test_child_math_streak_indicator_narrow_viewport_layout(
         )
         page = context.new_page()
 
-        page.goto(f"{static_server}/domains/math/index.html")
+        page.goto(f"{static_server}/learning/math/index.html")
         page.wait_for_selector("#question", state="visible", timeout=5000)
 
         streak_el = page.locator("#daily-goal-streak")

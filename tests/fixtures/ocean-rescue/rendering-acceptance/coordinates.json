@@ -1,7 +1,7 @@
 {
   "meta": {
     "description": "Browser pointer → logical coordinate acceptance fixtures for Ocean Rescue rescue phase (mapRescueCoordinates).",
-    "canonicalMappingSource": "domains/ocean-rescue/src/render-runtime.js",
+    "canonicalMappingSource": "games/ocean-rescue/source/src/render-runtime.js",
     "formula": "Pixi EventSystem.mapPositionToPoint with logical 1280×720; fallback uses rect-relative 1280×720 scaling",
     "logicalWidth": 1280,
     "logicalHeight": 720,

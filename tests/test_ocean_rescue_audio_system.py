@@ -9,9 +9,9 @@ from __future__ import annotations
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-OCEAN_RESCUE_DIR = REPO_ROOT / "domains" / "ocean-rescue"
+OCEAN_RESCUE_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source"
 APP_JS = OCEAN_RESCUE_DIR / "src" / "app.js"
-INDEX_HTML = REPO_ROOT / "ocean-rescue" / "index.html"
+INDEX_HTML = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
 TEMPLATE_HTML = OCEAN_RESCUE_DIR / "src" / "index.template.html"
 PAUSE_CONTROLLER_TS = OCEAN_RESCUE_DIR / "src" / "controllers" / "pause-timer-resume.ts"
 

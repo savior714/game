@@ -14,11 +14,11 @@ NODE_BIN: str = shutil.which("node") or ""
 if not NODE_BIN:
     raise RuntimeError("Node executable not found on PATH")
 
-_STATE_SOURCE = "domains/ocean-rescue/src/state.js"
-_PROFILE_SOURCE = "domains/ocean-rescue/src/profile.js"
-_MISSIONS_SOURCE = "domains/ocean-rescue/src/missions.js"
-_GUPS_SOURCE = "domains/ocean-rescue/src/gups.js"
-_APP_SOURCE = "domains/ocean-rescue/src/app.js"
+_STATE_SOURCE = "games/ocean-rescue/source/src/state.js"
+_PROFILE_SOURCE = "games/ocean-rescue/source/src/profile.js"
+_MISSIONS_SOURCE = "games/ocean-rescue/source/src/missions.js"
+_GUPS_SOURCE = "games/ocean-rescue/source/src/gups.js"
+_APP_SOURCE = "games/ocean-rescue/source/src/app.js"
 
 _FULL_BOOTSTRAP = textwrap.dedent(
     """\
@@ -26,11 +26,11 @@ _FULL_BOOTSTRAP = textwrap.dedent(
     const vm = require("vm");
     const assert = require("assert");
 
-    const STATE_SOURCE = fs.readFileSync("domains/ocean-rescue/src/state.js", "utf8");
-    const PROFILE_SOURCE = fs.readFileSync("domains/ocean-rescue/src/profile.js", "utf8");
-    const MISSIONS_SOURCE = fs.readFileSync("domains/ocean-rescue/src/missions.js", "utf8");
-    const GUPS_SOURCE = fs.readFileSync("domains/ocean-rescue/src/gups.js", "utf8");
-    const APP_SOURCE = fs.readFileSync("domains/ocean-rescue/src/app.js", "utf8");
+    const STATE_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/state.js", "utf8");
+    const PROFILE_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/profile.js", "utf8");
+    const MISSIONS_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/missions.js", "utf8");
+    const GUPS_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/gups.js", "utf8");
+    const APP_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/app.js", "utf8");
 
     function makeElement(tagName) {
       const el = {

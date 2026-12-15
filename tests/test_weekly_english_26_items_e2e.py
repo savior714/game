@@ -21,13 +21,13 @@ from playwright.sync_api import Page, expect, sync_playwright
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-STORE_JS = ROOT / "domains/english/weekly-vocabulary-store.js"
-DEFINITIONS_JS = ROOT / "domains/english/weekly-word-definitions.js"
-TEST_ENGINE_JS = ROOT / "domains/english/weekly-test/weekly-test-engine.js"
+STORE_JS = ROOT / "learning/english/weekly-vocabulary-store.js"
+DEFINITIONS_JS = ROOT / "learning/english/weekly-word-definitions.js"
+TEST_ENGINE_JS = ROOT / "learning/english/weekly-test/weekly-test-engine.js"
 PROGRESS_JS = ROOT / "shared/domain/progress-engine.js"
-WORDS_JS = ROOT / "domains/english/words.js"
-ADVANCED_JS = ROOT / "domains/english/advanced-questions.js"
-ENGINE_JS = ROOT / "domains/english/engine.js"
+WORDS_JS = ROOT / "learning/english/words.js"
+ADVANCED_JS = ROOT / "learning/english/advanced-questions.js"
+ENGINE_JS = ROOT / "learning/english/engine.js"
 
 CANONICAL_26_ITEMS = [
     {
@@ -401,7 +401,7 @@ def test_weekly_test_browser_26_items_full_flow(static_server: str, page: Page) 
     }}""")
 
     # 2. Open weekly-test page directly
-    page.goto(f"{static_server}/domains/english/weekly-test/index.html")
+    page.goto(f"{static_server}/learning/english/weekly-test/index.html")
     page.wait_for_selector("#test-screen", state="visible")
 
     # Verify initial q-number is 1 / 26

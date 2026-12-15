@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_crab_scene_module_exists():
-    path = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "crab-scene.js"
+    path = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "crab-scene.js"
     assert path.exists(), f"Missing crab-scene.js at {path}"
     source = path.read_text(encoding="utf-8")
     assert "CrabScene" in source
@@ -34,7 +34,12 @@ def test_crab_scene_module_exists():
 
 def test_crab_scene_in_build_manifest():
     manifest_path = (
-        REPO_ROOT / "domains" / "ocean-rescue" / "src" / "build-manifest.legacy.json"
+        REPO_ROOT
+        / "games"
+        / "ocean-rescue"
+        / "source"
+        / "src"
+        / "build-manifest.legacy.json"
     )
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     files = [entry["file"] for entry in manifest["scripts"]]
@@ -46,7 +51,7 @@ def test_crab_scene_in_build_manifest():
 
 
 def test_crab_scene_dependency_order():
-    esm = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "esm"
+    esm = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "esm"
     crab_scene_adapter = (esm / "crab-scene.js").read_text(encoding="utf-8")
     assert 'import "./render-runtime.js";' in crab_scene_adapter, (
         "crab-scene adapter must import render-runtime"
@@ -62,7 +67,12 @@ def test_crab_scene_dependency_order():
 
 def test_required_crab_aliases_in_generated_assets():
     registry_path = (
-        REPO_ROOT / "domains" / "ocean-rescue" / "src" / "render-assets.generated.js"
+        REPO_ROOT
+        / "games"
+        / "ocean-rescue"
+        / "source"
+        / "src"
+        / "render-assets.generated.js"
     )
     source = registry_path.read_text(encoding="utf-8")
     required = [
@@ -85,7 +95,7 @@ def test_required_crab_aliases_in_generated_assets():
 
 
 def test_legacy_canvas_path_excluded_from_production_crab():
-    app_path = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "app.js"
+    app_path = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "app.js"
     source = app_path.read_text(encoding="utf-8")
     render_crab_calls = [
         line.strip()
@@ -100,7 +110,9 @@ def test_legacy_canvas_path_excluded_from_production_crab():
 
 
 def test_no_pixi_graphics_in_crab_scene():
-    scene_path = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "crab-scene.js"
+    scene_path = (
+        REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "crab-scene.js"
+    )
     source = scene_path.read_text(encoding="utf-8")
     assert "PIXI.Graphics" not in source, (
         "Primary scene bodies must be texture-backed sprites"
@@ -108,7 +120,9 @@ def test_no_pixi_graphics_in_crab_scene():
 
 
 def test_no_remote_loading_in_crab_scene():
-    scene_path = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "crab-scene.js"
+    scene_path = (
+        REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "crab-scene.js"
+    )
     source = scene_path.read_text(encoding="utf-8")
     remote_patterns = [r"fetch\s*\(", r"new\s+XMLHttpRequest", r"https?://"]
     for pattern in remote_patterns:
@@ -116,7 +130,9 @@ def test_no_remote_loading_in_crab_scene():
 
 
 def test_crab_scene_has_lifecycle_methods():
-    scene_path = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "crab-scene.js"
+    scene_path = (
+        REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "crab-scene.js"
+    )
     source = scene_path.read_text(encoding="utf-8")
     for method in ("prepare", "activate", "sync", "pause", "resume", "exit", "destroy"):
         assert f"{method}:" in source or f"{method} :" in source, (
@@ -127,21 +143,23 @@ def test_crab_scene_has_lifecycle_methods():
 
 
 def test_crab_scene_hides_legacy_bridge():
-    scene_path = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "crab-scene.js"
+    scene_path = (
+        REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "crab-scene.js"
+    )
     source = scene_path.read_text(encoding="utf-8")
     assert "setLegacyBridgeVisible(false)" in source
     assert "setLegacyBridgeVisible(true)" in source
 
 
 def test_app_js_resolves_crab_scene():
-    app_path = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "app.js"
+    app_path = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "app.js"
     source = app_path.read_text(encoding="utf-8")
     assert "CrabScene" in source
     assert "OceanRescue.CrabScene" in source
 
 
 def test_app_js_syncs_crab_scene_on_interactions():
-    app_path = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "app.js"
+    app_path = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "app.js"
     source = app_path.read_text(encoding="utf-8")
     assert "syncCrabScene" in source
     assert "CrabScene.pause" in source
@@ -150,7 +168,7 @@ def test_app_js_syncs_crab_scene_on_interactions():
 
 
 def test_crab_layout_exposes_canonical_geometry():
-    crab_path = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "crab.js"
+    crab_path = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "crab.js"
     source = crab_path.read_text(encoding="utf-8")
     assert "Layout" in source
     for token in (
@@ -167,7 +185,9 @@ def test_crab_layout_exposes_canonical_geometry():
 
 
 def test_crab_scene_consumes_canonical_layout():
-    scene_path = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "crab-scene.js"
+    scene_path = (
+        REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "crab-scene.js"
+    )
     source = scene_path.read_text(encoding="utf-8")
     assert "Crab.Layout" in source, "scene does not read canonical Crab.Layout"
     assert "layoutCrabCenter" in source, "crab center not read from layout"
@@ -177,7 +197,9 @@ def test_crab_scene_consumes_canonical_layout():
 
 
 def test_crab_scene_has_no_duplicate_geometry_magic_numbers():
-    scene_path = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "crab-scene.js"
+    scene_path = (
+        REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "crab-scene.js"
+    )
     source = scene_path.read_text(encoding="utf-8")
     assert "setPosition(NODES.crabTrapped, 900, 500)" not in source
     assert "setPosition(NODES.crabFree, 900, 500)" not in source
@@ -189,7 +211,9 @@ def test_crab_scene_has_no_duplicate_geometry_magic_numbers():
 
 
 def test_crab_scene_completed_rocks_use_placed_positions():
-    scene_path = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "crab-scene.js"
+    scene_path = (
+        REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "crab-scene.js"
+    )
     source = scene_path.read_text(encoding="utf-8")
     assert "rock.placed.x" in source, "completed rock x not canonical placed.x"
     assert "rock.placed.y" in source, "completed rock y not canonical placed.y"

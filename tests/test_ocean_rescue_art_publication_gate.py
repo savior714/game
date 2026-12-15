@@ -10,15 +10,15 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SOURCE_ROOT = REPO_ROOT / "domains/ocean-rescue/assets/source"
-GENERATED_DIR = REPO_ROOT / "domains/ocean-rescue/assets/generated"
+SOURCE_ROOT = REPO_ROOT / "games/ocean-rescue/source/assets/source"
+GENERATED_DIR = REPO_ROOT / "games/ocean-rescue/source/assets/generated"
 PACKET_PATH = SOURCE_ROOT / "art-packet.json"
 APPROVAL_PATH = SOURCE_ROOT / "art-approval.json"
 APPROVER = REPO_ROOT / "scripts/ocean_rescue/approve_art.py"
 REGISTRY_BUILDER = REPO_ROOT / "scripts/ocean_rescue/build_render_assets_registry.py"
 VALIDATOR = REPO_ROOT / "scripts/ocean_rescue/validate_art_approval.py"
 CONTACT_SHEET = (
-    REPO_ROOT / "domains/ocean-rescue/assets/review/proof-art-contact-sheet.html"
+    REPO_ROOT / "games/ocean-rescue/source/assets/review/proof-art-contact-sheet.html"
 )
 
 

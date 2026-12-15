@@ -9,14 +9,14 @@ import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DOMAIN_SRC = REPO_ROOT / "domains" / "ocean-rescue" / "src"
+DOMAIN_SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 GENERATED_JS = DOMAIN_SRC / "render-assets.generated.js"
 BUILD_MANIFEST = DOMAIN_SRC / "build-manifest.json"
 LEGACY_MANIFEST = DOMAIN_SRC / "build-manifest.legacy.json"
 APP_JS = DOMAIN_SRC / "app.js"
 TRAVEL_SCENE_JS = DOMAIN_SRC / "travel-scene.js"
 ESM_DIR = DOMAIN_SRC / "esm"
-ARTIFACT = REPO_ROOT / "ocean-rescue" / "index.html"
+ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
 BUILDER = REPO_ROOT / "scripts" / "ocean_rescue" / "build_single_html.py"
 
 
@@ -158,7 +158,7 @@ def test_single_html_includes_travel_scene():
     """The built single HTML must embed travel-scene.js source."""
     artifact = _load_artifact()
     assert "travel-scene" in artifact, (
-        "ocean-rescue/index.html does not include travel-scene.js"
+        "games/ocean-rescue/index.html does not include travel-scene.js"
     )
 
 

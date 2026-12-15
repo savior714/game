@@ -51,7 +51,7 @@ class HTTPServerFixture:
 def test_youtube_contextual_countdown_and_no_fixed_bar() -> None:
     server = HTTPServerFixture()
     base_url = server.start()
-    domain_url = f"{base_url}/domains/math/index.html"
+    domain_url = f"{base_url}/learning/math/index.html"
 
     try:
         with sync_playwright() as p:

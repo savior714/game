@@ -12,8 +12,8 @@ import path from "node:path";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..", "..");
-const pageDir = path.join(root, "experiments", "electricity");
-const vendorDir = path.join(root, "experiments", "space-explorer", "vendor", "three");
+const pageDir = path.join(root, "games", "electricity");
+const vendorDir = path.join(root, "games", "space-explorer", "vendor", "three");
 
 const loaderSource = `
 export async function resolve(specifier, context, nextResolve) {

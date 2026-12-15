@@ -5,11 +5,11 @@
 를 통해 누락 없이 연동되는 계약을 소스 수준에서 검증한다.
 
 검증 대상:
-- domains/sync/sync-engine.js: study_rewards를 user_id 기준 풀/푸시 키로 다룬다.
-- domains/reward/reward.js: 보상 저장 시 SyncEngine이 없더라도 동기화 큐(sync_queue)에
+- learning/sync/sync-engine.js: study_rewards를 user_id 기준 풀/푸시 키로 다룬다.
+- learning/reward/reward.js: 보상 저장 시 SyncEngine이 없더라도 동기화 큐(sync_queue)에
   기록해 클라우드 연동이 누락되지 않는다.
 - index.html: 메인 허브가 로그인 gate와 동기화 엔진을 정적 스크립트로 선적재한다.
-- domains/auth/auth-gate.js: Supabase/auth를 동적으로 선로드하고, 확인된 session에만 연다.
+- learning/auth/auth-gate.js: Supabase/auth를 동적으로 선로드하고, 확인된 session에만 연다.
 """
 
 from __future__ import annotations
@@ -17,11 +17,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SYNC_ENGINE = ROOT / "domains" / "sync" / "sync-engine.js"
-REWARD = ROOT / "domains" / "reward" / "reward.js"
+SYNC_ENGINE = ROOT / "learning" / "sync" / "sync-engine.js"
+REWARD = ROOT / "learning" / "reward" / "reward.js"
 INDEX_HTML = ROOT / "index.html"
-USER_DATA_MIGRATION = ROOT / "supabase" / "migrations" / "001_create_user_data.sql"
-USER_DATA_RLS = ROOT / "supabase" / "policies" / "user_data_rls.sql"
+USER_DATA_MIGRATION = (
+    ROOT / "server/db/supabase" / "migrations" / "001_create_user_data.sql"
+)
+USER_DATA_RLS = ROOT / "server/db/supabase" / "policies" / "user_data_rls.sql"
 
 
 def _read(path: Path) -> str:
@@ -59,9 +61,9 @@ def test_reward_save_enqueues_to_cloud_sync_queue_without_sync_engine():
 def test_index_html_loads_the_login_gate_and_sync_statically():
     """메인 허브(index.html)가 로그인 gate와 동기화 엔진을 정적 스크립트로 선적재한다."""
     html = _read(INDEX_HTML)
-    gate = _read(ROOT / "domains" / "auth" / "auth-gate.js")
-    assert "./domains/auth/auth-gate.js" in html, "로그인 gate 스크립트 선적재가 없다."
-    assert "./domains/sync/sync-engine.js" in html, (
+    gate = _read(ROOT / "learning" / "auth" / "auth-gate.js")
+    assert "./learning/auth/auth-gate.js" in html, "로그인 gate 스크립트 선적재가 없다."
+    assert "./learning/sync/sync-engine.js" in html, (
         "동기화 엔진 스크립트 선적재가 없다."
     )
     assert "@supabase/supabase-js@2" in gate, (

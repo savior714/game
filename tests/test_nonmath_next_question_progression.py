@@ -79,7 +79,7 @@ def test_correct_answer_then_next_advances_exactly_one_question(
     page_errors: list[str] = []
     page.on("pageerror", lambda error: page_errors.append(str(error)))
 
-    page.goto(f"{static_server}/domains/{subject}/index.html")
+    page.goto(f"{static_server}/learning/{subject}/index.html")
     page.wait_for_selector(".answer-btn", state="visible", timeout=5000)
 
     next_button = page.locator("#next-btn")

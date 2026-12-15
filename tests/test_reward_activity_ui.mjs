@@ -12,8 +12,8 @@ import vm from "node:vm";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ledgerSrc = readFileSync(resolve(root, "shared/domain/reward-ledger.js"), "utf8");
-const rewardSrc = readFileSync(resolve(root, "domains/reward/reward.js"), "utf8");
-const uiSrc = readFileSync(resolve(root, "domains/reward/reward_ui.js"), "utf8");
+const rewardSrc = readFileSync(resolve(root, "learning/reward/reward.js"), "utf8");
+const uiSrc = readFileSync(resolve(root, "learning/reward/reward_ui.js"), "utf8");
 
 // 이전 누적 보상(Epoch 0)을 가진 상태에서 시작 -> 자동으로 0 초기화되어야 한다.
 const store = new Map([

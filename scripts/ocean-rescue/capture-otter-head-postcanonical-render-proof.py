@@ -2,7 +2,7 @@
 """Post-canonical render proof for the approved otter-head-01 production binding.
 
 Proves that the canonical otter-head SVG (already human-approved and committed as
-``domains/ocean-rescue/assets/source/characters/otter-head.svg``) is bound
+``games/ocean-rescue/source/assets/source/characters/otter-head.svg``) is bound
 pixel-exactly into the production characters atlas and that the production
 single HTML renders the Sea Turtle rescue rig's four face states from that
 canonical atlas texture ``otter.head`` with no candidate injection.
@@ -150,25 +150,26 @@ HUMAN_APPROVAL = {
     "approvedProofTaskId": "AIDENGAME-OCEAN-RESCUE-OTTER-HEAD-HANDOFF-RENDER-PROOF-01",
 }
 
-CANONICAL_SVG_PATH = "domains/ocean-rescue/assets/source/characters/otter-head.svg"
-ART_PACKET_PATH = "domains/ocean-rescue/assets/source/art-packet.json"
-ART_APPROVAL_PATH = "domains/ocean-rescue/assets/source/art-approval.json"
-ATLAS_MANIFEST_PATH = "domains/ocean-rescue/assets/generated/atlas-manifest.json"
+CANONICAL_SVG_PATH = "games/ocean-rescue/source/assets/source/characters/otter-head.svg"
+ART_PACKET_PATH = "games/ocean-rescue/source/assets/source/art-packet.json"
+ART_APPROVAL_PATH = "games/ocean-rescue/source/assets/source/art-approval.json"
+ATLAS_MANIFEST_PATH = "games/ocean-rescue/source/assets/generated/atlas-manifest.json"
 CHARACTERS_ATLAS_JSON = (
-    "domains/ocean-rescue/assets/generated/characters/characters-0.json"
+    "games/ocean-rescue/source/assets/generated/characters/characters-0.json"
 )
 CHARACTERS_ATLAS_PNG = (
-    "domains/ocean-rescue/assets/generated/characters/characters-0.png"
+    "games/ocean-rescue/source/assets/generated/characters/characters-0.png"
 )
-RENDER_ASSETS_PATH = "domains/ocean-rescue/src/render-assets.generated.js"
-BUILD_MANIFEST_PATH = "domains/ocean-rescue/src/build-manifest.json"
-SINGLE_HTML_PATH = "ocean-rescue/index.html"
-SEA_TURTLE_SCENE_PATH = "domains/ocean-rescue/src/sea-turtle-scene.js"
-SEA_TURTLE_PATH = "domains/ocean-rescue/src/sea-turtle.js"
+RENDER_ASSETS_PATH = "games/ocean-rescue/source/src/render-assets.generated.js"
+BUILD_MANIFEST_PATH = "games/ocean-rescue/source/src/build-manifest.json"
+SINGLE_HTML_PATH = "games/ocean-rescue/index.html"
+SEA_TURTLE_SCENE_PATH = "games/ocean-rescue/source/src/sea-turtle-scene.js"
+SEA_TURTLE_PATH = "games/ocean-rescue/source/src/sea-turtle.js"
 
 PRECANONICAL_PROOF_DIR = (
-    pathlib.Path("domains")
+    pathlib.Path("games")
     / "ocean-rescue"
+    / "source"
     / "assets"
     / "review"
     / "handoff-proof"
@@ -190,24 +191,24 @@ PRODUCTION_FILES = [
 ]
 
 PRECANONICAL_EVIDENCE_FILES = [
-    "domains/ocean-rescue/assets/review/handoff-proof/otter-head-01/face-rig-contact-sheet.png",
-    "domains/ocean-rescue/assets/review/handoff-proof/otter-head-01/isolated-1x.png",
-    "domains/ocean-rescue/assets/review/handoff-proof/otter-head-01/isolated-2x.png",
-    "domains/ocean-rescue/assets/review/handoff-proof/otter-head-01/manifest.json",
-    "domains/ocean-rescue/assets/review/handoff-proof/otter-head-01/render-proof-report.md",
-    "domains/ocean-rescue/assets/review/handoff-proof/otter-head-01/rig-base-only.png",
-    "domains/ocean-rescue/assets/review/handoff-proof/otter-head-01/rig-concern.png",
-    "domains/ocean-rescue/assets/review/handoff-proof/otter-head-01/rig-neutral.png",
-    "domains/ocean-rescue/assets/review/handoff-proof/otter-head-01/rig-smile.png",
-    "domains/ocean-rescue/assets/review/handoff-proof/otter-head-01/sea-turtle-context.png",
+    "games/ocean-rescue/source/assets/review/handoff-proof/otter-head-01/face-rig-contact-sheet.png",
+    "games/ocean-rescue/source/assets/review/handoff-proof/otter-head-01/isolated-1x.png",
+    "games/ocean-rescue/source/assets/review/handoff-proof/otter-head-01/isolated-2x.png",
+    "games/ocean-rescue/source/assets/review/handoff-proof/otter-head-01/manifest.json",
+    "games/ocean-rescue/source/assets/review/handoff-proof/otter-head-01/render-proof-report.md",
+    "games/ocean-rescue/source/assets/review/handoff-proof/otter-head-01/rig-base-only.png",
+    "games/ocean-rescue/source/assets/review/handoff-proof/otter-head-01/rig-concern.png",
+    "games/ocean-rescue/source/assets/review/handoff-proof/otter-head-01/rig-neutral.png",
+    "games/ocean-rescue/source/assets/review/handoff-proof/otter-head-01/rig-smile.png",
+    "games/ocean-rescue/source/assets/review/handoff-proof/otter-head-01/sea-turtle-context.png",
 ]
 
 FORBIDDEN_WRITE_PREFIXES = (
-    "domains/ocean-rescue/assets/source/",
-    "domains/ocean-rescue/assets/generated/",
-    "domains/ocean-rescue/assets/review/handoff-proof/otter-head-01/",
-    "domains/ocean-rescue/src/",
-    "ocean-rescue/index.html",
+    "games/ocean-rescue/source/assets/source/",
+    "games/ocean-rescue/source/assets/generated/",
+    "games/ocean-rescue/source/assets/review/handoff-proof/otter-head-01/",
+    "games/ocean-rescue/source/src/",
+    "games/ocean-rescue/index.html",
 )
 
 FORBIDDEN_INJECTION_TOKENS = (

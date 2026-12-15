@@ -97,7 +97,7 @@ def guardian_page(static_server: str):
             ),
         )
 
-        page.goto(f"{static_server}/domains/reward/guardian/index.html")
+        page.goto(f"{static_server}/learning/reward/guardian/index.html")
         page.wait_for_selector(
             "#difficulty-control-panel", state="attached", timeout=5000
         )
@@ -179,18 +179,18 @@ def test_child_engine_uses_guardian_baseline_without_record_rewrite(
     page.wait_for_timeout(300)
     stats_before = page.evaluate("() => localStorage.getItem('aiden_english_stats')")
 
-    page.goto(f"{static_server}/domains/english/index.html")
+    page.goto(f"{static_server}/learning/english/index.html")
     page.wait_for_function("() => typeof window.getBaseDiffLevel === 'function'")
     assert page.evaluate("() => window.getBaseDiffLevel('animals')") == 4
     assert page.evaluate("() => localStorage.getItem('aiden_english_stats')") == (
         stats_before
     )
 
-    page.goto(f"{static_server}/domains/reward/guardian/index.html")
+    page.goto(f"{static_server}/learning/reward/guardian/index.html")
     open_english_difficulty_panel(page)
     page.click("#reset-difficulty-btn")
 
-    page.goto(f"{static_server}/domains/english/index.html")
+    page.goto(f"{static_server}/learning/english/index.html")
     page.wait_for_function("() => typeof window.getBaseDiffLevel === 'function'")
     assert page.evaluate("() => window.getBaseDiffLevel('animals')") == 2
     assert page.evaluate("() => localStorage.getItem('aiden_english_stats')") == (

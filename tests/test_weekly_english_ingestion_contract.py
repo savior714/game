@@ -50,20 +50,23 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-MIGRATION_003 = ROOT / "supabase/migrations/003_create_weekly_english_ingestion.sql"
-MIGRATION_004 = ROOT / "supabase/migrations/004_weekly_ingestion_closure.sql"
+MIGRATION_003 = (
+    ROOT / "server/db/supabase/migrations/003_create_weekly_english_ingestion.sql"
+)
+MIGRATION_004 = ROOT / "server/db/supabase/migrations/004_weekly_ingestion_closure.sql"
 MIGRATION_005 = (
     ROOT
-    / "supabase/migrations/005_weekly_ingestion_authority_and_confirmation_closure.sql"
+    / "server/db/supabase/migrations/005_weekly_ingestion_authority_and_confirmation_closure.sql"
 )
 MIGRATION_006 = (
-    ROOT / "supabase/migrations/006_weekly_vocabulary_item_count_unbounded.sql"
+    ROOT
+    / "server/db/supabase/migrations/006_weekly_vocabulary_item_count_unbounded.sql"
 )
-RLS_SQL = ROOT / "supabase/policies/weekly_english_ingestion_rls.sql"
-SYNC_ENGINE_JS = ROOT / "domains/sync/sync-engine.js"
-STORE_JS = ROOT / "domains/english/weekly-vocabulary-store.js"
-ENGLISH_INDEX = ROOT / "domains/english/index.html"
-WEEKLY_TEST_INDEX = ROOT / "domains/english/weekly-test/index.html"
+RLS_SQL = ROOT / "server/db/supabase/policies/weekly_english_ingestion_rls.sql"
+SYNC_ENGINE_JS = ROOT / "learning/sync/sync-engine.js"
+STORE_JS = ROOT / "learning/english/weekly-vocabulary-store.js"
+ENGLISH_INDEX = ROOT / "learning/english/index.html"
+WEEKLY_TEST_INDEX = ROOT / "learning/english/weekly-test/index.html"
 HARNESS_MJS = ROOT / "tests/fixtures/weekly_english_ingestion_harness.mjs"
 TRANSPORT_MJS = ROOT / "scripts/register-weekly-english-set.mjs"
 MCP_SERVER_MJS = ROOT / "integrations/weekly-english/antigravity/mcp-server.mjs"
@@ -154,7 +157,7 @@ def test_no_secret_hardcoded_in_repository() -> None:
 
 
 def test_direct_entry_html_includes_login_gate_and_sync_bootstrap() -> None:
-    """Verifies that direct entry to domains/english and domains/english/weekly-test
+    """Verifies that direct entry to learning/english and learning/english/weekly-test
     includes the login gate and SyncEngine. The gate loads Supabase/auth before
     opening the surface, so remote sync starts only after an authenticated session.
     """
@@ -340,10 +343,10 @@ def test_primary_criterion_full_lifecycle_and_security_gate() -> None:
 
 def test_guardian_ui_and_token_onboarding_elements() -> None:
     """Verifies Guardian UI contains agent token management elements and server mutation bindings."""
-    guardian_html = (ROOT / "domains/reward/guardian/index.html").read_text(
+    guardian_html = (ROOT / "learning/reward/guardian/index.html").read_text(
         encoding="utf-8"
     )
-    guardian_js = (ROOT / "domains/reward/guardian/guardian.js").read_text(
+    guardian_js = (ROOT / "learning/reward/guardian/guardian.js").read_text(
         encoding="utf-8"
     )
 

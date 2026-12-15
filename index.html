@@ -12,7 +12,7 @@
 </head>
 <body class="kids-hub">
   <!-- 로그인 gate: 세션이 확인되기 전에는 기능 surface를 fail-closed로 차단한다. -->
-  <script src="./domains/auth/auth-gate.js"></script>
+  <script src="./learning/auth/auth-gate.js"></script>
   <script src="./shared/ui/study-game-admission.js"></script>
 
   <a class="skip-link" href="#playground">놀이 목록으로 바로가기</a>
@@ -170,22 +170,22 @@
           </div>
 
           <div class="core-subject-grid">
-            <a href="./domains/math/index.html" class="core-subject-btn core-subject-btn--math" aria-label="수학 놀이 시작">
+            <a href="./learning/math/index.html" class="core-subject-btn core-subject-btn--math" aria-label="수학 놀이 시작">
               <span class="subject-icon-wrap"><span class="btn-emoji" aria-hidden="true">🔢</span></span>
               <span class="subject-copy"><strong>수학 놀이</strong><small>숫자와 계산</small></span>
               <span class="btn-arrow" aria-hidden="true">→</span>
             </a>
-            <a href="./domains/english/index.html" class="core-subject-btn core-subject-btn--english" aria-label="영어 놀이 시작">
+            <a href="./learning/english/index.html" class="core-subject-btn core-subject-btn--english" aria-label="영어 놀이 시작">
               <span class="subject-icon-wrap"><span class="btn-emoji" aria-hidden="true">📚</span></span>
               <span class="subject-copy"><strong>영어 놀이</strong><small>알파벳과 단어</small></span>
               <span class="btn-arrow" aria-hidden="true">→</span>
             </a>
-            <a href="./domains/korean/index.html" class="core-subject-btn core-subject-btn--korean" aria-label="국어 놀이 시작">
+            <a href="./learning/korean/index.html" class="core-subject-btn core-subject-btn--korean" aria-label="국어 놀이 시작">
               <span class="subject-icon-wrap"><span class="btn-emoji" aria-hidden="true">📖</span></span>
               <span class="subject-copy"><strong>국어 놀이</strong><small>글자와 이야기</small></span>
               <span class="btn-arrow" aria-hidden="true">→</span>
             </a>
-            <a href="./domains/science/index.html" class="core-subject-btn core-subject-btn--science" aria-label="과학 놀이 시작">
+            <a href="./learning/science/index.html" class="core-subject-btn core-subject-btn--science" aria-label="과학 놀이 시작">
               <span class="subject-icon-wrap"><span class="btn-emoji" aria-hidden="true">🔬</span></span>
               <span class="subject-copy"><strong>과학 놀이</strong><small>호기심과 발견</small></span>
               <span class="btn-arrow" aria-hidden="true">→</span>
@@ -193,7 +193,7 @@
           </div>
 
           <div class="weekly-test-direct-mount">
-            <a href="./domains/english/weekly-test/index.html" id="main-weekly-test-link" class="weekly-test-direct-btn" aria-label="주간 영단어 시험 바로 시작">
+            <a href="./learning/english/weekly-test/index.html" id="main-weekly-test-link" class="weekly-test-direct-btn" aria-label="주간 영단어 시험 바로 시작">
               <span class="weekly-test-direct-btn__label">
                 <span class="wt-badge-icon" aria-hidden="true">📝</span>
                 <span><strong>주간 영단어 시험</strong><small>이번 주 단어에 도전해요</small></span>
@@ -204,7 +204,7 @@
         </div>
 
         <!-- 바다 보상 게임 -->
-        <a href="./ocean-rescue/index.html" id="ocean-rescue-card" class="console-card console-card--ocean gsap-stagger-item" aria-labelledby="ocean-rescue-card-title">
+        <a href="./games/ocean-rescue/index.html" id="ocean-rescue-card" class="console-card console-card--ocean gsap-stagger-item" aria-labelledby="ocean-rescue-card-title">
           <div class="card-watermark" aria-hidden="true">OCEAN</div>
           <div class="adventure-card__heading">
             <div>
@@ -250,7 +250,7 @@
         </a>
 
         <!-- 소행성 수학 탐사 보상 게임 -->
-        <a href="./astro-voxel-math/index.html" id="astro-voxel-math-card" class="console-card console-card--astro gsap-stagger-item" aria-labelledby="astro-voxel-math-card-title">
+        <a href="./games/astro-voxel-math/index.html" id="astro-voxel-math-card" class="console-card console-card--astro gsap-stagger-item" aria-labelledby="astro-voxel-math-card-title">
           <div class="card-watermark" aria-hidden="true">ASTRO</div>
           <div class="adventure-card__heading">
             <div>
@@ -287,7 +287,7 @@
         </a>
 
         <!-- 우주 실험 -->
-        <a href="./experiments/space-explorer/index.html" class="console-card console-card--space gsap-stagger-item" aria-labelledby="space-explorer-card-title">
+        <a href="./games/space-explorer/index.html" class="console-card console-card--space gsap-stagger-item" aria-labelledby="space-explorer-card-title">
           <div class="card-watermark" aria-hidden="true">SPACE</div>
           <div class="adventure-card__heading">
             <div>
@@ -340,25 +340,25 @@
           </div>
 
           <div class="quick-labs-list">
-            <a href="./experiments/electricity/index.html" class="quick-lab-item quick-lab-item--power">
+            <a href="./games/electricity/index.html" class="quick-lab-item quick-lab-item--power">
               <span class="quick-lab-emoji" aria-hidden="true">⚡</span><span class="quick-lab-name"><strong>3D 전기 발전 섬</strong><small>밤마을에 불을 켜요</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
             </a>
-            <a href="./experiments/marble/index.html" class="quick-lab-item quick-lab-item--marble">
+            <a href="./games/marble/index.html" class="quick-lab-item quick-lab-item--marble">
               <span class="quick-lab-emoji" aria-hidden="true">🎮</span><span class="quick-lab-name"><strong>마블 게임</strong><small>공부하고 5분 놀이</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
             </a>
-            <a href="./experiments/bubble/index.html" class="quick-lab-item quick-lab-item--bubble">
+            <a href="./games/bubble/index.html" class="quick-lab-item quick-lab-item--bubble">
               <span class="quick-lab-emoji" aria-hidden="true">🫧</span><span class="quick-lab-name"><strong>버블 게임</strong><small>공부하고 5분 놀이</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
             </a>
-            <a href="./experiments/magnet/index.html" class="quick-lab-item quick-lab-item--magnet">
+            <a href="./games/magnet/index.html" class="quick-lab-item quick-lab-item--magnet">
               <span class="quick-lab-emoji" aria-hidden="true">🧲</span><span class="quick-lab-name"><strong>자석 실험실</strong><small>자기장 놀이</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
             </a>
-            <a href="./experiments/space-explorer/orbit-eclipse.html" class="quick-lab-item quick-lab-item--orbit">
+            <a href="./games/space-explorer/orbit-eclipse.html" class="quick-lab-item quick-lab-item--orbit">
               <span class="quick-lab-emoji" aria-hidden="true">🌍</span><span class="quick-lab-name"><strong>공전·자전과 일식/월식</strong><small>지구와 달이 빙글빙글</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
             </a>
-            <a href="./experiments/space-explorer/paint-mixing.html" class="quick-lab-item quick-lab-item--paint">
+            <a href="./games/space-explorer/paint-mixing.html" class="quick-lab-item quick-lab-item--paint">
               <span class="quick-lab-emoji" aria-hidden="true">🎨</span><span class="quick-lab-name"><strong>물감 색 섞기 실험</strong><small>어떤 색이 될까?</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
             </a>
-            <a href="./experiments/space-explorer/dino-escape.html" class="quick-lab-item quick-lab-item--dino">
+            <a href="./games/space-explorer/dino-escape.html" class="quick-lab-item quick-lab-item--dino">
               <span class="quick-lab-emoji" aria-hidden="true">🦖</span><span class="quick-lab-name"><strong>공룡 추격 탈출 게임</strong><small>공룡을 피해 달려요</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
             </a>
           </div>
@@ -372,7 +372,7 @@
         </div>
         <div class="footer-meta">
           <span class="footer-brand">AIDEN GAME LABS · © 2026</span>
-          <a href="./domains/reward/guardian/index.html" class="guardian-link"><span aria-hidden="true">🛡️</span> 보호자 관리 <span aria-hidden="true">→</span></a>
+          <a href="./learning/reward/guardian/index.html" class="guardian-link"><span aria-hidden="true">🛡️</span> 보호자 관리 <span aria-hidden="true">→</span></a>
         </div>
       </footer>
     </main>
@@ -380,14 +380,14 @@
 
   <!-- 보상 원장과 인증/동기화 연결은 기존 흐름을 그대로 유지한다. -->
   <script src="./shared/domain/reward-ledger.js"></script>
-  <script src="./domains/sync/sync-engine.js"></script>
+  <script src="./learning/sync/sync-engine.js"></script>
   <script src="shared/domain/free-time-allowance.js"></script>
   <script src="shared/domain/free-time-session.js"></script>
   <script src="shared/domain/external-tab-launcher.js"></script>
-  <script src="domains/reward/free-time-session-start-transaction.js"></script>
-  <script src="domains/reward/reward_ui.js"></script>
-  <script src="domains/reward/reward.js"></script>
-  <script src="domains/math/daily-goal.js"></script>
+  <script src="learning/reward/free-time-session-start-transaction.js"></script>
+  <script src="learning/reward/reward_ui.js"></script>
+  <script src="learning/reward/reward.js"></script>
+  <script src="learning/math/daily-goal.js"></script>
   <script src="./shared/ui/fullscreen-toggle.js"></script>
 </body>
 </html>

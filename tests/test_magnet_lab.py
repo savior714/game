@@ -1,6 +1,6 @@
 """자석 실험실(Magnet Lab) 계약 검증.
 
-새 실험 페이지 `experiments/magnet/`가 다음 계약을 지키는지 고정한다.
+새 실험 페이지 `games/magnet/`가 다음 계약을 지키는지 고정한다.
 
 - 메인 허브에서 바로 열리는 자기완결형(외부 CDN 의존 없음) 어린이 실험 페이지
 - DOM과 분리된 순수 물리 엔진(`magnet-physics.js`)이 자석 인력·척력과
@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-MAGNET_DIR = ROOT / "experiments" / "magnet"
+MAGNET_DIR = ROOT / "games" / "magnet"
 MAGNET_HTML = MAGNET_DIR / "index.html"
 MAGNET_JS = MAGNET_DIR / "magnet.js"
 MAGNET_PHYSICS = MAGNET_DIR / "magnet-physics.js"
@@ -268,7 +268,7 @@ def test_magnet_lab_persists_and_respects_reduced_motion() -> None:
 
 def test_main_hub_links_to_magnet_lab() -> None:
     hub = (ROOT / "index.html").read_text(encoding="utf-8")
-    assert "./experiments/magnet/index.html" in hub
+    assert "./games/magnet/index.html" in hub
     assert "자석" in hub
 
 

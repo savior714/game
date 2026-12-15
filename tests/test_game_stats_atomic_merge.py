@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SYNC_ENGINE = ROOT / "domains" / "sync" / "sync-engine.js"
+SYNC_ENGINE = ROOT / "learning" / "sync" / "sync-engine.js"
 
 
 def _read_sync_engine() -> str:
@@ -26,7 +26,10 @@ def _read_progress_engine() -> str:
 
 def _read_merge_migration() -> str:
     return (
-        ROOT / "supabase" / "migrations" / "002_create_merge_game_stats_function.sql"
+        ROOT
+        / "server/db/supabase"
+        / "migrations"
+        / "002_create_merge_game_stats_function.sql"
     ).read_text(encoding="utf-8")
 
 

@@ -41,7 +41,7 @@ tdd_gate_check() {
     test_files_changed="$(printf '%s\n' "$changed_files" | rg '^tests/.*\.py$' || true)"
     # Runtime files and executable Python tooling require accompanying test changes.
     code_files_changed="$(printf '%s\n' "$changed_files" | rg \
-        '^(domains|shared|experiments|guardian|admin)/.*\.(js|html|css)$|^(scripts|tools)/.*\.py$|^[A-Za-z0-9_.-]+\.(js|html|css)$' || true)"
+        '^(learning|games|shared|guardian|admin)/.*\.(js|html|css)$|^(scripts|tools)/.*\.py$|^[A-Za-z0-9_.-]+\.(js|html|css)$' || true)"
 
     if [[ -z "$code_files_changed" && -z "$test_files_changed" ]]; then
         echo -e "\033[0;90m[TDD Gate] only docs/config changed; skipping\033[0m"

@@ -11,7 +11,7 @@ from playwright.sync_api import Page, expect, sync_playwright
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-KOREAN_URL = "/domains/korean/index.html"
+KOREAN_URL = "/learning/korean/index.html"
 REPEAT_RUNS = range(4)
 
 

@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-ASSETS_SOURCE = REPO_ROOT / "domains" / "ocean-rescue" / "assets" / "source"
+ASSETS_SOURCE = REPO_ROOT / "games" / "ocean-rescue" / "source" / "assets" / "source"
 VALIDATOR = REPO_ROOT / "scripts" / "ocean_rescue" / "validate_art_packet.py"
 
 

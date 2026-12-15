@@ -45,7 +45,7 @@ from pathlib import Path
 from typing import Dict, List, Set, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SRC_DIR = REPO_ROOT / "domains" / "ocean-rescue" / "src"
+SRC_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 ESM_DIR = SRC_DIR / "esm"
 MAIN_ENTRY = SRC_DIR / "main.js"
 CANONICAL_MANIFEST = SRC_DIR / "build-manifest.json"

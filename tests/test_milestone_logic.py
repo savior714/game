@@ -120,7 +120,7 @@ def test_quiz_gem_only_from_20_streak_rocket_launch() -> None:
         "로켓 발사 기준 연속 정답 수(LAUNCH_STREAK) 기본값이 20이 아닙니다."
     )
     for subject in ("math", "english", "korean", "science"):
-        engine = _read_rel(f"domains/{subject}/engine.js")
+        engine = _read_rel(f"learning/{subject}/engine.js")
         assert re.search(r"LAUNCH_STREAK\s*=\s*20\b", engine), (
             f"{subject}/engine.js의 LAUNCH_STREAK가 20이 아닙니다."
         )
@@ -129,7 +129,7 @@ def test_quiz_gem_only_from_20_streak_rocket_launch() -> None:
     assert 'playEntranceAndAddGem("rp-rocket"' in rocket, (
         "로켓 발사 시 보석 지급(playEntranceAndAddGem) 호출이 없습니다."
     )
-    reward_ui = _read_rel("domains/reward/reward_ui.js")
+    reward_ui = _read_rel("learning/reward/reward_ui.js")
     assert re.search(r"add\('gems',\s*1\b", reward_ui), (
         "로켓 발사 보석 지급량이 1개가 아닙니다."
     )

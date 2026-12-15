@@ -1,7 +1,7 @@
 """Browser regression: leaving a rescue through pause -> menu must not break the next rescue.
 
 Two defects were reproduced in real Chromium against the tracked production
-artifact ``ocean-rescue/index.html`` and are pinned here:
+artifact ``games/ocean-rescue/index.html`` and are pinned here:
 
 1. Stale rescue sequence. The canonical ESM pause controller left the previous
    rescue sequence active after pause -> menu from the site-transition, tutorial

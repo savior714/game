@@ -65,8 +65,8 @@ def get_rule_priority(rule: str) -> int:
         return 40
 
     if (
-        "domains/" in path
-        or ".agents/domains/" in path
+        "learning/" in path
+        or ".agents/learning/" in path
         or any(
             d in path
             for d in [

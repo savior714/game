@@ -9,7 +9,7 @@ RENDER_DIR = REPO_ROOT / "tests/ocean-rescue/rendering-acceptance"
 HTML_PATH = RENDER_DIR / "rope-geometry-runtime.html"
 MJS_PATH = RENDER_DIR / "rope-geometry-runtime.mjs"
 RUNNER_PATH = REPO_ROOT / "scripts/ocean-rescue/verify-rope-geometry-runtime.py"
-SEA_TURTLE_SCENE_PATH = REPO_ROOT / "domains/ocean-rescue/src/sea-turtle-scene.js"
+SEA_TURTLE_SCENE_PATH = REPO_ROOT / "games/ocean-rescue/source/src/sea-turtle-scene.js"
 
 
 def _runner():

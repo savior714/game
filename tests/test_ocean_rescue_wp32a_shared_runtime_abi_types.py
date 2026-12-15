@@ -54,7 +54,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-OCEAN_DIR = REPO_ROOT / "domains" / "ocean-rescue"
+OCEAN_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source"
 SRC_DIR = OCEAN_DIR / "src"
 ESM_DIR = SRC_DIR / "esm"
 CONTRACTS_DIR = SRC_DIR / "contracts"
@@ -62,7 +62,7 @@ DIST_DIR = OCEAN_DIR / "dist"
 TSCONFIG = OCEAN_DIR / "tsconfig.json"
 MANIFEST = SRC_DIR / "build-manifest.json"
 LEGACY_MANIFEST = SRC_DIR / "build-manifest.legacy.json"
-ARTIFACT = REPO_ROOT / "ocean-rescue" / "index.html"
+ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
 BUILDER = REPO_ROOT / "scripts" / "ocean_rescue" / "build_single_html.py"
 
 BUNDLE_FILE = "ocean-rescue-app.js"

@@ -15,7 +15,7 @@ legacy global-namespace source:
   remain unchanged across the shadow work.
 
 Production authority (build-manifest.json + Python standalone builder +
-``ocean-rescue/index.html``) is never touched by these tests.
+``games/ocean-rescue/index.html``) is never touched by these tests.
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ from test_ocean_rescue_wp02_browser_baseline import (  # noqa: E402
 )
 
 REPO_ROOT = TESTS_DIR.parent
-DOMAIN_DIR = REPO_ROOT / "domains" / "ocean-rescue"
+DOMAIN_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source"
 SRC_DIR = DOMAIN_DIR / "src"
 DIST_DIR = DOMAIN_DIR / "dist"
 MANIFEST = SRC_DIR / "build-manifest.json"
@@ -54,7 +54,7 @@ SHADOW_CONFIG = DOMAIN_DIR / "vite.shadow.config.ts"
 PACKAGE_JSON = DOMAIN_DIR / "package.json"
 TSCONFIG = DOMAIN_DIR / "tsconfig.json"
 JUSTFILE = REPO_ROOT / "Justfile"
-ARTIFACT = REPO_ROOT / "ocean-rescue" / "index.html"
+ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
 
 BUNDLE_FILE = "ocean-rescue-app.shadow.js"
 HTML_FILE = "index.shadow.html"
@@ -68,9 +68,9 @@ EXPECTED_SCHEMA_VERSION = 1
 CANONICAL_ENTRY = "main.js"
 
 PRODUCTION_PATHS = (
-    "domains/ocean-rescue/src",
-    "domains/ocean-rescue/assets",
-    "ocean-rescue/index.html",
+    "games/ocean-rescue/source/src",
+    "games/ocean-rescue/source/assets",
+    "games/ocean-rescue/index.html",
     "scripts/ocean_rescue",
 )
 
@@ -237,47 +237,47 @@ def test_production_paths_outside_write_scope() -> None:
         text=True,
     ).stdout
     allowed = {
-        "ocean-rescue/index.html",
-        "domains/ocean-rescue/src/index.template.html",
+        "games/ocean-rescue/index.html",
+        "games/ocean-rescue/source/src/index.template.html",
         "scripts/ocean_rescue/build_single_html.py",
-        "domains/ocean-rescue/src/build-manifest.json",
-        "domains/ocean-rescue/src/build-manifest.legacy.json",
+        "games/ocean-rescue/source/src/build-manifest.json",
+        "games/ocean-rescue/source/src/build-manifest.legacy.json",
         "scripts/ocean_rescue/validate_pixi_vendor.py",
         # WP-31A typed profile vertical slice: the compatibility adapter and
         # the typed canonical module are legitimate production cutover paths.
-        "domains/ocean-rescue/src/esm/profile.js",
-        "domains/ocean-rescue/src/profile/profile.ts",
-        "domains/ocean-rescue/tsconfig.json",
-        "domains/ocean-rescue/vite.bundle.ts",
+        "games/ocean-rescue/source/src/esm/profile.js",
+        "games/ocean-rescue/source/src/profile/profile.ts",
+        "games/ocean-rescue/source/tsconfig.json",
+        "games/ocean-rescue/source/vite.bundle.ts",
         # WP-31B typed static catalog group: the mission/GUP facade adapters and
         # the fully migrated launch adapter are legitimate production cutover
         # paths. The new typed catalog/launch modules are untracked additions.
-        "domains/ocean-rescue/src/esm/missions.js",
-        "domains/ocean-rescue/src/esm/gups.js",
-        "domains/ocean-rescue/src/esm/launch.js",
+        "games/ocean-rescue/source/src/esm/missions.js",
+        "games/ocean-rescue/source/src/esm/gups.js",
+        "games/ocean-rescue/source/src/esm/launch.js",
         # WP-31C typed core state/travel group: the state/travel adapters are
         # legitimate production cutover paths. The new typed state/travel
         # modules are untracked additions.
-        "domains/ocean-rescue/src/esm/state.js",
-        "domains/ocean-rescue/src/esm/travel.js",
+        "games/ocean-rescue/source/src/esm/state.js",
+        "games/ocean-rescue/source/src/esm/travel.js",
         # WP-32A shared typed runtime ABI: the type-only shared contracts are
         # untracked additions, and the typed canonical modules that now consume
         # the shared mission identifier / namespace are legitimate production
         # cutover paths.
-        "domains/ocean-rescue/src/missions/catalog.ts",
-        "domains/ocean-rescue/src/gups/catalog.ts",
-        "domains/ocean-rescue/src/launch/launch.ts",
-        "domains/ocean-rescue/src/state/state.ts",
-        "domains/ocean-rescue/src/travel/travel.ts",
+        "games/ocean-rescue/source/src/missions/catalog.ts",
+        "games/ocean-rescue/source/src/gups/catalog.ts",
+        "games/ocean-rescue/source/src/launch/launch.ts",
+        "games/ocean-rescue/source/src/state/state.ts",
+        "games/ocean-rescue/source/src/travel/travel.ts",
         # WP-32B pointer coordinate / renderer adapter boundary: the app
         # delegation, the shared runtime ABI slots, and the canonical ESM
         # adapter cutover paths are legitimate production cutover paths. The
         # new pointer contract/implementation/adapter are untracked additions.
-        "domains/ocean-rescue/src/app.js",
-        "domains/ocean-rescue/src/contracts/runtime-abi.ts",
-        "domains/ocean-rescue/src/esm/app.js",
-        "domains/ocean-rescue/src/esm/render-runtime.js",
-        "domains/ocean-rescue/src/style.css",
+        "games/ocean-rescue/source/src/app.js",
+        "games/ocean-rescue/source/src/contracts/runtime-abi.ts",
+        "games/ocean-rescue/source/src/esm/app.js",
+        "games/ocean-rescue/source/src/esm/render-runtime.js",
+        "games/ocean-rescue/source/src/style.css",
     }
     changed = {line for line in diff.splitlines() if line}
     assert changed <= allowed, (

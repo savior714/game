@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SPACE_EXPLORER_CSS = ROOT / "experiments" / "space-explorer" / "space-explorer.css"
+SPACE_EXPLORER_CSS = ROOT / "games" / "space-explorer" / "space-explorer.css"
 
 
 def _focus_rule_block(css: str) -> str:
@@ -40,7 +40,7 @@ def test_space_explorer_controls_have_visible_keyboard_focus() -> None:
 
 
 def test_canvas_is_keyboard_focusable() -> None:
-    html = (ROOT / "experiments" / "space-explorer" / "index.html").read_text(
+    html = (ROOT / "games" / "space-explorer" / "index.html").read_text(
         encoding="utf-8"
     )
 

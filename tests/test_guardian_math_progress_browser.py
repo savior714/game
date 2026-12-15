@@ -65,7 +65,7 @@ def tablet_guardian_page(static_server: str):
             ),
         )
 
-        page.goto(f"{static_server}/domains/reward/guardian/index.html")
+        page.goto(f"{static_server}/learning/reward/guardian/index.html")
         page.wait_for_selector(
             "#math-progress-snapshot-section", state="visible", timeout=5000
         )
@@ -240,7 +240,7 @@ def test_child_math_ui_does_not_leak_guardian_details(
     page, page_errors, console_errors, static_server = tablet_guardian_page
 
     # Navigate to Math child UI
-    page.goto(f"{static_server}/domains/math/index.html")
+    page.goto(f"{static_server}/learning/math/index.html")
     page.wait_for_selector("#question", state="visible", timeout=5000)
 
     body_text = page.locator("body").inner_text()

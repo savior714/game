@@ -30,8 +30,10 @@ NODE_BIN = subprocess.run(
 if not NODE_BIN:
     raise RuntimeError("Node executable not found on PATH")
 
-TERRAIN_JS = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "terrain.js"
-TRAVEL_SCENE_JS = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "travel-scene.js"
+TERRAIN_JS = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "terrain.js"
+TRAVEL_SCENE_JS = (
+    REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "travel-scene.js"
+)
 
 
 def _run_node(script: str) -> subprocess.CompletedProcess[str]:
@@ -236,12 +238,12 @@ def _make_harness(script_body: str, reduced_motion: bool = False) -> str:
           }};
         }})();
 
-        const terrainSource = fs.readFileSync("domains/ocean-rescue/src/terrain.js", "utf8");
+        const terrainSource = fs.readFileSync("games/ocean-rescue/source/src/terrain.js", "utf8");
         const sandbox = {{ window: window, PIXI: window.PIXI, document: window.document }};
         vm.createContext(sandbox);
         vm.runInContext(terrainSource, sandbox, {{ filename: "terrain.js" }});
 
-        const source = fs.readFileSync("domains/ocean-rescue/src/travel-scene.js", "utf8");
+        const source = fs.readFileSync("games/ocean-rescue/source/src/travel-scene.js", "utf8");
         vm.runInContext(source, sandbox, {{ filename: "travel-scene.js" }});
 
         const TravelScene = sandbox.window.OceanRescue.TravelScene;

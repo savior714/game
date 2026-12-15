@@ -92,10 +92,10 @@ def test_main_hub_full_reward_surface_browser(server: str) -> None:
 @pytest.mark.parametrize(
     "path, expected_title, next_content_selector",
     [
-        ("domains/math/index.html", "수학 놀이", "#daily-goal-banner"),
-        ("domains/korean/index.html", "국어 놀이", "#score-board"),
-        ("domains/english/index.html", "영어 놀이", "#score-board"),
-        ("domains/science/index.html", "과학 놀이", "#score-board"),
+        ("learning/math/index.html", "수학 놀이", "#daily-goal-banner"),
+        ("learning/korean/index.html", "국어 놀이", "#score-board"),
+        ("learning/english/index.html", "영어 놀이", "#score-board"),
+        ("learning/science/index.html", "과학 놀이", "#score-board"),
     ],
 )
 def test_learning_screens_compact_hud_browser(
@@ -179,8 +179,8 @@ def test_no_mount_surface_does_not_inject_bar_browser(server: str) -> None:
         page = browser.new_page(viewport={"width": 1280, "height": 800})
 
         for no_mount_path in [
-            "experiments/bubble/index.html",
-            "domains/english/weekly-test/index.html",
+            "games/bubble/index.html",
+            "learning/english/weekly-test/index.html",
         ]:
             page.goto(f"{server}/{no_mount_path}", wait_until="networkidle")
             assert page.locator("#reward-inventory").count() == 0, (
@@ -207,7 +207,7 @@ def test_compact_hud_responsive_single_line_browser(
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": width, "height": height})
-        page.goto(f"{server}/domains/math/index.html", wait_until="networkidle")
+        page.goto(f"{server}/learning/math/index.html", wait_until="networkidle")
 
         hud = page.locator("header.study-compact-hud")
         box = hud.bounding_box()

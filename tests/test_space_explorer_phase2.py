@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SPACE_DIR = ROOT / "experiments" / "space-explorer"
+SPACE_DIR = ROOT / "games" / "space-explorer"
 INDEX = SPACE_DIR / "index.html"
 
 

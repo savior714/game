@@ -27,8 +27,8 @@ from scripts.agent.orchestration.spec import (
 
 class TestFileGroup:
     def test_valid_file_group(self):
-        fg = FileGroup(domain_path="domains/math/", files=["index.html", "main.js"])
-        assert fg.domain_path == "domains/math/"
+        fg = FileGroup(domain_path="learning/math/", files=["index.html", "main.js"])
+        assert fg.domain_path == "learning/math/"
         assert len(fg.files) == 2
 
     def test_empty_domain_path_raises(self):
@@ -37,7 +37,7 @@ class TestFileGroup:
 
     def test_empty_files_raises(self):
         with pytest.raises(ValueError, match="must have at least one file"):
-            FileGroup(domain_path="domains/math/", files=[])
+            FileGroup(domain_path="learning/math/", files=[])
 
 
 # ── WorkSpec ─────────────────────────────────────────────────────────────────
@@ -49,10 +49,11 @@ class TestWorkSpec:
             description="Refactor UI",
             file_groups=[
                 FileGroup(
-                    domain_path="domains/math/", files=["domains/math/index.html"]
+                    domain_path="learning/math/", files=["learning/math/index.html"]
                 ),
                 FileGroup(
-                    domain_path="domains/english/", files=["domains/english/index.html"]
+                    domain_path="learning/english/",
+                    files=["learning/english/index.html"],
                 ),
             ],
         )
@@ -71,8 +72,8 @@ class TestWorkSpec:
             WorkSpec(
                 description="test",
                 file_groups=[
-                    FileGroup(domain_path="domains/math/", files=["shared.js"]),
-                    FileGroup(domain_path="domains/english/", files=["shared.js"]),
+                    FileGroup(domain_path="learning/math/", files=["shared.js"]),
+                    FileGroup(domain_path="learning/english/", files=["shared.js"]),
                 ],
             )
 
@@ -85,13 +86,13 @@ class TestTaskSpec:
         ts = TaskSpec(
             task_id="T1",
             description="Refactor math UI",
-            target_paths=["domains/math/index.html"],
+            target_paths=["learning/math/index.html"],
             goal="Improve layout",
-            scope="Only domains/math/",
+            scope="Only learning/math/",
         )
         prompt = ts.parallel_prompt
         assert "T1" in prompt
-        assert "domains/math/index.html" in prompt
+        assert "learning/math/index.html" in prompt
         assert "Refactor math UI" in prompt
         assert "AGENTS.md section 4.1" in prompt
         assert "routing.md section 2" in prompt
@@ -114,15 +115,15 @@ class TestTaskSpec:
 class TestDiffResult:
     def test_from_subagent_output_success(self):
         output = """
-diff --git a/domains/math/index.html b/domains/math/index.html
---- a/domains/math/index.html
-+++ b/domains/math/index.html
-domains/math/index.html
-domains/math/main.js
+diff --git a/learning/math/index.html b/learning/math/index.html
+--- a/learning/math/index.html
++++ b/learning/math/index.html
+learning/math/index.html
+learning/math/main.js
 """
         dr = DiffResult.from_subagent_output("T1", output)
         assert dr.status == TaskStatus.DONE
-        assert "domains/math/index.html" in dr.files_modified
+        assert "learning/math/index.html" in dr.files_modified
 
     def test_from_subagent_output_error(self):
         dr = DiffResult.from_subagent_output(
@@ -303,15 +304,15 @@ class TestValidationHelpers:
 
     def test_validate_non_overlapping_file_groups(self):
         fgs = [
-            FileGroup(domain_path="domains/math/", files=["a.html"]),
-            FileGroup(domain_path="domains/english/", files=["b.html"]),
+            FileGroup(domain_path="learning/math/", files=["a.html"]),
+            FileGroup(domain_path="learning/english/", files=["b.html"]),
         ]
         validate_file_groups_non_overlapping(fgs)  # should not raise
 
     def test_validate_overlapping_file_groups_raises(self):
         fgs = [
-            FileGroup(domain_path="domains/math/", files=["shared.html"]),
-            FileGroup(domain_path="domains/english/", files=["shared.html"]),
+            FileGroup(domain_path="learning/math/", files=["shared.html"]),
+            FileGroup(domain_path="learning/english/", files=["shared.html"]),
         ]
         with pytest.raises(ValueError, match="in both"):
             validate_file_groups_non_overlapping(fgs)

@@ -50,7 +50,7 @@ PROOF = _load_proof()
 
 ASSET_ID = "scene-submarine-01"
 ALIAS = "scene.submarine"
-CANONICAL_TARGET = "domains/ocean-rescue/assets/source/scene/submarine.svg"
+CANONICAL_TARGET = "games/ocean-rescue/source/assets/source/scene/submarine.svg"
 
 MINIMAL_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">'
@@ -129,7 +129,9 @@ def _make_input_fixture(tmp_path: pathlib.Path, svg: str | None = None):
     manifest_path = _write(
         tmp_path / "generated" / "atlas-manifest.json", json.dumps({"files": {}})
     )
-    single_html = _write(tmp_path / "ocean-rescue" / "index.html", "<html></html>")
+    single_html = _write(
+        tmp_path / "games" / "ocean-rescue" / "index.html", "<html></html>"
+    )
     return {
         "brief": str(brief),
         "svg": str(svg_path),
@@ -232,7 +234,9 @@ class TestHashLineage:
         render_assets = _write(
             tmp_path / "src" / "render-assets.generated.js", "window.OceanRescue = {};"
         )
-        single_html = _write(tmp_path / "ocean-rescue" / "index.html", "<html></html>")
+        single_html = _write(
+            tmp_path / "games" / "ocean-rescue" / "index.html", "<html></html>"
+        )
         return {
             "svg": str(inbox),
             "inbox_canonical_path": str(inbox),
@@ -489,7 +493,7 @@ class TestManifestWorkflowRecord:
                 "scene_atlas_json": "generated/scene/scene-0.json",
                 "scene_atlas_png": "generated/scene/scene-0.png",
                 "render_assets": "src/render-assets.generated.js",
-                "single_html": "ocean-rescue/index.html",
+                "single_html": "games/ocean-rescue/index.html",
                 "build_manifest": "src/build-manifest.json",
             },
         )
@@ -523,7 +527,7 @@ class TestManifestWorkflowRecord:
         _write(
             tmp_path / "src" / "render-assets.generated.js", "window.OceanRescue = {};"
         )
-        _write(tmp_path / "ocean-rescue" / "index.html", "<html></html>")
+        _write(tmp_path / "games" / "ocean-rescue" / "index.html", "<html></html>")
         _write(
             tmp_path / "src" / "build-manifest.json",
             json.dumps(
@@ -628,11 +632,11 @@ class TestForbiddenProductionMutation:
     def test_production_paths_untouched_by_harness(self):
         # The proof harness must never write into these paths.
         forbidden = PROOF.FORBIDDEN_WRITE_PREFIXES
-        assert "domains/ocean-rescue/assets/handoff/inbox/" in forbidden
-        assert "domains/ocean-rescue/assets/source/" in forbidden
-        assert "domains/ocean-rescue/assets/generated/" in forbidden
-        assert "domains/ocean-rescue/src/" in forbidden
-        assert "ocean-rescue/index.html" in forbidden
+        assert "games/ocean-rescue/source/assets/handoff/inbox/" in forbidden
+        assert "games/ocean-rescue/source/assets/source/" in forbidden
+        assert "games/ocean-rescue/source/assets/generated/" in forbidden
+        assert "games/ocean-rescue/source/src/" in forbidden
+        assert "games/ocean-rescue/index.html" in forbidden
 
         source = PROOF_SCRIPT.read_text(encoding="utf-8")
 
@@ -644,10 +648,10 @@ class TestForbiddenProductionMutation:
 
         # No direct writes to production paths may exist.
         for prefix in (
-            "domains/ocean-rescue/assets/source",
-            "domains/ocean-rescue/assets/generated",
-            "domains/ocean-rescue/src",
-            "ocean-rescue/index.html",
+            "games/ocean-rescue/source/assets/source",
+            "games/ocean-rescue/source/assets/generated",
+            "games/ocean-rescue/source/src",
+            "games/ocean-rescue/index.html",
         ):
             assert not re.search(
                 r'(?:write_text|write_bytes|open)\(\s*[^)]*["\']' + re.escape(prefix),
@@ -657,6 +661,6 @@ class TestForbiddenProductionMutation:
     def test_production_files_guard_list(self):
         for rel in PROOF.PRODUCTION_FILES:
             assert not rel.startswith(
-                "domains/ocean-rescue/assets/review/handoff-proof/"
+                "games/ocean-rescue/source/assets/review/handoff-proof/"
             )
             assert (REPO_ROOT / rel).is_file(), "missing production file {}".format(rel)

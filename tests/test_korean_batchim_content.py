@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-WORDS_PATH = REPO_ROOT / "domains" / "korean" / "data" / "words.json"
+WORDS_PATH = REPO_ROOT / "learning" / "korean" / "data" / "words.json"
 GENERAL_BATCHIM_PROMPT = "받침이 있는 단어를 고르세요."
 
 

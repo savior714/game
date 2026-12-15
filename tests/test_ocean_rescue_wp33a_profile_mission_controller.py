@@ -32,7 +32,7 @@ if str(TESTS_DIR) not in sys.path:
 from test_ocean_rescue_wp11_dev_server import ViteServerFixture  # noqa: E402
 
 REPO_ROOT = TESTS_DIR.parent
-SRC_DIR = REPO_ROOT / "domains" / "ocean-rescue" / "src"
+SRC_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 ESM_APP = SRC_DIR / "esm" / "app.js"
 LEGACY_MANIFEST = SRC_DIR / "build-manifest.legacy.json"
 LEGACY_APP = SRC_DIR / "app.js"
@@ -276,7 +276,9 @@ def test_controller_module_exists_in_canonical_graph() -> None:
 
 def test_type_only_contract_excluded_from_runtime() -> None:
     """runtime-abi.ts is type-only and never appears in the production bundle."""
-    bundle = REPO_ROOT / "domains" / "ocean-rescue" / "dist" / "ocean-rescue-app.js"
+    bundle = (
+        REPO_ROOT / "games" / "ocean-rescue" / "source" / "dist" / "ocean-rescue-app.js"
+    )
     if not bundle.exists():
         return
     bundle_content = bundle.read_text()

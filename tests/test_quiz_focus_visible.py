@@ -132,7 +132,7 @@ def page(server: str):
             viewport={"width": 1280, "height": 720},
         )
         pg = context.new_page()
-        pg.goto(f"{server}/domains/korean/index.html?v=focus")
+        pg.goto(f"{server}/learning/korean/index.html?v=focus")
         pg.wait_for_load_state("domcontentloaded")
         pg.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
         pg.wait_for_selector("#question", state="visible", timeout=5000)
@@ -201,7 +201,7 @@ class TestQuizFocusVisible:
             browser = p.chromium.launch(headless=True)
             context = browser.new_context(viewport={"width": 1280, "height": 720})
             pg = context.new_page()
-            url = f"{server}/domains/{subject}/index.html?v=focus-home"
+            url = f"{server}/learning/{subject}/index.html?v=focus-home"
             pg.goto(url)
             pg.wait_for_load_state("domcontentloaded")
             pg.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
@@ -227,7 +227,7 @@ class TestQuizFocusVisible:
             browser = p.chromium.launch(headless=True)
             context = browser.new_context(viewport={"width": 1280, "height": 720})
             pg = context.new_page()
-            url = f"{server}/domains/{subject}/index.html?v=focus-stats"
+            url = f"{server}/learning/{subject}/index.html?v=focus-stats"
             pg.goto(url)
             pg.wait_for_load_state("domcontentloaded")
             pg.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
@@ -253,7 +253,7 @@ class TestQuizFocusVisible:
             browser = p.chromium.launch(headless=True)
             context = browser.new_context(viewport={"width": 1280, "height": 720})
             pg = context.new_page()
-            url = f"{server}/domains/{subject}/index.html?v=focus-answer"
+            url = f"{server}/learning/{subject}/index.html?v=focus-answer"
             pg.goto(url)
             pg.wait_for_load_state("domcontentloaded")
             pg.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
@@ -280,7 +280,7 @@ class TestQuizFocusVisibleStaticCoverage:
     @pytest.mark.parametrize("subject", SUBJECTS)
     def test_hidden_control_selectors_in_css(self, server: str, subject: str) -> None:
         """CSS file declares :focus-visible rules for hidden controls."""
-        css_path = REPO_ROOT / "domains" / subject / "base.css"
+        css_path = REPO_ROOT / "learning" / subject / "base.css"
         css_text = css_path.read_text(encoding="utf-8")
 
         required = FOCUS_VISIBLE_SELECTORS_BY_SUBJECT[subject]
@@ -294,7 +294,7 @@ class TestQuizFocusVisibleStaticCoverage:
         """All hidden control :focus-visible selectors share an outline block."""
         import re
 
-        css_path = REPO_ROOT / "domains" / subject / "base.css"
+        css_path = REPO_ROOT / "learning" / subject / "base.css"
         css_text = css_path.read_text(encoding="utf-8")
 
         required = FOCUS_VISIBLE_SELECTORS_BY_SUBJECT[subject]

@@ -53,8 +53,9 @@ PROOF_SCRIPT = (
 
 STRUCTURE_REPORT = (
     REPO_ROOT
-    / "domains"
+    / "games"
     / "ocean-rescue"
+    / "source"
     / "assets"
     / "review"
     / "handoff-intake"
@@ -63,8 +64,9 @@ STRUCTURE_REPORT = (
 )
 PRECANONICAL_MANIFEST = (
     REPO_ROOT
-    / "domains"
+    / "games"
     / "ocean-rescue"
+    / "source"
     / "assets"
     / "review"
     / "handoff-proof"
@@ -73,8 +75,9 @@ PRECANONICAL_MANIFEST = (
 )
 CANONICAL_SVG = (
     REPO_ROOT
-    / "domains"
+    / "games"
     / "ocean-rescue"
+    / "source"
     / "assets"
     / "source"
     / "characters"
@@ -167,7 +170,7 @@ class TestAtlasRepairAncestryBinding:
 class TestCanonicalSourceIsIsolatedInput:
     def test_canonical_svg_path(self):
         assert PROOF.CANONICAL_SVG_PATH == (
-            "domains/ocean-rescue/assets/source/characters/otter-head.svg"
+            "games/ocean-rescue/source/assets/source/characters/otter-head.svg"
         )
 
     def test_canonical_svg_sha_is_approved(self):
@@ -222,7 +225,7 @@ class TestInboxNotRuntimeInput:
         assert "handoff/inbox" not in source
 
     def test_forbidden_write_prefixes_exclude_inbox(self):
-        assert "domains/ocean-rescue/assets/handoff/inbox/" not in (
+        assert "games/ocean-rescue/source/assets/handoff/inbox/" not in (
             PROOF.FORBIDDEN_WRITE_PREFIXES
         )
 
@@ -602,18 +605,19 @@ class TestImmutabilityContracts:
     def test_production_files_guard(self):
         for rel in PROOF.PRODUCTION_FILES:
             assert not rel.startswith(
-                "domains/ocean-rescue/assets/review/handoff-proof/"
+                "games/ocean-rescue/source/assets/review/handoff-proof/"
             )
             assert (REPO_ROOT / rel).is_file(), "missing production file {}".format(rel)
 
     def test_production_files_include_core_runtime(self):
-        assert "ocean-rescue/index.html" in PROOF.PRODUCTION_FILES
+        assert "games/ocean-rescue/index.html" in PROOF.PRODUCTION_FILES
         assert (
-            "domains/ocean-rescue/src/render-assets.generated.js"
+            "games/ocean-rescue/source/src/render-assets.generated.js"
             in PROOF.PRODUCTION_FILES
         )
-        assert "domains/ocean-rescue/assets/generated/characters/characters-0.png" in (
-            PROOF.PRODUCTION_FILES
+        assert (
+            "games/ocean-rescue/source/assets/generated/characters/characters-0.png"
+            in (PROOF.PRODUCTION_FILES)
         )
 
     def test_pre_canonical_evidence_guard(self):
@@ -667,7 +671,7 @@ class TestOutputRootContract:
         )
         forbidden = PROOF.FORBIDDEN_WRITE_PREFIXES
         assert (
-            "domains/ocean-rescue/assets/review/handoff-proof/otter-head-01/"
+            "games/ocean-rescue/source/assets/review/handoff-proof/otter-head-01/"
             in forbidden
         )
 
@@ -692,11 +696,11 @@ class TestOutputRootContract:
         write_calls = re.findall(r"(?:\.write_bytes|\.write_text)\(", source)
         assert write_calls, "expected write calls in the harness"
         for prefix in (
-            "domains/ocean-rescue/assets/source",
-            "domains/ocean-rescue/assets/generated",
-            "domains/ocean-rescue/assets/review/handoff-proof/otter-head-01/",
-            "domains/ocean-rescue/src",
-            "ocean-rescue/index.html",
+            "games/ocean-rescue/source/assets/source",
+            "games/ocean-rescue/source/assets/generated",
+            "games/ocean-rescue/source/assets/review/handoff-proof/otter-head-01/",
+            "games/ocean-rescue/source/src",
+            "games/ocean-rescue/index.html",
         ):
             assert not re.search(
                 r'(?:write_text|write_bytes)\(\s*[^)]*["\']' + re.escape(prefix),

@@ -21,20 +21,20 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SOURCE_ROOT = REPO_ROOT / "domains/ocean-rescue/assets/source"
+SOURCE_ROOT = REPO_ROOT / "games/ocean-rescue/source/assets/source"
 PACKET_PATH = SOURCE_ROOT / "art-packet.json"
 APPROVAL_PATH = SOURCE_ROOT / "art-approval.json"
 CONTACT_SHEET = (
     REPO_ROOT
-    / "domains/ocean-rescue/assets/review/proof-art-contact-sheet.html"
+    / "games/ocean-rescue/source/assets/review/proof-art-contact-sheet.html"
 )
 PACKET_VALIDATOR = Path(__file__).resolve().parent / "validate_art_packet.py"
 TRACKED_APPROVAL_INPUTS = (
-    "domains/ocean-rescue/assets/source/characters",
-    "domains/ocean-rescue/assets/source/scene",
-    "domains/ocean-rescue/assets/source/effects-ui",
-    "domains/ocean-rescue/assets/source/art-packet.json",
-    "domains/ocean-rescue/assets/review/proof-art-contact-sheet.html",
+    "games/ocean-rescue/source/assets/source/characters",
+    "games/ocean-rescue/source/assets/source/scene",
+    "games/ocean-rescue/source/assets/source/effects-ui",
+    "games/ocean-rescue/source/assets/source/art-packet.json",
+    "games/ocean-rescue/source/assets/review/proof-art-contact-sheet.html",
 )
 
 
@@ -134,7 +134,7 @@ def build_receipt(packet: dict[str, Any], existing: dict[str, Any]) -> dict[str,
         "focusedTest", "tests/test_ocean_rescue_art_packet.py"
     )
     evidence["contactSheet"] = (
-        "domains/ocean-rescue/assets/review/proof-art-contact-sheet.html"
+        "games/ocean-rescue/source/assets/review/proof-art-contact-sheet.html"
     )
     evidence["visualReviewVerdict"] = "PASS"
     receipt["evidence"] = evidence

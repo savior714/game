@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import MathDailyGoalEngine from '../domains/math/daily-goal.js';
-import MathSkills from '../domains/math/skills.js';
+import MathDailyGoalEngine from '../learning/math/daily-goal.js';
+import MathSkills from '../learning/math/skills.js';
 
 class MockStorage {
   constructor() {

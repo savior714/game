@@ -88,7 +88,7 @@ def test_ingest_valid_zip_acceptance():
             "goal": "Test goal",
             "acceptance_criteria": ["Criterion 1"],
             "mutable_paths": ["AGENTS.md"],
-            "read_only_paths": ["PROJECT_RULES.md"],
+            "read_only_paths": ["README.md"],
             "allow_new_under": [],
             "guidance_paths": [],
             "verification_commands": [],

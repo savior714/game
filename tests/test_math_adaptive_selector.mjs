@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import MathSkills from '../domains/math/skills.js';
-import MathAdaptiveSelector from '../domains/math/adaptive-selector.js';
+import MathSkills from '../learning/math/skills.js';
+import MathAdaptiveSelector from '../learning/math/adaptive-selector.js';
 
 test('MathAdaptiveSelector generates question matching the selected skill and never repeats immediate previous question', () => {
   const lastKey = '3,4+';

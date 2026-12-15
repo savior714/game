@@ -14,9 +14,9 @@ def test_home_has_orbit_and_eclipse_learning_card() -> None:
 
 
 def test_orbit_eclipse_page_has_scene_and_lesson_controls() -> None:
-    html = (
-        TEMPLATES / "experiments" / "space-explorer" / "orbit-eclipse.html"
-    ).read_text(encoding="utf-8")
+    html = (TEMPLATES / "games" / "space-explorer" / "orbit-eclipse.html").read_text(
+        encoding="utf-8"
+    )
 
     assert 'id="orbit-eclipse-canvas"' in html
     assert 'id="lesson-mode"' in html
@@ -33,9 +33,9 @@ def test_orbit_eclipse_page_has_scene_and_lesson_controls() -> None:
 
 def test_orbit_eclipse_scene_layers_backdrop_inside_wrapper() -> None:
     """3D 별 배경이 장면 컨테이너 안에 오버레이로 깔려야 한다 (별도 블록으로 떠다니면 안 됨)."""
-    html = (
-        TEMPLATES / "experiments" / "space-explorer" / "orbit-eclipse.html"
-    ).read_text(encoding="utf-8")
+    html = (TEMPLATES / "games" / "space-explorer" / "orbit-eclipse.html").read_text(
+        encoding="utf-8"
+    )
 
     assert 'class="scene-wrap"' in html
     assert 'class="three-layer"' in html
@@ -46,7 +46,7 @@ def test_orbit_eclipse_scene_layers_backdrop_inside_wrapper() -> None:
 
 
 def test_orbit_eclipse_script_defines_lesson_states_and_render_loop() -> None:
-    js = (TEMPLATES / "experiments" / "space-explorer" / "orbit-eclipse.js").read_text(
+    js = (TEMPLATES / "games" / "space-explorer" / "orbit-eclipse.js").read_text(
         encoding="utf-8"
     )
 
@@ -78,7 +78,7 @@ def test_orbit_eclipse_script_defines_lesson_states_and_render_loop() -> None:
 
 def test_orbit_eclipse_scene_composites_with_backdrop_and_single_moon() -> None:
     """2D 장면은 투명 배경으로 별 레이어와 합성되고, 일식·월식은 궤도 위의 하나의 달로 설명한다."""
-    js = (TEMPLATES / "experiments" / "space-explorer" / "orbit-eclipse.js").read_text(
+    js = (TEMPLATES / "games" / "space-explorer" / "orbit-eclipse.js").read_text(
         encoding="utf-8"
     )
 

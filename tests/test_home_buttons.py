@@ -27,26 +27,26 @@ HOME_BUTTON_CSS = "shared/ui/home-button.css"
 
 # 상단 크롬에 명시적 홈 버튼을 두는 페이지 → (홈 목적지, iframe 여부)
 HOME_BUTTON_PAGES = [
-    ("domains/math/index.html", "../../index.html", False),
-    ("domains/english/index.html", "../../index.html", False),
-    ("domains/korean/index.html", "../../index.html", False),
-    ("domains/science/index.html", "../../index.html", False),
-    ("domains/english/weekly-test/index.html", "../../../index.html", False),
-    ("domains/reward/guardian/index.html", "../../../index.html", False),
-    ("domains/auth/admin/index.html", "../../../index.html", False),
-    ("experiments/space-explorer/index.html", "../../index.html", False),
-    ("experiments/space-explorer/dino-escape.html", "../../index.html", False),
-    ("experiments/space-explorer/orbit-eclipse.html", "../../index.html", False),
-    ("experiments/space-explorer/paint-mixing.html", "../../index.html", False),
-    ("experiments/magnet/index.html", "../../index.html", True),
-    ("experiments/electricity/index.html", "../../index.html", True),
-    ("experiments/bubble/index.html", "../../index.html", True),
+    ("learning/math/index.html", "../../index.html", False),
+    ("learning/english/index.html", "../../index.html", False),
+    ("learning/korean/index.html", "../../index.html", False),
+    ("learning/science/index.html", "../../index.html", False),
+    ("learning/english/weekly-test/index.html", "../../../index.html", False),
+    ("learning/reward/guardian/index.html", "../../../index.html", False),
+    ("learning/auth/admin/index.html", "../../../index.html", False),
+    ("games/space-explorer/index.html", "../../index.html", False),
+    ("games/space-explorer/dino-escape.html", "../../index.html", False),
+    ("games/space-explorer/orbit-eclipse.html", "../../index.html", False),
+    ("games/space-explorer/paint-mixing.html", "../../index.html", False),
+    ("games/magnet/index.html", "../../index.html", True),
+    ("games/electricity/index.html", "../../index.html", True),
+    ("games/bubble/index.html", "../../index.html", True),
     # marble은 HUD를 JS로 주입하므로 정적 <header>가 없다 → 소스 레벨로 확인한다.
-    ("experiments/marble/index.html", "../../index.html", True),
+    ("games/marble/index.html", "../../index.html", True),
 ]
 
 # 정적 마크업에 <header>가 없어 소스 레벨로 확인하는 페이지
-JS_INJECTED_CHROME_PAGES = {"experiments/marble/index.html"}
+JS_INJECTED_CHROME_PAGES = {"games/marble/index.html"}
 
 # 메인 허브는 이미 홈이다 → 홈 버튼을 두지 않는다.
 HUB_PAGE = "index.html"
@@ -146,7 +146,9 @@ def test_every_subpage_chrome_has_an_explicit_home_button() -> None:
             assert f'class="{HOME_BUTTON_CLASS}"' in content, (
                 f"{rel_path} must inject the explicit home button"
             )
-            assert f'href="{target}" target="_top" class="{HOME_BUTTON_CLASS}"' in content, (
+            assert (
+                f'href="{target}" target="_top" class="{HOME_BUTTON_CLASS}"' in content
+            ), (
                 f"{rel_path} injected home button must point to {target} with target=_top"
             )
             assert "ag-home-btn__label" in content, (
@@ -196,9 +198,7 @@ def test_home_button_stylesheet_is_the_single_owner() -> None:
 
     for rel_path, _target, _iframe in HOME_BUTTON_PAGES:
         content = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
-        assert HOME_BUTTON_CSS in content, (
-            f"{rel_path} must load {HOME_BUTTON_CSS}"
-        )
+        assert HOME_BUTTON_CSS in content, f"{rel_path} must load {HOME_BUTTON_CSS}"
 
 
 def test_home_button_href_resolves_to_the_root_hub() -> None:
@@ -224,7 +224,8 @@ def test_brand_link_remains_as_secondary_home_affordance() -> None:
         brand_links = [
             anchor
             for anchor in _parse(rel_path).chrome_anchors
-            if anchor["href"] == target and any(c in BRAND_CLASSES for c in anchor["class"])
+            if anchor["href"] == target
+            and any(c in BRAND_CLASSES for c in anchor["class"])
         ]
         assert brand_links, f"{rel_path} must keep the brand link to {target}"
 
@@ -258,11 +259,11 @@ def test_no_dead_home_button_class_remains() -> None:
 def test_pages_without_brand_keep_explicit_home_link() -> None:
     """brand cluster가 없는 페이지에는 명시적 홈 링크가 남아야 한다."""
     explicit_home_pages = [
-        ("ocean-rescue/index.html", "../index.html"),
-        ("astro-voxel-math/index.html", "../index.html"),
-        ("domains/ocean-rescue/index.html", "../../index.html"),
-        ("domains/ocean-rescue/src/index.template.html", "../index.html"),
-        ("domains/reward/reward_design_preview.html", "../../index.html"),
+        ("games/ocean-rescue/index.html", "../../index.html"),
+        ("games/astro-voxel-math/index.html", "../../index.html"),
+        ("games/ocean-rescue/source/index.html", "../../../index.html"),
+        ("games/ocean-rescue/source/src/index.template.html", "../../index.html"),
+        ("learning/reward/reward_design_preview.html", "../../index.html"),
     ]
     for rel_path, target in explicit_home_pages:
         file_path = REPO_ROOT / rel_path
@@ -280,12 +281,12 @@ def test_subject_chip_is_not_nested_inside_a_link() -> None:
     """과목/위치 칩은 링크 라벨이 아니다 (위치 표시에만 사용한다)."""
     for rel_path in (
         "index.html",
-        "domains/math/index.html",
-        "domains/english/index.html",
-        "domains/korean/index.html",
-        "domains/science/index.html",
-        "domains/english/weekly-test/index.html",
-        "domains/reward/guardian/index.html",
+        "learning/math/index.html",
+        "learning/english/index.html",
+        "learning/korean/index.html",
+        "learning/science/index.html",
+        "learning/english/weekly-test/index.html",
+        "learning/reward/guardian/index.html",
     ):
         content = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
         assert "ag-hud__subject" in content, f"{rel_path} must have subject chip"
@@ -321,7 +322,7 @@ def test_main_page_core_quiz_subject_buttons_styling() -> None:
 
 def test_guardian_home_button_replaces_the_dead_go_home_action() -> None:
     """보호자 화면의 홈 이동은 명시적 홈 버튼이 담당한다 (go-home 액션은 제거됨)."""
-    guardian_html = (REPO_ROOT / "domains/reward/guardian/index.html").read_text(
+    guardian_html = (REPO_ROOT / "learning/reward/guardian/index.html").read_text(
         encoding="utf-8"
     )
     assert 'href="../../../index.html"' in guardian_html
@@ -333,8 +334,8 @@ def test_guardian_home_button_replaces_the_dead_go_home_action() -> None:
     )
 
     for rel_path in (
-        "domains/reward/guardian/guardian.js",
-        "domains/reward/guardian/guardian-events.js",
+        "learning/reward/guardian/guardian.js",
+        "learning/reward/guardian/guardian-events.js",
     ):
         source = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
         assert "go-home" not in source, (
@@ -344,7 +345,7 @@ def test_guardian_home_button_replaces_the_dead_go_home_action() -> None:
 
 def test_reward_minigame_home_buttons_have_top_target() -> None:
     """Ensure Marble and Bubble home links use target='_top' to prevent iframe nesting."""
-    for rel_path in ("experiments/marble/index.html", "experiments/bubble/index.html"):
+    for rel_path in ("games/marble/index.html", "games/bubble/index.html"):
         content = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
         assert 'href="../../index.html" target="_top"' in content, (
             f"Expected target='_top' on ../../index.html links in {rel_path}"

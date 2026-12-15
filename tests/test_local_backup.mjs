@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import LocalBackupCore from '../domains/reward/guardian/local-backup.js';
-import MathEvidenceStore from '../domains/math/evidence.js';
-import MathDailyGoalEngine from '../domains/math/daily-goal.js';
+import LocalBackupCore from '../learning/reward/guardian/local-backup.js';
+import MathEvidenceStore from '../learning/math/evidence.js';
+import MathDailyGoalEngine from '../learning/math/daily-goal.js';
 
 function createMockStorage(initialData = {}) {
   const store = new Map(Object.entries(initialData));

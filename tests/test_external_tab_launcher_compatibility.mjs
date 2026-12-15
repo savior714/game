@@ -25,8 +25,7 @@ const FREE_TIME_SESSION_PATH = resolve(
 const TX_PATH = resolve(
   __dirname,
   "..",
-  "domains",
-  "reward",
+  "learning", "reward",
   "free-time-session-start-transaction.js",
 );
 const LAUNCHER_PATH = resolve(

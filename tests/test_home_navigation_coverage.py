@@ -10,7 +10,7 @@
 4. 종료/결과/차단 화면(퀴즈 결과, Ocean Rescue 일시정지·미션 완료, 물감 성공
    모달, 주간 시험 결과, Dino Escape 시작 화면, Space Explorer 로딩·오류 화면,
    Marble 로딩 실패 화면)에는 해당 화면만의 홈 CTA가 있다.
-5. 폐기된 ``domains/ocean-rescue/`` URL은 정식 artifact로 리다이렉트하되,
+5. 폐기된 ``games/ocean-rescue/source/`` URL은 정식 artifact로 리다이렉트하되,
    직접 홈 링크도 남긴다.
 
 검증용 proof artifact, 테스트 fixture, 개발 전용 빈 entry, template source는
@@ -28,33 +28,33 @@ ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / "index.html"
 
 # runtime HTML을 담는 디렉터리. internal proof/asset/source 디렉터리는 별도 처리한다.
-RUNTIME_ROOTS = ("domains", "experiments", "ocean-rescue")
+RUNTIME_ROOTS = ("learning", "games")
 RUNTIME_FILES = ("index.html",)
 
 # runtime 디렉터리 안에 있지만 사용자 화면이 아닌 파일.
 EXEMPT = {
     # Vite dev 전용 빈 entry (template marker만 있음).
-    "domains/ocean-rescue/index.dev.html",
+    "games/ocean-rescue/source/index.dev.html",
     # 아트 검수용 contact sheet — 앱 내비게이션 대상이 아니다.
-    "domains/ocean-rescue/assets/review/proof-art-contact-sheet.html",
+    "games/ocean-rescue/source/assets/review/proof-art-contact-sheet.html",
 }
 
-# 산출물 빌드 입력. ``../index.html``은 생성 위치(ocean-rescue/index.html) 기준이다.
-OCEAN_TEMPLATE = "domains/ocean-rescue/src/index.template.html"
+# 산출물 빌드 입력. ``../../index.html``은 생성 위치(games/ocean-rescue/index.html) 기준이다.
+OCEAN_TEMPLATE = "games/ocean-rescue/source/src/index.template.html"
 
 QUIZ_PAGES = (
-    "domains/math/index.html",
-    "domains/english/index.html",
-    "domains/korean/index.html",
-    "domains/science/index.html",
+    "learning/math/index.html",
+    "learning/english/index.html",
+    "learning/korean/index.html",
+    "learning/science/index.html",
 )
 
 OCEAN_PAGES = (
-    "ocean-rescue/index.html",
+    "games/ocean-rescue/index.html",
     OCEAN_TEMPLATE,
 )
 
-LEGACY_OCEAN_PAGE = "domains/ocean-rescue/index.html"
+LEGACY_OCEAN_PAGE = "games/ocean-rescue/source/index.html"
 
 
 class AnchorCollector(HTMLParser):
@@ -89,8 +89,10 @@ def _collect_runtime_pages() -> list[Path]:
                 if name != "node_modules"
                 and not (current / name)
                 .as_posix()
-                .endswith("domains/ocean-rescue/assets")
-                and not (current / name).as_posix().endswith("domains/ocean-rescue/src")
+                .endswith("games/ocean-rescue/source/assets")
+                and not (current / name)
+                .as_posix()
+                .endswith("games/ocean-rescue/source/src")
             ]
             for filename in filenames:
                 if not filename.endswith(".html"):
@@ -214,19 +216,17 @@ def test_ocean_rescue_pause_and_completion_have_home_cta() -> None:
                 + r"(?=[^>]*\bid=\""
                 + re.escape(element_id)
                 + r"\")"
-                + r"(?=[^>]*\bhref=\"\.\./index\.html\")"
+                + r"(?=[^>]*\bhref=\"\.\./\.\./index\.html\")"
                 + r"[^>]*>",
                 re.IGNORECASE,
             )
             assert pattern.search(html), (
-                f"{rel_path} must expose #{element_id} -> ../index.html"
+                f"{rel_path} must expose #{element_id} -> ../../index.html"
             )
 
 
 def test_paint_success_modal_has_home_cta() -> None:
-    html = (ROOT / "experiments/space-explorer/paint-mixing.html").read_text(
-        encoding="utf-8"
-    )
+    html = (ROOT / "games/space-explorer/paint-mixing.html").read_text(encoding="utf-8")
     modal_index = html.find('id="paint-success-modal"')
     home_markup = 'href="../../index.html" class="paint-ghost-button paint-home-link"'
     home_index = html.find(home_markup)
@@ -236,7 +236,9 @@ def test_paint_success_modal_has_home_cta() -> None:
 
 
 def test_weekly_test_result_screen_has_explicit_home_cta() -> None:
-    html = (ROOT / "domains/english/weekly-test/index.html").read_text(encoding="utf-8")
+    html = (ROOT / "learning/english/weekly-test/index.html").read_text(
+        encoding="utf-8"
+    )
     result_index = html.find('id="result-screen"')
     home_markup = '<a href="../../../index.html" class="wt-btn wt-btn-home">'
     home_index = html.find(home_markup)
@@ -247,16 +249,16 @@ def test_weekly_test_result_screen_has_explicit_home_cta() -> None:
 
 
 def test_reward_design_preview_redirects_to_main_hub() -> None:
-    html = (ROOT / "domains/reward/reward_design_preview.html").read_text(
+    html = (ROOT / "learning/reward/reward_design_preview.html").read_text(
         encoding="utf-8"
     )
     assert "window.location.href = '../../index.html'" in html, (
-        "reward design preview must return to the main hub, not /domains/index.html"
+        "reward design preview must return to the main hub, not /learning/index.html"
     )
 
 
 def test_js_injected_marble_hud_exposes_home_link() -> None:
-    html = (ROOT / "experiments/marble/index.html").read_text(encoding="utf-8")
+    html = (ROOT / "games/marble/index.html").read_text(encoding="utf-8")
     assert 'href="../../index.html" target="_top" class="brand-badge"' in html, (
         "marble must inject a top-level home affordance into its HUD"
     )
@@ -264,19 +266,17 @@ def test_js_injected_marble_hud_exposes_home_link() -> None:
 
 def test_legacy_domains_ocean_rescue_redirects_to_canonical_artifact() -> None:
     html = (ROOT / LEGACY_OCEAN_PAGE).read_text(encoding="utf-8")
-    assert (
-        'http-equiv="refresh" content="0; url=../../ocean-rescue/index.html"' in html
-    ), "legacy /domains/ocean-rescue/ URL must forward to the canonical artifact"
-    assert 'href="../../index.html"' in html, (
+    assert 'http-equiv="refresh" content="0; url=../index.html"' in html, (
+        "legacy /games/ocean-rescue/source/ URL must forward to the canonical artifact"
+    )
+    assert 'href="../../../index.html"' in html, (
         "legacy redirect page must still expose a direct home link"
     )
 
 
 def test_dino_escape_start_screen_has_home_cta() -> None:
     """입장 게이트를 통과한 뒤 첫 화면(시작 화면)도 홈으로 나갈 수 있어야 한다."""
-    html = (ROOT / "experiments/space-explorer/dino-escape.html").read_text(
-        encoding="utf-8"
-    )
+    html = (ROOT / "games/space-explorer/dino-escape.html").read_text(encoding="utf-8")
     start_index = html.find('id="screen-start"')
     settings_index = html.find('id="btn-start-settings"')
     section_end = html.find("</section>", settings_index)
@@ -289,7 +289,7 @@ def test_dino_escape_start_screen_has_home_cta() -> None:
 
 def test_space_explorer_loading_and_fatal_states_offer_home() -> None:
     """로딩/치명적 오류 화면은 헤더를 덮으므로 자체 홈 동선이 필요하다."""
-    html = (ROOT / "experiments/space-explorer/index.html").read_text(encoding="utf-8")
+    html = (ROOT / "games/space-explorer/index.html").read_text(encoding="utf-8")
 
     loading_start = html.find('id="loading-screen"')
     loading_end = html.find("</section>", loading_start)
@@ -308,7 +308,7 @@ def test_space_explorer_loading_and_fatal_states_offer_home() -> None:
 
 def test_marble_load_failure_state_offers_home() -> None:
     """압축 해제/로딩 실패 시 HUD가 주입되지 않으므로 정적 홈 링크가 필요하다."""
-    html = (ROOT / "experiments/marble/index.html").read_text(encoding="utf-8")
+    html = (ROOT / "games/marble/index.html").read_text(encoding="utf-8")
     loading_index = html.find('id="loadError"')
     home_index = html.find('class="load-error-home"')
     assert loading_index != -1 and home_index != -1

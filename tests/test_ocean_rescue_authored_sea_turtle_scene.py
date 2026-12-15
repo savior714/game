@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SRC = REPO_ROOT / "domains" / "ocean-rescue" / "src"
+SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 SCENE = SRC / "sea-turtle-scene.js"
 APP = SRC / "app.js"
 RUNTIME = SRC / "render-runtime.js"

@@ -33,8 +33,7 @@ const ALLOWANCE_PATH = resolve(
 const TX_PATH = resolve(
   __dirname,
   "..",
-  "domains",
-  "reward",
+  "learning", "reward",
   "free-time-session-start-transaction.js",
 );
 

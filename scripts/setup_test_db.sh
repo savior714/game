@@ -68,19 +68,19 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 echo "Applying migrations..."
 for migration in \
-  "${REPO_ROOT}/supabase/migrations/001_create_user_data.sql" \
-  "${REPO_ROOT}/supabase/migrations/002_create_merge_game_stats_function.sql" \
-  "${REPO_ROOT}/supabase/migrations/003_create_weekly_english_ingestion.sql" \
-  "${REPO_ROOT}/supabase/migrations/004_weekly_ingestion_closure.sql" \
-  "${REPO_ROOT}/supabase/migrations/005_weekly_ingestion_authority_and_confirmation_closure.sql" \
-  "${REPO_ROOT}/supabase/migrations/006_weekly_vocabulary_item_count_unbounded.sql"
+  "${REPO_ROOT}/server/db/supabase/migrations/001_create_user_data.sql" \
+  "${REPO_ROOT}/server/db/supabase/migrations/002_create_merge_game_stats_function.sql" \
+  "${REPO_ROOT}/server/db/supabase/migrations/003_create_weekly_english_ingestion.sql" \
+  "${REPO_ROOT}/server/db/supabase/migrations/004_weekly_ingestion_closure.sql" \
+  "${REPO_ROOT}/server/db/supabase/migrations/005_weekly_ingestion_authority_and_confirmation_closure.sql" \
+  "${REPO_ROOT}/server/db/supabase/migrations/006_weekly_vocabulary_item_count_unbounded.sql"
 do
   echo "  Applying $(basename "${migration}")..."
   docker exec -i "${CONTAINER_NAME}" psql -U "${DB_USER}" -d "${DB_NAME}" -q < "${migration}"
 done
 
 echo "Applying RLS policies..."
-docker exec -i "${CONTAINER_NAME}" psql -U "${DB_USER}" -d "${DB_NAME}" -q < "${REPO_ROOT}/supabase/policies/user_data_rls.sql"
-docker exec -i "${CONTAINER_NAME}" psql -U "${DB_USER}" -d "${DB_NAME}" -q < "${REPO_ROOT}/supabase/policies/weekly_english_ingestion_rls.sql"
+docker exec -i "${CONTAINER_NAME}" psql -U "${DB_USER}" -d "${DB_NAME}" -q < "${REPO_ROOT}/server/db/supabase/policies/user_data_rls.sql"
+docker exec -i "${CONTAINER_NAME}" psql -U "${DB_USER}" -d "${DB_NAME}" -q < "${REPO_ROOT}/server/db/supabase/policies/weekly_english_ingestion_rls.sql"
 
 echo "✓ Supabase test PostgreSQL environment ready."

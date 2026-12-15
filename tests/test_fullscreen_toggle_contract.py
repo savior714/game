@@ -11,27 +11,23 @@ ROOT = Path(__file__).resolve().parents[1]
 
 PAGES = {
     "index.html": "./shared/ui/fullscreen-toggle.js",
-    "domains/math/index.html": "../../shared/ui/fullscreen-toggle.js",
-    "domains/english/index.html": "../../shared/ui/fullscreen-toggle.js",
-    "domains/korean/index.html": "../../shared/ui/fullscreen-toggle.js",
-    "domains/science/index.html": "../../shared/ui/fullscreen-toggle.js",
-    "domains/english/weekly-test/index.html": (
+    "learning/math/index.html": "../../shared/ui/fullscreen-toggle.js",
+    "learning/english/index.html": "../../shared/ui/fullscreen-toggle.js",
+    "learning/korean/index.html": "../../shared/ui/fullscreen-toggle.js",
+    "learning/science/index.html": "../../shared/ui/fullscreen-toggle.js",
+    "learning/english/weekly-test/index.html": (
         "../../../shared/ui/fullscreen-toggle.js"
     ),
-    "domains/reward/guardian/index.html": (
-        "../../../shared/ui/fullscreen-toggle.js"
-    ),
-    "domains/auth/admin/index.html": (
-        "../../../shared/ui/fullscreen-toggle.js"
-    ),
-    "experiments/space-explorer/index.html": "../../shared/ui/fullscreen-toggle.js",
-    "experiments/space-explorer/orbit-eclipse.html": "../../shared/ui/fullscreen-toggle.js",
-    "experiments/space-explorer/paint-mixing.html": "../../shared/ui/fullscreen-toggle.js",
-    "experiments/space-explorer/dino-escape.html": "../../shared/ui/fullscreen-toggle.js",
-    "experiments/magnet/index.html": "../../shared/ui/fullscreen-toggle.js",
-    "experiments/electricity/index.html": "../../shared/ui/fullscreen-toggle.js",
-    "experiments/bubble/index.html": "../../shared/ui/fullscreen-toggle.js",
-    "experiments/marble/index.html": "../../shared/ui/fullscreen-toggle.js",
+    "learning/reward/guardian/index.html": ("../../../shared/ui/fullscreen-toggle.js"),
+    "learning/auth/admin/index.html": ("../../../shared/ui/fullscreen-toggle.js"),
+    "games/space-explorer/index.html": "../../shared/ui/fullscreen-toggle.js",
+    "games/space-explorer/orbit-eclipse.html": "../../shared/ui/fullscreen-toggle.js",
+    "games/space-explorer/paint-mixing.html": "../../shared/ui/fullscreen-toggle.js",
+    "games/space-explorer/dino-escape.html": "../../shared/ui/fullscreen-toggle.js",
+    "games/magnet/index.html": "../../shared/ui/fullscreen-toggle.js",
+    "games/electricity/index.html": "../../shared/ui/fullscreen-toggle.js",
+    "games/bubble/index.html": "../../shared/ui/fullscreen-toggle.js",
+    "games/marble/index.html": "../../shared/ui/fullscreen-toggle.js",
 }
 
 
@@ -111,9 +107,7 @@ def test_toggle_styles_are_shared_and_accessible() -> None:
     assert 'button.ag-fs-toggle[aria-pressed="true"]' in css, (
         "active (되돌아오기) 상태 스타일이 있어야 한다"
     )
-    assert "button.ag-fs-toggle:focus-visible" in css, (
-        "키보드 포커스 표시가 필요하다"
-    )
+    assert "button.ag-fs-toggle:focus-visible" in css, "키보드 포커스 표시가 필요하다"
     assert "button.ag-fs-toggle--blocked" in css, (
         "fullscreen 권한이 막힌 상태의 표시가 필요하다"
     )
@@ -134,7 +128,7 @@ def test_fullscreen_toggle_injects_self_contained_styles_for_standalone_pages() 
 
 
 def test_reward_mini_game_iframes_allow_fullscreen() -> None:
-    reward_ui = read("domains/reward/reward_ui.js")
+    reward_ui = read("learning/reward/reward_ui.js")
     frames = re.findall(r"<iframe\b[^>]*reward-mini-game-frame[^>]*>", reward_ui)
     assert len(frames) >= 2
     for frame in frames:
@@ -361,5 +355,3 @@ console.log(JSON.stringify({
             "requestCount": 1,
             "rootHasFullscreenClass": True,
         }, f"scenario {name} failed: {outcome}"
-
-

@@ -14,11 +14,11 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 KEY = "aiden_study_game_admission_v1"
 GAMES = {
-    "electricity": "experiments/electricity/index.html",
-    "dino": "experiments/space-explorer/dino-escape.html",
-    "marble": "experiments/marble/index.html",
-    "bubble": "experiments/bubble/index.html",
-    "ocean-rescue": "ocean-rescue/index.html",
+    "electricity": "games/electricity/index.html",
+    "dino": "games/space-explorer/dino-escape.html",
+    "marble": "games/marble/index.html",
+    "bubble": "games/bubble/index.html",
+    "ocean-rescue": "games/ocean-rescue/index.html",
 }
 SUBJECTS = {
     "math": "🔢 수학",
@@ -115,7 +115,7 @@ def test_fresh_quota_real_answers_reload_and_five_minute_exit(
     for label in SUBJECTS.values():
         expect(choice.get_by_role("button", name=label, exact=True)).to_be_visible()
     choice.get_by_role("button", name=SUBJECTS[subject], exact=True).click()
-    page.wait_for_url(f"**/domains/{subject}/index.html")
+    page.wait_for_url(f"**/learning/{subject}/index.html")
     expect(page.locator(".study-game-progress")).to_contain_text("정답 0 / 5")
     answer_question(page, subject, correct=False)
     assert state(page)["correct"] == 0
@@ -182,10 +182,10 @@ def test_other_subject_and_non_learning_rewards_do_not_count(page, server):
     page.goto(f"{server}/index.html", wait_until="domcontentloaded")
     page.locator("#reward-inventory [data-type='bubble']").click()
     page.get_by_role("button", name=SUBJECTS["math"], exact=True).click()
-    page.wait_for_url("**/domains/math/index.html")
+    page.wait_for_url("**/learning/math/index.html")
     page.evaluate("RewardSystem.add('gems', 10)")
     assert state(page)["correct"] == 0
-    page.goto(f"{server}/domains/science/index.html", wait_until="domcontentloaded")
+    page.goto(f"{server}/learning/science/index.html", wait_until="domcontentloaded")
     answer_question(page, "science")
     assert state(page)["correct"] == 0
 
@@ -258,13 +258,13 @@ def test_subject_choice_fits_tablet_and_phone_keyboard_navigation(
     assert box["y"] >= 0 and box["y"] + box["height"] <= height
     page.get_by_role("button", name=SUBJECTS["math"], exact=True).focus()
     page.keyboard.press("Enter")
-    page.wait_for_url("**/domains/math/index.html")
+    page.wait_for_url("**/learning/math/index.html")
     expect(page.locator(".study-game-progress")).to_contain_text("정답 0 / 5")
 
 
 def test_countdown_itself_exits_at_five_minutes(page, server):
     page.clock.install()
-    page.add_init_script("""if (location.pathname.includes('/experiments/bubble/')) {
+    page.add_init_script("""if (location.pathname.includes('/games/bubble/')) {
         const now = Date.now();
         sessionStorage.setItem('aiden_study_game_admission_v1', JSON.stringify({
             version:1,game:'bubble',subject:'math',phase:'playing',correct:5,
@@ -283,8 +283,8 @@ def test_countdown_itself_exits_at_five_minutes(page, server):
 def test_learning_directory_alias_preserves_progress(page, server):
     page.goto(f"{server}/{GAMES['bubble']}", wait_until="domcontentloaded")
     page.get_by_role("button", name=SUBJECTS["math"], exact=True).click()
-    page.wait_for_url("**/domains/math/index.html")
-    page.goto(f"{server}/domains/math/", wait_until="domcontentloaded")
+    page.wait_for_url("**/learning/math/index.html")
+    page.goto(f"{server}/learning/math/", wait_until="domcontentloaded")
     expect(page.locator(".study-game-progress")).to_contain_text("정답 0 / 5")
     answer_question(page, "math")
     assert state(page)["correct"] == 1

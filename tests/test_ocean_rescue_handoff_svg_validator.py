@@ -15,7 +15,7 @@ VALIDATOR = REPO_ROOT / "scripts" / "ocean-rescue" / "validate-handoff-svg.py"
 
 ASSET_ID = "scene-submarine-01"
 ALIAS = "scene.submarine"
-CANONICAL_TARGET = "domains/ocean-rescue/assets/source/scene/submarine.svg"
+CANONICAL_TARGET = "games/ocean-rescue/source/assets/source/scene/submarine.svg"
 
 BRIEF_TEMPLATE = """# Asset identity
 
@@ -250,7 +250,9 @@ class TestHandoffSvgValidator:
 
 OTTER_ASSET_ID = "otter-head-01"
 OTTER_ALIAS = "otter.head"
-OTTER_CANONICAL_TARGET = "domains/ocean-rescue/assets/source/characters/otter-head.svg"
+OTTER_CANONICAL_TARGET = (
+    "games/ocean-rescue/source/assets/source/characters/otter-head.svg"
+)
 
 OTTER_BRIEF_TEMPLATE = """# Asset identity
 

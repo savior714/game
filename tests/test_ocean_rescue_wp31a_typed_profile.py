@@ -2,9 +2,9 @@
 
 The canonical Ocean Rescue profile model, persistence schema, storage
 validation, and exported API are implemented by a strictly typed TypeScript
-module (`domains/ocean-rescue/src/profile/profile.ts`) that is cut into the
+module (`games/ocean-rescue/source/src/profile/profile.ts`) that is cut into the
 canonical ESM graph through the compatibility adapter
-(`domains/ocean-rescue/src/esm/profile.js`). The legacy `src/profile.js`
+(`games/ocean-rescue/source/src/esm/profile.js`). The legacy `src/profile.js`
 remains unchanged and is referenced only by the legacy rollback graph.
 
 This suite verifies:
@@ -46,7 +46,7 @@ if str(TESTS_DIR) not in sys.path:
 from test_ocean_rescue_wp02_browser_baseline import HTTPServerFixture  # noqa: E402
 
 REPO_ROOT = TESTS_DIR.parent
-OCEAN_DIR = REPO_ROOT / "domains" / "ocean-rescue"
+OCEAN_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source"
 SRC_DIR = OCEAN_DIR / "src"
 PROFILE_TS = SRC_DIR / "profile" / "profile.ts"
 ADAPTER = SRC_DIR / "esm" / "profile.js"
@@ -149,9 +149,9 @@ _BEHAVIOR_HARNESS = textwrap.dedent(
     const { execSync } = require("child_process");
 
     const REPO = __REPO_ROOT__;
-    const SRC = path.join(REPO, "domains", "ocean-rescue", "src");
+    const SRC = path.join(REPO, "games", "ocean-rescue", "source", "src");
     const TSC = path.join(
-      REPO, "domains", "ocean-rescue", "node_modules", "typescript", "lib", "tsc.js"
+      REPO, "games", "ocean-rescue", "source", "node_modules", "typescript", "lib", "tsc.js"
     );
     const LEGACY_SOURCE = fs.readFileSync(path.join(SRC, "profile.js"), "utf8");
     const KEY = "aidengame.oceanRescue.profile";

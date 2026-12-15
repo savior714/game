@@ -7,10 +7,10 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-OCEAN_DIR = REPO_ROOT / "domains" / "ocean-rescue"
+OCEAN_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source"
 BUILDER = REPO_ROOT / "scripts" / "ocean_rescue" / "build_single_html.py"
 MANIFEST = OCEAN_DIR / "src" / "build-manifest.json"
-ARTIFACT = REPO_ROOT / "ocean-rescue" / "index.html"
+ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
 DIST_DIR = OCEAN_DIR / "dist"
 PROD_BUNDLE = DIST_DIR / "ocean-rescue-app.js"
 PROD_METADATA = DIST_DIR / "production-bundle-metadata.json"

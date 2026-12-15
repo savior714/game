@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import MathSkills from '../domains/math/skills.js';
-import MathMasteryEngine from '../domains/math/mastery.js';
-import MathGuardianSummary from '../domains/math/guardian-summary.js';
+import MathSkills from '../learning/math/skills.js';
+import MathMasteryEngine from '../learning/math/mastery.js';
+import MathGuardianSummary from '../learning/math/guardian-summary.js';
 
 test('A. buildGuardianMathSnapshot returns identical snapshot for identical input and now (Deterministic)', () => {
   const now = 1700000000000;

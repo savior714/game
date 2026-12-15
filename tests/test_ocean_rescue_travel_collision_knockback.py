@@ -20,7 +20,9 @@ NODE_BIN = subprocess.run(
 if not NODE_BIN:
     raise RuntimeError("Node executable not found on PATH")
 
-TRAVEL_SCENE_JS = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "travel-scene.js"
+TRAVEL_SCENE_JS = (
+    REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "travel-scene.js"
+)
 
 
 def _run_node(script: str) -> subprocess.CompletedProcess[str]:
@@ -219,7 +221,7 @@ def _make_harness(script_body: str) -> str:
           }};
         }})();
 
-        const source = fs.readFileSync("domains/ocean-rescue/src/travel-scene.js", "utf8");
+        const source = fs.readFileSync("games/ocean-rescue/source/src/travel-scene.js", "utf8");
         const sandbox = {{ window: window, PIXI: window.PIXI, document: window.document }};
         vm.createContext(sandbox);
         vm.runInContext(source, sandbox, {{ filename: "travel-scene.js" }});

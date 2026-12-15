@@ -27,7 +27,7 @@ const FREE_TIME_ALLOWANCE_PATH = resolve(
   __dirname, "..", "shared", "domain", "free-time-allowance.js",
 );
 const TX_PATH = resolve(
-  __dirname, "..", "domains", "reward", "free-time-session-start-transaction.js",
+  __dirname, "..", "learning", "reward", "free-time-session-start-transaction.js",
 );
 
 const REWARD_KEY = "study_rewards";

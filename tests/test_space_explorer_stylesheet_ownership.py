@@ -2,7 +2,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-SPACE_EXPLORER_DIR = ROOT / "experiments" / "space-explorer"
+SPACE_EXPLORER_DIR = ROOT / "games" / "space-explorer"
 
 
 def test_space_explorer_stylesheet_ownership_separation() -> None:

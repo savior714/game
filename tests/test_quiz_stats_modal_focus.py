@@ -90,7 +90,7 @@ class TestStatsModalFocusOnOpen:
 
     def test_focus_moves_to_close_button_on_open(self, server, page):
         """Calling openStats() must place focus on #close-stats-btn."""
-        url = f"{server}/domains/korean/index.html"
+        url = f"{server}/learning/korean/index.html"
 
         page.goto(url)
         page.wait_for_load_state("domcontentloaded")

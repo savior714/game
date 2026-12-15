@@ -24,9 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 PRODUCTION_FILES = [
     "shared/domain/progress-engine.js",
-    "domains/english/words.js",
-    "domains/english/advanced-questions.js",
-    "domains/english/engine.js",
+    "learning/english/words.js",
+    "learning/english/advanced-questions.js",
+    "learning/english/engine.js",
 ]
 
 ALLOWED_WEEKLY_TYPES = {"kor2word", "spelling", "minimal_pair", "sentence", "typing"}

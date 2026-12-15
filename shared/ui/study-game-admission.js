@@ -8,11 +8,11 @@
   const REQUIRED = 5;
   const DURATION = 5 * 60 * 1000;
   const games = {
-    electricity: ['experiments/electricity/index.html', '⚡ 발전소'],
-    dino: ['experiments/space-explorer/dino-escape.html', '🦖 공룡 게임'],
-    marble: ['experiments/marble/index.html', '🎮 마블 게임'],
-    bubble: ['experiments/bubble/index.html', '🫧 버블 게임'],
-    'ocean-rescue': ['ocean-rescue/index.html', '🌊 바다 구조대']
+    electricity: ['games/electricity/index.html', '⚡ 발전소'],
+    dino: ['games/space-explorer/dino-escape.html', '🦖 공룡 게임'],
+    marble: ['games/marble/index.html', '🎮 마블 게임'],
+    bubble: ['games/bubble/index.html', '🫧 버블 게임'],
+    'ocean-rescue': ['games/ocean-rescue/index.html', '🌊 바다 구조대']
   };
   const subjects = { math: '🔢 수학', english: '🔤 영어', korean: '📚 국어', science: '🔬 과학' };
   const path = location.pathname;
@@ -22,7 +22,7 @@
   });
   const currentGame = gameAt(location);
   const subject = Object.keys(subjects).find(id => {
-    const target = new URL(`domains/${id}/index.html`, root).pathname;
+    const target = new URL(`learning/${id}/index.html`, root).pathname;
     return path === target || path === target.replace(/index\.html$/, '');
   });
   let dialog;
@@ -75,7 +75,7 @@
     choices.className = 'study-game-subjects';
     Object.entries(subjects).forEach(([id, name]) => choices.append(button(name, () => {
       if (!save({ version: 1, phase: 'learning', game, subject: id, correct: 0 })) return;
-      global.location.assign(new URL(`domains/${id}/index.html`, root).href);
+      global.location.assign(new URL(`learning/${id}/index.html`, root).href);
     })));
     dialog.append(choices, button(currentGame ? '홈으로 돌아가기' : '취소', () => {
       if (currentGame) home(); else dialog.close();

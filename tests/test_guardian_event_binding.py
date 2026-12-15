@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "domains/reward/guardian/guardian-events.js"
+SCRIPT = ROOT / "learning/reward/guardian/guardian-events.js"
 
 HARNESS = r"""
 const fs = require('fs');

@@ -25,8 +25,10 @@ if not NODE_BIN:
     raise RuntimeError("Node executable not found on PATH")
 assert NODE_BIN is not None
 
-APP_JS = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "app.js"
-TEMPLATE = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "index.template.html"
+APP_JS = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "app.js"
+TEMPLATE = (
+    REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "index.template.html"
+)
 
 
 _BOOTSTRAP = textwrap.dedent(
@@ -35,15 +37,15 @@ _BOOTSTRAP = textwrap.dedent(
     const vm = require("vm");
     const assert = require("assert");
 
-    const STATE_SOURCE = fs.readFileSync("domains/ocean-rescue/src/state.js", "utf8");
-    const MISSIONS_SOURCE = fs.readFileSync("domains/ocean-rescue/src/missions.js", "utf8");
-    const GUPS_SOURCE = fs.readFileSync("domains/ocean-rescue/src/gups.js", "utf8");
-    const LAUNCH_SOURCE = fs.readFileSync("domains/ocean-rescue/src/launch.js", "utf8");
-    const TRAVEL_SOURCE = fs.readFileSync("domains/ocean-rescue/src/travel.js", "utf8");
-    const TERRAIN_SOURCE = fs.readFileSync("domains/ocean-rescue/src/terrain.js", "utf8");
-    const RESCUE_SOURCE = fs.readFileSync("domains/ocean-rescue/src/rescue.js", "utf8");
-    const POINTER_INPUT_SOURCE = fs.readFileSync("domains/ocean-rescue/src/pointer-input.js", "utf8");
-    const APP_SOURCE = fs.readFileSync("domains/ocean-rescue/src/app.js", "utf8");
+    const STATE_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/state.js", "utf8");
+    const MISSIONS_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/missions.js", "utf8");
+    const GUPS_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/gups.js", "utf8");
+    const LAUNCH_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/launch.js", "utf8");
+    const TRAVEL_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/travel.js", "utf8");
+    const TERRAIN_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/terrain.js", "utf8");
+    const RESCUE_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/rescue.js", "utf8");
+    const POINTER_INPUT_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/pointer-input.js", "utf8");
+    const APP_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/app.js", "utf8");
 
     function makeClassList() {
       const names = [];
@@ -754,7 +756,7 @@ def test_source_identity_progress_derived_from_authoritative_contract() -> None:
     )
 
 
-STYLE_CSS = REPO_ROOT / "domains" / "ocean-rescue" / "src" / "style.css"
+STYLE_CSS = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "style.css"
 
 
 def _css_rule_block(css: str, selector: str) -> str:

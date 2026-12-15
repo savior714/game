@@ -196,7 +196,7 @@ def test_prepare_sha_length_accurate():
             "goal": "Test goal",
             "acceptance_criteria": ["Criterion 1"],
             "mutable_paths": ["AGENTS.md"],
-            "read_only_paths": ["PROJECT_RULES.md"],
+            "read_only_paths": ["README.md"],
             "allow_new_under": [],
             "guidance_paths": [],
             "verification_commands": [],
@@ -220,9 +220,9 @@ def test_prepare_mutable_readonly_role_accurate():
             "goal": "Test goal",
             "acceptance_criteria": ["Criterion 1"],
             "mutable_paths": ["AGENTS.md"],
-            "read_only_paths": ["PROJECT_RULES.md"],
+            "read_only_paths": ["README.md"],
             "allow_new_under": [],
-            "guidance_paths": ["docs/specs/product/ACTIVE_PRODUCT_SCOPE.md"],
+            "guidance_paths": ["docs/SPACE_EXPLORER_PLAN.md"],
             "verification_commands": [],
         }
         code, _, _ = run_prepare(spec, Path(d))
@@ -231,8 +231,8 @@ def test_prepare_mutable_readonly_role_accurate():
         manifest = load_manifest(Path(d))
         roles = {f["path"]: f["role"] for f in manifest["files"]}
         assert roles["AGENTS.md"] == "MUTABLE"
-        assert roles["PROJECT_RULES.md"] == "READ_ONLY"
-        assert roles["docs/specs/product/ACTIVE_PRODUCT_SCOPE.md"] == "GUIDANCE"
+        assert roles["README.md"] == "READ_ONLY"
+        assert roles["docs/SPACE_EXPLORER_PLAN.md"] == "GUIDANCE"
 
 
 def test_prepare_repo_outside_path_rejected():
@@ -309,7 +309,7 @@ def test_prepare_duplicate_overlapping_role_rejected():
         }
         code, _, stderr = run_prepare(spec, Path(d))
         assert code != 0
-        assert "both MUTABLE and READ_ONLY" in stderr
+        assert "only one MUTABLE/READ_ONLY/GUIDANCE role" in stderr
 
 
 def test_prepare_missing_input_rejected():

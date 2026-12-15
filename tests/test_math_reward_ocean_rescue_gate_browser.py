@@ -67,7 +67,7 @@ def test_e2e_hub_subject_five_answers_to_five_minute_ocean_rescue(
         expect(choice).to_contain_text("🌊 바다 구조대")
         choice.get_by_role("button", name="🔢 수학", exact=True).click()
 
-        page.wait_for_url(f"{static_server}/domains/math/index.html")
+        page.wait_for_url(f"{static_server}/learning/math/index.html")
         expect(page.locator(".study-game-progress")).to_contain_text("정답 0 / 5")
 
         page.locator("button[data-op='add']").click()

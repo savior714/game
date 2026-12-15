@@ -106,7 +106,7 @@ class TestNonMathBrowserAcceptance:
     @pytest.mark.parametrize("subject", SUBJECTS)
     def test_subject_loads_without_page_errors(self, server, page, subject):
         """Subject page loads without JavaScript errors."""
-        url = f"{server}/domains/{subject}/index.html"
+        url = f"{server}/learning/{subject}/index.html"
 
         page_errors = []
         page.on("pageerror", lambda error: page_errors.append(str(error)))
@@ -127,7 +127,7 @@ class TestNonMathBrowserAcceptance:
     @pytest.mark.parametrize("subject", SUBJECTS)
     def test_question_visible_and_nonblank(self, server, page, subject):
         """First question text is visible and contains text."""
-        url = f"{server}/domains/{subject}/index.html"
+        url = f"{server}/learning/{subject}/index.html"
 
         page.goto(url)
         page.wait_for_load_state("domcontentloaded")
@@ -144,7 +144,7 @@ class TestNonMathBrowserAcceptance:
     @pytest.mark.parametrize("subject", SUBJECTS)
     def test_answer_buttons_visible(self, server, page, subject):
         """At least 2 answer buttons are visible."""
-        url = f"{server}/domains/{subject}/index.html"
+        url = f"{server}/learning/{subject}/index.html"
 
         page.goto(url)
         page.wait_for_load_state("domcontentloaded")
@@ -161,7 +161,7 @@ class TestNonMathBrowserAcceptance:
     @pytest.mark.parametrize("subject", SUBJECTS)
     def test_answer_interaction_shows_feedback(self, server, page, subject):
         """Clicking an answer shows feedback and next button."""
-        url = f"{server}/domains/{subject}/index.html"
+        url = f"{server}/learning/{subject}/index.html"
 
         page.goto(url)
         page.wait_for_load_state("domcontentloaded")
@@ -195,7 +195,7 @@ class TestNonMathBrowserAcceptance:
     @pytest.mark.parametrize("subject", SUBJECTS)
     def test_no_page_errors(self, server, page, subject):
         """No JavaScript page errors during load."""
-        url = f"{server}/domains/{subject}/index.html"
+        url = f"{server}/learning/{subject}/index.html"
 
         page_errors = []
         page.on("pageerror", lambda error: page_errors.append(str(error)))
@@ -216,7 +216,7 @@ class TestMathBrowserControl:
 
     def test_math_loads_without_page_errors(self, server, page):
         """Math page loads without JavaScript errors."""
-        url = f"{server}/domains/{CONTROL_SUBJECT}/index.html"
+        url = f"{server}/learning/{CONTROL_SUBJECT}/index.html"
 
         page_errors = []
         page.on("pageerror", lambda error: page_errors.append(str(error)))
@@ -232,7 +232,7 @@ class TestMathBrowserControl:
 
     def test_math_question_visible(self, server, page):
         """Math question is visible and non-blank."""
-        url = f"{server}/domains/{CONTROL_SUBJECT}/index.html"
+        url = f"{server}/learning/{CONTROL_SUBJECT}/index.html"
 
         page.goto(url)
         page.wait_for_load_state("domcontentloaded")
@@ -244,7 +244,7 @@ class TestMathBrowserControl:
 
     def test_math_answer_interaction(self, server, page):
         """Math answer interaction works."""
-        url = f"{server}/domains/{CONTROL_SUBJECT}/index.html"
+        url = f"{server}/learning/{CONTROL_SUBJECT}/index.html"
 
         page.goto(url)
         page.wait_for_load_state("domcontentloaded")

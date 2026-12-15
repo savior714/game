@@ -23,7 +23,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2] if "parents" in dir() else Path.
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent.parent
 
-DOMAIN_SRC = REPO_ROOT / "domains" / "ocean-rescue" / "src"
+DOMAIN_SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 TRAVEL_SCENE = DOMAIN_SRC / "travel-scene.js"
 TERRAIN = DOMAIN_SRC / "terrain.js"
 TRAVEL = DOMAIN_SRC / "travel.js"

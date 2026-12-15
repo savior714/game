@@ -60,12 +60,12 @@ class TestCheckQuerySelectorUniqueness:
         dr = DiffResult(
             task_id="T1",
             status=TaskStatus.DONE,
-            diff_summary="""domains/math/index.html - "적정"
+            diff_summary="""learning/math/index.html - "적정"
   "적정"
   "적정"
   "정답"
 """,
-            files_modified=["domains/math/index.html"],
+            files_modified=["learning/math/index.html"],
         )
         findings = check_query_selector_uniqueness(dr)
         # Should find "적정" appearing 3 times
@@ -75,11 +75,11 @@ class TestCheckQuerySelectorUniqueness:
         dr = DiffResult(
             task_id="T1",
             status=TaskStatus.DONE,
-            diff_summary="""domains/math/index.html
+            diff_summary="""learning/math/index.html
 "수학 3학년 1단원 정답"
 "영어 기초 단어 테스트"
 """,
-            files_modified=["domains/math/index.html"],
+            files_modified=["learning/math/index.html"],
         )
         findings = check_query_selector_uniqueness(dr)
         assert len(findings) == 0
@@ -108,7 +108,7 @@ class TestCheckContextRouteGate:
             task_id="T1",
             status=TaskStatus.DONE,
             diff_summary="Changed layout classes in index.html",
-            files_modified=["domains/math/index.html"],
+            files_modified=["learning/math/index.html"],
         )
         findings = check_context_route_gate(dr)
         assert len(findings) == 1
@@ -120,7 +120,7 @@ class TestCheckContextRouteGate:
             task_id="T1",
             status=TaskStatus.DONE,
             diff_summary="Ran just route-gate-check before editing. must_read paths loaded.",
-            files_modified=["domains/math/index.html"],
+            files_modified=["learning/math/index.html"],
         )
         findings = check_context_route_gate(dr)
         assert len(findings) == 0
@@ -168,7 +168,7 @@ class TestAudit:
             task_id="T1",
             status=TaskStatus.DONE,
             diff_summary='적정 점수 — "적정" "적정" "적정"\nEdit tool: "No changes to apply"',
-            files_modified=["domains/math/index.html"],
+            files_modified=["learning/math/index.html"],
         )
         reports = audit([dr])
         assert len(reports) == 1

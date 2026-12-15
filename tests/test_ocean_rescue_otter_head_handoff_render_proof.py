@@ -370,11 +370,11 @@ class TestFaceStates:
 class TestForbiddenProductionMutation:
     def test_production_paths_untouched_by_harness(self):
         forbidden = PROOF.FORBIDDEN_WRITE_PREFIXES
-        assert "domains/ocean-rescue/assets/handoff/inbox/" in forbidden
-        assert "domains/ocean-rescue/assets/source/" in forbidden
-        assert "domains/ocean-rescue/assets/generated/" in forbidden
-        assert "domains/ocean-rescue/src/" in forbidden
-        assert "ocean-rescue/index.html" in forbidden
+        assert "games/ocean-rescue/source/assets/handoff/inbox/" in forbidden
+        assert "games/ocean-rescue/source/assets/source/" in forbidden
+        assert "games/ocean-rescue/source/assets/generated/" in forbidden
+        assert "games/ocean-rescue/source/src/" in forbidden
+        assert "games/ocean-rescue/index.html" in forbidden
 
         source = PROOF_SCRIPT.read_text(encoding="utf-8")
 
@@ -384,11 +384,11 @@ class TestForbiddenProductionMutation:
         assert write_calls, "expected write calls in the harness"
 
         for prefix in (
-            "domains/ocean-rescue/assets/handoff/inbox",
-            "domains/ocean-rescue/assets/source",
-            "domains/ocean-rescue/assets/generated",
-            "domains/ocean-rescue/src",
-            "ocean-rescue/index.html",
+            "games/ocean-rescue/source/assets/handoff/inbox",
+            "games/ocean-rescue/source/assets/source",
+            "games/ocean-rescue/source/assets/generated",
+            "games/ocean-rescue/source/src",
+            "games/ocean-rescue/index.html",
         ):
             assert not re.search(
                 r'(?:write_text|write_bytes|open)\(\s*[^)]*["\']' + re.escape(prefix),
@@ -398,7 +398,7 @@ class TestForbiddenProductionMutation:
     def test_production_files_guard_list(self):
         for rel in PROOF.PRODUCTION_FILES:
             assert not rel.startswith(
-                "domains/ocean-rescue/assets/review/handoff-proof/"
+                "games/ocean-rescue/source/assets/review/handoff-proof/"
             )
             assert (REPO_ROOT / rel).is_file(), "missing production file {}".format(rel)
 

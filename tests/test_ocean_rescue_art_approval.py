@@ -11,13 +11,14 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-ASSETS_SOURCE = REPO_ROOT / "domains" / "ocean-rescue" / "assets" / "source"
+ASSETS_SOURCE = REPO_ROOT / "games" / "ocean-rescue" / "source" / "assets" / "source"
 ART_PACKET_JSON = ASSETS_SOURCE / "art-packet.json"
 ART_APPROVAL_JSON = ASSETS_SOURCE / "art-approval.json"
 CONTACT_SHEET = (
     REPO_ROOT
-    / "domains"
+    / "games"
     / "ocean-rescue"
+    / "source"
     / "assets"
     / "review"
     / "proof-art-contact-sheet.html"
@@ -128,9 +129,9 @@ class TestSourceByteFreeze:
                 "--exit-code",
                 PREDECESSOR_COMMIT,
                 "--",
-                "domains/ocean-rescue/assets/source/characters",
-                "domains/ocean-rescue/assets/source/scene",
-                "domains/ocean-rescue/assets/source/effects-ui",
+                "games/ocean-rescue/source/assets/source/characters",
+                "games/ocean-rescue/source/assets/source/scene",
+                "games/ocean-rescue/source/assets/source/effects-ui",
             ],
             capture_output=True,
             text=True,
@@ -361,7 +362,7 @@ class TestApprovalWriterRoundtrip:
         receipt = build_receipt(packet, existing)
 
         assert receipt["evidence"]["contactSheet"] == (
-            "domains/ocean-rescue/assets/review/proof-art-contact-sheet.html"
+            "games/ocean-rescue/source/assets/review/proof-art-contact-sheet.html"
         )
 
         fixture_dir = tmp_path / "source"
@@ -426,7 +427,7 @@ class TestVisualVerdictCoherence:
         existing = {
             "evidence": {
                 "focusedTest": "tests/test_old.py",
-                "contactSheet": "domains/ocean-rescue/assets/review/proof-art-contact-sheet.html",
+                "contactSheet": "games/ocean-rescue/source/assets/review/proof-art-contact-sheet.html",
                 "visualReviewVerdict": "REJECTED",
             }
         }
@@ -468,7 +469,7 @@ class TestContactSheetPathCanonicality:
         }
         receipt = build_receipt(packet, existing)
         assert receipt["evidence"]["contactSheet"] == (
-            "domains/ocean-rescue/assets/review/proof-art-contact-sheet.html"
+            "games/ocean-rescue/source/assets/review/proof-art-contact-sheet.html"
         )
 
     def test_writer_overwrites_safe_noncanonical_contact_sheet_path(self):
@@ -482,7 +483,7 @@ class TestContactSheetPathCanonicality:
         }
         receipt = build_receipt(packet, existing)
         assert receipt["evidence"]["contactSheet"] == (
-            "domains/ocean-rescue/assets/review/proof-art-contact-sheet.html"
+            "games/ocean-rescue/source/assets/review/proof-art-contact-sheet.html"
         )
 
     def test_validator_rejects_safe_noncanonical_contact_sheet_path(
@@ -519,7 +520,7 @@ class TestContactSheetPathCanonicality:
     def test_validator_accepts_canonical_contact_sheet_path(self, tmp_path: Path):
         record = _load_json(ART_APPROVAL_JSON)
         assert record["evidence"]["contactSheet"] == (
-            "domains/ocean-rescue/assets/review/proof-art-contact-sheet.html"
+            "games/ocean-rescue/source/assets/review/proof-art-contact-sheet.html"
         )
 
         fixture_dir = tmp_path / "source"

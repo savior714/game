@@ -16,7 +16,7 @@ Verifies:
 - explicit legacy-rollback parity to the pre-cutover ordered-script output.
 
 Production paths are canonical: ``scripts/ocean_rescue/build_single_html.py``
-plus the tracked ``ocean-rescue/index.html`` artifact.
+plus the tracked ``games/ocean-rescue/index.html`` artifact.
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ from test_ocean_rescue_wp02_browser_baseline import (  # noqa: E402
 )
 
 REPO_ROOT = TESTS_DIR.parent
-OCEAN_DIR = REPO_ROOT / "domains" / "ocean-rescue"
+OCEAN_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source"
 SRC_DIR = OCEAN_DIR / "src"
 DIST_DIR = OCEAN_DIR / "dist"
 MANIFEST = SRC_DIR / "build-manifest.json"
@@ -55,7 +55,7 @@ SHADOW_CONFIG = OCEAN_DIR / "vite.shadow.config.ts"
 PACKAGE_JSON = OCEAN_DIR / "package.json"
 TSCONFIG = OCEAN_DIR / "tsconfig.json"
 JUSTFILE = REPO_ROOT / "Justfile"
-ARTIFACT = REPO_ROOT / "ocean-rescue" / "index.html"
+ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
 BUILDER = REPO_ROOT / "scripts" / "ocean_rescue" / "build_single_html.py"
 
 BUNDLE_FILE = "ocean-rescue-app.js"
@@ -70,7 +70,7 @@ CANONICAL_ENTRY = "main.js"
 TARGET = "baseline-widely-available"
 MINIFIER = "oxc"
 
-# Immutable historical evidence: the tracked ``ocean-rescue/index.html`` at
+# Immutable historical evidence: the tracked ``games/ocean-rescue/index.html`` at
 # 07ee6a0 (the pre-WP-21 deployment baseline) was the ordered-script legacy
 # artifact with this SHA. It records the historical artifact identity and is
 # never a gate for current-source rollback builds; the current-source legacy
@@ -265,7 +265,7 @@ def test_justfile_has_distinct_production_proof_and_rollback_recipes() -> None:
         not in text.split("rollback-ocean-rescue-to-legacy:")[1]
     ), "operational rollback must not be redirected to dist/"
     rollback_recipe = text.split("rollback-ocean-rescue-to-legacy:")[1]
-    assert "--output ocean-rescue/index.html" in rollback_recipe, (
+    assert "--output games/ocean-rescue/index.html" in rollback_recipe, (
         "operational rollback must write the canonical artifact path"
     )
 
@@ -619,7 +619,7 @@ def test_mutable_legacy_baseline_guard_covers_wp21_self_file() -> None:
 def test_operational_rollback_restores_legacy_and_bundle(tmp_path: Path) -> None:
     """The canonical artifact must transition bundle -> legacy -> bundle.
 
-    The operational rollback writes the tracked ``ocean-rescue/index.html`` to
+    The operational rollback writes the tracked ``games/ocean-rescue/index.html`` to
     the current-source legacy ordered-script artifact, verified byte-identical
     to a clean current-source legacy build, and the production lane must
     restore the bundle-owned artifact. Cleanup restores bundle-owned state even

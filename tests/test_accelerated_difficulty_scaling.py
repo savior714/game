@@ -12,10 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PROGRESS_ENGINE = ROOT / "shared" / "domain" / "progress-engine.js"
 DOMAINS_ENGINES = [
-    ROOT / "domains" / "math" / "engine.js",
-    ROOT / "domains" / "english" / "engine.js",
-    ROOT / "domains" / "korean" / "engine.js",
-    ROOT / "domains" / "science" / "engine.js",
+    ROOT / "learning" / "math" / "engine.js",
+    ROOT / "learning" / "english" / "engine.js",
+    ROOT / "learning" / "korean" / "engine.js",
+    ROOT / "learning" / "science" / "engine.js",
 ]
 
 

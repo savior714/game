@@ -23,14 +23,14 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-STORE_JS = ROOT / "domains/english/weekly-vocabulary-store.js"
-DEFINITIONS_JS = ROOT / "domains/english/weekly-word-definitions.js"
-TEST_ENGINE_JS = ROOT / "domains/english/weekly-test/weekly-test-engine.js"
-WORDS_JS = ROOT / "domains/english/words.js"
-ADVANCED_JS = ROOT / "domains/english/advanced-questions.js"
+STORE_JS = ROOT / "learning/english/weekly-vocabulary-store.js"
+DEFINITIONS_JS = ROOT / "learning/english/weekly-word-definitions.js"
+TEST_ENGINE_JS = ROOT / "learning/english/weekly-test/weekly-test-engine.js"
+WORDS_JS = ROOT / "learning/english/words.js"
+ADVANCED_JS = ROOT / "learning/english/advanced-questions.js"
 PROGRESS_JS = ROOT / "shared/domain/progress-engine.js"
-ENGINE_JS = ROOT / "domains/english/engine.js"
-GUARDIAN_JS = ROOT / "domains/reward/guardian/guardian.js"
+ENGINE_JS = ROOT / "learning/english/engine.js"
+GUARDIAN_JS = ROOT / "learning/reward/guardian/guardian.js"
 
 
 def _node() -> str:

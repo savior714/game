@@ -14,8 +14,7 @@ const require = createRequire(import.meta.url);
 const TxModule = require(resolve(
   __dirname,
   "..",
-  "domains",
-  "reward",
+  "learning", "reward",
   "free-time-session-start-transaction.js",
 ));
 

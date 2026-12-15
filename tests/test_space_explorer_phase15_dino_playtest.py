@@ -19,7 +19,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPERIMENTS = ROOT / "experiments" / "space-explorer"
+EXPERIMENTS = ROOT / "games" / "space-explorer"
 PAGE = EXPERIMENTS / "dino-escape.html"
 STYLESHEET = EXPERIMENTS / "dino-escape.css"
 SCRIPT = EXPERIMENTS / "dino-escape.js"
@@ -52,7 +52,7 @@ def test_steering_follows_the_screen_not_the_world_axis() -> None:
     data = _run_node(
         """
         import { createPlayerState, resetPlayer, stepPlayer } from
-          "./experiments/space-explorer/dino/player.js";
+          "./games/space-explorer/dino/player.js";
         const player = createPlayerState();
         resetPlayer(player, 0);
         for (let i = 0; i < 30; i += 1) stepPlayer(player, 1 / 60, { axis: 1 });
@@ -76,7 +76,7 @@ def test_player_forgives_near_miss_jump_timing() -> None:
     data = _run_node(
         """
         import { createPlayerState, resetPlayer, stepPlayer } from
-          "./experiments/space-explorer/dino/player.js";
+          "./games/space-explorer/dino/player.js";
         const player = createPlayerState();
         resetPlayer(player, 0);
         stepPlayer(player, 1 / 60, { jump: true });
@@ -121,11 +121,19 @@ def test_music_scheduler_is_ticked_and_has_a_real_bed() -> None:
     audio = (DINO / "audio.js").read_text(encoding="utf-8")
 
     assert "audio.tick();" in script, "the render loop must drive the music scheduler"
-    for part in ("scheduleKick", "scheduleSnare", "scheduleBass", "schedulePad", "schedulePluck"):
+    for part in (
+        "scheduleKick",
+        "scheduleSnare",
+        "scheduleBass",
+        "schedulePad",
+        "schedulePluck",
+    ):
         assert f"function {part}(" in audio, f"missing {part}"
 
     # The menu must have music too, not just silence behind the start screen.
-    menu_block = audio.split('if (state.mode === "menu") {', 1)[1].split("return;", 1)[0]
+    menu_block = audio.split('if (state.mode === "menu") {', 1)[1].split("return;", 1)[
+        0
+    ]
     assert "schedulePad(" in menu_block and "schedulePluck(" in menu_block
 
     # The old continuous 2.4 kHz highpass was the "쉬이익" the player heard.
@@ -142,7 +150,13 @@ def test_tablet_controls_are_large_and_always_visible() -> None:
     script = SCRIPT.read_text(encoding="utf-8")
     input_js = (DINO / "input.js").read_text(encoding="utf-8")
 
-    for control in ("btn-steer-left", "btn-steer-right", "btn-jump", "btn-slide", "btn-fullscreen"):
+    for control in (
+        "btn-steer-left",
+        "btn-steer-right",
+        "btn-jump",
+        "btn-slide",
+        "btn-fullscreen",
+    ):
         assert f'id="{control}"' in html
 
     assert "body.is-touch .touch-controls" in css

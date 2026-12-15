@@ -6,9 +6,11 @@ import json
 import pathlib
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-SOURCE_SVG = REPO_ROOT / "domains/ocean-rescue/assets/source/scene/seaweed-loop-02.svg"
-PACKET_JSON = REPO_ROOT / "domains/ocean-rescue/assets/source/art-packet.json"
-APPROVAL_JSON = REPO_ROOT / "domains/ocean-rescue/assets/source/art-approval.json"
+SOURCE_SVG = (
+    REPO_ROOT / "games/ocean-rescue/source/assets/source/scene/seaweed-loop-02.svg"
+)
+PACKET_JSON = REPO_ROOT / "games/ocean-rescue/source/assets/source/art-packet.json"
+APPROVAL_JSON = REPO_ROOT / "games/ocean-rescue/source/assets/source/art-approval.json"
 
 
 def test_seaweed_loop_02_canonical_source_exists():

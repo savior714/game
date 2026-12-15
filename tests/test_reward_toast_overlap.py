@@ -2,7 +2,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REWARD_UI = ROOT / "domains" / "reward" / "reward_ui.js"
+REWARD_UI = ROOT / "learning" / "reward" / "reward_ui.js"
 
 
 def test_showtoast_clears_existing_toasts_before_adding_new() -> None:

@@ -92,7 +92,7 @@ def _assert_quality_gates(errors) -> None:
 def test_youtube_expired_session_restored_on_bootstrap() -> None:
     server = HTTPServerFixture()
     base_url = server.start()
-    domain_url = f"{base_url}/domains/math/index.html"
+    domain_url = f"{base_url}/learning/math/index.html"
 
     errors = None
     try:
@@ -206,7 +206,7 @@ def test_youtube_expired_session_restored_on_bootstrap() -> None:
 def test_youtube_acknowledged_session_restored_on_bootstrap() -> None:
     server = HTTPServerFixture()
     base_url = server.start()
-    domain_url = f"{base_url}/domains/math/index.html"
+    domain_url = f"{base_url}/learning/math/index.html"
 
     errors = None
     try:

@@ -15,12 +15,12 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX_HTML = ROOT / "index.html"
-ENGLISH_INDEX_HTML = ROOT / "domains/english/index.html"
-WEEKLY_TEST_INDEX_HTML = ROOT / "domains/english/weekly-test/index.html"
-WEEKLY_TEST_ENGINE_JS = ROOT / "domains/english/weekly-test/weekly-test-engine.js"
-WEEKLY_TEST_UI_JS = ROOT / "domains/english/weekly-test/weekly-test-ui.js"
-DEFINITIONS_JS = ROOT / "domains/english/weekly-word-definitions.js"
-STORE_JS = ROOT / "domains/english/weekly-vocabulary-store.js"
+ENGLISH_INDEX_HTML = ROOT / "learning/english/index.html"
+WEEKLY_TEST_INDEX_HTML = ROOT / "learning/english/weekly-test/index.html"
+WEEKLY_TEST_ENGINE_JS = ROOT / "learning/english/weekly-test/weekly-test-engine.js"
+WEEKLY_TEST_UI_JS = ROOT / "learning/english/weekly-test/weekly-test-ui.js"
+DEFINITIONS_JS = ROOT / "learning/english/weekly-word-definitions.js"
+STORE_JS = ROOT / "learning/english/weekly-vocabulary-store.js"
 
 
 def _node() -> str:
@@ -32,7 +32,7 @@ def _node() -> str:
 
 def test_main_and_english_pages_have_direct_weekly_test_links() -> None:
     main_html = INDEX_HTML.read_text(encoding="utf-8")
-    assert 'href="./domains/english/weekly-test/index.html"' in main_html
+    assert 'href="./learning/english/weekly-test/index.html"' in main_html
     assert "주간 영단어 시험" in main_html
 
     english_html = ENGLISH_INDEX_HTML.read_text(encoding="utf-8")
@@ -285,7 +285,7 @@ def test_weekly_test_browser_flow(static_server: str, page: Page) -> None:
 
     # 1. 메인 진입 후 주간 영단어 시험 카드 클릭
     page.goto(f"{static_server}/index.html")
-    weekly_card = page.locator('a[href="./domains/english/weekly-test/index.html"]')
+    weekly_card = page.locator('a[href="./learning/english/weekly-test/index.html"]')
     expect(weekly_card).to_be_visible()
     weekly_card.click()
 

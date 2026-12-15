@@ -13,7 +13,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPERIMENTS = ROOT / "experiments" / "space-explorer"
+EXPERIMENTS = ROOT / "games" / "space-explorer"
 PAGE = EXPERIMENTS / "dino-escape.html"
 STYLESHEET = EXPERIMENTS / "dino-escape.css"
 SCRIPT = EXPERIMENTS / "dino-escape.js"
@@ -112,7 +112,7 @@ def test_dino_escape_page_is_offline_and_module_based() -> None:
         and 'class="game-shell" aria-label="공룡 추격 탈출 게임" hidden' in html
     )
     assert '<script src="../../shared/ui/study-game-admission.js"></script>' in html
-    assert '<script src="../../domains/auth/auth-gate.js"></script>' in html
+    assert '<script src="../../learning/auth/auth-gate.js"></script>' in html
 
     # Nothing at all is fetched at runtime: the 3D engine, the fonts and the
     # stylesheet are all local, so the page renders identically offline.

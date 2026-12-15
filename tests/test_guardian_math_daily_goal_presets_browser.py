@@ -66,7 +66,7 @@ def tablet_guardian_page(static_server: str):
             ),
         )
 
-        page.goto(f"{static_server}/domains/reward/guardian/index.html")
+        page.goto(f"{static_server}/learning/reward/guardian/index.html")
         page.wait_for_selector(
             "#math-daily-goal-presets-section", state="visible", timeout=5000
         )
@@ -131,7 +131,7 @@ def test_guardian_math_presets_default_and_selection_persistence(
     )
 
     # 6. Navigate to child Math UI -> new goal created with targetCount = 3
-    page.goto(f"{static_server}/domains/math/index.html")
+    page.goto(f"{static_server}/learning/math/index.html")
     page.wait_for_selector("#daily-goal-count", state="visible", timeout=5000)
 
     goal_counter = page.locator("#daily-goal-count")
@@ -202,7 +202,7 @@ def test_guardian_math_presets_existing_goal_stability(
     assert stored_goal["rewardGranted"] is False
 
     # Check child UI: still shows 2 / 5
-    page.goto(f"{static_server}/domains/math/index.html")
+    page.goto(f"{static_server}/learning/math/index.html")
     page.wait_for_selector("#daily-goal-count", state="visible", timeout=5000)
     expect(page.locator("#daily-goal-count")).to_contain_text("2 / 5")
 

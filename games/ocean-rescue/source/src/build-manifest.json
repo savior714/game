@@ -1,0 +1,18 @@
+{
+  "template": "index.template.html",
+  "styles": [
+    "style.css"
+  ],
+  "vendor": {
+    "file": "vendor/pixi-8.19.0.min.js",
+    "namespace": "PIXI",
+    "kind": "vendor",
+    "sha256": "83b2d7edf27bb77460f5f5f5e25cd73c91b77a53f44c80ac63096d6c0b5cfda7"
+  },
+  "generated": {
+    "file": "render-assets.generated.js",
+    "sha256": "4c3315cccb1040d6a4b1104238a76f92656f93febc43b9e21e22f80aae5523d4"
+  },
+  "entry": "main.js",
+  "assets": []
+}

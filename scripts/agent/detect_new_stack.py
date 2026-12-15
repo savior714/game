@@ -125,7 +125,7 @@ def generate_rule_file(lib_name):
         with research_file.open("r") as f:
             data = json.load(f)
             
-        rule_dir = Path(".agents/domains/tech-stack")
+        rule_dir = Path(".agents/learning/tech-stack")
         rule_dir.mkdir(parents=True, exist_ok=True)
         rule_file = rule_dir / f"{lib_name}.md"
         
@@ -203,7 +203,7 @@ def register_rule_to_registry(lib_name, scope):
                         break
             
             if target_line_idx != -1:
-                new_row = f"| **Tech Stack** | [.agents/domains/tech-stack/{lib_name}.md](../specs/domains/tech-stack/{lib_name}.md) | {lib_name} 라이브러리 사용 지침 |"
+                new_row = f"| **Tech Stack** | [.agents/learning/tech-stack/{lib_name}.md](../specs/learning/tech-stack/{lib_name}.md) | {lib_name} 라이브러리 사용 지침 |"
                 lines.insert(target_line_idx, new_row)
                 rule_index_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
                 print(f"  ✅ [REGISTRY] Added {lib_name} to RULE_INDEX.md")

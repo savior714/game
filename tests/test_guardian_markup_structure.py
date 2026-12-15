@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-GUARDIAN_HTML = ROOT / "domains" / "reward" / "guardian" / "index.html"
+GUARDIAN_HTML = ROOT / "learning" / "reward" / "guardian" / "index.html"
 
 # 닫는 태그가 없는 HTML void 요소 — 열린 요소 스택에 올리지 않는다.
 VOID_TAGS = frozenset(

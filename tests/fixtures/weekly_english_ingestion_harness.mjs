@@ -7,15 +7,15 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '../..');
 
-const STORE_JS = path.join(ROOT, 'domains/english/weekly-vocabulary-store.js');
-const DEFINITIONS_JS = path.join(ROOT, 'domains/english/weekly-word-definitions.js');
-const TEST_ENGINE_JS = path.join(ROOT, 'domains/english/weekly-test/weekly-test-engine.js');
-const WORDS_JS = path.join(ROOT, 'domains/english/words.js');
-const ADVANCED_JS = path.join(ROOT, 'domains/english/advanced-questions.js');
+const STORE_JS = path.join(ROOT, 'learning/english/weekly-vocabulary-store.js');
+const DEFINITIONS_JS = path.join(ROOT, 'learning/english/weekly-word-definitions.js');
+const TEST_ENGINE_JS = path.join(ROOT, 'learning/english/weekly-test/weekly-test-engine.js');
+const WORDS_JS = path.join(ROOT, 'learning/english/words.js');
+const ADVANCED_JS = path.join(ROOT, 'learning/english/advanced-questions.js');
 const PROGRESS_JS = path.join(ROOT, 'shared/domain/progress-engine.js');
-const ENGINE_JS = path.join(ROOT, 'domains/english/engine.js');
-const SYNC_ENGINE_JS = path.join(ROOT, 'domains/sync/sync-engine.js');
-const GUARDIAN_JS = path.join(ROOT, 'domains/reward/guardian/guardian.js');
+const ENGINE_JS = path.join(ROOT, 'learning/english/engine.js');
+const SYNC_ENGINE_JS = path.join(ROOT, 'learning/sync/sync-engine.js');
+const GUARDIAN_JS = path.join(ROOT, 'learning/reward/guardian/guardian.js');
 const TRANSPORT_SCRIPT = path.join(ROOT, 'scripts/register-weekly-english-set.mjs');
 
 // ── Constants matching 004 migration ──

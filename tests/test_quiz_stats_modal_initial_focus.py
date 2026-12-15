@@ -91,7 +91,7 @@ class TestStatsModalFocusRestorationOnClose:
 
     def test_focus_restores_to_trigger_after_close(self, server, page):
         """Closing the stats modal must return focus to #stats-btn."""
-        url = f"{server}/domains/korean/index.html"
+        url = f"{server}/learning/korean/index.html"
 
         page.goto(url)
         page.wait_for_load_state("domcontentloaded")
@@ -131,7 +131,7 @@ class TestStatsModalFocusRestorationOnClose:
 
     def test_repeated_open_preserves_original_trigger_for_close(self, server, page):
         """Repeated openStats() must not overwrite the original focus origin."""
-        url = f"{server}/domains/korean/index.html"
+        url = f"{server}/learning/korean/index.html"
 
         page.goto(url)
         page.wait_for_load_state("domcontentloaded")

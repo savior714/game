@@ -28,10 +28,10 @@ os.environ["DYLD_LIBRARY_PATH"] = (
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-ASSETS_SOURCE = REPO_ROOT / "domains" / "ocean-rescue" / "assets" / "source"
+ASSETS_SOURCE = REPO_ROOT / "games" / "ocean-rescue" / "source" / "assets" / "source"
 ART_PACKET_JSON = ASSETS_SOURCE / "art-packet.json"
 ART_APPROVAL_JSON = ASSETS_SOURCE / "art-approval.json"
-GENERATED_DIR = REPO_ROOT / "domains" / "ocean-rescue" / "assets" / "generated"
+GENERATED_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source" / "assets" / "generated"
 BUILD_SCRIPT = REPO_ROOT / "scripts" / "ocean_rescue" / "build_atlases.py"
 
 OTTER_HEAD_SVG = ASSETS_SOURCE / "characters" / "otter-head.svg"

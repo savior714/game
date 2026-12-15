@@ -9,13 +9,17 @@ import pathlib
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Seven Track B producer deliverables required for Track A runtime consumption
-SOURCE_SVG = REPO_ROOT / "domains/ocean-rescue/assets/source/scene/seaweed-loop-02.svg"
-ART_PACKET = REPO_ROOT / "domains/ocean-rescue/assets/source/art-packet.json"
-ART_APPROVAL = REPO_ROOT / "domains/ocean-rescue/assets/source/art-approval.json"
-ATLAS_PNG = REPO_ROOT / "domains/ocean-rescue/assets/generated/scene/scene-0.png"
-ATLAS_JSON = REPO_ROOT / "domains/ocean-rescue/assets/generated/scene/scene-0.json"
-ATLAS_MANIFEST = REPO_ROOT / "domains/ocean-rescue/assets/generated/atlas-manifest.json"
-REGISTRY_JS = REPO_ROOT / "domains/ocean-rescue/src/render-assets.generated.js"
+SOURCE_SVG = (
+    REPO_ROOT / "games/ocean-rescue/source/assets/source/scene/seaweed-loop-02.svg"
+)
+ART_PACKET = REPO_ROOT / "games/ocean-rescue/source/assets/source/art-packet.json"
+ART_APPROVAL = REPO_ROOT / "games/ocean-rescue/source/assets/source/art-approval.json"
+ATLAS_PNG = REPO_ROOT / "games/ocean-rescue/source/assets/generated/scene/scene-0.png"
+ATLAS_JSON = REPO_ROOT / "games/ocean-rescue/source/assets/generated/scene/scene-0.json"
+ATLAS_MANIFEST = (
+    REPO_ROOT / "games/ocean-rescue/source/assets/generated/atlas-manifest.json"
+)
+REGISTRY_JS = REPO_ROOT / "games/ocean-rescue/source/src/render-assets.generated.js"
 
 
 def test_b_to_a_producer_deliverables_exist():

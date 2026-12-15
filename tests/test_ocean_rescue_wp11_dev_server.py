@@ -11,7 +11,7 @@ global-namespace source:
   relevant source change.
 
 Production authority (build-manifest.json + Python standalone builder +
-``ocean-rescue/index.html``) is never touched by these tests.
+``games/ocean-rescue/index.html``) is never touched by these tests.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ from test_ocean_rescue_wp02_browser_baseline import (  # noqa: E402
 )
 
 REPO_ROOT = TESTS_DIR.parent
-DOMAIN_DIR = REPO_ROOT / "domains" / "ocean-rescue"
+DOMAIN_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source"
 SRC_DIR = DOMAIN_DIR / "src"
 MANIFEST = SRC_DIR / "build-manifest.json"
 TEMPLATE = SRC_DIR / "index.template.html"

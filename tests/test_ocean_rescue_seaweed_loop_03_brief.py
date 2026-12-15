@@ -6,7 +6,8 @@ import pathlib
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 BRIEF_MD = (
-    REPO_ROOT / "domains/ocean-rescue/assets/handoff/briefs/scene-seaweed-loop-03-01.md"
+    REPO_ROOT
+    / "games/ocean-rescue/source/assets/handoff/briefs/scene-seaweed-loop-03-01.md"
 )
 VALIDATOR_SCRIPT = REPO_ROOT / "scripts/ocean-rescue/validate-handoff-svg.py"
 
@@ -35,7 +36,7 @@ def test_seaweed_loop_03_brief_parsable_by_validator():
     assert brief_data["alias"] == "scene.seaweed-loop.03"
     assert (
         brief_data["canonicalTarget"]
-        == "domains/ocean-rescue/assets/source/scene/seaweed-loop-03.svg"
+        == "games/ocean-rescue/source/assets/source/scene/seaweed-loop-03.svg"
     )
     assert brief_data["viewBox"] == "0 0 120 200"
     assert brief_data["rootGroup"] == "scene-seaweed-loop-03"

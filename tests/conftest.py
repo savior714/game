@@ -221,7 +221,7 @@ _E2E_SUPABASE_STUB_JS = r"""
 
   const stub = { createClient: () => client };
   try {
-    Object.defineProperty(window, 'supabase', {
+    Object.defineProperty(window, 'server/db/supabase', {
       configurable: true,
       writable: true,
       value: stub,

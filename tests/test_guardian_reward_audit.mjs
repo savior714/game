@@ -113,7 +113,7 @@ class MockBlob {
 
 const window = {
   document,
-  location: { href: "https://example.test/domains/reward/guardian/index.html", pathname: "/domains/reward/guardian/index.html", hash: "" },
+  location: { href: "https://example.test/learning/reward/guardian/index.html", pathname: "/learning/reward/guardian/index.html", hash: "" },
   history: { replaceState() {} },
   navigator: { onLine: true, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
   URL: Object.assign(URL, {
@@ -179,17 +179,17 @@ ctx.globalThis = ctx;
 
 // 1. 코어 원장, 보상 시스템, 모든 학습 보상 프로듀서, 보호자 감사 UI + 위임 이벤트 로드
 vm.runInContext(read("shared/domain/reward-ledger.js"), ctx, { filename: "shared/domain/reward-ledger.js" });
-vm.runInContext(read("domains/reward/reward.js"), ctx, { filename: "domains/reward/reward.js" });
+vm.runInContext(read("learning/reward/reward.js"), ctx, { filename: "learning/reward/reward.js" });
 vm.runInContext("window.RewardSystem = RewardSystem; globalThis.RewardSystem = RewardSystem;", ctx);
 
 for (const file of [
   "shared/domain/daily-streak.js",
   "shared/domain/diversity-reward.js",
   "shared/domain/milestone-tracker.js",
-  "domains/math/daily-goal.js",
+  "learning/math/daily-goal.js",
   "shared/ui/rocket-core.js",
-  "domains/reward/guardian/guardian-audit.js",
-  "domains/reward/guardian/guardian-events.js",
+  "learning/reward/guardian/guardian-audit.js",
+  "learning/reward/guardian/guardian-events.js",
 ]) {
   vm.runInContext(read(file), ctx, { filename: file });
 }

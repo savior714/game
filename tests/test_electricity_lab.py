@@ -1,6 +1,6 @@
 """전기 발전 실험실(Power Lab) 계약 검증.
 
-새 실험 페이지 `experiments/electricity/`가 다음 계약을 지키는지 고정한다.
+새 실험 페이지 `games/electricity/`가 다음 계약을 지키는지 고정한다.
 
 - 메인 허브에서 바로 열리는 자기완결형(외부 CDN 의존 없음) 어린이 실험 페이지
 - 전기와 관련된 일곱 가지 발전 실험이 **한 페이지 안에** 모두 존재한다
@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-POWER_DIR = ROOT / "experiments" / "electricity"
+POWER_DIR = ROOT / "games" / "electricity"
 POWER_HTML = POWER_DIR / "index.html"
 POWER_JS = POWER_DIR / "electricity.js"
 POWER_WORLD = POWER_DIR / "world.js"
@@ -421,11 +421,13 @@ def test_blackout_switches_off_every_grid_supplied_lamp_in_the_3d_world() -> Non
     # 관측이 실제로 무언가를 재고 있는지 먼저 확인한다(정상 송전 상태)
     assert lit["lampCount"] >= 10, "전력망에 물린 등불 재질이 충분히 등록되어야 합니다"
     assert lit["emissiveSum"] > 1, "정상 송전 중에는 등불이 켜져 있어야 합니다"
-    assert lit["gridLightIntensity"] > 1, "정상 송전 중에는 구역 조명이 켜져 있어야 합니다"
+    assert lit["gridLightIntensity"] > 1, (
+        "정상 송전 중에는 구역 조명이 켜져 있어야 합니다"
+    )
 
     # 정전 상태에서는 전부 0
-    assert blackout["emissiveSum"] == 0, (
-        "정전인데 전력망 등불이 남아 있습니다: " + str(blackout["emissiveSum"])
+    assert blackout["emissiveSum"] == 0, "정전인데 전력망 등불이 남아 있습니다: " + str(
+        blackout["emissiveSum"]
     )
     assert blackout["haloSum"] == 0, (
         "정전인데 등불 광채 스프라이트가 남아 있습니다: " + str(blackout["haloSum"])
@@ -576,11 +578,11 @@ def test_power_lab_3d_world_stages_a_finished_castle_grade_diorama() -> None:
 
 def test_main_hub_links_to_power_lab() -> None:
     hub = (ROOT / "index.html").read_text(encoding="utf-8")
-    assert "./experiments/electricity/index.html" in hub
+    assert "./games/electricity/index.html" in hub
     assert "전기" in hub
 
 
 def test_readme_routes_to_power_lab() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "experiments/electricity/index.html" in readme
-    assert "experiments/electricity/electricity-physics.js" in readme
+    assert "games/electricity/index.html" in readme
+    assert "games/electricity/electricity-physics.js" in readme

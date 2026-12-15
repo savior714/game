@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SPACE_DIR = ROOT / "experiments" / "space-explorer"
+SPACE_DIR = ROOT / "games" / "space-explorer"
 
 
 def read(name: str) -> str:
@@ -22,8 +22,7 @@ def test_scene_builds_every_body_from_textures() -> None:
     )
     assert "const maps = await textures.loadAll();" in renderer
     assert (
-        "function createPlanetGroup(planet, maps, scene, gfx, gpuMaterials)"
-        in renderer
+        "function createPlanetGroup(planet, maps, scene, gfx, gpuMaterials)" in renderer
     )
     assert "function createMoonRecord(moon, maps, scene)" in renderer
     assert "new THREE.SphereGeometry(planet.displayRadius, 128, 64)" in renderer
@@ -52,12 +51,15 @@ def test_post_processing_brings_out_sun_and_city_lights() -> None:
     assert "composer.addPass(new OutputPass());" in renderer
     # WebGPU 경로는 TSL BloomNode 기반 RenderPipeline(r183+ PostProcessing 후신)으로
     # 동일한 블룸을 만들며, 톤매핑/색공간 변환은 파이프라인이 자동 적용한다.
-    assert 'BACKEND_WEBGPU' in renderer
+    assert "BACKEND_WEBGPU" in renderer
     assert "gpuMaterials.createSolarPostProcessing(renderer, scene, camera" in renderer
     webgpu_pipeline = (
-        ROOT / "experiments" / "space-explorer" / "webgpu" / "solar-webgpu.js"
+        ROOT / "games" / "space-explorer" / "webgpu" / "solar-webgpu.js"
     ).read_text(encoding="utf-8")
-    assert 'import { bloom } from "three/addons/tsl/display/BloomNode.js";' in webgpu_pipeline
+    assert (
+        'import { bloom } from "three/addons/tsl/display/BloomNode.js";'
+        in webgpu_pipeline
+    )
     assert "new RenderPipeline(renderer)" in webgpu_pipeline
     assert "post.outputNode = sceneColor.add(bloomNode);" in webgpu_pipeline
 

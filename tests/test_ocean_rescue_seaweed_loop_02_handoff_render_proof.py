@@ -7,7 +7,7 @@ import pathlib
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROOF_DIR = (
-    REPO_ROOT / "domains/ocean-rescue/assets/review/proof-seaweed-loop-02-handoff"
+    REPO_ROOT / "games/ocean-rescue/source/assets/review/proof-seaweed-loop-02-handoff"
 )
 MANIFEST_FILE = PROOF_DIR / "manifest.json"
 

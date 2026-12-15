@@ -14,10 +14,10 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REWARD_JS = ROOT / "domains" / "reward" / "reward.js"
-REWARD_UI_JS = ROOT / "domains" / "reward" / "reward_ui.js"
-SYNC_ENGINE = ROOT / "domains" / "sync" / "sync-engine.js"
-GUARDIAN_JS = ROOT / "domains" / "reward" / "guardian" / "guardian.js"
+REWARD_JS = ROOT / "learning" / "reward" / "reward.js"
+REWARD_UI_JS = ROOT / "learning" / "reward" / "reward_ui.js"
+SYNC_ENGINE = ROOT / "learning" / "sync" / "sync-engine.js"
+GUARDIAN_JS = ROOT / "learning" / "reward" / "guardian" / "guardian.js"
 LEDGER_JS = ROOT / "shared" / "domain" / "reward-ledger.js"
 LEDGER_MJS = ROOT / "tests" / "test_reward_ledger.mjs"
 ACTIVITY_UI_MJS = ROOT / "tests" / "test_reward_activity_ui.mjs"
@@ -25,12 +25,12 @@ GUARDIAN_AUDIT_MJS = ROOT / "tests" / "test_guardian_reward_audit.mjs"
 
 ENTRY_POINTS = [
     ROOT / "index.html",
-    ROOT / "domains" / "math" / "index.html",
-    ROOT / "domains" / "korean" / "index.html",
-    ROOT / "domains" / "english" / "index.html",
-    ROOT / "domains" / "science" / "index.html",
-    ROOT / "domains" / "english" / "weekly-test" / "index.html",
-    ROOT / "domains" / "reward" / "guardian" / "index.html",
+    ROOT / "learning" / "math" / "index.html",
+    ROOT / "learning" / "korean" / "index.html",
+    ROOT / "learning" / "english" / "index.html",
+    ROOT / "learning" / "science" / "index.html",
+    ROOT / "learning" / "english" / "weekly-test" / "index.html",
+    ROOT / "learning" / "reward" / "guardian" / "index.html",
 ]
 
 
@@ -126,12 +126,12 @@ def test_reward_install_pages_load_ledger_before_reward_module() -> None:
         html = _read(path)
         assert "reward-ledger.js" in html, f"{path}가 보상 원장을 로드하지 않는다."
         ledger_idx = html.index("reward-ledger.js")
-        reward_idx = html.find("domains/reward/reward")
+        reward_idx = html.find("learning/reward/reward")
         if reward_idx != -1:
             assert ledger_idx < reward_idx, (
                 f"{path}에서 원장이 보상 코어보다 먼저 로드되어야 한다."
             )
-        sync_idx = html.find("domains/sync/sync-engine.js")
+        sync_idx = html.find("learning/sync/sync-engine.js")
         if sync_idx != -1:
             assert ledger_idx < sync_idx, (
                 f"{path}에서 원장이 동기화 엔진보다 먼저 로드되어야 한다."

@@ -62,26 +62,26 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 # Production paths that must never be written by this proof.
 FORBIDDEN_WRITE_PREFIXES = (
-    "domains/ocean-rescue/assets/handoff/inbox/",
-    "domains/ocean-rescue/assets/handoff/briefs/",
-    "domains/ocean-rescue/assets/source/",
-    "domains/ocean-rescue/assets/generated/",
-    "domains/ocean-rescue/src/",
-    "ocean-rescue/index.html",
+    "games/ocean-rescue/source/assets/handoff/inbox/",
+    "games/ocean-rescue/source/assets/handoff/briefs/",
+    "games/ocean-rescue/source/assets/source/",
+    "games/ocean-rescue/source/assets/generated/",
+    "games/ocean-rescue/source/src/",
+    "games/ocean-rescue/index.html",
 )
 
 PRODUCTION_FILES = [
-    "ocean-rescue/index.html",
-    "domains/ocean-rescue/src/render-assets.generated.js",
-    "domains/ocean-rescue/src/render-runtime.js",
-    "domains/ocean-rescue/src/travel-scene.js",
-    "domains/ocean-rescue/src/app.js",
-    "domains/ocean-rescue/assets/source/art-packet.json",
-    "domains/ocean-rescue/assets/source/art-approval.json",
-    "domains/ocean-rescue/assets/source/scene/submarine.svg",
-    "domains/ocean-rescue/assets/generated/atlas-manifest.json",
-    "domains/ocean-rescue/assets/generated/scene/scene-0.json",
-    "domains/ocean-rescue/assets/generated/scene/scene-0.png",
+    "games/ocean-rescue/index.html",
+    "games/ocean-rescue/source/src/render-assets.generated.js",
+    "games/ocean-rescue/source/src/render-runtime.js",
+    "games/ocean-rescue/source/src/travel-scene.js",
+    "games/ocean-rescue/source/src/app.js",
+    "games/ocean-rescue/source/assets/source/art-packet.json",
+    "games/ocean-rescue/source/assets/source/art-approval.json",
+    "games/ocean-rescue/source/assets/source/scene/submarine.svg",
+    "games/ocean-rescue/source/assets/generated/atlas-manifest.json",
+    "games/ocean-rescue/source/assets/generated/scene/scene-0.json",
+    "games/ocean-rescue/source/assets/generated/scene/scene-0.png",
 ]
 
 CAIRO_ENV = {"DYLD_LIBRARY_PATH": CAIRO_LIB_PATHS[0]}
@@ -1302,7 +1302,7 @@ def run_existing_validators(repo_root: pathlib.Path) -> list[dict]:
             [
                 sys.executable,
                 "scripts/ocean_rescue/validate_art_approval.py",
-                "domains/ocean-rescue/assets/source",
+                "games/ocean-rescue/source/assets/source",
             ],
         ),
         (
@@ -1311,11 +1311,11 @@ def run_existing_validators(repo_root: pathlib.Path) -> list[dict]:
                 sys.executable,
                 "scripts/ocean_rescue/validate_atlases.py",
                 "--packet",
-                "domains/ocean-rescue/assets/source/art-packet.json",
+                "games/ocean-rescue/source/assets/source/art-packet.json",
                 "--approval",
-                "domains/ocean-rescue/assets/source/art-approval.json",
+                "games/ocean-rescue/source/assets/source/art-approval.json",
                 "--generated-dir",
-                "domains/ocean-rescue/assets/generated",
+                "games/ocean-rescue/source/assets/generated",
             ],
         ),
         (
@@ -1363,14 +1363,14 @@ def parse_args(argv=None):
     parser.add_argument("--canonical-source", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--repo-root", default=None)
-    parser.add_argument("--art-packet", default="domains/ocean-rescue/assets/source/art-packet.json")
-    parser.add_argument("--art-approval", default="domains/ocean-rescue/assets/source/art-approval.json")
-    parser.add_argument("--atlas-manifest", default="domains/ocean-rescue/assets/generated/atlas-manifest.json")
-    parser.add_argument("--scene-atlas-json", default="domains/ocean-rescue/assets/generated/scene/scene-0.json")
-    parser.add_argument("--scene-atlas-png", default="domains/ocean-rescue/assets/generated/scene/scene-0.png")
-    parser.add_argument("--render-assets", default="domains/ocean-rescue/src/render-assets.generated.js")
-    parser.add_argument("--single-html", default="ocean-rescue/index.html")
-    parser.add_argument("--build-manifest", default="domains/ocean-rescue/src/build-manifest.json")
+    parser.add_argument("--art-packet", default="games/ocean-rescue/source/assets/source/art-packet.json")
+    parser.add_argument("--art-approval", default="games/ocean-rescue/source/assets/source/art-approval.json")
+    parser.add_argument("--atlas-manifest", default="games/ocean-rescue/source/assets/generated/atlas-manifest.json")
+    parser.add_argument("--scene-atlas-json", default="games/ocean-rescue/source/assets/generated/scene/scene-0.json")
+    parser.add_argument("--scene-atlas-png", default="games/ocean-rescue/source/assets/generated/scene/scene-0.png")
+    parser.add_argument("--render-assets", default="games/ocean-rescue/source/src/render-assets.generated.js")
+    parser.add_argument("--single-html", default="games/ocean-rescue/index.html")
+    parser.add_argument("--build-manifest", default="games/ocean-rescue/source/src/build-manifest.json")
     return parser.parse_args(argv)
 
 

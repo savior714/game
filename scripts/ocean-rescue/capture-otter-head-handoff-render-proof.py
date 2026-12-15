@@ -109,26 +109,26 @@ FACE_STATES = [
 FACE_CROP = {"x": 440, "y": 230, "width": 300, "height": 300}
 
 PRODUCTION_FILES = [
-    "ocean-rescue/index.html",
-    "domains/ocean-rescue/src/render-runtime.js",
-    "domains/ocean-rescue/src/render-assets.generated.js",
-    "domains/ocean-rescue/src/sea-turtle-scene.js",
-    "domains/ocean-rescue/src/sea-turtle.js",
-    "domains/ocean-rescue/assets/source/art-packet.json",
-    "domains/ocean-rescue/assets/source/art-approval.json",
-    "domains/ocean-rescue/assets/source/characters/otter-head.svg",
-    "domains/ocean-rescue/assets/generated/atlas-manifest.json",
-    "domains/ocean-rescue/assets/generated/characters/characters-0.json",
-    "domains/ocean-rescue/assets/generated/characters/characters-0.png",
+    "games/ocean-rescue/index.html",
+    "games/ocean-rescue/source/src/render-runtime.js",
+    "games/ocean-rescue/source/src/render-assets.generated.js",
+    "games/ocean-rescue/source/src/sea-turtle-scene.js",
+    "games/ocean-rescue/source/src/sea-turtle.js",
+    "games/ocean-rescue/source/assets/source/art-packet.json",
+    "games/ocean-rescue/source/assets/source/art-approval.json",
+    "games/ocean-rescue/source/assets/source/characters/otter-head.svg",
+    "games/ocean-rescue/source/assets/generated/atlas-manifest.json",
+    "games/ocean-rescue/source/assets/generated/characters/characters-0.json",
+    "games/ocean-rescue/source/assets/generated/characters/characters-0.png",
 ]
 
 FORBIDDEN_WRITE_PREFIXES = (
-    "domains/ocean-rescue/assets/handoff/inbox/",
-    "domains/ocean-rescue/assets/handoff/briefs/",
-    "domains/ocean-rescue/assets/source/",
-    "domains/ocean-rescue/assets/generated/",
-    "domains/ocean-rescue/src/",
-    "ocean-rescue/index.html",
+    "games/ocean-rescue/source/assets/handoff/inbox/",
+    "games/ocean-rescue/source/assets/handoff/briefs/",
+    "games/ocean-rescue/source/assets/source/",
+    "games/ocean-rescue/source/assets/generated/",
+    "games/ocean-rescue/source/src/",
+    "games/ocean-rescue/index.html",
 )
 
 

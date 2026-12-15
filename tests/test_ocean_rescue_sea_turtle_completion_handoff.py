@@ -20,7 +20,7 @@ if str(TESTS_DIR) not in sys.path:
 from test_ocean_rescue_wp11_dev_server import ViteServerFixture  # noqa: E402
 
 REPO_ROOT = TESTS_DIR.parent
-SRC = REPO_ROOT / "domains" / "ocean-rescue" / "src"
+SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 CONTROLLER = SRC / "controllers" / "sea-turtle-lifecycle.ts"
 APP = SRC / "app.js"
 

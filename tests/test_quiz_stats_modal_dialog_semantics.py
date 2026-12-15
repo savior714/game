@@ -72,7 +72,7 @@ def _parse(path: Path) -> StatsBoxCollector:
 @pytest.fixture(params=DOMAINS, ids=DOMAINS)
 def stats_box(request) -> tuple[str, StatsBoxCollector]:
     domain = request.param
-    path = ROOT / "domains" / domain / "index.html"
+    path = ROOT / "learning" / domain / "index.html"
     assert path.exists(), f"missing {path}"
     collector = _parse(path)
     return domain, collector

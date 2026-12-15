@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import MathMasteryEngine from '../domains/math/mastery.js';
+import MathMasteryEngine from '../learning/math/mastery.js';
 
 test('MathMasteryEngine returns NOT_STARTED for skills with zero attempts', () => {
   const result = MathMasteryEngine.computeSkillMastery('math.add.within_10', [], 1000);

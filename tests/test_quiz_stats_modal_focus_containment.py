@@ -116,7 +116,7 @@ class TestStatsModalFocusContainment:
 
     def test_shift_tab_from_first_to_last_keeps_focus_inside(self, server, page):
         """Shift+Tab on #close-stats-btn must move to #reset-stats-btn, not outside."""
-        url = f"{server}/domains/korean/index.html"
+        url = f"{server}/learning/korean/index.html"
 
         page.goto(url)
         page.wait_for_load_state("domcontentloaded")
@@ -149,7 +149,7 @@ class TestStatsModalFocusContainment:
 
     def test_tab_from_last_to_first_keeps_focus_inside(self, server, page):
         """Tab on #reset-stats-btn must move to #close-stats-btn, not outside."""
-        url = f"{server}/domains/korean/index.html"
+        url = f"{server}/learning/korean/index.html"
 
         page.goto(url)
         page.wait_for_load_state("domcontentloaded")

@@ -61,7 +61,7 @@ def tablet_guardian_page(static_server: str):
             ),
         )
 
-        page.goto(f"{static_server}/domains/reward/guardian/index.html")
+        page.goto(f"{static_server}/learning/reward/guardian/index.html")
         page.wait_for_selector("#local-backup-section", state="visible", timeout=5000)
 
         yield page, page_errors, console_errors, static_server

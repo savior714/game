@@ -6,11 +6,11 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SRC = REPO_ROOT / "domains" / "ocean-rescue" / "src"
+SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 MANIFEST = SRC / "build-manifest.json"
 RUNTIME = SRC / "render-runtime.js"
 APP = SRC / "app.js"
-ARTIFACT = REPO_ROOT / "ocean-rescue" / "index.html"
+ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
 
 
 def _manifest():

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import MathEvidenceStore from '../domains/math/evidence.js';
+import MathEvidenceStore from '../learning/math/evidence.js';
 
 class MockStorage {
   constructor() {

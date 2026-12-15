@@ -41,10 +41,10 @@ HARNESS_URL_PATH = "/tests/ocean-rescue/rendering-acceptance/rope-geometry-runti
 TASK_ID = "AIDENGAME-OCEAN-RESCUE-SEA-TURTLE-ROPE-VISUAL-HIT-GEOMETRY-ALIGNMENT-01"
 
 PRODUCTION_FILES = [
-    "ocean-rescue/index.html",
-    "domains/ocean-rescue/src/render-runtime.js",
-    "domains/ocean-rescue/src/sea-turtle.js",
-    "domains/ocean-rescue/src/sea-turtle-scene.js",
+    "games/ocean-rescue/index.html",
+    "games/ocean-rescue/source/src/render-runtime.js",
+    "games/ocean-rescue/source/src/sea-turtle.js",
+    "games/ocean-rescue/source/src/sea-turtle-scene.js",
 ]
 
 CHROME_TIMEOUT_SECONDS = 90

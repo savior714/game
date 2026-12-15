@@ -11,7 +11,7 @@ import pytest
 from playwright.sync_api import Page, expect, sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-ENGLISH_URL = "/domains/english/index.html"
+ENGLISH_URL = "/learning/english/index.html"
 REPEAT_RUNS = range(4)
 
 

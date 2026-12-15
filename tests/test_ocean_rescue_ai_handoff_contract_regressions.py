@@ -129,8 +129,9 @@ def test_existing_secret_like_file_is_rejected() -> None:
 def test_targeted_pixi_skill_guidance_is_allowed_and_identity_bound() -> None:
     skill_dir = (
         REPO_ROOT
-        / "domains"
+        / "games"
         / "ocean-rescue"
+        / "source"
         / "node_modules"
         / "pixi.js"
         / "skills"
@@ -142,7 +143,7 @@ def test_targeted_pixi_skill_guidance_is_allowed_and_identity_bound() -> None:
         skill.write_text("Pixi guidance v1\n", encoding="utf-8")
         spec = base_spec()
         spec["guidance_paths"] = [
-            "domains/ocean-rescue/node_modules/pixi.js/skills/"
+            "games/ocean-rescue/source/node_modules/pixi.js/skills/"
             "__ocean_ai_contract_test__/SKILL.md"
         ]
         with tempfile.TemporaryDirectory() as first:
@@ -171,7 +172,7 @@ def test_targeted_pixi_skill_guidance_is_allowed_and_identity_bound() -> None:
 def test_protected_surface_cannot_be_declared_mutable() -> None:
     with tempfile.TemporaryDirectory() as out:
         spec = base_spec()
-        spec["mutable_paths"] = ["domains/ocean-rescue/package.json"]
+        spec["mutable_paths"] = ["games/ocean-rescue/source/package.json"]
         result = run_prepare(spec, Path(out))
         assert result.returncode != 0
         assert "Protected surface" in result.stderr

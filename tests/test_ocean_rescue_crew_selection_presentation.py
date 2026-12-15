@@ -35,12 +35,12 @@ from test_ocean_rescue_profile_choice import (  # noqa: E402
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SRC_DIR = REPO_ROOT / "domains" / "ocean-rescue" / "src"
+SRC_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 TEMPLATE = SRC_DIR / "index.template.html"
 STYLE = SRC_DIR / "style.css"
 APP_JS = SRC_DIR / "app.js"
 CONTROLLER_TS = SRC_DIR / "controllers" / "profile-mission-selection.ts"
-ARTIFACT = REPO_ROOT / "ocean-rescue" / "index.html"
+ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
 
 ANIMALS = ("arctic-fox", "beaver", "red-panda")
 ROLES = {

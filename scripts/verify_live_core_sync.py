@@ -262,7 +262,7 @@ def _run_browser_restore(
                 ),
             )
 
-            page.goto(f"{base_url}/domains/english/index.html")
+            page.goto(f"{base_url}/learning/english/index.html")
             page.wait_for_load_state("networkidle")
             page.wait_for_function(
                 "() => Boolean(window.supabaseClient && window.Auth && window.SyncEngine)",

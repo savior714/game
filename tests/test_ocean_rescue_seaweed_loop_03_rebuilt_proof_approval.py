@@ -6,9 +6,9 @@ import json
 import pathlib
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-APPROVAL_JSON = REPO_ROOT / "domains/ocean-rescue/assets/source/art-approval.json"
+APPROVAL_JSON = REPO_ROOT / "games/ocean-rescue/source/assets/source/art-approval.json"
 CONTACT_SHEET = (
-    REPO_ROOT / "domains/ocean-rescue/assets/review/proof-art-contact-sheet.html"
+    REPO_ROOT / "games/ocean-rescue/source/assets/review/proof-art-contact-sheet.html"
 )
 
 

@@ -108,7 +108,7 @@ def test_ocean_rescue_hub_and_direct_entry_require_five_answers_even_after_math_
 
 def test_ocean_rescue_runtime_has_no_injected_quiz_logic() -> None:
     """Verify Ocean Rescue gameplay stays pure arcade rescue play without in-game quiz insertion."""
-    source = (ROOT / "domains/ocean-rescue/src/app.js").read_text(encoding="utf-8")
+    source = (ROOT / "games/ocean-rescue/source/src/app.js").read_text(encoding="utf-8")
     quiz_keywords = ["answerProblem", "checkMathAnswer", "quizModal", "problem_prompt"]
     for kw in quiz_keywords:
         assert kw not in source, f"Found unexpected quiz keyword {kw} in Ocean Rescue"

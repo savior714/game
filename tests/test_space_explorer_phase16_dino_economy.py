@@ -25,7 +25,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPERIMENTS = ROOT / "experiments" / "space-explorer"
+EXPERIMENTS = ROOT / "games" / "space-explorer"
 DINO = EXPERIMENTS / "dino"
 SCRIPT = EXPERIMENTS / "dino-escape.js"
 HUD = DINO / "hud.js"
@@ -49,10 +49,10 @@ def _run_node(source: str) -> dict:
 
 
 _COLLECTOR = """
-import { HAZARD } from "./experiments/space-explorer/dino/constants.js";
-import { createRunState, stepRun, collectAmber } from "./experiments/space-explorer/dino/run-model.js";
-import { createSpawner } from "./experiments/space-explorer/dino/spawner.js";
-import { createPlayerState, resetPlayer, stepPlayer } from "./experiments/space-explorer/dino/player.js";
+import { HAZARD } from "./games/space-explorer/dino/constants.js";
+import { createRunState, stepRun, collectAmber } from "./games/space-explorer/dino/run-model.js";
+import { createSpawner } from "./games/space-explorer/dino/spawner.js";
+import { createPlayerState, resetPlayer, stepPlayer } from "./games/space-explorer/dino/player.js";
 
 // ``skill`` is how often the runner actually steers at the nearest amber; the
 // runner itself uses the real player physics and the real run model.
@@ -136,8 +136,8 @@ def test_amber_is_wired_as_the_survival_currency() -> None:
 def test_one_amber_pushes_the_rex_back_by_the_configured_gain() -> None:
     data = _run_node(
         """
-        import { RUN } from "./experiments/space-explorer/dino/constants.js";
-        import { createRunState, collectAmber } from "./experiments/space-explorer/dino/run-model.js";
+        import { RUN } from "./games/space-explorer/dino/constants.js";
+        import { createRunState, collectAmber } from "./games/space-explorer/dino/run-model.js";
         const run = createRunState();
         run.gap = 10;
         const first = collectAmber(run);
@@ -171,9 +171,9 @@ def test_hazard_clusters_are_spaced_in_seconds() -> None:
     """
     data = _run_node(
         """
-        import { HAZARD } from "./experiments/space-explorer/dino/constants.js";
-        import { createSpawner } from "./experiments/space-explorer/dino/spawner.js";
-        import { getBaseSpeed } from "./experiments/space-explorer/dino/run-model.js";
+        import { HAZARD } from "./games/space-explorer/dino/constants.js";
+        import { createSpawner } from "./games/space-explorer/dino/spawner.js";
+        import { getBaseSpeed } from "./games/space-explorer/dino/run-model.js";
         const spawner = createSpawner();
         const list = [];
         const seen = new Set();
@@ -237,7 +237,9 @@ def test_hazard_clusters_are_spaced_in_seconds() -> None:
     assert data["count"] > 200, "the sample must cover 6 km of track"
     assert data["early"] >= 1.45, f"early clusters are too tight: {data['early']:.2f}s"
     assert data["late"] >= 1.05, f"late game collapses to {data['late']:.2f}s"
-    assert data["sameLaneMin"] >= 0.9, f"same-lane repeat after {data['sameLaneMin']:.2f}s"
+    assert data["sameLaneMin"] >= 0.9, (
+        f"same-lane repeat after {data['sameLaneMin']:.2f}s"
+    )
     assert data["walls"] == 0, "a three-lane wall is unavoidable"
     assert data["ribsClashes"] == 0, "the full-width arch must own its beat"
 
@@ -248,8 +250,12 @@ def test_running_without_amber_gets_the_player_caught() -> None:
         return
     for run in data["idle"]:
         assert run["caughtAt"] is not None, "a runner who ignores amber must be eaten"
-        assert run["caughtAt"] < 180, f"caught after {run['caughtAt']:.0f}s is too generous"
-        assert run["distance"] > 150, "the chase must still start with real running room"
+        assert run["caughtAt"] < 180, (
+            f"caught after {run['caughtAt']:.0f}s is too generous"
+        )
+        assert run["distance"] > 150, (
+            "the chase must still start with real running room"
+        )
 
 
 def test_collecting_amber_holds_the_rex_off() -> None:
@@ -257,6 +263,8 @@ def test_collecting_amber_holds_the_rex_off() -> None:
     if not data:
         return
     for run in data["skilled"]:
-        assert run["caughtAt"] is None, f"a collecting player was caught at {run['caughtAt']:.0f}s"
+        assert run["caughtAt"] is None, (
+            f"a collecting player was caught at {run['caughtAt']:.0f}s"
+        )
         assert run["gap"] >= 12, "the rex must stay visibly behind a collecting player"
         assert run["density"] >= 0.1, "the collector must actually be picking up amber"

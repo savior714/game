@@ -1,7 +1,7 @@
 """Real-browser regression for rescue-screen input recovery (Ocean Rescue).
 
 Each test pins one input or recovery defect that was reproduced against the
-tracked production artifact ``ocean-rescue/index.html``:
+tracked production artifact ``games/ocean-rescue/index.html``:
 
 - capture loss mid-drag: a tracked pointer that loses capture without its
   pointerup reaching the canvas kept the mission pointer forever. The next drag

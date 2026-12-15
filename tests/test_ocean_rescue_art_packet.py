@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-ASSETS_SOURCE = REPO_ROOT / "domains" / "ocean-rescue" / "assets" / "source"
+ASSETS_SOURCE = REPO_ROOT / "games" / "ocean-rescue" / "source" / "assets" / "source"
 ART_PACKET_JSON = ASSETS_SOURCE / "art-packet.json"
 ART_APPROVAL_JSON = ASSETS_SOURCE / "art-approval.json"
 VALIDATOR = REPO_ROOT / "scripts" / "ocean_rescue" / "validate_art_packet.py"
@@ -19,8 +19,9 @@ CONTACT_SHEET_BUILDER = (
 )
 CONTACT_SHEET = (
     REPO_ROOT
-    / "domains"
+    / "games"
     / "ocean-rescue"
+    / "source"
     / "assets"
     / "review"
     / "proof-art-contact-sheet.html"

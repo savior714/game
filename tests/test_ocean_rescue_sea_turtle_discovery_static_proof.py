@@ -18,8 +18,8 @@ asset integrity, and non-destruction of existing Travel/Rescue/SeaTurtle contrac
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-OCEAN_RESCUE_SRC = REPO_ROOT / "domains" / "ocean-rescue" / "src"
-OCEAN_RESCUE_HTML = REPO_ROOT / "ocean-rescue" / "index.html"
+OCEAN_RESCUE_SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
+OCEAN_RESCUE_HTML = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
 
 
 def test_no_external_provisional_assets():

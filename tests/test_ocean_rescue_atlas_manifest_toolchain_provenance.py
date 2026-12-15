@@ -22,10 +22,22 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BUILD_SCRIPT = REPO_ROOT / "scripts" / "ocean_rescue" / "build_atlases.py"
 ART_PACKET_JSON = (
-    REPO_ROOT / "domains" / "ocean-rescue" / "assets" / "source" / "art-packet.json"
+    REPO_ROOT
+    / "games"
+    / "ocean-rescue"
+    / "source"
+    / "assets"
+    / "source"
+    / "art-packet.json"
 )
 ART_APPROVAL_JSON = (
-    REPO_ROOT / "domains" / "ocean-rescue" / "assets" / "source" / "art-approval.json"
+    REPO_ROOT
+    / "games"
+    / "ocean-rescue"
+    / "source"
+    / "assets"
+    / "source"
+    / "art-approval.json"
 )
 
 ENV = {"DYLD_LIBRARY_PATH": "/opt/homebrew/opt/cairo/lib"}

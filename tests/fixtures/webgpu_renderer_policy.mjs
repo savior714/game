@@ -3,7 +3,7 @@ import {
   BACKEND_WEBGL,
   createBestRenderer,
   webgpuPolicyState,
-} from "../../experiments/space-explorer/webgpu/renderer-factory.js";
+} from "../../games/space-explorer/webgpu/renderer-factory.js";
 
 assert.deepEqual(webgpuPolicyState({}), {
   disabled: true,

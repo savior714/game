@@ -16,10 +16,10 @@ if not NODE_BIN:
 
 ADMISSION_JS = ROOT / "shared/ui/study-game-admission.js"
 HUB_HTML = ROOT / "index.html"
-OCEAN_HTML = ROOT / "ocean-rescue/index.html"
-OCEAN_TEMPLATE = ROOT / "domains/ocean-rescue/src/index.template.html"
-OCEAN_STYLE = ROOT / "domains/ocean-rescue/src/style.css"
-OCEAN_APP_JS = ROOT / "domains/ocean-rescue/src/app.js"
+OCEAN_HTML = ROOT / "games/ocean-rescue/index.html"
+OCEAN_TEMPLATE = ROOT / "games/ocean-rescue/source/src/index.template.html"
+OCEAN_STYLE = ROOT / "games/ocean-rescue/source/src/style.css"
+OCEAN_APP_JS = ROOT / "games/ocean-rescue/source/src/app.js"
 
 
 def _run_node(script: str) -> dict:
@@ -44,7 +44,9 @@ def test_shared_admission_registers_ocean_rescue_five_answers_five_minutes() -> 
 
     assert "const REQUIRED = 5;" in content
     assert "const DURATION = 5 * 60 * 1000;" in content
-    assert "'ocean-rescue': ['ocean-rescue/index.html', '🌊 바다 구조대']" in content
+    assert (
+        "'ocean-rescue': ['games/ocean-rescue/index.html', '🌊 바다 구조대']" in content
+    )
 
 
 def test_hub_ocean_rescue_card_uses_short_play_admission_without_daily_math_lock() -> (
@@ -52,7 +54,7 @@ def test_hub_ocean_rescue_card_uses_short_play_admission_without_daily_math_lock
 ):
     html = HUB_HTML.read_text(encoding="utf-8")
 
-    assert html.count("./ocean-rescue/index.html") == 1
+    assert html.count("./games/ocean-rescue/index.html") == 1
     assert 'id="ocean-rescue-card"' in html
     assert 'id="ocean-rescue-card-title"' in html
     assert 'aria-labelledby="ocean-rescue-card-title"' in html
@@ -252,7 +254,7 @@ def test_shared_admission_hub_to_subject_to_ocean_rescue_flow_in_node_vm() -> No
         const nowRef = { now: 1700000000000 };
         const hub = createHarness("/index.html", {}, nowRef);
         const oceanLink = hub.makeEl("a");
-        oceanLink.href = "http://127.0.0.1:8000/ocean-rescue/index.html";
+        oceanLink.href = "http://127.0.0.1:8000/games/ocean-rescue/index.html";
         let defaultPrevented = false;
         for (const fn of hub.docListeners.click || []) {
           fn({
@@ -278,10 +280,10 @@ def test_shared_admission_hub_to_subject_to_ocean_rescue_flow_in_node_vm() -> No
           subject: "science",
           correct: 0,
         });
-        assert.strictEqual(hub.navigations[0].url, "http://127.0.0.1:8000/domains/science/index.html");
+        assert.strictEqual(hub.navigations[0].url, "http://127.0.0.1:8000/learning/science/index.html");
 
         // On science study page: wrong answers & other subjects do not count; 5 correct unlocks 5-minute play
-        const study = createHarness("/domains/science/index.html", hub.store, nowRef);
+        const study = createHarness("/learning/science/index.html", hub.store, nowRef);
         study.window.StudyGameAdmission.recordAnswer("math", true);
         study.window.StudyGameAdmission.recordAnswer("science", false);
         assert.strictEqual(JSON.parse(study.store[KEY]).correct, 0);
@@ -301,7 +303,7 @@ def test_shared_admission_hub_to_subject_to_ocean_rescue_flow_in_node_vm() -> No
         assert.strictEqual(playingState.correct, 5);
         assert.strictEqual(playingState.startedAt, nowRef.now);
         assert.strictEqual(playingState.deadline, nowRef.now + 300000);
-        assert.strictEqual(study.navigations[0].url, "http://127.0.0.1:8000/ocean-rescue/index.html");
+        assert.strictEqual(study.navigations[0].url, "http://127.0.0.1:8000/games/ocean-rescue/index.html");
 
         // Returning to hub consumes the playing session immediately
         const hubReturn = createHarness("/index.html", study.store, nowRef);
@@ -320,7 +322,7 @@ def test_standalone_ocean_rescue_enforces_study_admission_and_five_minute_deadli
     html = OCEAN_HTML.read_text(encoding="utf-8")
     scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
     assert len(scripts) == 2, (
-        "Production ocean-rescue/index.html must keep 2 inline scripts"
+        "Production games/ocean-rescue/index.html must keep 2 inline scripts"
     )
 
     node_script = textwrap.dedent(
@@ -329,7 +331,7 @@ def test_standalone_ocean_rescue_enforces_study_admission_and_five_minute_deadli
         const vm = require("vm");
         const assert = require("assert");
 
-        const html = fs.readFileSync("ocean-rescue/index.html", "utf8");
+        const html = fs.readFileSync("games/ocean-rescue/index.html", "utf8");
         const matches = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
         assert.strictEqual(matches.length, 2);
         const appBundle = matches[1][1];
@@ -497,9 +499,9 @@ def test_standalone_ocean_rescue_enforces_study_admission_and_five_minute_deadli
           };
 
           const location = {
-            href: "http://127.0.0.1:8000/ocean-rescue/index.html",
+            href: "http://127.0.0.1:8000/games/ocean-rescue/index.html",
             origin: "http://127.0.0.1:8000",
-            pathname: "/ocean-rescue/index.html",
+            pathname: "/games/ocean-rescue/index.html",
             assign(url) { navigations.push({ type: "assign", url: String(url) }); },
             replace(url) { navigations.push({ type: "replace", url: String(url) }); },
           };
@@ -638,7 +640,7 @@ def test_standalone_ocean_rescue_enforces_study_admission_and_five_minute_deadli
           const subjectGrid = dialog.children.find((c) => c.className === "study-game-subjects");
           assert.strictEqual(subjectGrid.children.length, 4);
 
-          // Selecting Korean starts learning session for ocean-rescue and redirects to ../domains/korean/index.html
+          // Selecting Korean starts learning session for ocean-rescue and redirects to ../learning/korean/index.html
           subjectGrid.children[2].click();
           assert.deepStrictEqual(JSON.parse(unentitled.store[KEY]), {
             version: 1,
@@ -647,7 +649,7 @@ def test_standalone_ocean_rescue_enforces_study_admission_and_five_minute_deadli
             subject: "korean",
             correct: 0,
           });
-          assert.strictEqual(unentitled.navigations[0].url, "http://127.0.0.1:8000/domains/korean/index.html");
+          assert.strictEqual(unentitled.navigations[0].url, "http://127.0.0.1:8000/learning/korean/index.html");
 
           // 2. Escape on direct gate redirects home instead of unlocking Ocean Rescue
           const escCase = runOceanBundle({});

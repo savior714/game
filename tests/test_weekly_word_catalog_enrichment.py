@@ -23,8 +23,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 PRODUCTION_FILES = [
-    "domains/english/words.js",
-    "domains/reward/guardian/guardian.js",
+    "learning/english/words.js",
+    "learning/reward/guardian/guardian.js",
 ]
 
 PROLOGUE = """
@@ -186,7 +186,9 @@ def test_words_not_mutated(results: dict) -> None:
 
 
 def test_guardian_uses_catalog_lookup() -> None:
-    content = (ROOT / "domains/reward/guardian/guardian.js").read_text(encoding="utf-8")
+    content = (ROOT / "learning/reward/guardian/guardian.js").read_text(
+        encoding="utf-8"
+    )
     match = re.search(r"function addWeeklyWord\(\)\s*\{([\s\S]*?)\nfunction ", content)
     assert match, "addWeeklyWord not found"
     body = match.group(1)
@@ -196,13 +198,15 @@ def test_guardian_uses_catalog_lookup() -> None:
 
 
 def test_guardian_has_resolver() -> None:
-    content = (ROOT / "domains/reward/guardian/guardian.js").read_text(encoding="utf-8")
+    content = (ROOT / "learning/reward/guardian/guardian.js").read_text(
+        encoding="utf-8"
+    )
     assert "function resolveWeeklyWord" in content
     assert "Object.keys(wordsCatalog)" in content
 
 
 def test_guardian_html_loads_words_js() -> None:
-    content = (ROOT / "domains/reward/guardian/index.html").read_text(encoding="utf-8")
+    content = (ROOT / "learning/reward/guardian/index.html").read_text(encoding="utf-8")
     w = content.find("words.js")
     g = content.find("guardian.js")
     assert w > 0
@@ -210,14 +214,16 @@ def test_guardian_html_loads_words_js() -> None:
 
 
 def test_guardian_html_single_input() -> None:
-    content = (ROOT / "domains/reward/guardian/index.html").read_text(encoding="utf-8")
+    content = (ROOT / "learning/reward/guardian/index.html").read_text(encoding="utf-8")
     assert 'id="ww-en"' in content
     assert 'id="ww-ko"' not in content
     assert 'id="ww-icon"' not in content
 
 
 def test_addWeeklyWord_no_manual_ko() -> None:
-    content = (ROOT / "domains/reward/guardian/guardian.js").read_text(encoding="utf-8")
+    content = (ROOT / "learning/reward/guardian/guardian.js").read_text(
+        encoding="utf-8"
+    )
     match = re.search(r"function addWeeklyWord\(\)\s*\{([\s\S]*?)\nfunction ", content)
     assert match
     body = match.group(1)

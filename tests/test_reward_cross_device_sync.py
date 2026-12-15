@@ -47,10 +47,10 @@ const FILES = {
   allowance: './shared/domain/free-time-allowance.js',
   session: './shared/domain/free-time-session.js',
   launcher: './shared/domain/external-tab-launcher.js',
-  tx: './domains/reward/free-time-session-start-transaction.js',
-  sync: './domains/sync/sync-engine.js',
-  reward: './domains/reward/reward.js',
-  dailyGoal: './domains/math/daily-goal.js',
+  tx: './learning/reward/free-time-session-start-transaction.js',
+  sync: './learning/sync/sync-engine.js',
+  reward: './learning/reward/reward.js',
+  dailyGoal: './learning/math/daily-goal.js',
 };
 
 function makeEpoch1State(balances = {}, extra = {}) {
@@ -469,7 +469,12 @@ def test_pre_existing_cloud_and_multi_device_rewards_wipe_to_zero_and_audit_post
         }));
         """
     )
-    assert result["afterResetCloudZero"] == {"gems": 0, "yt": 0, "snacks": 0, "epoch": 1}
+    assert result["afterResetCloudZero"] == {
+        "gems": 0,
+        "yt": 0,
+        "snacks": 0,
+        "epoch": 1,
+    }
     assert result["afterResetSessionStatus"] == "inactive"
     assert result["tabletFinal"] == {"gems": 2, "yt": 10, "snacks": 0}
     assert result["laptopFinal"] == {"gems": 2, "yt": 10, "snacks": 0}
@@ -755,20 +760,20 @@ def test_all_learning_and_hub_surfaces_statically_load_sync_engine_after_reward_
     """모든 주요 진입 페이지가 reward-ledger.js 뒤에 sync-engine.js를 정적으로 포함한다."""
     pages = [
         ROOT / "index.html",
-        ROOT / "domains" / "english" / "index.html",
-        ROOT / "domains" / "math" / "index.html",
-        ROOT / "domains" / "korean" / "index.html",
-        ROOT / "domains" / "science" / "index.html",
-        ROOT / "domains" / "english" / "weekly-test" / "index.html",
-        ROOT / "domains" / "reward" / "guardian" / "index.html",
+        ROOT / "learning" / "english" / "index.html",
+        ROOT / "learning" / "math" / "index.html",
+        ROOT / "learning" / "korean" / "index.html",
+        ROOT / "learning" / "science" / "index.html",
+        ROOT / "learning" / "english" / "weekly-test" / "index.html",
+        ROOT / "learning" / "reward" / "guardian" / "index.html",
     ]
     for page in pages:
         html = page.read_text(encoding="utf-8")
         ledger_idx = html.find("shared/domain/reward-ledger.js")
-        sync_idx = html.find("domains/sync/sync-engine.js")
+        sync_idx = html.find("learning/sync/sync-engine.js")
         assert ledger_idx != -1, f"{page}: reward-ledger.js 스크립트가 없다."
         assert sync_idx != -1, (
-            f"{page}: domains/sync/sync-engine.js 정적 스크립트가 없다."
+            f"{page}: learning/sync/sync-engine.js 정적 스크립트가 없다."
         )
         assert ledger_idx < sync_idx, (
             f"{page}: reward-ledger.js가 sync-engine.js보다 먼저 로드되어야 한다."

@@ -1,7 +1,7 @@
 """로그인 gate 계약 — 로그인 session 없이는 child-facing 기능을 사용할 수 없다.
 
 범위:
-1. 허브·Core Quiz·주간 시험·실험 페이지는 ``domains/auth/auth-gate.js``를
+1. 허브·Core Quiz·주간 시험·실험 페이지는 ``learning/auth/auth-gate.js``를
    ``<body>`` 시작 직후 정확히 한 번 로드한다.
 2. gate는 auth module 확인 전(pending), session 없음(locked), 확인 실패(error)를
    모두 fail-closed로 유지하고, 확인된 session에만 열린다.
@@ -24,28 +24,28 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # child-facing 기능 표면 → 페이지 기준 auth-gate.js 상대 경로
 GATED_PAGES = {
-    "index.html": "./domains/auth/auth-gate.js",
-    "domains/math/index.html": "../../domains/auth/auth-gate.js",
-    "domains/english/index.html": "../../domains/auth/auth-gate.js",
-    "domains/english/weekly-test/index.html": "../../../domains/auth/auth-gate.js",
-    "domains/korean/index.html": "../../domains/auth/auth-gate.js",
-    "domains/science/index.html": "../../domains/auth/auth-gate.js",
-    "experiments/bubble/index.html": "../../domains/auth/auth-gate.js",
-    "experiments/electricity/index.html": "../../domains/auth/auth-gate.js",
-    "experiments/magnet/index.html": "../../domains/auth/auth-gate.js",
-    "experiments/marble/index.html": "../../domains/auth/auth-gate.js",
-    "experiments/space-explorer/index.html": "../../domains/auth/auth-gate.js",
-    "experiments/space-explorer/dino-escape.html": "../../domains/auth/auth-gate.js",
-    "experiments/space-explorer/orbit-eclipse.html": "../../domains/auth/auth-gate.js",
-    "experiments/space-explorer/paint-mixing.html": "../../domains/auth/auth-gate.js",
-    "domains/reward/guardian/index.html": "../../../domains/auth/auth-gate.js",
+    "index.html": "./learning/auth/auth-gate.js",
+    "learning/math/index.html": "../../learning/auth/auth-gate.js",
+    "learning/english/index.html": "../../learning/auth/auth-gate.js",
+    "learning/english/weekly-test/index.html": "../../../learning/auth/auth-gate.js",
+    "learning/korean/index.html": "../../learning/auth/auth-gate.js",
+    "learning/science/index.html": "../../learning/auth/auth-gate.js",
+    "games/bubble/index.html": "../../learning/auth/auth-gate.js",
+    "games/electricity/index.html": "../../learning/auth/auth-gate.js",
+    "games/magnet/index.html": "../../learning/auth/auth-gate.js",
+    "games/marble/index.html": "../../learning/auth/auth-gate.js",
+    "games/space-explorer/index.html": "../../learning/auth/auth-gate.js",
+    "games/space-explorer/dino-escape.html": "../../learning/auth/auth-gate.js",
+    "games/space-explorer/orbit-eclipse.html": "../../learning/auth/auth-gate.js",
+    "games/space-explorer/paint-mixing.html": "../../learning/auth/auth-gate.js",
+    "learning/reward/guardian/index.html": "../../../learning/auth/auth-gate.js",
 }
 
 # 별도 인증/권한 경계이거나 standalone artifact라 gate script를 넣지 않는다.
 UNGATED_SURFACES = (
-    "domains/auth/admin/index.html",
-    "ocean-rescue/index.html",
-    "astro-voxel-math/index.html",
+    "learning/auth/admin/index.html",
+    "games/ocean-rescue/index.html",
+    "games/astro-voxel-math/index.html",
 )
 
 
@@ -78,15 +78,11 @@ def test_every_child_facing_page_loads_the_gate_once_before_app_scripts() -> Non
         html = read(rel_path)
         tag = f'<script src="{script_src}"></script>'
 
-        assert html.count(tag) == 1, (
-            f"{rel_path} must load auth-gate.js exactly once"
-        )
+        assert html.count(tag) == 1, f"{rel_path} must load auth-gate.js exactly once"
 
         body_index = html.index("<body")
         gate_index = html.index(tag)
-        assert body_index < gate_index, (
-            f"{rel_path} must mount the gate inside <body>"
-        )
+        assert body_index < gate_index, f"{rel_path} must mount the gate inside <body>"
 
         # gate는 body의 첫 script여야 한다. 앞에 다른 script가 있으면
         # 그 script가 잠금 이전에 실행될 수 있다.
@@ -95,7 +91,7 @@ def test_every_child_facing_page_loads_the_gate_once_before_app_scripts() -> Non
         )
 
         resolved = (ROOT / rel_path).parent / script_src
-        assert resolved.resolve() == (ROOT / "domains/auth/auth-gate.js").resolve(), (
+        assert resolved.resolve() == (ROOT / "learning/auth/auth-gate.js").resolve(), (
             f"{rel_path} gate path must resolve to the canonical gate module"
         )
 
@@ -109,12 +105,11 @@ def test_auth_boundaries_without_the_gate_stay_explicit() -> None:
 
 def test_security_owners_document_the_gate() -> None:
     for rel_path in (
-        "PROJECT_RULES.md",
+        "AGENTS.md",
         "README.md",
-        "docs/specs/product/ACTIVE_PRODUCT_SCOPE.md",
         "docs/agent-context/memory/MEMORY.md",
     ):
-        assert "domains/auth/auth-gate.js" in read(rel_path), (
+        assert "learning/auth/auth-gate.js" in read(rel_path), (
             f"{rel_path} must point at the canonical login gate"
         )
 
@@ -174,7 +169,7 @@ function makeDom() {
   body.appendChild(main);
 
   const document = {
-    currentScript: { src: 'https://example.test/domains/auth/auth-gate.js' },
+    currentScript: { src: 'https://example.test/learning/auth/auth-gate.js' },
     documentElement,
     body,
     head,
@@ -356,7 +351,7 @@ def test_gate_fails_closed_until_a_session_is_confirmed(tmp_path: Path) -> None:
         tmp_path,
         "gate-harness.cjs",
         GATE_HARNESS,
-        ROOT / "domains/auth/auth-gate.js",
+        ROOT / "learning/auth/auth-gate.js",
     )
     scenarios = {entry["name"]: entry["result"] for entry in result}
 
@@ -509,7 +504,7 @@ async function runAuthTwice(env) {
   const signedIn = makeEnv({ user: { id: 'u1', email: 'kid@example.test' } });
   const signedInState = await runAuthTwice(signedIn);
   const signInResult = await signedIn.window.Auth.signInGoogle({
-    redirectTo: 'https://example.test/domains/math/index.html',
+    redirectTo: 'https://example.test/learning/math/index.html',
     silent: true,
   });
   await signedIn.window.Auth.signOut();
@@ -552,11 +547,13 @@ def test_auth_module_is_idempotent_and_reports_readiness(tmp_path: Path) -> None
         tmp_path,
         "auth-harness.cjs",
         AUTH_HARNESS,
-        ROOT / "domains/auth/auth.js",
+        ROOT / "learning/auth/auth.js",
     )
 
     signed_in = result["signedIn"]
-    assert signed_in["sameAuth"] is True, "auth.js must not redefine an existing Auth module"
+    assert signed_in["sameAuth"] is True, (
+        "auth.js must not redefine an existing Auth module"
+    )
     assert signed_in["moduleLoaded"], "auth.js must announce aiden-auth-module-loaded"
     assert signed_in["hasWhenReady"] is True
     assert signed_in["isReady"] is True
@@ -564,10 +561,12 @@ def test_auth_module_is_idempotent_and_reports_readiness(tmp_path: Path) -> None
     assert signed_in["restoredUser"]["email"] == "kid@example.test"
     assert signed_in["readyEvents"][0]["user"]["id"] == "u1"
     assert signed_in["after"]["signInResult"] is True
-    assert signed_in["after"]["signInCalls"] == [{
-        "provider": "google",
-        "options": {"redirectTo": "https://example.test/domains/math/index.html"},
-    }]
+    assert signed_in["after"]["signInCalls"] == [
+        {
+            "provider": "google",
+            "options": {"redirectTo": "https://example.test/learning/math/index.html"},
+        }
+    ]
     assert signed_in["after"]["userAfterSignOut"] is None
     assert signed_in["after"]["lastChanged"] == {"user": None}
 

@@ -18,14 +18,14 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "scripts" / "ocean_rescue"
-SRC = REPO_ROOT / "domains" / "ocean-rescue" / "src"
-GENERATED = REPO_ROOT / "domains" / "ocean-rescue" / "assets" / "generated"
+SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
+GENERATED = REPO_ROOT / "games" / "ocean-rescue" / "source" / "assets" / "generated"
 VENDOR_DIR = SRC / "vendor"
 REGISTRY_JS = SRC / "render-assets.generated.js"
 BUILD_MANIFEST = SRC / "build-manifest.json"
 LEGACY_MANIFEST = SRC / "build-manifest.legacy.json"
-ARTIFACT = REPO_ROOT / "ocean-rescue" / "index.html"
-OCEAN_DIR = REPO_ROOT / "domains" / "ocean-rescue"
+ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
+OCEAN_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source"
 DIST_DIR = OCEAN_DIR / "dist"
 PROD_BUNDLE = DIST_DIR / "ocean-rescue-app.js"
 PROD_METADATA = DIST_DIR / "production-bundle-metadata.json"
@@ -453,7 +453,9 @@ class TestMultiPageRegistry:
         }
         (gen / "pixi-assets-manifest.json").write_text(json.dumps(pixi_manifest))
 
-        source_root = REPO_ROOT / "domains" / "ocean-rescue" / "assets" / "source"
+        source_root = (
+            REPO_ROOT / "games" / "ocean-rescue" / "source" / "assets" / "source"
+        )
         packet_path = source_root / "art-packet.json"
         approval_path = source_root / "art-approval.json"
         approval_record = json.loads(approval_path.read_text("utf-8"))

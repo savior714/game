@@ -1,11 +1,11 @@
 """Contract tests for ocean-rescue package and Node tooling boundary.
 
-Verifies that domains/ocean-rescue establishes the canonical pnpm/Node/Vite/
+Verifies that games/ocean-rescue/source establishes the canonical pnpm/Node/Vite/
 TypeScript build-time boundary while preserving the pre-existing package
 identity and PixiJS exact pin.
 
 The package boundary is the single pnpm authority under
-domains/ocean-rescue. package-lock.json is removed; pnpm-lock.yaml is the only
+games/ocean-rescue/source. package-lock.json is removed; pnpm-lock.yaml is the only
 package lockfile. no competitor lockfile (yarn, bun) is allowed. Root-level
 package.json/lockfiles are not required as new authorities.
 
@@ -18,7 +18,7 @@ import json
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DOMAIN_DIR = REPO_ROOT / "domains" / "ocean-rescue"
+DOMAIN_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source"
 PACKAGE_JSON = DOMAIN_DIR / "package.json"
 PACKAGE_LOCK = DOMAIN_DIR / "package-lock.json"
 PNPM_LOCK = DOMAIN_DIR / "pnpm-lock.yaml"

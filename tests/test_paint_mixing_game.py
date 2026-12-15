@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PAINT_DIR = ROOT / "experiments" / "space-explorer"
+PAINT_DIR = ROOT / "games" / "space-explorer"
 PAINT_HTML = PAINT_DIR / "paint-mixing.html"
 PAINT_JS = PAINT_DIR / "paint-mixing.js"
 MINIGAMES_CSS = PAINT_DIR / "space-explorer-minigames.css"

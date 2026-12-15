@@ -15,9 +15,9 @@ def test_home_has_paint_mixing_card_below_orbit_card() -> None:
 
 
 def test_paint_mixing_page_has_palette_controls_and_reset_button() -> None:
-    html = (
-        TEMPLATES / "experiments" / "space-explorer" / "paint-mixing.html"
-    ).read_text(encoding="utf-8")
+    html = (TEMPLATES / "games" / "space-explorer" / "paint-mixing.html").read_text(
+        encoding="utf-8"
+    )
 
     assert 'id="paint-result-swatch"' in html
     assert 'id="paint-mix-status"' in html
@@ -36,7 +36,7 @@ def test_paint_mixing_page_has_palette_controls_and_reset_button() -> None:
 
 
 def test_paint_mixing_script_supports_mix_and_reset() -> None:
-    js = (TEMPLATES / "experiments" / "space-explorer" / "paint-mixing.js").read_text(
+    js = (TEMPLATES / "games" / "space-explorer" / "paint-mixing.js").read_text(
         encoding="utf-8"
     )
 
@@ -70,10 +70,10 @@ def test_paint_mixing_script_supports_mix_and_reset() -> None:
 
 def test_paint_mixing_page_is_a_complete_game() -> None:
     """실험 페이지가 목표 색 맞히기 게임으로 완성되어야 한다 (상세 계약은 test_paint_mixing_game.py)."""
-    html = (
-        TEMPLATES / "experiments" / "space-explorer" / "paint-mixing.html"
-    ).read_text(encoding="utf-8")
-    js = (TEMPLATES / "experiments" / "space-explorer" / "paint-mixing.js").read_text(
+    html = (TEMPLATES / "games" / "space-explorer" / "paint-mixing.html").read_text(
+        encoding="utf-8"
+    )
+    js = (TEMPLATES / "games" / "space-explorer" / "paint-mixing.js").read_text(
         encoding="utf-8"
     )
 

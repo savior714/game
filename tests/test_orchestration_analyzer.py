@@ -13,14 +13,16 @@ class TestAnalyze:
         ws = WorkSpec(
             description="Refactor UI",
             file_groups=[
-                FileGroup(domain_path="domains/math/", files=["index.html", "main.js"]),
+                FileGroup(
+                    domain_path="learning/math/", files=["index.html", "main.js"]
+                ),
             ],
             success_criteria=["Layout matches design"],
         )
         tasks = analyze(ws)
         assert len(tasks) == 1
         assert tasks[0].task_id == "T1"
-        assert "domains/math/" in tasks[0].description
+        assert "learning/math/" in tasks[0].description
         assert "index.html" in tasks[0].target_paths
 
     def test_multiple_file_groups(self):
@@ -28,13 +30,14 @@ class TestAnalyze:
             description="Refactor UI",
             file_groups=[
                 FileGroup(
-                    domain_path="domains/math/", files=["domains/math/index.html"]
+                    domain_path="learning/math/", files=["learning/math/index.html"]
                 ),
                 FileGroup(
-                    domain_path="domains/english/", files=["domains/english/index.html"]
+                    domain_path="learning/english/",
+                    files=["learning/english/index.html"],
                 ),
                 FileGroup(
-                    domain_path="domains/korean/", files=["domains/korean/index.html"]
+                    domain_path="learning/korean/", files=["learning/korean/index.html"]
                 ),
             ],
         )
@@ -47,16 +50,17 @@ class TestAnalyze:
             description="Refactor",
             file_groups=[
                 FileGroup(
-                    domain_path="domains/math/", files=["domains/math/index.html"]
+                    domain_path="learning/math/", files=["learning/math/index.html"]
                 ),
                 FileGroup(
-                    domain_path="domains/english/", files=["domains/english/index.html"]
+                    domain_path="learning/english/",
+                    files=["learning/english/index.html"],
                 ),
             ],
         )
         tasks = analyze(ws)
-        assert "domains/math/" in tasks[0].scope
-        assert "domains/english/" in tasks[1].scope
+        assert "learning/math/" in tasks[0].scope
+        assert "learning/english/" in tasks[1].scope
         assert "other domain" in tasks[0].scope.lower()
 
     def test_empty_file_groups_raises(self):
@@ -67,8 +71,8 @@ class TestAnalyze:
         ws = WorkSpec(
             description="test",
             file_groups=[
-                FileGroup(domain_path="domains/math/", files=["a.html"]),
-                FileGroup(domain_path="domains/english/", files=["b.html"]),
+                FileGroup(domain_path="learning/math/", files=["a.html"]),
+                FileGroup(domain_path="learning/english/", files=["b.html"]),
             ],
         )
         tasks = analyze(ws)
@@ -78,7 +82,7 @@ class TestAnalyze:
     def test_goal_uses_first_success_criteria(self):
         ws = WorkSpec(
             description="test",
-            file_groups=[FileGroup(domain_path="domains/math/", files=["a.html"])],
+            file_groups=[FileGroup(domain_path="learning/math/", files=["a.html"])],
             success_criteria=["Criterion A", "Criterion B"],
         )
         tasks = analyze(ws)
@@ -96,9 +100,9 @@ class TestEstimateParallelism:
             WorkSpec(
                 description="test",
                 file_groups=[
-                    FileGroup(domain_path="domains/math/", files=["a", "b"]),
-                    FileGroup(domain_path="domains/english/", files=["c", "d"]),
-                    FileGroup(domain_path="domains/korean/", files=["e"]),
+                    FileGroup(domain_path="learning/math/", files=["a", "b"]),
+                    FileGroup(domain_path="learning/english/", files=["c", "d"]),
+                    FileGroup(domain_path="learning/korean/", files=["e"]),
                 ],
             )
         )
@@ -111,9 +115,9 @@ class TestEstimateParallelism:
             WorkSpec(
                 description="test",
                 file_groups=[
-                    FileGroup(domain_path="domains/math/", files=["a", "b", "c"]),
-                    FileGroup(domain_path="domains/english/", files=["d", "e", "f"]),
-                    FileGroup(domain_path="domains/korean/", files=["g", "h"]),
+                    FileGroup(domain_path="learning/math/", files=["a", "b", "c"]),
+                    FileGroup(domain_path="learning/english/", files=["d", "e", "f"]),
+                    FileGroup(domain_path="learning/korean/", files=["g", "h"]),
                 ],
             )
         )

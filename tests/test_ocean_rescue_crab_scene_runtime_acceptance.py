@@ -62,7 +62,9 @@ def test_harness_does_not_require_production_changes():
     assert '"wb"' not in runner, "runner opens a file for writing"
     assert "build_single_html" not in runner, "runner rebuilds production HTML"
     assert "--output" not in runner, "runner writes a generated artifact"
-    assert "ocean-rescue/index.html" in runner, "runner does not guard production HTML"
+    assert "games/ocean-rescue/index.html" in runner, (
+        "runner does not guard production HTML"
+    )
     assert "render-runtime.js" in runner, "runner does not guard render-runtime.js"
     assert "crab.js" in runner, "runner does not guard crab.js"
     assert "crab-scene.js" in runner, "runner does not guard crab-scene.js"

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SOURCE_ROOT = REPO_ROOT / "domains" / "ocean-rescue" / "src"
+SOURCE_ROOT = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 BUILDER = REPO_ROOT / "scripts" / "ocean_rescue" / "build_single_html.py"
 MANIFEST = SOURCE_ROOT / "build-manifest.json"
 LEGACY_MANIFEST = SOURCE_ROOT / "build-manifest.legacy.json"

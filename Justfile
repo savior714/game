@@ -74,19 +74,19 @@ build-ocean-rescue:
     @just check-ocean-rescue-pnpm-version
     uv run python scripts/ocean_rescue/validate_pixi_vendor.py
     uv run python scripts/ocean_rescue/validate_atlases.py \
-        --packet domains/ocean-rescue/assets/source/art-packet.json \
-        --approval domains/ocean-rescue/assets/source/art-approval.json \
-        --generated-dir domains/ocean-rescue/assets/generated
+        --packet games/ocean-rescue/source/assets/source/art-packet.json \
+        --approval games/ocean-rescue/source/assets/source/art-approval.json \
+        --generated-dir games/ocean-rescue/source/assets/generated
     uv run python scripts/ocean_rescue/build_render_assets_registry.py \
-        --atlas-dir domains/ocean-rescue/assets/generated \
-        --output domains/ocean-rescue/src/render-assets.generated.js
-    @cd domains/ocean-rescue && corepack pnpm exec vite build --config vite.production.config.ts
+        --atlas-dir games/ocean-rescue/source/assets/generated \
+        --output games/ocean-rescue/source/src/render-assets.generated.js
+    @cd games/ocean-rescue/source && corepack pnpm exec vite build --config vite.production.config.ts
     uv run python scripts/ocean_rescue/build_single_html.py \
         --mode production \
-        --manifest domains/ocean-rescue/src/build-manifest.json \
-        --output ocean-rescue/index.html \
-        --bundle domains/ocean-rescue/dist/ocean-rescue-app.js \
-        --metadata domains/ocean-rescue/dist/production-bundle-metadata.json
+        --manifest games/ocean-rescue/source/src/build-manifest.json \
+        --output games/ocean-rescue/index.html \
+        --bundle games/ocean-rescue/source/dist/ocean-rescue-app.js \
+        --metadata games/ocean-rescue/source/dist/production-bundle-metadata.json
 
 # Proof-only: rebuild the pre-WP-21 legacy ordered-script artifact to dist/ (no canonical rewrite)
 build-ocean-rescue-legacy-proof:
@@ -94,16 +94,16 @@ build-ocean-rescue-legacy-proof:
     @just check-ocean-rescue-pnpm-version
     uv run python scripts/ocean_rescue/validate_pixi_vendor.py
     uv run python scripts/ocean_rescue/validate_atlases.py \
-        --packet domains/ocean-rescue/assets/source/art-packet.json \
-        --approval domains/ocean-rescue/assets/source/art-approval.json \
-        --generated-dir domains/ocean-rescue/assets/generated
+        --packet games/ocean-rescue/source/assets/source/art-packet.json \
+        --approval games/ocean-rescue/source/assets/source/art-approval.json \
+        --generated-dir games/ocean-rescue/source/assets/generated
     uv run python scripts/ocean_rescue/build_render_assets_registry.py \
-        --atlas-dir domains/ocean-rescue/assets/generated \
-        --output domains/ocean-rescue/src/render-assets.generated.js
+        --atlas-dir games/ocean-rescue/source/assets/generated \
+        --output games/ocean-rescue/source/src/render-assets.generated.js
     uv run python scripts/ocean_rescue/build_single_html.py \
         --mode legacy \
-        --manifest domains/ocean-rescue/src/build-manifest.legacy.json \
-        --output domains/ocean-rescue/dist/legacy-rollback.html
+        --manifest games/ocean-rescue/source/src/build-manifest.legacy.json \
+        --output games/ocean-rescue/source/dist/legacy-rollback.html
 
 # Verify the proof-only legacy artifact matches the pre-WP-21 artifact shape
 check-ocean-rescue-legacy-proof:
@@ -113,22 +113,22 @@ check-ocean-rescue-legacy-proof:
 check-ocean-rescue-drift:
     uv run pytest tests/test_ocean_rescue_artifact_drift.py -q
 
-# OPERATIONAL ROLLBACK: rebuild canonical ocean-rescue/index.html with the legacy ordered-script pipeline (rewrites tracked artifact)
+# OPERATIONAL ROLLBACK: rebuild canonical games/ocean-rescue/index.html with the legacy ordered-script pipeline (rewrites tracked artifact)
 rollback-ocean-rescue-to-legacy:
     @just check-ocean-rescue-node-version
     @just check-ocean-rescue-pnpm-version
     uv run python scripts/ocean_rescue/validate_pixi_vendor.py
     uv run python scripts/ocean_rescue/validate_atlases.py \
-        --packet domains/ocean-rescue/assets/source/art-packet.json \
-        --approval domains/ocean-rescue/assets/source/art-approval.json \
-        --generated-dir domains/ocean-rescue/assets/generated
+        --packet games/ocean-rescue/source/assets/source/art-packet.json \
+        --approval games/ocean-rescue/source/assets/source/art-approval.json \
+        --generated-dir games/ocean-rescue/source/assets/generated
     uv run python scripts/ocean_rescue/build_render_assets_registry.py \
-        --atlas-dir domains/ocean-rescue/assets/generated \
-        --output domains/ocean-rescue/src/render-assets.generated.js
+        --atlas-dir games/ocean-rescue/source/assets/generated \
+        --output games/ocean-rescue/source/src/render-assets.generated.js
     uv run python scripts/ocean_rescue/build_single_html.py \
         --mode legacy \
-        --manifest domains/ocean-rescue/src/build-manifest.legacy.json \
-        --output ocean-rescue/index.html
+        --manifest games/ocean-rescue/source/src/build-manifest.legacy.json \
+        --output games/ocean-rescue/index.html
 
 # Verify the operational rollback/restore state transition (canonical artifact switches both directions)
 check-ocean-rescue-rollback:
@@ -137,9 +137,9 @@ check-ocean-rescue-rollback:
 # Build Ocean Rescue deterministic 2× atlas pipeline
 build-ocean-rescue-atlases:
     DYLD_LIBRARY_PATH=/opt/homebrew/opt/cairo/lib uv run python scripts/ocean_rescue/build_atlases.py \
-        --packet domains/ocean-rescue/assets/source/art-packet.json \
-        --approval domains/ocean-rescue/assets/source/art-approval.json \
-        --output-dir domains/ocean-rescue/assets/generated
+        --packet games/ocean-rescue/source/assets/source/art-packet.json \
+        --approval games/ocean-rescue/source/assets/source/art-approval.json \
+        --output-dir games/ocean-rescue/source/assets/generated
 
 # Verify Ocean Rescue atlas pipeline
 check-ocean-rescue-atlases:
@@ -151,19 +151,19 @@ build-ocean-rescue-render-package:
     @just check-ocean-rescue-pnpm-version
     uv run python scripts/ocean_rescue/validate_pixi_vendor.py
     uv run python scripts/ocean_rescue/validate_atlases.py \
-        --packet domains/ocean-rescue/assets/source/art-packet.json \
-        --approval domains/ocean-rescue/assets/source/art-approval.json \
-        --generated-dir domains/ocean-rescue/assets/generated
+        --packet games/ocean-rescue/source/assets/source/art-packet.json \
+        --approval games/ocean-rescue/source/assets/source/art-approval.json \
+        --generated-dir games/ocean-rescue/source/assets/generated
     uv run python scripts/ocean_rescue/build_render_assets_registry.py \
-        --atlas-dir domains/ocean-rescue/assets/generated \
-        --output domains/ocean-rescue/src/render-assets.generated.js
-    @cd domains/ocean-rescue && corepack pnpm exec vite build --config vite.production.config.ts
+        --atlas-dir games/ocean-rescue/source/assets/generated \
+        --output games/ocean-rescue/source/src/render-assets.generated.js
+    @cd games/ocean-rescue/source && corepack pnpm exec vite build --config vite.production.config.ts
     uv run python scripts/ocean_rescue/build_single_html.py \
         --mode production \
-        --manifest domains/ocean-rescue/src/build-manifest.json \
-        --output ocean-rescue/index.html \
-        --bundle domains/ocean-rescue/dist/ocean-rescue-app.js \
-        --metadata domains/ocean-rescue/dist/production-bundle-metadata.json
+        --manifest games/ocean-rescue/source/src/build-manifest.json \
+        --output games/ocean-rescue/index.html \
+        --bundle games/ocean-rescue/source/dist/ocean-rescue-app.js \
+        --metadata games/ocean-rescue/source/dist/production-bundle-metadata.json
 
 # Check render package integrity
 check-ocean-rescue-render-package:
@@ -173,9 +173,9 @@ check-ocean-rescue-render-package:
 
 # --- Ocean Rescue Node & build-tooling boundary (WP-10) ---
 
-# Verify the active Node is exactly domains/ocean-rescue/.node-version
+# Verify the active Node is exactly games/ocean-rescue/source/.node-version
 check-ocean-rescue-node-version:
-    @expected="$(cat domains/ocean-rescue/.node-version)"; \
+    @expected="$(cat games/ocean-rescue/source/.node-version)"; \
     actual="$(node -p 'process.versions.node')"; \
     if [ "$expected" != "$actual" ]; then \
         echo "❌ Node version mismatch: expected=$expected actual=$actual"; \
@@ -185,8 +185,8 @@ check-ocean-rescue-node-version:
 
 # Verify project pnpm (corepack) is exactly the packageManager pin
 check-ocean-rescue-pnpm-version:
-    @expected="$(python3 -c 'import json; print(json.load(open("domains/ocean-rescue/package.json"))["packageManager"].split("+")[0].split("@")[1])')"; \
-    actual="$(cd domains/ocean-rescue && corepack pnpm --version)"; \
+    @expected="$(python3 -c 'import json; print(json.load(open("games/ocean-rescue/source/package.json"))["packageManager"].split("+")[0].split("@")[1])')"; \
+    actual="$(cd games/ocean-rescue/source && corepack pnpm --version)"; \
     if [ "$expected" != "$actual" ]; then \
         echo "❌ pnpm version mismatch: expected=$expected actual=$actual"; \
         exit 1; \
@@ -197,13 +197,13 @@ check-ocean-rescue-pnpm-version:
 sync-ocean-rescue-node:
     @just check-ocean-rescue-node-version
     @just check-ocean-rescue-pnpm-version
-    @cd domains/ocean-rescue && corepack pnpm install --frozen-lockfile
+    @cd games/ocean-rescue/source && corepack pnpm install --frozen-lockfile
 
 # Run the Ocean Rescue TypeScript baseline (no source emit)
 typecheck-ocean-rescue:
     @just check-ocean-rescue-node-version
     @just check-ocean-rescue-pnpm-version
-    @cd domains/ocean-rescue && corepack pnpm exec tsc --project tsconfig.json --noEmit
+    @cd games/ocean-rescue/source && corepack pnpm exec tsc --project tsconfig.json --noEmit
 
 # Run the focused WP-31A typed profile verification bundle
 check-ocean-rescue-typed-profile:
@@ -326,9 +326,9 @@ check-ocean-rescue-rescue-site-tutorial-controller:
 check-ocean-rescue-toolchain:
     @just check-ocean-rescue-node-version
     @just check-ocean-rescue-pnpm-version
-    @cd domains/ocean-rescue && corepack pnpm install --frozen-lockfile
-    @vite_actual="$(cd domains/ocean-rescue && corepack pnpm exec vite --version)"; \
-    tsc_actual="$(cd domains/ocean-rescue && corepack pnpm exec tsc --version)"; \
+    @cd games/ocean-rescue/source && corepack pnpm install --frozen-lockfile
+    @vite_actual="$(cd games/ocean-rescue/source && corepack pnpm exec vite --version)"; \
+    tsc_actual="$(cd games/ocean-rescue/source && corepack pnpm exec tsc --version)"; \
     case "$vite_actual" in \
         vite/8.1.5*) echo "✅ Vite $vite_actual" ;; \
         *) echo "❌ Vite version mismatch: expected=vite/8.1.5 actual=$vite_actual"; exit 1 ;; \
@@ -379,7 +379,7 @@ dev-ocean-rescue host="127.0.0.1" port="5173":
     @just check-ocean-rescue-node-version
     @just check-ocean-rescue-pnpm-version
     @echo "🧪 Starting Ocean Rescue Vite dev server on http://{{host}}:{{port}}/index.dev.html"
-    @cd domains/ocean-rescue && corepack pnpm exec vite --config vite.config.ts --host "{{host}}" --port "{{port}}" --strictPort
+    @cd games/ocean-rescue/source && corepack pnpm exec vite --config vite.config.ts --host "{{host}}" --port "{{port}}" --strictPort
 
 # Run the focused WP-11 dev-server static and browser contract (self-managed ephemeral port)
 check-ocean-rescue-dev-server:
@@ -389,7 +389,7 @@ check-ocean-rescue-dev-server:
 build-ocean-rescue-shadow-bundle:
     @just check-ocean-rescue-node-version
     @just check-ocean-rescue-pnpm-version
-    @cd domains/ocean-rescue && corepack pnpm exec vite build --config vite.shadow.config.ts
+    @cd games/ocean-rescue/source && corepack pnpm exec vite build --config vite.shadow.config.ts
 
 # Verify the Ocean Rescue shadow bundle (focused WP-20 static/build/browser contracts)
 check-ocean-rescue-shadow-bundle:

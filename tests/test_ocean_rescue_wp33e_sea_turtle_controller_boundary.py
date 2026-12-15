@@ -24,8 +24,9 @@ class TestOceanRescueWP33ESeaTurtleControllerBoundary:
     def controller_path(self) -> Path:
         return (
             REPO_ROOT
-            / "domains"
+            / "games"
             / "ocean-rescue"
+            / "source"
             / "src"
             / "controllers"
             / "sea-turtle-lifecycle.ts"
@@ -33,11 +34,13 @@ class TestOceanRescueWP33ESeaTurtleControllerBoundary:
 
     @pytest.fixture
     def installer_path(self) -> Path:
-        return REPO_ROOT / "domains" / "ocean-rescue" / "src" / "esm" / "app.js"
+        return (
+            REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "esm" / "app.js"
+        )
 
     @pytest.fixture
     def legacy_app_path(self) -> Path:
-        return REPO_ROOT / "domains" / "ocean-rescue" / "src" / "app.js"
+        return REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "app.js"
 
     def test_controller_file_exists(self, controller_path: Path) -> None:
         assert controller_path.exists(), "Controller file must exist"

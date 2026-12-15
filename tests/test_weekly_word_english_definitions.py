@@ -10,13 +10,13 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-STORE_JS = ROOT / "domains/english/weekly-vocabulary-store.js"
-DEFINITIONS_JS = ROOT / "domains/english/weekly-word-definitions.js"
-INDEX_HTML = ROOT / "domains/english/index.html"
+STORE_JS = ROOT / "learning/english/weekly-vocabulary-store.js"
+DEFINITIONS_JS = ROOT / "learning/english/weekly-word-definitions.js"
+INDEX_HTML = ROOT / "learning/english/index.html"
 PROGRESS_JS = ROOT / "shared/domain/progress-engine.js"
-WORDS_JS = ROOT / "domains/english/words.js"
-ADVANCED_JS = ROOT / "domains/english/advanced-questions.js"
-ENGINE_JS = ROOT / "domains/english/engine.js"
+WORDS_JS = ROOT / "learning/english/words.js"
+ADVANCED_JS = ROOT / "learning/english/advanced-questions.js"
+ENGINE_JS = ROOT / "learning/english/engine.js"
 
 EXPECTED_DEFINITIONS = {
     "across": "from one side to the other side",

@@ -2,12 +2,13 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ESM_TRAVEL_SCENE = (
-    REPO_ROOT / "domains" / "ocean-rescue" / "src" / "esm" / "travel-scene.js"
+    REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "esm" / "travel-scene.js"
 )
 ACTOR_PRESENTATION = (
     REPO_ROOT
-    / "domains"
+    / "games"
     / "ocean-rescue"
+    / "source"
     / "src"
     / "presentation"
     / "travel-actor-presentation.js"

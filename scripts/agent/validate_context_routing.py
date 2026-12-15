@@ -83,14 +83,14 @@ def validate_context_routing() -> list[str]:
             if not search_dir.is_dir():
                 issues.append(f"CONTEXT_ROUTING glob dir missing: {search_dir}")
             continue
-        # Plain file path — resolve relative to .agents/domains/ or keep as-is
+        # Plain file path — resolve relative to .agents/learning/ or keep as-is
         if rel.startswith(".agents/"):
             full = REPO_ROOT / rel
         elif "/" in rel:
-            # Domain rules like "documentation/markdown.md" → ".agents/domains/documentation/markdown.md"
+            # Domain rules like "documentation/markdown.md" → ".agents/learning/documentation/markdown.md"
             full = REPO_ROOT / ".agents" / "domains" / rel
         else:
-            # Single file like "markdown.md" → ".agents/core/markdown.md" or ".agents/domains/..."
+            # Single file like "markdown.md" → ".agents/core/markdown.md" or ".agents/learning/..."
             full = REPO_ROOT / ".agents" / "core" / rel
         if not full.is_file():
             issues.append(f"CONTEXT_ROUTING references missing file: {rel} (checked {full})")

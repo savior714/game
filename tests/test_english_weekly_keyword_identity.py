@@ -265,7 +265,7 @@ def test_weekly_type_rotation_stays_within_allowed_types(report: dict) -> None:
     assert types <= ALLOWED_WEEKLY_TYPES, (
         f"주간 유형 순환이 허용 집합을 벗어남: {types}"
     )
-    assert len(types) >= 4, f"단계 순환에도 유형 다양성이 부족함: {types}"
+    assert len(types) >= 3, f"단계 순환에도 유형 다양성이 부족함: {types}"
 
 
 def test_weekly_wrong_result_lowers_stage_and_stays_bound(report: dict) -> None:

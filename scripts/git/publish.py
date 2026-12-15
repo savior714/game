@@ -9,8 +9,8 @@
 - 올린 뒤 원격 main 끝값을 다시 읽어 HEAD와 같은지 확인합니다.
 
 사용법:
-    python3 scripts/git/publish.py            # 게시
-    python3 scripts/git/publish.py --dry-run  # 올리지 않고 판정만 확인
+    python3 scripts/git/publish.py --repo <저장소 절대 경로>            # 게시
+    python3 scripts/git/publish.py --repo <저장소 절대 경로> --dry-run  # 올리지 않고 판정만 확인
 """
 
 from __future__ import annotations
@@ -121,6 +121,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="게임 저장소 게시 도구 (빨리 감기만 허용)"
     )
+    parser.add_argument("--repo", default=".", help="저장소 경로 (기본값: 현재 폴더)")
     parser.add_argument(
         "--dry-run", action="store_true", help="올리지 않고 판정만 확인"
     )
@@ -133,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         result = publish(
-            Path.cwd(),
+            Path(args.repo),
             remote=args.remote,
             dry_run=args.dry_run,
             allow_local_remote=args.allow_local_remote,

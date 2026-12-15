@@ -172,6 +172,8 @@ def person(
         hair_svg = '<path d="M100 50 L104 30 L114 44 L120 28 L126 44 L136 30 L140 50 Z" fill="#ffd93d" stroke="#d9a400" stroke-width="2"/>'
     elif hat == "chef":
         hair_svg = '<circle cx="104" cy="38" r="12" fill="#ffffff"/><circle cx="120" cy="30" r="15" fill="#ffffff"/><circle cx="136" cy="38" r="12" fill="#ffffff"/><rect x="100" y="42" width="40" height="14" fill="#ffffff"/>'
+    elif hat == "firehelmet":
+        hair_svg = '<path d="M92 66 Q96 34 120 32 Q144 34 148 66 Z" fill="#ffd93d" stroke="#d9a400" stroke-width="3"/><path d="M120 32 L120 66" stroke="#d9a400" stroke-width="4"/>'
     elif hat == "helmet":
         hair_svg = '<path d="M94 66 Q94 34 120 34 Q146 34 146 66 Z" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><rect x="102" y="52" width="36" height="20" rx="8" fill="#aee2ff" stroke="#4a90d9" stroke-width="3"/>'
     gl = ""
@@ -273,6 +275,415 @@ ANIMALS = {
 
 
 def animal(kind: str) -> str:
+    if kind == "penguin":
+        return (
+            '<ellipse cx="120" cy="104" rx="34" ry="44" fill="#2b2d42"/>'
+            '<ellipse cx="120" cy="116" rx="22" ry="32" fill="#ffffff"/>'
+            '<path d="M88 96 Q70 116 80 134 Q94 126 96 108 Z" fill="#2b2d42"/>'
+            '<path d="M152 96 Q170 116 160 134 Q146 126 144 108 Z" fill="#2b2d42"/>'
+            '<circle cx="110" cy="82" r="4" fill="#222"/><circle cx="130" cy="82" r="4" fill="#222"/>'
+            '<polygon points="114,90 126,90 120,100" fill="#ff9f45"/>'
+            '<path d="M104 148 L96 156 M136 148 L144 156" stroke="#ff9f45" stroke-width="6" stroke-linecap="round"/>'
+        )
+    if kind == "seal":
+        return (
+            '<path d="M52 118 Q60 84 108 80 L150 86 Q176 92 178 112 Q176 134 140 140 L84 140 Q56 136 52 118 Z" fill="#9db4c0"/>'
+            '<circle cx="74" cy="104" r="22" fill="#aebfd2"/>'
+            '<circle cx="66" cy="102" r="3.4" fill="#222"/><circle cx="82" cy="102" r="3.4" fill="#222"/>'
+            '<ellipse cx="74" cy="112" rx="7" ry="5" fill="#5d6b7a"/>'
+            '<path d="M88 132 Q104 148 124 140 L116 128 Z" fill="#8fa3b8"/>'
+            '<path d="M176 110 L198 96 L192 122 L200 130 L178 128 Z" fill="#8fa3b8"/>'
+        )
+    if kind == "snail":
+        return (
+            '<ellipse cx="150" cy="128" rx="52" ry="16" fill="#f2c094"/>'
+            '<circle cx="106" cy="98" r="34" fill="#e8a33d"/>'
+            '<path d="M106 98 m-20 0 a20 20 0 1 1 20 20 a12 12 0 1 0 -12 -12" fill="none" stroke="#b97718" stroke-width="5"/>'
+            '<path d="M138 104 Q132 76 118 66 M152 106 Q152 76 164 64" stroke="#8a5a33" stroke-width="5" fill="none"/>'
+            '<circle cx="116" cy="62" r="6" fill="#8a5a33"/><circle cx="166" cy="60" r="6" fill="#8a5a33"/>'
+        )
+    if kind == "spider":
+        return (
+            '<path d="M108 108 L72 84 M104 120 L64 116 M108 132 L76 152 M128 132 L160 152 M132 120 L176 116 M132 108 L168 84" stroke="#3a2e39" stroke-width="7" stroke-linecap="round"/>'
+            '<ellipse cx="120" cy="110" rx="30" ry="34" fill="#4a3a4a"/>'
+            '<circle cx="120" cy="84" r="18" fill="#5d4a63"/>'
+            '<circle cx="112" cy="82" r="3.4" fill="#ffffff"/><circle cx="128" cy="82" r="3.4" fill="#ffffff"/>'
+            '<path d="M112 92 Q120 98 128 92" stroke="#ffffff" stroke-width="3" fill="none"/>'
+        )
+    if kind == "eagle":
+        return (
+            '<path d="M104 96 Q52 52 28 76 Q62 118 104 116 Z" fill="#8a5a33"/>'
+            '<path d="M136 96 Q188 52 212 76 Q178 118 136 116 Z" fill="#8a5a33"/>'
+            '<ellipse cx="120" cy="112" rx="26" ry="32" fill="#a9714b"/>'
+            '<circle cx="120" cy="78" r="22" fill="#ffffff"/>'
+            '<circle cx="112" cy="76" r="3.4" fill="#222"/><circle cx="128" cy="76" r="3.4" fill="#222"/>'
+            '<path d="M112 84 Q120 96 128 84 L120 94 Z" fill="#ffb703"/>'
+            '<path d="M104 142 L98 156 M136 142 L142 156" stroke="#ffb703" stroke-width="6" stroke-linecap="round"/>'
+        )
+    if kind == "panda":
+        return (
+            '<ellipse cx="120" cy="118" rx="38" ry="32" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/>'
+            '<circle cx="92" cy="86" r="14" fill="#222"/><circle cx="148" cy="86" r="14" fill="#222"/>'
+            '<circle cx="120" cy="96" r="28" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/>'
+            '<ellipse cx="108" cy="92" rx="9" ry="12" fill="#222" transform="rotate(-18 108 92)"/>'
+            '<ellipse cx="132" cy="92" rx="9" ry="12" fill="#222" transform="rotate(18 132 92)"/>'
+            '<circle cx="110" cy="90" r="3" fill="#ffffff"/><circle cx="130" cy="90" r="3" fill="#ffffff"/>'
+            '<ellipse cx="120" cy="104" rx="7" ry="5" fill="#222"/>'
+            '<ellipse cx="86" cy="122" rx="14" ry="10" fill="#222" transform="rotate(24 86 122)"/><ellipse cx="154" cy="122" rx="14" ry="10" fill="#222" transform="rotate(-24 154 122)"/>'
+        )
+    if kind == "koala":
+        return (
+            '<ellipse cx="120" cy="118" rx="36" ry="30" fill="#a8b2b8"/>'
+            '<circle cx="86" cy="88" r="20" fill="#a8b2b8"/><circle cx="154" cy="88" r="20" fill="#a8b2b8"/>'
+            '<circle cx="86" cy="88" r="12" fill="#ffffff"/><circle cx="154" cy="88" r="12" fill="#ffffff"/>'
+            '<circle cx="120" cy="94" r="26" fill="#c2ccd1"/>'
+            '<ellipse cx="120" cy="98" rx="9" ry="13" fill="#5d6b7a"/>'
+            '<circle cx="108" cy="88" r="3" fill="#222"/><circle cx="132" cy="88" r="3" fill="#222"/>'
+        )
+    if kind == "whale":
+        return (
+            '<path d="M52 104 Q62 66 118 62 Q168 60 186 92 Q176 124 116 132 Q64 136 52 104 Z" fill="#5b8e7d"/>'
+            '<path d="M186 92 L214 66 L208 100 L218 112 L188 114 Z" fill="#4a7a68"/>'
+            '<path d="M72 116 Q116 128 164 112" stroke="#dff3ff" stroke-width="6" fill="none"/>'
+            '<circle cx="82" cy="94" r="4" fill="#222"/>'
+            '<path d="M76 76 Q72 60 82 54 M92 74 Q92 56 104 52 M108 78 Q112 62 124 60" stroke="#aee2ff" stroke-width="5" fill="none" stroke-linecap="round"/>'
+            '<path d="M104 128 Q112 142 128 140 L120 128 Z" fill="#4a7a68"/>'
+        )
+    if kind == "elephant":
+        return (
+            '<ellipse cx="124" cy="106" rx="44" ry="32" fill="#9db4c0"/>'
+            '<circle cx="88" cy="96" r="27" fill="#aebfd2"/>'
+            '<ellipse cx="74" cy="100" rx="13" ry="20" fill="#8fa3b8"/>'
+            '<path d="M92 108 Q84 134 100 142 Q112 146 114 136" stroke="#8fa3b8" stroke-width="12" fill="none" stroke-linecap="round"/>'
+            '<path d="M102 118 L96 132 L106 124 Z" fill="#ffffff"/>'
+            '<circle cx="84" cy="92" r="3.4" fill="#222"/>'
+            '<rect x="96" y="132" width="11" height="24" fill="#8fa3b8"/><rect x="116" y="134" width="11" height="22" fill="#8fa3b8"/><rect x="140" y="132" width="11" height="24" fill="#8fa3b8"/>'
+            '<path d="M166 100 Q178 116 172 132" stroke="#8fa3b8" stroke-width="6" fill="none"/>'
+        )
+    if kind == "wolf":
+        return (
+            '<ellipse cx="122" cy="112" rx="42" ry="27" fill="#6b7c8d"/>'
+            '<polygon points="76,84 66,56 92,68" fill="#6b7c8d"/><polygon points="108,78 104,52 126,66" fill="#6b7c8d"/>'
+            '<circle cx="80" cy="92" r="23" fill="#7d8a99"/>'
+            '<path d="M62 98 Q76 108 90 102 L84 116 Q70 112 62 98 Z" fill="#aebfd2"/>'
+            '<circle cx="76" cy="88" r="3.4" fill="#222"/>'
+            '<path d="M162 104 Q186 100 190 82" stroke="#5d6b7a" stroke-width="12" fill="none" stroke-linecap="round"/>'
+            '<rect x="94" y="132" width="10" height="24" fill="#5d6b7a"/><rect x="112" y="134" width="10" height="22" fill="#5d6b7a"/><rect x="136" y="132" width="10" height="24" fill="#5d6b7a"/>'
+        )
+    if kind == "goose":
+        return (
+            '<ellipse cx="124" cy="116" rx="40" ry="26" fill="#f7f3e8"/>'
+            '<path d="M96 108 Q84 76 98 58" stroke="#f7f3e8" stroke-width="17" fill="none" stroke-linecap="round"/>'
+            '<circle cx="102" cy="56" r="15" fill="#f7f3e8"/>'
+            '<polygon points="88,54 104,50 96,64" fill="#ff9f45"/>'
+            '<circle cx="100" cy="54" r="3" fill="#222"/>'
+            '<path d="M112 110 Q140 96 158 112 Q138 128 112 118 Z" fill="#e8e3d9"/>'
+            '<path d="M104 140 L100 154 M128 140 L130 154" stroke="#ff9f45" stroke-width="5"/>'
+        )
+    if kind == "swan":
+        return (
+            '<ellipse cx="124" cy="118" rx="42" ry="26" fill="#ffffff"/>'
+            '<path d="M92 112 Q76 84 94 62 Q104 50 116 58" stroke="#ffffff" stroke-width="15" fill="none" stroke-linecap="round"/>'
+            '<circle cx="112" cy="58" r="13" fill="#ffffff"/>'
+            '<polygon points="100,56 116,54 106,66" fill="#ff9f45"/><circle cx="112" cy="56" r="2.6" fill="#222"/><circle cx="104" cy="50" r="4" fill="#222"/>'
+            '<path d="M118 108 Q148 90 168 108 Q146 126 118 118 Z" fill="#eef3f8"/>'
+            '<path d="M104 142 L100 154 M140 142 L144 154" stroke="#ff9f45" stroke-width="5"/>'
+        )
+    if kind == "hen":
+        return (
+            '<ellipse cx="120" cy="112" rx="36" ry="30" fill="#f7e8c9"/>'
+            '<circle cx="120" cy="80" r="20" fill="#f7e8c9"/>'
+            '<circle cx="106" cy="54" r="8" fill="#e63946"/><circle cx="120" cy="48" r="9" fill="#e63946"/><circle cx="134" cy="54" r="8" fill="#e63946"/>'
+            '<polygon points="112,82 128,82 120,94" fill="#ff9f45"/>'
+            '<path d="M150 96 Q176 84 172 64 Q156 70 148 84 Z" fill="#e8d5a8"/>'
+            '<ellipse cx="120" cy="148" rx="42" ry="13" fill="#d9a05b"/>'
+            '<ellipse cx="106" cy="142" rx="10" ry="8" fill="#ffffff"/><ellipse cx="126" cy="144" rx="10" ry="8" fill="#ffffff"/>'
+        )
+    if kind == "kangaroo":
+        return (
+            '<path d="M128 128 Q162 140 184 124" stroke="#c68b59" stroke-width="13" fill="none" stroke-linecap="round"/>'
+            '<ellipse cx="112" cy="110" rx="30" ry="36" fill="#c68b59"/>'
+            '<ellipse cx="108" cy="118" rx="16" ry="20" fill="#f2e3c9"/>'
+            '<ellipse cx="108" cy="112" rx="8" ry="10" fill="#e8c07d"/>'
+            '<circle cx="108" cy="100" r="8" fill="#d9a05b"/><circle cx="105" cy="99" r="1.8" fill="#333"/>'
+            '<circle cx="104" cy="68" r="17" fill="#c68b59"/>'
+            '<polygon points="92,58 88,36 102,48" fill="#c68b59"/><polygon points="118,54 124,32 132,50" fill="#c68b59"/>'
+            '<ellipse cx="96" cy="72" rx="8" ry="6" fill="#a9714b"/>'
+            '<circle cx="100" cy="66" r="2.6" fill="#333"/>'
+            '<path d="M96 92 Q88 104 96 112 M118 92 Q126 104 118 112" stroke="#a9714b" stroke-width="7" fill="none"/>'
+            '<path d="M92 144 L82 156 L104 156 L108 146 M126 144 L134 156 L114 156 L112 146" fill="#a9714b"/>'
+        )
+    if kind == "parrot":
+        return (
+            '<path d="M126 116 Q138 150 154 162 L142 166 Q122 146 118 122 Z" fill="#2273a8"/>'
+            '<ellipse cx="114" cy="104" rx="24" ry="32" fill="#e63946"/>'
+            '<circle cx="112" cy="72" r="20" fill="#e63946"/>'
+            '<path d="M96 60 Q88 44 98 36 Q108 48 106 62 Z" fill="#ffd93d"/>'
+            '<path d="M96 74 Q84 84 94 96 Q104 90 102 78 Z" fill="#f7f3e8"/>'
+            '<circle cx="108" cy="70" r="3.2" fill="#222"/>'
+            '<path d="M102 110 Q114 122 126 110" stroke="#ffd93d" stroke-width="5" fill="none"/>'
+        )
+    if kind == "frog":
+        return (
+            '<ellipse cx="120" cy="116" rx="38" ry="28" fill="#58b368"/>'
+            '<ellipse cx="120" cy="124" rx="22" ry="16" fill="#d9f2c2"/>'
+            '<circle cx="96" cy="86" r="13" fill="#58b368"/><circle cx="144" cy="86" r="13" fill="#58b368"/>'
+            '<circle cx="96" cy="84" r="7" fill="#ffffff"/><circle cx="144" cy="84" r="7" fill="#ffffff"/>'
+            '<circle cx="96" cy="84" r="3.4" fill="#222"/><circle cx="144" cy="84" r="3.4" fill="#222"/>'
+            '<path d="M96 112 Q120 126 144 112" stroke="#2f7a3e" stroke-width="4" fill="none"/>'
+            '<path d="M78 132 Q66 144 78 152 M162 132 Q174 144 162 152" stroke="#3e9b4f" stroke-width="8" fill="none"/>'
+        )
+    if kind == "fish":
+        return (
+            '<ellipse cx="108" cy="104" rx="44" ry="27" fill="#4a90d9"/>'
+            '<path d="M148 104 L182 78 L176 104 L182 130 Z" fill="#357abd"/>'
+            '<path d="M104 84 Q118 64 136 80 Q124 92 104 84 Z" fill="#357abd"/>'
+            '<path d="M96 86 Q88 104 96 122" stroke="#357abd" stroke-width="4" fill="none"/>'
+            '<circle cx="82" cy="100" r="4" fill="#222"/>'
+            '<path d="M66 112 Q76 118 84 112" stroke="#174f9e" stroke-width="3" fill="none"/>'
+            '<circle cx="60" cy="84" r="5" fill="none" stroke="#aee2ff" stroke-width="3"/><circle cx="44" cy="74" r="4" fill="none" stroke="#aee2ff" stroke-width="3"/>'
+        )
+    if kind == "whale":
+        return (
+            '<path d="M52 104 Q62 66 118 62 Q168 60 186 92 Q176 124 116 132 Q64 136 52 104 Z" fill="#5b8e7d"/>'
+            '<path d="M186 92 L214 66 L208 100 L218 112 L188 114 Z" fill="#4a7a68"/>'
+            '<path d="M72 116 Q116 128 164 112" stroke="#dff3ff" stroke-width="6" fill="none"/>'
+            '<circle cx="82" cy="94" r="4" fill="#222"/>'
+            '<path d="M76 76 Q72 60 82 54 M92 74 Q92 56 104 52 M108 78 Q112 62 124 60" stroke="#aee2ff" stroke-width="5" fill="none" stroke-linecap="round"/>'
+            '<path d="M104 128 Q112 142 128 140 L120 128 Z" fill="#4a7a68"/>'
+        )
+    if kind == "elephant":
+        return (
+            '<ellipse cx="124" cy="106" rx="44" ry="32" fill="#9db4c0"/>'
+            '<circle cx="88" cy="96" r="27" fill="#aebfd2"/>'
+            '<ellipse cx="74" cy="100" rx="13" ry="20" fill="#8fa3b8"/>'
+            '<path d="M92 108 Q84 134 100 142 Q112 146 114 136" stroke="#8fa3b8" stroke-width="12" fill="none" stroke-linecap="round"/>'
+            '<path d="M102 118 L96 132 L106 124 Z" fill="#ffffff"/>'
+            '<circle cx="84" cy="92" r="3.4" fill="#222"/>'
+            '<rect x="96" y="132" width="11" height="24" fill="#8fa3b8"/><rect x="116" y="134" width="11" height="22" fill="#8fa3b8"/><rect x="140" y="132" width="11" height="24" fill="#8fa3b8"/>'
+            '<path d="M166 100 Q178 116 172 132" stroke="#8fa3b8" stroke-width="6" fill="none"/>'
+        )
+    if kind == "wolf":
+        return (
+            '<ellipse cx="122" cy="112" rx="42" ry="27" fill="#6b7c8d"/>'
+            '<polygon points="76,84 66,56 92,68" fill="#6b7c8d"/><polygon points="108,78 104,52 126,66" fill="#6b7c8d"/>'
+            '<circle cx="80" cy="92" r="23" fill="#7d8a99"/>'
+            '<path d="M62 98 Q76 108 90 102 L84 116 Q70 112 62 98 Z" fill="#aebfd2"/>'
+            '<circle cx="76" cy="88" r="3.4" fill="#222"/>'
+            '<path d="M162 104 Q186 100 190 82" stroke="#5d6b7a" stroke-width="12" fill="none" stroke-linecap="round"/>'
+            '<rect x="94" y="132" width="10" height="24" fill="#5d6b7a"/><rect x="112" y="134" width="10" height="22" fill="#5d6b7a"/><rect x="136" y="132" width="10" height="24" fill="#5d6b7a"/>'
+        )
+    if kind == "goose":
+        return (
+            '<ellipse cx="124" cy="116" rx="40" ry="26" fill="#f7f3e8"/>'
+            '<path d="M96 108 Q84 76 98 58" stroke="#f7f3e8" stroke-width="17" fill="none" stroke-linecap="round"/>'
+            '<circle cx="102" cy="56" r="15" fill="#f7f3e8"/>'
+            '<polygon points="88,54 104,50 96,64" fill="#ff9f45"/>'
+            '<circle cx="100" cy="54" r="3" fill="#222"/>'
+            '<path d="M112 110 Q140 96 158 112 Q138 128 112 118 Z" fill="#e8e3d9"/>'
+            '<path d="M104 140 L100 154 M128 140 L130 154" stroke="#ff9f45" stroke-width="5"/>'
+        )
+    if kind == "swan":
+        return (
+            '<ellipse cx="124" cy="118" rx="42" ry="26" fill="#ffffff"/>'
+            '<path d="M92 112 Q76 84 94 62 Q104 50 116 58" stroke="#ffffff" stroke-width="15" fill="none" stroke-linecap="round"/>'
+            '<circle cx="112" cy="58" r="13" fill="#ffffff"/>'
+            '<polygon points="100,56 116,54 106,66" fill="#ff9f45"/><circle cx="112" cy="56" r="2.6" fill="#222"/><circle cx="104" cy="50" r="4" fill="#222"/>'
+            '<path d="M118 108 Q148 90 168 108 Q146 126 118 118 Z" fill="#eef3f8"/>'
+            '<path d="M104 142 L100 154 M140 142 L144 154" stroke="#ff9f45" stroke-width="5"/>'
+        )
+    if kind == "hen":
+        return (
+            '<ellipse cx="120" cy="112" rx="36" ry="30" fill="#f7e8c9"/>'
+            '<circle cx="120" cy="80" r="20" fill="#f7e8c9"/>'
+            '<circle cx="106" cy="54" r="8" fill="#e63946"/><circle cx="120" cy="48" r="9" fill="#e63946"/><circle cx="134" cy="54" r="8" fill="#e63946"/>'
+            '<polygon points="112,82 128,82 120,94" fill="#ff9f45"/>'
+            '<path d="M150 96 Q176 84 172 64 Q156 70 148 84 Z" fill="#e8d5a8"/>'
+            '<ellipse cx="120" cy="148" rx="42" ry="13" fill="#d9a05b"/>'
+            '<ellipse cx="106" cy="142" rx="10" ry="8" fill="#ffffff"/><ellipse cx="126" cy="144" rx="10" ry="8" fill="#ffffff"/>'
+        )
+    if kind == "kangaroo":
+        return (
+            '<path d="M128 128 Q162 140 184 124" stroke="#c68b59" stroke-width="13" fill="none" stroke-linecap="round"/>'
+            '<ellipse cx="112" cy="110" rx="30" ry="36" fill="#c68b59"/>'
+            '<ellipse cx="108" cy="118" rx="16" ry="20" fill="#f2e3c9"/>'
+            '<ellipse cx="108" cy="112" rx="8" ry="10" fill="#e8c07d"/>'
+            '<circle cx="108" cy="100" r="8" fill="#d9a05b"/><circle cx="105" cy="99" r="1.8" fill="#333"/>'
+            '<circle cx="104" cy="68" r="17" fill="#c68b59"/>'
+            '<polygon points="92,58 88,36 102,48" fill="#c68b59"/><polygon points="118,54 124,32 132,50" fill="#c68b59"/>'
+            '<ellipse cx="96" cy="72" rx="8" ry="6" fill="#a9714b"/>'
+            '<circle cx="100" cy="66" r="2.6" fill="#333"/>'
+            '<path d="M96 92 Q88 104 96 112 M118 92 Q126 104 118 112" stroke="#a9714b" stroke-width="7" fill="none"/>'
+            '<path d="M92 144 L82 156 L104 156 L108 146 M126 144 L134 156 L114 156 L112 146" fill="#a9714b"/>'
+        )
+    if kind == "parrot":
+        return (
+            '<path d="M126 116 Q138 150 154 162 L142 166 Q122 146 118 122 Z" fill="#2273a8"/>'
+            '<ellipse cx="114" cy="104" rx="24" ry="32" fill="#e63946"/>'
+            '<circle cx="112" cy="72" r="20" fill="#e63946"/>'
+            '<path d="M96 60 Q88 44 98 36 Q108 48 106 62 Z" fill="#ffd93d"/>'
+            '<path d="M96 74 Q84 84 94 96 Q104 90 102 78 Z" fill="#f7f3e8"/>'
+            '<circle cx="108" cy="70" r="3.2" fill="#222"/>'
+            '<path d="M102 110 Q114 122 126 110" stroke="#ffd93d" stroke-width="5" fill="none"/>'
+        )
+    if kind == "frog":
+        return (
+            '<ellipse cx="120" cy="116" rx="38" ry="28" fill="#58b368"/>'
+            '<ellipse cx="120" cy="124" rx="22" ry="16" fill="#d9f2c2"/>'
+            '<circle cx="96" cy="86" r="13" fill="#58b368"/><circle cx="144" cy="86" r="13" fill="#58b368"/>'
+            '<circle cx="96" cy="84" r="7" fill="#ffffff"/><circle cx="144" cy="84" r="7" fill="#ffffff"/>'
+            '<circle cx="96" cy="84" r="3.4" fill="#222"/><circle cx="144" cy="84" r="3.4" fill="#222"/>'
+            '<path d="M96 112 Q120 126 144 112" stroke="#2f7a3e" stroke-width="4" fill="none"/>'
+            '<path d="M78 132 Q66 144 78 152 M162 132 Q174 144 162 152" stroke="#3e9b4f" stroke-width="8" fill="none"/>'
+        )
+    if kind == "fish":
+        return (
+            '<ellipse cx="108" cy="104" rx="44" ry="27" fill="#4a90d9"/>'
+            '<path d="M148 104 L182 78 L176 104 L182 130 Z" fill="#357abd"/>'
+            '<path d="M104 84 Q118 64 136 80 Q124 92 104 84 Z" fill="#357abd"/>'
+            '<path d="M96 86 Q88 104 96 122" stroke="#357abd" stroke-width="4" fill="none"/>'
+            '<circle cx="82" cy="100" r="4" fill="#222"/>'
+            '<path d="M66 112 Q76 118 84 112" stroke="#174f9e" stroke-width="3" fill="none"/>'
+            '<circle cx="60" cy="84" r="5" fill="none" stroke="#aee2ff" stroke-width="3"/><circle cx="44" cy="74" r="4" fill="none" stroke="#aee2ff" stroke-width="3"/>'
+        )
+    if kind == "ant":
+        return (
+            '<ellipse cx="88" cy="112" rx="24" ry="18" fill="#8a3324"/>'
+            '<ellipse cx="120" cy="110" rx="17" ry="14" fill="#a0402a"/>'
+            '<circle cx="148" cy="104" r="16" fill="#8a3324"/>'
+            '<path d="M142 92 Q136 72 122 64 M154 92 Q160 72 174 64" stroke="#5a2418" stroke-width="4" fill="none"/>'
+            '<circle cx="120" cy="62" r="4" fill="#5a2418"/><circle cx="176" cy="62" r="4" fill="#5a2418"/>'
+            '<path d="M88 126 L76 144 M104 130 L100 150 M120 128 L122 148 M140 126 L152 144" stroke="#5a2418" stroke-width="5" stroke-linecap="round"/>'
+            '<circle cx="152" cy="102" r="3" fill="#222"/>'
+        )
+    if kind == "camel":
+        return (
+            '<path d="M84 108 Q92 76 112 78 Q124 62 140 76 Q156 62 166 84 L168 112 L84 112 Z" fill="#d9a05b"/>'
+            '<ellipse cx="126" cy="118" rx="46" ry="26" fill="#d9a05b"/>'
+            '<path d="M84 108 Q70 84 76 66" stroke="#d9a05b" stroke-width="17" fill="none" stroke-linecap="round"/>'
+            '<ellipse cx="78" cy="62" rx="17" ry="12" fill="#d9a05b"/>'
+            '<circle cx="72" cy="60" r="3" fill="#333"/>'
+            '<path d="M64 66 Q60 74 68 76" stroke="#8a5a33" stroke-width="3" fill="none"/>'
+            '<rect x="96" y="138" width="11" height="22" fill="#b98a44"/><rect x="116" y="140" width="11" height="20" fill="#b98a44"/><rect x="144" y="138" width="11" height="22" fill="#b98a44"/>'
+            '<path d="M170 108 Q182 122 178 138" stroke="#b98a44" stroke-width="7" fill="none"/>'
+        )
+    if kind == "crow":
+        return (
+            '<ellipse cx="120" cy="108" rx="38" ry="28" fill="#222228"/>'
+            '<circle cx="88" cy="90" r="20" fill="#2b2b33"/>'
+            '<path d="M70 88 L44 98 L72 106 Z" fill="#111114"/>'
+            '<path d="M112 100 Q140 88 158 104 Q136 120 112 112 Z" fill="#333340"/>'
+            '<path d="M156 104 L190 92 L186 118 L194 128 L160 124 Z" fill="#222228"/>'
+            '<circle cx="84" cy="88" r="3.4" fill="#ffffff"/>'
+            '<path d="M104 134 L100 150 M132 134 L136 150" stroke="#ffb703" stroke-width="5"/>'
+        )
+    if kind == "gorilla":
+        return (
+            '<ellipse cx="120" cy="114" rx="40" ry="32" fill="#4a4038"/>'
+            '<ellipse cx="120" cy="118" rx="24" ry="20" fill="#6b5d4f"/>'
+            '<circle cx="120" cy="84" r="24" fill="#5d5347"/>'
+            '<path d="M100 78 Q120 68 140 78 L140 88 Q120 80 100 88 Z" fill="#3a342c"/>'
+            '<circle cx="111" cy="88" r="3.4" fill="#222"/><circle cx="129" cy="88" r="3.4" fill="#222"/>'
+            '<ellipse cx="120" cy="102" rx="11" ry="8" fill="#8a7a68"/>'
+            '<path d="M96 138 Q84 152 96 160 L112 160 L114 142 Z M144 138 Q156 152 144 160 L128 160 L126 142 Z" fill="#3a342c"/>'
+        )
+    if kind == "hamster":
+        return (
+            '<ellipse cx="120" cy="114" rx="36" ry="30" fill="#f4a259"/>'
+            '<circle cx="94" cy="88" r="11" fill="#f4a259"/><circle cx="146" cy="88" r="11" fill="#f4a259"/>'
+            '<circle cx="94" cy="88" r="6" fill="#ffb3c1"/><circle cx="146" cy="88" r="6" fill="#ffb3c1"/>'
+            '<circle cx="120" cy="100" r="27" fill="#f7c189"/>'
+            '<ellipse cx="104" cy="108" rx="11" ry="9" fill="#ffe3c2"/><ellipse cx="136" cy="108" rx="11" ry="9" fill="#ffe3c2"/>'
+            '<circle cx="110" cy="94" r="3.2" fill="#333"/><circle cx="130" cy="94" r="3.2" fill="#333"/>'
+            '<ellipse cx="120" cy="104" rx="5" ry="3.6" fill="#e07a9a"/>'
+            '<rect x="116" y="110" width="8" height="7" fill="#ffffff"/>'
+        )
+    if kind == "ox":
+        return (
+            '<ellipse cx="122" cy="112" rx="42" ry="28" fill="#7a4a2b"/>'
+            '<circle cx="86" cy="94" r="25" fill="#8a5a33"/>'
+            '<path d="M68 80 Q52 66 60 50 M104 80 Q120 66 112 50" stroke="#e8dcc3" stroke-width="7" fill="none" stroke-linecap="round"/>'
+            '<ellipse cx="74" cy="108" rx="15" ry="12" fill="#c9a189"/>'
+            '<circle cx="68" cy="106" r="3" fill="#333"/><circle cx="80" cy="106" r="3" fill="#333"/>'
+            '<circle cx="74" cy="116" r="9" fill="none" stroke="#d9a400" stroke-width="3.4"/>'
+            '<circle cx="80" cy="90" r="3.2" fill="#333"/>'
+            '<path d="M162 104 Q178 116 172 134" stroke="#6e4525" stroke-width="7" fill="none"/>'
+            '<rect x="98" y="134" width="11" height="22" fill="#6e4525"/><rect x="118" y="136" width="11" height="20" fill="#6e4525"/><rect x="142" y="134" width="11" height="22" fill="#6e4525"/>'
+        )
+    if kind == "turtle":
+        return (
+            '<ellipse cx="118" cy="110" rx="46" ry="34" fill="#5da85f"/>'
+            '<ellipse cx="118" cy="104" rx="34" ry="25" fill="#7ec850"/>'
+            '<path d="M118 82 L118 128 M92 92 L144 92 M88 112 L148 112 M104 84 L98 126 M132 84 L138 126" stroke="#3e7a3e" stroke-width="4"/>'
+            '<circle cx="164" cy="102" r="15" fill="#8fd14f"/>'
+            '<circle cx="168" cy="100" r="3" fill="#333"/>'
+            '<path d="M176 108 Q186 112 180 118" stroke="#3e7a3e" stroke-width="3" fill="none"/>'
+            '<path d="M86 134 Q80 148 92 150 L104 142 Z M148 134 Q156 146 146 150 L136 142 Z" fill="#8fd14f"/>'
+        )
+    if kind == "leopard":
+        return (
+            '<ellipse cx="118" cy="112" rx="42" ry="28" fill="#e8b04b"/>'
+            '<circle cx="84" cy="94" r="24" fill="#e8b04b"/>'
+            '<circle cx="96" cy="100" r="7" fill="none" stroke="#5d3a1a" stroke-width="3.4"/><circle cx="120" cy="118" r="7" fill="none" stroke="#5d3a1a" stroke-width="3.4"/><circle cx="142" cy="102" r="7" fill="none" stroke="#5d3a1a" stroke-width="3.4"/>'
+            '<circle cx="78" cy="90" r="3.2" fill="#333"/>'
+            '<ellipse cx="72" cy="102" rx="8" ry="6" fill="#f2d5a0"/>'
+            '<path d="M158 104 Q182 96 188 76" stroke="#e8b04b" stroke-width="10" fill="none" stroke-linecap="round"/>'
+            '<rect x="92" y="134" width="10" height="22" fill="#d9a441"/><rect x="112" y="136" width="10" height="20" fill="#d9a441"/><rect x="136" y="134" width="10" height="22" fill="#d9a441"/>'
+        )
+    if kind == "cheetah":
+        return (
+            '<ellipse cx="118" cy="110" rx="44" ry="25" fill="#f2c14e"/>'
+            '<ellipse cx="118" cy="122" rx="30" ry="14" fill="#fdf6e0"/>'
+            '<circle cx="80" cy="92" r="23" fill="#f2c14e"/>'
+            '<path d="M74 92 Q70 104 78 110 M86 92 Q90 104 82 110" stroke="#333" stroke-width="3.4" fill="none"/>'
+            '<circle cx="78" cy="88" r="3.2" fill="#333"/>'
+            '<circle cx="104" cy="102" r="4" fill="#8a5a33"/><circle cx="126" cy="114" r="4" fill="#8a5a33"/><circle cx="144" cy="100" r="4" fill="#8a5a33"/>'
+            '<path d="M160 104 Q184 96 190 76" stroke="#f2c14e" stroke-width="9" fill="none" stroke-linecap="round"/>'
+            '<rect x="88" y="130" width="9" height="26" fill="#e8b04b"/><rect x="108" y="132" width="9" height="24" fill="#e8b04b"/><rect x="134" y="130" width="9" height="26" fill="#e8b04b"/>'
+        )
+    if kind == "lion":
+        return (
+            '<circle cx="120" cy="100" r="46" fill="#b3541e"/>'
+            '<circle cx="120" cy="100" r="34" fill="#d9822b"/>'
+            '<circle cx="120" cy="100" r="26" fill="#f2c14e"/>'
+            '<circle cx="109" cy="96" r="3.4" fill="#333"/><circle cx="131" cy="96" r="3.4" fill="#333"/>'
+            '<ellipse cx="120" cy="108" rx="8" ry="6" fill="#8a4b1d"/>'
+            '<path d="M120 112 L120 120 M112 120 Q120 126 128 120" stroke="#8a4b1d" stroke-width="3" fill="none"/>'
+            '<path d="M92 138 Q120 152 148 138 L144 152 Q120 162 96 152 Z" fill="#d9822b"/>'
+        )
+    if kind == "peacock":
+        return (
+            '<ellipse cx="120" cy="104" rx="52" ry="46" fill="#2273a8" opacity="0.9"/>'
+            '<ellipse cx="120" cy="104" rx="40" ry="35" fill="#4fb3bf"/>'
+            '<circle cx="88" cy="84" r="9" fill="#2273a8"/><circle cx="120" cy="72" r="9" fill="#2273a8"/><circle cx="152" cy="84" r="9" fill="#2273a8"/>'
+            '<circle cx="88" cy="84" r="4.5" fill="#58b368"/><circle cx="120" cy="72" r="4.5" fill="#58b368"/><circle cx="152" cy="84" r="4.5" fill="#58b368"/>'
+            '<ellipse cx="120" cy="118" rx="17" ry="24" fill="#174f9e"/>'
+            '<circle cx="120" cy="96" r="14" fill="#2273a8"/>'
+            '<path d="M112 84 Q108 70 102 66 M128 84 Q132 70 138 66" stroke="#2273a8" stroke-width="4" fill="none"/>'
+            '<circle cx="101" cy="64" r="4" fill="#ffd93d"/><circle cx="139" cy="64" r="4" fill="#ffd93d"/>'
+            '<circle cx="115" cy="94" r="2.6" fill="#222"/><circle cx="125" cy="94" r="2.6" fill="#222"/>'
+            '<polygon points="116,100 124,100 120,108" fill="#ffb703"/>'
+        )
+    if kind == "dolphin":
+        return (
+            '<path d="M70 124 Q76 84 122 70 Q166 58 186 84 Q170 118 118 130 Q84 138 70 124 Z" fill="#7fb3d5"/>'
+            '<path d="M122 70 Q132 48 152 58 Q146 76 130 80 Z" fill="#5b9bc4"/>'
+            '<path d="M186 84 L208 68 L202 94 L212 104 L188 106 Z" fill="#5b9bc4"/>'
+            '<path d="M104 126 Q112 142 130 140 L122 128 Z" fill="#5b9bc4"/>'
+            '<circle cx="166" cy="88" r="4" fill="#222"/>'
+            '<path d="M176 92 Q186 98 180 106" stroke="#357abd" stroke-width="3" fill="none"/>'
+            '<path d="M56 140 Q72 130 88 140 M150 144 Q166 134 182 144" stroke="#4a90d9" stroke-width="5" fill="none"/>'
+        )
+    if kind == "shark":
+        return (
+            '<path d="M52 108 Q90 72 142 84 Q182 94 196 108 Q182 128 140 136 Q88 144 52 108 Z" fill="#7d8597"/>'
+            '<path d="M124 84 Q132 58 154 62 Q150 82 136 90 Z" fill="#5d6b7a"/>'
+            '<path d="M196 108 L220 84 L216 116 L224 128 L198 124 Z" fill="#5d6b7a"/>'
+            '<path d="M84 132 Q96 148 116 144 L108 130 Z" fill="#5d6b7a"/>'
+            '<path d="M64 112 Q120 98 184 108 Q120 124 64 112 Z" fill="#eef3f8"/>'
+            '<circle cx="84" cy="102" r="4" fill="#222"/>'
+            '<path d="M70 114 L86 114 L78 122 Z" fill="#ffffff"/>'
+        )
     body, ears, face, extra, mark = ANIMALS.get(
         kind, ("#c68b59", "round", "snout", "legs", "")
     )
@@ -650,7 +1061,7 @@ def food(word: str) -> str:
     if word == "pie":
         return (
             plate()
-            + '<circle cx="120" cy="112" r="28" fill="#e8b06d"/><circle cx="120" cy="112" r="20" fill="#c92a2a"/><path d="M104 100 L136 124 M120 96 L120 128 M104 124 L136 100" stroke="#e8b06d" stroke-width="4"/>'
+            + '<circle cx="120" cy="112" r="30" fill="#e8b06d"/><circle cx="120" cy="112" r="23" fill="#c92a2a"/><path d="M102 98 L138 126 M120 88 L120 136 M102 126 L138 98" stroke="#f7d08a" stroke-width="6"/><circle cx="120" cy="112" r="7" fill="#e63946"/>'
         )
     if word == "popcorn":
         return '<path d="M92 96 L148 96 L140 146 L100 146 Z" fill="#e63946"/><path d="M104 96 L136 96 L132 146 L108 146 Z" fill="#ffffff"/><circle cx="104" cy="88" r="10" fill="#fff3d6"/><circle cx="122" cy="82" r="11" fill="#fff3d6"/><circle cx="138" cy="88" r="10" fill="#fff3d6"/>'
@@ -668,11 +1079,20 @@ def food(word: str) -> str:
         return '<rect x="78" y="100" width="84" height="24" rx="12" fill="#3e9b4f" transform="rotate(-14 120 112)"/><circle cx="92" cy="106" r="2.4" fill="#bfe3c0"/><circle cx="116" cy="112" r="2.4" fill="#bfe3c0"/><circle cx="140" cy="118" r="2.4" fill="#bfe3c0"/>'
     if word == "pepper":
         return '<path d="M104 80 Q140 84 138 112 Q136 134 116 136 Q96 134 98 110 Q100 92 104 80 Z" fill="#e63946"/><path d="M112 82 Q116 66 130 62" stroke="#3e7a3e" stroke-width="5" fill="none"/>'
-    if word in ("beef", "meat", "pork"):
-        color = {"beef": "#c0392b", "meat": "#b85450", "pork": "#e79a9a"}[word]
+    if word == "beef":
         return (
             plate()
-            + f'<ellipse cx="120" cy="112" rx="34" ry="24" fill="{color}"/><ellipse cx="120" cy="112" rx="16" ry="10" fill="#f2d7d5"/>'
+            + '<ellipse cx="120" cy="112" rx="34" ry="24" fill="#a93226"/><path d="M100 104 L140 120 M100 120 L140 104" stroke="#7a2418" stroke-width="4"/><ellipse cx="120" cy="112" rx="14" ry="9" fill="#f2d7d5"/>'
+        )
+    if word == "pork":
+        return (
+            plate()
+            + '<ellipse cx="116" cy="112" rx="30" ry="22" fill="#e79a9a"/><ellipse cx="116" cy="112" rx="18" ry="12" fill="#f2c4c4"/><path d="M142 104 Q164 100 168 112 Q164 124 144 122" fill="#f7f3e8"/>'
+        )
+    if word == "meat":
+        return (
+            plate()
+            + '<ellipse cx="120" cy="112" rx="32" ry="24" fill="#b85450"/><path d="M92 104 Q120 92 148 104" stroke="#8a3a36" stroke-width="4" fill="none"/><path d="M104 122 Q120 130 136 122" stroke="#8a3a36" stroke-width="3" fill="none"/>'
         )
     if word == "bacon":
         return (
@@ -728,6 +1148,41 @@ def food(word: str) -> str:
         return '<path d="M104 82 L136 82 L133 140 L107 140 Z" fill="#dff3ff" stroke="#9db4c0" stroke-width="3"/><path d="M106 100 H134 M106 116 H135 M107 130 H133" stroke="#4a90d9" stroke-width="4"/><circle cx="114" cy="94" r="3" fill="#ffffff"/><circle cx="128" cy="108" r="3" fill="#ffffff"/><path d="M124 82 L136 60" stroke="#e63946" stroke-width="6" stroke-linecap="round"/>'
     if word == "chocolate":
         return '<rect x="92" y="88" width="56" height="44" rx="6" fill="#5a3423"/><path d="M92 110 H148 M120 88 V132 M106 88 V110 M134 88 V110 M106 110 V132 M134 110 V132" stroke="#3d2317" stroke-width="4"/><path d="M100 96 L114 110 L102 124 M140 96 L126 110 L138 124" stroke="#7a4a38" stroke-width="3" fill="none"/>'
+    if word == "water":
+        return '<path d="M100 80 L140 80 L136 140 L104 140 Z" fill="#dff3ff" stroke="#9db4c0" stroke-width="3"/><path d="M104 104 Q120 96 136 104 L134 136 Q120 142 106 136 Z" fill="#4a90d9"/>'
+    if word == "milk":
+        return '<path d="M104 72 L136 72 L140 140 L100 140 Z" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><rect x="104" y="64" width="32" height="12" rx="4" fill="#ff8fab"/><path d="M108 108 Q120 100 132 108 L130 132 Q120 138 110 132 Z" fill="#f7e3b0"/>'
+    if word == "rice":
+        return '<path d="M80 106 L160 106 Q156 140 120 140 Q84 140 80 106 Z" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><path d="M94 104 Q104 82 120 84 Q136 82 146 104 Q132 96 120 98 Q108 96 94 104 Z" fill="#ffffff" stroke="#e8eef4" stroke-width="2"/>'
+    if word == "salt":
+        return '<rect x="108" y="80" width="24" height="44" rx="8" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><circle cx="112" cy="88" r="2.4" fill="#9db4c0"/><circle cx="120" cy="84" r="2.4" fill="#9db4c0"/><circle cx="128" cy="88" r="2.4" fill="#9db4c0"/><path d="M96 138 Q120 146 144 138" stroke="#9db4c0" stroke-width="3" fill="none"/>'
+    if word == "sugar":
+        return (
+            plate()
+            + '<rect x="100" y="108" width="18" height="18" fill="#ffffff" stroke="#d7dee8" stroke-width="2.5"/><rect x="118" y="102" width="18" height="18" fill="#ffffff" stroke="#d7dee8" stroke-width="2.5"/><rect x="110" y="92" width="18" height="18" fill="#ffffff" stroke="#d7dee8" stroke-width="2.5"/>'
+        )
+    if word == "candy":
+        return '<path d="M104 108 L84 96 L88 120 Z M136 108 L156 96 L152 120 Z" fill="#ff8fab"/><circle cx="120" cy="108" r="20" fill="#ef476f"/><path d="M108 100 Q120 92 132 100" stroke="#ffffff" stroke-width="5" fill="none"/>'
+    if word == "pork":
+        return (
+            plate()
+            + '<ellipse cx="116" cy="112" rx="30" ry="22" fill="#e79a9a"/><ellipse cx="116" cy="112" rx="18" ry="12" fill="#f2c4c4"/><path d="M142 104 Q164 100 168 112 Q164 124 144 122" fill="#f7f3e8"/>'
+        )
+    if word == "beef":
+        return (
+            plate()
+            + '<ellipse cx="120" cy="112" rx="34" ry="24" fill="#a93226"/><path d="M100 104 L140 120 M100 120 L140 104" stroke="#7a2418" stroke-width="4"/><ellipse cx="120" cy="112" rx="14" ry="9" fill="#f2d7d5"/>'
+        )
+    if word == "meat":
+        return (
+            plate()
+            + '<ellipse cx="120" cy="112" rx="32" ry="24" fill="#b85450"/><path d="M92 104 Q120 92 148 104" stroke="#8a3a36" stroke-width="4" fill="none"/><path d="M104 122 Q120 130 136 122" stroke="#8a3a36" stroke-width="3" fill="none"/>'
+        )
+    if word == "pie":
+        return (
+            plate()
+            + '<circle cx="120" cy="112" r="28" fill="#e8b06d"/><path d="M100 98 L140 126 M120 90 L120 134 M100 126 L140 98" stroke="#b98a44" stroke-width="5"/><circle cx="120" cy="112" r="7" fill="#c92a2a"/>'
+        )
     return plate() + '<circle cx="120" cy="112" r="24" fill="#f2c14e"/>'
 
 
@@ -748,7 +1203,7 @@ def obj(kind: str, color: str = "#4a90d9", color2: str = "#33415c") -> str:
     if kind == "thickbook":
         return '<rect x="94" y="76" width="52" height="68" rx="6" fill="#7b2d8b"/><rect x="100" y="82" width="40" height="56" rx="4" fill="#f4f1de"/><path d="M106 96 H134 M106 108 H134 M106 120 H128" stroke="#9db4c0" stroke-width="3"/>'
     if kind == "pencil":
-        return '<path d="M96 134 L104 92 L128 68 L140 80 L116 104 L104 128 Z" fill="#ffb703"/><polygon points="128,68 140,56 150,66 140,80" fill="#333"/><path d="M104 92 L116 104" stroke="#d96c1f" stroke-width="3"/>'
+        return '<rect x="68" y="96" width="104" height="26" rx="6" fill="#ffb703" transform="rotate(-14 120 109)"/><polygon points="172,92 196,109 172,126" fill="#f2d7a0" transform="rotate(-14 120 109)"/><polygon points="188,102 196,109 188,116" fill="#333333" transform="rotate(-14 120 109)"/><rect x="60" y="100" width="14" height="18" rx="5" fill="#ff8fab" transform="rotate(-14 120 109)"/><path d="M84 102 L164 86" stroke="#d96c1f" stroke-width="4" transform="rotate(-14 120 109)"/>'
     if kind == "desk":
         return (
             '<rect x="72" y="98" width="96" height="10" rx="3" fill="#8a5a33"/>'
@@ -765,7 +1220,7 @@ def obj(kind: str, color: str = "#4a90d9", color2: str = "#33415c") -> str:
             '<path d="M120 102 L120 88" stroke="#6e4525" stroke-width="3"/><circle cx="120" cy="84" r="6" fill="#e63946"/>'
         )
     if kind == "chair":
-        return '<rect x="98" y="76" width="10" height="52" fill="#8a5a33"/><rect x="98" y="106" width="44" height="8" fill="#a9714b"/><rect x="132" y="106" width="8" height="36" fill="#8a5a33"/><rect x="100" y="114" width="8" height="28" fill="#8a5a33"/>'
+        return '<rect x="88" y="62" width="12" height="84" rx="4" fill="#8a5a33"/><rect x="88" y="84" width="52" height="10" fill="#a9714b"/><rect x="88" y="118" width="64" height="12" rx="4" fill="#a9714b"/><rect x="92" y="130" width="11" height="28" fill="#8a5a33"/><rect x="140" y="130" width="11" height="28" fill="#8a5a33"/>'
     if kind == "lamp":
         return '<path d="M120 62 L104 96 L136 96 Z" fill="#ffd93d"/><rect x="118" y="96" width="4" height="30" fill="#6e4525"/><ellipse cx="120" cy="130" rx="20" ry="6" fill="#6e4525"/><path d="M92 76 L84 64 M148 76 L156 64 M120 54 L120 42" stroke="#ffb703" stroke-width="4" stroke-linecap="round"/>'
     if kind == "clock":
@@ -878,8 +1333,10 @@ def vehicle(kind: str) -> str:
         return '<rect x="82" y="88" width="68" height="38" rx="10" fill="#e8eef4" stroke="#9db4c0" stroke-width="3"/><rect x="90" y="96" width="52" height="16" rx="4" fill="#aee2ff"/><circle cx="102" cy="130" r="10" fill="#33415c"/><circle cx="138" cy="130" r="10" fill="#33415c"/>'
     if kind == "tram":
         return '<rect x="86" y="78" width="68" height="44" rx="12" fill="#ffb703"/><rect x="94" y="86" width="52" height="18" rx="4" fill="#dff3ff"/><path d="M120 78 L120 64 M104 64 H136" stroke="#33415c" stroke-width="4"/><circle cx="104" cy="126" r="8" fill="#33415c"/><circle cx="136" cy="126" r="8" fill="#33415c"/>'
-    if kind == "tire" or kind == "wheel":
-        return '<circle cx="120" cy="110" r="34" fill="none" stroke="#33415c" stroke-width="14"/><circle cx="120" cy="110" r="10" fill="#9db4c0"/><path d="M120 78 V142 M88 110 H152 M98 88 L142 132 M142 88 L98 132" stroke="#9db4c0" stroke-width="5"/>'
+    if kind == "tire":
+        return '<circle cx="120" cy="110" r="34" fill="none" stroke="#222" stroke-width="17"/><path d="M92 84 L100 76 M120 76 V66 M148 84 L156 76 M92 136 L100 144 M120 144 V154 M148 136 L156 144" stroke="#222" stroke-width="6"/><circle cx="120" cy="110" r="11" fill="#9db4c0"/><path d="M120 84 V136 M94 110 H146" stroke="#5b6470" stroke-width="6"/>'
+    if kind == "wheel":
+        return '<circle cx="120" cy="110" r="36" fill="none" stroke="#8a5a33" stroke-width="10"/><circle cx="120" cy="110" r="9" fill="#6e4525"/><path d="M120 74 V146 M84 110 H156 M95 85 L145 135 M145 85 L95 135" stroke="#a9714b" stroke-width="7"/>'
     if kind == "ship":
         return '<path d="M72 116 L168 116 L156 138 L84 138 Z" fill="#33415c"/><rect x="96" y="92" width="48" height="24" rx="4" fill="#ffffff"/><rect x="104" y="98" width="10" height="8" fill="#aee2ff"/><rect x="120" y="98" width="10" height="8" fill="#aee2ff"/><rect x="112" y="76" width="16" height="16" fill="#e63946"/>'
     if kind == "crane":
@@ -1270,6 +1727,80 @@ def body_part(word: str) -> str:
             base
             + '<path d="M100 48 Q110 43 118 48 M122 48 Q132 43 140 48" stroke="#5a3a22" stroke-width="4" fill="none" stroke-linecap="round"/>'
         )
+    if word == "eye":
+        return (
+            '<ellipse cx="120" cy="100" rx="52" ry="30" fill="#ffffff" stroke="#d7a08a" stroke-width="4"/>'
+            '<circle cx="120" cy="100" r="22" fill="#5b3a29"/><circle cx="120" cy="100" r="10" fill="#191410"/>'
+            '<circle cx="126" cy="94" r="4" fill="#ffffff"/>'
+            '<path d="M76 84 Q120 62 164 84" stroke="#5a3a22" stroke-width="7" fill="none" stroke-linecap="round"/>'
+        )
+    if word == "mouth":
+        return (
+            '<ellipse cx="120" cy="104" rx="44" ry="28" fill="#b55242"/>'
+            '<ellipse cx="120" cy="110" rx="34" ry="18" fill="#7a2e1d"/>'
+            '<ellipse cx="120" cy="118" rx="18" ry="8" fill="#e07a9a"/>'
+            '<path d="M80 96 Q120 84 160 96 L160 88 Q120 76 80 88 Z" fill="#ffffff"/>'
+        )
+    if word == "ear":
+        return (
+            '<path d="M104 64 Q142 56 144 98 Q146 130 116 140 Q100 144 96 128 Q92 112 104 104 Q96 92 104 64 Z" fill="#ffcf9f" stroke="#d9a06b" stroke-width="3"/>'
+            '<path d="M110 84 Q126 88 124 106 Q122 120 110 120" stroke="#d9a06b" stroke-width="4" fill="none"/>'
+        )
+    if word == "hand":
+        return '<path d="M96 148 L96 104 Q96 88 104 88 Q110 88 110 104 L110 76 Q110 64 118 64 Q126 64 126 76 L126 72 Q126 60 134 60 Q142 60 142 72 L142 80 Q142 66 150 66 Q158 66 158 82 L158 112 Q158 148 132 150 Z" fill="#ffcf9f" stroke="#d9a06b" stroke-width="3"/>'
+    if word == "foot":
+        return (
+            '<path d="M92 122 Q92 84 104 72 L112 72 Q114 100 124 112 L160 124 Q172 128 170 138 Q168 148 152 148 L104 148 Q92 146 92 122 Z" fill="#ffcf9f" stroke="#d9a06b" stroke-width="3"/>'
+            '<path d="M156 122 Q162 118 166 122 M148 126 Q154 122 158 126" stroke="#d9a06b" stroke-width="3" fill="none"/>'
+        )
+    if word == "leg":
+        return (
+            '<path d="M100 56 L116 56 L112 148 L96 148 Z" fill="#4a90d9"/>'
+            '<path d="M128 56 L144 56 L150 148 L134 148 Z" fill="#357abd"/>'
+            '<path d="M92 150 L116 150 L116 160 L92 160 Z" fill="#33415c"/><path d="M130 150 L154 150 L154 160 L130 160 Z" fill="#33415c"/>'
+        )
+    if word == "face":
+        return face_expr("happy")
+    if word == "ankle":
+        return (
+            '<rect x="104" y="52" width="18" height="52" fill="#ffcf9f"/>'
+            '<path d="M104 104 Q104 132 126 136 L158 142 Q168 144 166 154 L104 154 Z" fill="#ffcf9f" stroke="#d9a06b" stroke-width="3"/>'
+            + ring(114, 108, 15, 11)
+        )
+    if word == "brain":
+        return (
+            '<path d="M84 108 Q72 78 98 66 Q106 50 126 60 Q148 48 158 70 Q176 82 164 106 Q168 130 140 134 Q132 148 112 140 Q88 138 84 108 Z" fill="#ff8fab" stroke="#d6336c" stroke-width="3"/>'
+            '<path d="M98 84 Q112 76 124 86 M104 108 Q120 98 134 108 M116 70 Q120 88 112 100" stroke="#d6336c" stroke-width="3.5" fill="none"/>'
+        )
+    if word == "bone":
+        return '<path d="M92 84 Q80 76 76 88 Q72 100 84 104 L84 128 Q72 134 78 146 Q84 158 96 150 L144 108 Q156 104 152 92 Q148 80 136 86 Z" fill="#f7f3e8" stroke="#c9b489" stroke-width="3" transform="rotate(2 120 110)"/>'
+    if word == "heart":
+        return (
+            '<path d="M120 142 C84 110 76 88 94 72 C108 58 120 72 120 84 C120 72 132 58 146 72 C164 88 156 110 120 142 Z" fill="#e63946"/>'
+            '<path d="M104 72 Q98 56 110 48 M136 72 Q142 56 130 48" stroke="#a0402a" stroke-width="6" fill="none"/>'
+            '<path d="M112 48 L112 36 M128 48 L128 36" stroke="#4a90d9" stroke-width="6"/>'
+        )
+    if word == "lip":
+        return (
+            '<path d="M72 104 Q96 78 120 92 Q144 78 168 104 Q144 132 120 124 Q96 132 72 104 Z" fill="#e07a9a"/>'
+            '<path d="M76 102 Q120 92 164 102" stroke="#c9184a" stroke-width="4" fill="none"/>'
+        )
+    if word == "muscle":
+        return (
+            '<path d="M64 128 Q64 104 96 100 L132 100 Q146 100 144 116 Q142 130 126 130 L96 132 Q72 134 64 128 Z" fill="#ffcf9f"/>'
+            '<ellipse cx="112" cy="92" rx="26" ry="18" fill="#ffcf9f"/>'
+            '<path d="M100 82 Q112 72 128 80 Q138 88 134 100 Q120 106 106 100 Q96 94 100 82 Z" fill="#ffdbac"/>'
+            '<path d="M132 100 L150 72 Q156 62 166 68 L172 84 Q176 98 164 104 L146 112 Z" fill="#ffcf9f"/>'
+            '<circle cx="168" cy="76" r="13" fill="#ffcf9f"/>'
+        )
+    if word == "thumb":
+        return '<path d="M104 148 L104 108 Q104 92 118 92 L148 92 Q156 92 154 104 L152 126 Q168 104 176 98 Q184 92 188 102 Q190 114 176 132 L164 148 Z" fill="#ffcf9f" stroke="#d9a06b" stroke-width="3"/>'
+    if word == "toe":
+        return (
+            '<path d="M84 124 Q84 96 100 88 L108 88 Q112 112 124 120 L158 130 Q172 134 170 144 Q168 154 152 154 L96 154 Q84 152 84 124 Z" fill="#ffcf9f" stroke="#d9a06b" stroke-width="3"/>'
+            '<path d="M150 122 Q156 116 162 122 M140 128 Q146 122 152 128" stroke="#d9a06b" stroke-width="3" fill="none"/>'
+            + ring(128, 126, 26, 14)
+        )
     if word == "skeleton":
         return (
             '<path d="M120 118 L120 150" stroke="#e8e3d9" stroke-width="9"/>'
@@ -1393,6 +1924,42 @@ def prop(kind: str, color: str = "#ffd93d") -> str:
         return '<path d="M112 66 H128 M116 66 V92 L98 128 Q96 138 108 138 L132 138 Q144 138 142 128 L124 92 V66" fill="none" stroke="#4a90d9" stroke-width="5"/><path d="M106 122 Q120 112 134 122 L138 132 Q120 140 102 132 Z" fill="#58b368"/><circle cx="114" cy="112" r="4" fill="#ffffff"/><circle cx="128" cy="118" r="3" fill="#ffffff"/>'
     if kind == "controller":
         return '<rect x="84" y="88" width="72" height="36" rx="18" fill="#33415c"/><circle cx="102" cy="106" r="7" fill="#e63946"/><circle cx="120" cy="100" r="4" fill="#ffffff"/><circle cx="138" cy="106" r="4" fill="#ffd93d"/><circle cx="146" cy="114" r="4" fill="#58b368"/>'
+    if kind == "wallet":
+        return '<rect x="88" y="84" width="64" height="44" rx="10" fill="#8a5a33"/><rect x="88" y="84" width="64" height="16" rx="8" fill="#6e4525"/><circle cx="140" cy="108" r="6" fill="#ffd93d"/>'
+    if kind == "envelope":
+        return '<rect x="80" y="84" width="80" height="48" rx="6" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><path d="M80 88 L120 112 L160 88" fill="none" stroke="#d7dee8" stroke-width="4"/>'
+    if kind == "clipboard":
+        return '<rect x="96" y="66" width="48" height="68" rx="6" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><rect x="110" y="58" width="20" height="14" rx="4" fill="#8a5a33"/><path d="M106 90 H134 M106 104 H134 M106 118 H126" stroke="#9db4c0" stroke-width="4"/>'
+    if kind == "coin":
+        return '<ellipse cx="120" cy="132" rx="30" ry="9" fill="#d9a400"/><ellipse cx="120" cy="122" rx="30" ry="9" fill="#ffd93d"/><ellipse cx="120" cy="112" rx="30" ry="9" fill="#ffe066"/>'
+    if kind == "ladder":
+        return '<path d="M104 60 L104 140 M136 60 L136 140 M104 76 H136 M104 94 H136 M104 112 H136 M104 130 H136" stroke="#8a5a33" stroke-width="7"/>'
+    if kind == "database":
+        return '<ellipse cx="120" cy="72" rx="34" ry="12" fill="#4a90d9"/><path d="M86 72 V132 a34 12 0 0 0 68 0 V72" fill="#357abd"/><path d="M86 96 a34 12 0 0 0 68 0 M86 118 a34 12 0 0 0 68 0" fill="none" stroke="#aee2ff" stroke-width="4"/>'
+    if kind == "puzzle":
+        return '<path d="M96 96 h16 v-12 a10 10 0 1 1 20 0 v12 h16 v20 h-16 v12 a10 10 0 1 1 -20 0 v-12 h-16 Z" fill="#ef476f" transform="translate(-8,-8)"/>'
+    if kind == "lantern":
+        return '<ellipse cx="120" cy="104" rx="26" ry="34" fill="#ffb703"/><path d="M104 84 Q120 76 136 84 M104 124 Q120 132 136 124" stroke="#d96c1f" stroke-width="4" fill="none"/><path d="M120 70 V56 M112 56 H128" stroke="#33415c" stroke-width="4"/>'
+    if kind == "podium":
+        return '<rect x="104" y="96" width="32" height="44" fill="#8a5a33"/><path d="M92 96 L148 96 L142 82 L98 82 Z" fill="#a9714b"/><path d="M120 82 L120 64" stroke="#33415c" stroke-width="4"/><circle cx="120" cy="60" r="5" fill="#33415c"/>'
+    if kind == "mic":
+        return '<rect x="112" y="58" width="16" height="34" rx="8" fill="#33415c"/><path d="M100 84 Q100 108 120 108 Q140 108 140 84" fill="none" stroke="#33415c" stroke-width="6"/><path d="M120 108 L120 134" stroke="#33415c" stroke-width="6"/>'
+    if kind == "clover":
+        return '<circle cx="104" cy="92" r="18" fill="#58b368"/><circle cx="136" cy="92" r="18" fill="#3e9b4f"/><circle cx="120" cy="76" r="18" fill="#7ec850"/><path d="M120 110 Q116 132 104 142" stroke="#3e9b4f" stroke-width="6" fill="none"/>'
+    if kind == "cap":
+        return '<path d="M88 108 L120 58 L152 108 Z" fill="#33415c"/><rect x="104" y="108" width="32" height="36" fill="#ffd93d"/><path d="M120 76 L120 108" stroke="#d9a400" stroke-width="4"/>'
+    if kind == "briefcase":
+        return '<rect x="84" y="86" width="72" height="48" rx="8" fill="#8a5a33"/><path d="M84 104 H156" stroke="#6e4525" stroke-width="4"/><path d="M106 86 Q120 68 134 86" fill="none" stroke="#5a3a22" stroke-width="6"/><rect x="112" y="100" width="16" height="10" fill="#ffd93d"/>'
+    if kind == "steering":
+        return '<circle cx="120" cy="106" r="36" fill="none" stroke="#33415c" stroke-width="9"/><circle cx="120" cy="106" r="10" fill="#9db4c0"/><path d="M120 96 V78 M92 118 L112 112 M148 118 L128 112" stroke="#33415c" stroke-width="7"/>'
+    if kind == "cross":
+        return '<rect x="108" y="64" width="24" height="72" fill="#e63946"/><rect x="88" y="84" width="64" height="24" fill="#e63946"/>'
+    if kind == "gavel":
+        return '<rect x="104" y="64" width="44" height="18" rx="6" fill="#8a5a33" transform="rotate(-24 126 73)"/><path d="M120 82 L104 122" stroke="#6e4525" stroke-width="9" stroke-linecap="round"/><path d="M84 136 H156" stroke="#33415c" stroke-width="7"/>'
+    if kind == "tooth":
+        return '<path d="M96 72 Q120 60 144 72 Q156 84 148 104 L142 132 Q140 142 130 140 L124 128 Q120 120 116 128 L110 140 Q100 142 98 132 L92 104 Q84 84 96 72 Z" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/>'
+    if kind == "violin":
+        return '<ellipse cx="120" cy="116" rx="26" ry="20" fill="#c0392b"/><circle cx="120" cy="100" r="16" fill="#a93226"/><circle cx="120" cy="100" r="5" fill="#5a2418"/><path d="M122 92 L146 60" stroke="#5a3a22" stroke-width="5"/><path d="M146 60 L162 84" stroke="#5a3a22" stroke-width="4"/>'
     if kind == "pan":
         return '<circle cx="108" cy="108" r="28" fill="#5b6470"/><circle cx="108" cy="108" r="20" fill="#8a939e"/><path d="M132 100 L164 84" stroke="#5b6470" stroke-width="10" stroke-linecap="round"/><circle cx="120" cy="100" r="7" fill="#ffb703"/><circle cx="126" cy="114" r="6" fill="#58b368"/>'
     return f'<circle cx="120" cy="106" r="34" fill="{color}"/>'
@@ -1433,11 +2000,16 @@ def person_scene(spec: dict, seed: int) -> str:
         glasses=spec.get("glasses", False),
         bow=spec.get("bow", False),
     )
+    ps = 1.18 * float(spec.get("scale", 1))
+    s = f'<g transform="translate({120 - 120 * ps:.1f},{105 - 105 * ps:.1f}) scale({ps})">{s}</g>'
     pn = spec.get("prop", "")
     if pn:
-        s += f'<g transform="translate(58,-26) scale(0.58)">{prop(pn, spec.get("prop_color", "#ffd93d"))}</g>'
-    if spec.get("scale"):
-        s = f'<g transform="translate(24,26) scale({spec["scale"]})">{s}</g>'
+        frag = (
+            food("bread")
+            if pn == "breadprop"
+            else prop(pn, spec.get("prop_color", "#ffd93d"))
+        )
+        s += f'<g transform="translate(104,44) scale(0.55)">{frag}</g>'
     return s
 
 
@@ -2277,6 +2849,420 @@ S("room", "indoor", "special", "room")
 S("belt", "stage", "object", "belt")
 
 
+# 장면 지정이 없던 단어들 (임의 소품 대신 단어별 장면)
+for _w, _n in [
+    ("one", 1),
+    ("three", 3),
+    ("four", 4),
+    ("five", 5),
+    ("six", 6),
+    ("seven", 7),
+    ("eight", 8),
+    ("nine", 9),
+    ("ten", 10),
+]:
+    S(_w, "stage", "count", _n, _w)
+for _w in [
+    "eye",
+    "mouth",
+    "ear",
+    "hand",
+    "foot",
+    "leg",
+    "face",
+    "ankle",
+    "brain",
+    "bone",
+    "heart",
+    "lip",
+    "muscle",
+    "thumb",
+    "toe",
+]:
+    S(_w, "stage", "body", _w)
+PP("eat", "pan")
+PP("run", "flag")
+PP("walk", "map")
+PP("read", "bookprop")
+PP("write", "brush")
+PP("jump", "star", "both_up")
+PP("see", "bulb", "point")
+PP("hear", "bell", "wave")
+PP("speak", "question", "wave")
+PP("sing", "bell", "wave")
+PP("dance", "star", "both_up")
+PP("climb", "flag", "point")
+PP("fly", "star", "wave")
+PP("glide", "star", "wave")
+PP("huddle", "heart")
+PP("waddle", "star")
+S("study", "stage", "person_prop", "bookprop", "hold")
+S("work", "stage", "person_prop", "gear", "hold")
+PP("drive", "compass")
+S("ride", "sky", "vehicle", "bike")
+PP("draw", "brush", "point")
+PP("buy", "gift")
+PP("survive", "heart")
+PP("surround", "shield")
+PP("explore", "map", "point")
+PP("imagine", "bulb")
+PP("give", "gift", "wave")
+PP("take", "gift")
+PP("help", "heart", "wave")
+PP("find", "bulb", "point")
+PP("lose", "question")
+PP("win", "trophy", "both_up")
+PP("start", "flag")
+PP("think", "bulb")
+PP("know", "bookprop")
+PP("remember", "clock")
+PP("forget", "question")
+PP("love", "heart")
+PP("want", "star", "point")
+PP("accept", "shield", "wave")
+PP("dry", "thermometer")
+PP("fall", "gear")
+PP("leave", "doorprop", "wave")
+PP("melt", "thermometer")
+PP("pick", "seeds", "point")
+PP("plant", "seeds")
+PP("push", "gear", "point")
+PP("remain", "flag")
+PP("rest", "heart")
+PP("rise", "chart", "point")
+PP("set", "target", "point")
+PP("share", "gift", "wave")
+PP("shine", "bulb", "wave")
+PP("show", "star", "point")
+PP("smile", "star", "wave")
+PP("solve", "gear")
+PP("stay", "doorprop")
+PP("suffer", "question")
+PP("tell", "question", "wave")
+PP("throw", "target", "point")
+PP("travel", "map", "wave")
+PP("turn", "compass")
+PP("wait", "clock")
+PP("wake", "bulb", "wave")
+PP("wave", "star", "wave")
+PS("wear", {"shirt": "#e63946", "arms": "down"})
+PP("wonder", "question", "point")
+S("good", "stage", "special", "good")
+S("big", "stage", "special", "big")
+S("small", "stage", "special", "small")
+S("hot", "stage", "special", "hot")
+S("tall", "stage", "special", "tall")
+S("short", "stage", "special", "short")
+PR("new", "gift")
+S("fast", "stage", "special", "fast")
+S("slow", "stage", "special", "slow")
+S("easy", "sky", "special", "easy")
+S("easily", "sky", "special", "easy")
+S("sleek", "stage", "special", "sleek")
+S("relaxing", "indoor", "special", "relaxing")
+S("peaceful", "sky", "special", "peaceful")
+S("clear", "stage", "special", "clear")
+S("calm", "water", "special", "calm")
+S("hard", "stage", "special", "hard")
+S("clean", "stage", "special", "clean")
+S("dirty", "stage", "special", "dirty")
+S("beautiful", "sky", "special", "beautiful")
+S("rich", "stage", "special", "rich")
+S("heavy", "stage", "special", "heavy")
+S("bright", "stage", "special", "bright")
+S("quiet", "stage", "special", "quiet")
+S("sour", "stage", "special", "sour")
+S("bitter", "stage", "special", "bitter")
+S("salty", "stage", "special", "salty")
+S("spicy", "stage", "special", "spicy")
+S("thick", "stage", "special", "thick")
+S("thin", "stage", "special", "thin")
+S("magic", "stage", "special", "magic")
+S("adventure", "sky", "special", "adventure")
+S("map", "stage", "prop", "map", "#ffd93d")
+S("able", "stage", "special", "able")
+S("alone", "stage", "special", "alone")
+S("amazing", "stage", "special", "amazing")
+S("ancient", "sky", "special", "ancient")
+S("awful", "stage", "face", "angry")
+S("brief", "stage", "special", "brief")
+S("common", "stage", "special", "common")
+S("convenient", "indoor", "special", "convenient")
+S("curious", "stage", "special", "curious")
+S("deep", "water", "special", "deep")
+S("early", "stage", "clock", 6, 0, False)
+S("educational", "stage", "prop", "bookprop", "#ffd93d")
+S("enough", "stage", "special", "enough")
+S("foreign", "sky", "special", "foreign")
+S("formal", "stage", "special", "formal")
+S("frequent", "stage", "special", "frequent")
+S("healthy", "stage", "special", "healthy")
+S("local", "stage", "prop", "map", "#58b368")
+S("modern", "sky", "special", "modern")
+S("natural", "sky", "special", "natural")
+S("necessary", "stage", "special", "necessary")
+S("normal", "stage", "special", "normal")
+S("ordinary", "stage", "special", "ordinary")
+S("patient", "stage", "special", "patient")
+S("positive", "stage", "special", "positive")
+S("pretty", "sky", "special", "pretty")
+S("public", "sky", "special", "public")
+S("rapid", "stage", "special", "fast")
+S("real", "stage", "special", "real")
+S("regular", "stage", "special", "regular")
+S("silent", "stage", "special", "quiet")
+S("simple", "stage", "special", "simple")
+S("single", "stage", "special", "single")
+S("smooth", "stage", "special", "smooth")
+S("special", "stage", "special", "special")
+S("tiny", "stage", "special", "tiny")
+S("usual", "stage", "special", "usual")
+S("various", "stage", "special", "various")
+S("wide", "sky", "special", "wide")
+S("wild", "sky", "special", "wild")
+S("wonderful", "stage", "special", "fantastic")
+S("worried", "stage", "face", "scared")
+S("wrong", "stage", "special", "wrong")
+S("almost", "stage", "clock", 11, 55, False)
+S("already", "stage", "prop", "target", "#58b368")
+S("finally", "stage", "prop", "flag", "#e63946")
+S("however", "stage", "prop", "scales", "#ffd93d")
+S("instead", "stage", "prop", "compass", "#ffd93d")
+S("often", "stage", "special", "often")
+S("quietly", "stage", "special", "quiet")
+S("really", "stage", "special", "really")
+S("suddenly", "stage", "special", "fantastic")
+S("together", "stage", "special", "together")
+S("usually", "stage", "prop", "calendar", "#ffd93d")
+S("very", "stage", "special", "very")
+for _w in ["water", "milk", "coffee", "rice", "salt", "sugar", "candy"]:
+    S(_w, "stage", "food", _w)
+S("book", "stage", "object", "book")
+S("pencil", "stage", "object", "pencil")
+S("class", "stage", "special", "class")
+S("lesson", "stage", "person_prop", "bookprop", "point")
+S("paper", "stage", "special", "paper")
+S("ruler", "stage", "special", "ruler")
+S("bag", "stage", "object", "bag")
+S("subject", "stage", "special", "subject")
+S("math", "stage", "special", "math")
+S("science", "stage", "prop", "flask", "#ffd93d")
+S("art", "stage", "prop", "brush", "#ffd93d")
+S("test", "stage", "special", "test")
+S("behavior", "stage", "special", "behavior")
+S("calendar", "stage", "object", "calendar")
+S("character", "stage", "person_prop", "star", "wave")
+S("date", "stage", "object", "calendar")
+S("eruption", "sky", "place", "volcano")
+S("home", "sky", "special", "home")
+S("door", "indoor", "object", "door")
+S("bed", "indoor", "object", "bed")
+S("window", "indoor", "special", "window")
+S("wall", "indoor", "special", "wall")
+S("floor", "indoor", "special", "floor")
+S("closet", "indoor", "object", "closet")
+S("clock", "stage", "object", "clock")
+S("lamp", "indoor", "object", "lamp")
+S("sofa", "indoor", "object", "sofa")
+S("tv", "indoor", "special", "tv")
+S("fridge", "indoor", "object", "fridge")
+S("apartment", "sky", "place", "building")
+S("shirt", "stage", "special", "shirt")
+S("pants", "stage", "special", "pants")
+S("shoes", "stage", "special", "shoes")
+S("skirt", "stage", "special", "skirt")
+S("dress", "stage", "special", "dress")
+S("coat", "stage", "special", "coat")
+S("jacket", "stage", "special", "jacket")
+S("scarf", "stage", "special", "scarf")
+S("sneakers", "stage", "special", "sneakers")
+S("tie", "stage", "special", "tie")
+S("tree", "sky", "special", "tree")
+S("flower", "sky", "special", "flower")
+S("wind", "sky", "special", "wind")
+S("sea", "water", "special", "sea")
+S("grass", "sky", "special", "grass")
+S("stone", "stage", "special", "stone")
+S("lightning", "night", "special", "lightning")
+S("nut", "stage", "special", "nut")
+S("rock", "stage", "special", "rock")
+S("sand", "stage", "special", "sand")
+PS("police", {"shirt": "#2b4c7e", "hat": "cap_red", "prop": "shield"})
+S("hospital", "sky", "place", "clinic")
+S("museum", "sky", "special", "museum")
+S("library", "sky", "special", "library")
+S("theater", "stage", "special", "theater")
+S("building", "sky", "special", "building")
+S("cinema", "stage", "special", "cinema")
+S("corner", "sky", "special", "corner")
+S("material", "stage", "special", "material")
+S("example", "stage", "special", "example")
+S("forms", "stage", "special", "forms")
+S("across", "sky", "special", "across")
+S("mystery", "stage", "special", "mystery")
+for _w in [
+    "sun",
+    "moon",
+    "star",
+    "earth",
+    "mars",
+    "venus",
+    "comet",
+    "planet",
+    "saturn",
+    "neptune",
+    "asteroid",
+    "galaxy",
+    "universe",
+    "meteor",
+    "orbit",
+]:
+    S(_w, "night", "special", _w)
+
+
+# 반복 소품을 단어별 장면으로 덮어씁니다.
+S("strong", "stage", "special", "strong")
+S("weak", "stage", "special", "weak")
+S("run", "sky", "special", "run")
+S("jump", "stage", "special", "jump")
+S("fly", "sky", "special", "fly")
+S("glide", "sky", "special", "glide")
+S("drive", "sky", "special", "drive")
+S("survive", "stage", "special", "survive")
+S("surround", "stage", "special", "surround")
+S("rest", "indoor", "special", "rest")
+S("wake", "stage", "special", "wake")
+S("suffer", "stage", "special", "suffer")
+S("fill", "stage", "special", "fill")
+S("push", "stage", "special", "push")
+S("pull", "stage", "special", "pull")
+S("easily", "sky", "special", "easily")
+S("awful", "stage", "special", "awful")
+S("real", "stage", "special", "realnew")
+S("silent", "stage", "special", "silent")
+S("quietly", "stage", "special", "quietly")
+S("anxious", "stage", "special", "anxious")
+S("nervous", "stage", "special", "nervous")
+S("worried", "stage", "special", "worried")
+S("suddenly", "stage", "special", "suddenly")
+S("already", "stage", "special", "alreadycheck")
+S("fish", "water", "animal", "fish")
+S("doctor", "stage", "person_prop", "cross", "hold")
+S("sleep", "night", "special", "sleep")
+S("singer", "stage", "person_prop", "mic", "wave")
+S("reporter", "stage", "person_prop", "mic", "point")
+S("artist", "stage", "person_prop", "brush", "point")
+S("painter", "stage", "person_prop", "brush", "hold")
+S("chemist", "stage", "person_prop", "flask", "hold")
+S("designer", "stage", "person_prop", "compass", "point")
+S("driver", "stage", "person_prop", "steering", "hold")
+S("businessman", "stage", "person_prop", "briefcase", "hold")
+S("judge", "stage", "person_prop", "gavel", "hold")
+S("dentist", "stage", "person_prop", "tooth", "hold")
+PS("firefighter", {"shirt": "#e63946", "hat": "firehelmet"})
+S("ability", "stage", "prop", "key", "#ffd93d")
+S("difficulty", "sky", "special", "difficulty")
+S("effort", "stage", "special", "effort")
+S("equipment", "stage", "special", "equipment")
+S("habit", "stage", "clock", 9, 0, False)
+S("model", "stage", "special", "model")
+S("organization", "stage", "prop", "chart", "#ffd93d")
+S("pattern", "stage", "special", "pattern")
+S("pollution", "sky", "special", "pollution")
+S("pressure", "stage", "special", "pressure")
+S("process", "stage", "special", "process")
+S("program", "indoor", "object", "phone")
+S("sample", "stage", "prop", "flask", "#58b368")
+S("shape", "stage", "special", "shape")
+S("skill", "stage", "person_prop", "medal", "both_up")
+S("technology", "stage", "special", "technology")
+S("tool", "indoor", "object", "tool")
+S("unit", "stage", "special", "unit2")
+S("version", "stage", "special", "version2")
+S("article", "stage", "special", "article")
+S("assignment", "stage", "prop", "clipboard", "#ffd93d")
+S("author", "stage", "person_prop", "brush", "hold")
+S("chapter", "stage", "special", "chapter")
+S("definition", "stage", "person_prop", "bulb", "hold")
+S("education", "stage", "special", "education")
+S("essay", "stage", "special", "essay")
+S("grammar", "stage", "special", "grammar")
+S("homework", "indoor", "special", "homework")
+S("knowledge", "stage", "special", "knowledge")
+S("literature", "stage", "special", "literature")
+S("magazine", "stage", "special", "magazine")
+S("page", "stage", "special", "page1")
+S("passage", "stage", "special", "passage")
+S("review", "stage", "special", "review")
+S("text", "stage", "special", "textpage")
+S("university", "sky", "special", "university")
+S("belief", "stage", "special", "belief")
+S("dear", "stage", "prop", "envelope", "#ffd93d")
+S("feeling", "stage", "special", "feeling")
+S("friendly", "stage", "special", "friendly")
+S("gentle", "sky", "special", "gentle")
+S("glad", "stage", "special", "glad")
+S("grateful", "stage", "person_prop", "gift", "wave")
+S("manner", "stage", "special", "manner")
+S("medicine", "stage", "special", "medicine")
+S("mood", "stage", "special", "mood")
+S("pleasant", "stage", "special", "pleasant")
+S("polite", "stage", "special", "polite")
+S("certain", "stage", "special", "certain")
+S("correct", "stage", "special", "correct")
+S("fact", "stage", "special", "fact")
+S("result", "stage", "special", "result")
+S("seat", "indoor", "special", "seat")
+S("task", "stage", "special", "task")
+S("truth", "stage", "special", "truth")
+S("degree", "stage", "special", "degree")
+S("grade", "stage", "special", "grade")
+S("lucky", "stage", "prop", "clover", "#ffd93d")
+S("payment", "stage", "prop", "wallet", "#ffd93d")
+S("score", "stage", "special", "score")
+S("training", "sky", "special", "training")
+S("audience", "stage", "special", "audience")
+S("photograph", "indoor", "object", "camera")
+S("scene", "stage", "special", "scene")
+S("instrument", "stage", "prop", "violin", "#ffd93d")
+S("message", "stage", "prop", "envelope", "#aee2ff")
+S("news", "stage", "special", "news")
+S("speech", "stage", "prop", "podium", "#ffd93d")
+S("voice", "stage", "special", "voice")
+S("culture", "stage", "prop", "lantern", "#ffd93d")
+S("custom", "sky", "special", "custom")
+S("festival", "stage", "special", "festival")
+S("freedom", "sky", "special", "freedom")
+S("society", "sky", "special", "society")
+S("tradition", "sky", "special", "custom")
+S("data", "stage", "prop", "database", "#ffd93d")
+S("information", "stage", "special", "information")
+S("level", "stage", "prop", "ladder", "#ffd93d")
+S("population", "stage", "special", "population")
+S("progress", "stage", "special", "progress")
+S("report", "stage", "special", "report")
+S("survey", "stage", "prop", "clipboard", "#58b368")
+S("argument", "stage", "special", "argument")
+S("discussion", "stage", "special", "discussion")
+S("interview", "stage", "person_prop", "mic", "wave")
+S("language", "stage", "special", "language")
+S("meaning", "stage", "special", "meaning")
+S("opinion", "stage", "special", "opinion")
+S("problem", "stage", "prop", "puzzle", "#ffd93d")
+S("topic", "stage", "special", "topic")
+S("plate", "indoor", "special", "plate")
+
+
+def thermometer_hot() -> str:
+    return (
+        '<rect x="112" y="52" width="16" height="66" rx="8" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/>'
+        '<rect x="117" y="70" width="6" height="48" fill="#e63946"/>'
+        '<circle cx="120" cy="132" r="14" fill="#e63946"/>'
+        '<path d="M104 76 H136 M104 92 H136 M104 108 H136" stroke="#9db4c0" stroke-width="3"/>'
+        '<circle cx="152" cy="76" r="5" fill="#ffb703"/><circle cx="88" cy="72" r="5" fill="#ffb703"/>'
+    )
+
+
 def special(word: str) -> str:
     if word == "die":
         return (
@@ -2366,7 +3352,7 @@ def special(word: str) -> str:
     if word == "leaf":
         return '<path d="M84 132 Q76 76 128 56 Q168 44 176 52 Q170 116 112 136 Q92 142 84 132 Z" fill="#58b368"/><path d="M88 130 Q124 96 164 62" stroke="#2f7a3e" stroke-width="5" fill="none"/><path d="M108 112 L132 110 M122 96 L146 92 M100 122 L124 118" stroke="#2f7a3e" stroke-width="3"/>'
     if word == "satellite":
-        return '<circle cx="84" cy="118" r="26" fill="#4a90d9"/><path d="M60 104 Q84 92 108 104 M60 132 Q84 144 108 132" stroke="#357abd" stroke-width="4" fill="none"/><rect x="128" y="82" width="40" height="24" rx="5" fill="#ffffff" stroke="#9db4c0" stroke-width="3"/><rect x="136" y="88" width="10" height="12" fill="#aee2ff"/><rect x="150" y="88" width="10" height="12" fill="#aee2ff"/><path d="M128 94 L108 106 M168 94 L148 106" stroke="#9db4c0" stroke-width="4"/>'
+        return '<rect x="52" y="84" width="52" height="34" rx="6" fill="#4a90d9"/><path d="M52 94 H104 M52 108 H104" stroke="#357abd" stroke-width="4"/><rect x="136" y="84" width="52" height="34" rx="6" fill="#4a90d9"/><path d="M136 94 H188 M136 108 H188" stroke="#357abd" stroke-width="4"/><rect x="104" y="92" width="32" height="20" rx="5" fill="#ffffff" stroke="#9db4c0" stroke-width="3"/><path d="M120 92 L120 70" stroke="#9db4c0" stroke-width="5"/><circle cx="120" cy="64" r="9" fill="#ffd93d"/><path d="M104 126 Q120 138 136 126" stroke="#ffffff" stroke-width="4" fill="none"/>'
     if word == "telescope":
         return '<path d="M78 128 L108 84 L124 92 L98 134 Z" fill="#4a90d9"/><path d="M78 128 L70 146 M98 134 L92 150 M120 128 L132 146" stroke="#33415c" stroke-width="6"/><circle cx="172" cy="54" r="4" fill="#ffffff"/><circle cx="188" cy="70" r="3" fill="#ffffff"/><circle cx="160" cy="76" r="3" fill="#ffffff"/><path d="M112 90 L160 62" stroke="#ffffff" stroke-width="3" stroke-dasharray="5 4"/>'
     if word == "feather":
@@ -2376,7 +3362,7 @@ def special(word: str) -> str:
     if word == "bathroom":
         return '<path d="M72 104 L168 104 L160 136 Q120 150 80 136 Z" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><ellipse cx="120" cy="106" rx="48" ry="10" fill="#aee2ff"/><circle cx="104" cy="98" r="7" fill="#ffffff"/><circle cx="126" cy="94" r="9" fill="#ffffff"/><circle cx="144" cy="100" r="6" fill="#ffffff"/><rect x="84" y="68" width="26" height="36" rx="6" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/>'
     if word == "bad":
-        return '<path d="M104 84 L104 136" stroke="#ffcf9f" stroke-width="16" stroke-linecap="round"/><path d="M104 88 Q92 70 84 76 Q92 96 104 100" fill="#ffcf9f"/><path d="M104 136 L118 132 L116 104" fill="#ffcf9f"/><circle cx="90" cy="70" r="9" fill="#e63946"/><path d="M86 66 L94 74 M94 66 L86 74" stroke="#ffffff" stroke-width="3"/>'
+        return '<path d="M140 70 L140 128 L104 128 L104 110 Q92 116 88 104 Q84 92 96 88 L106 84 Q104 62 116 58 Q130 56 128 76 L140 70 Z" fill="#ffcf9f" stroke="#d9a06b" stroke-width="3"/><path d="M116 104 L116 112" stroke="#d9a06b" stroke-width="3"/><circle cx="168" cy="72" r="20" fill="#e63946"/><path d="M158 62 L178 82 M178 62 L158 82" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>'
     if word == "cold":
         return (
             person(shirt="#4a90d9", pants="#33415c", arms="hold")
@@ -2472,6 +3458,742 @@ def special(word: str) -> str:
             '<path d="M102 84 H138 M120 62 L120 112" stroke="#2b8bc2" stroke-width="2.5"/>'
             '<path d="M96 52 L92 40 M144 52 L148 40 M120 46 L120 34" stroke="#ffd93d" stroke-width="4" stroke-linecap="round"/>'
         )
+    if word == "good":
+        return '<path d="M108 142 L108 104 Q108 88 124 86 L158 78 Q172 76 170 92 L164 108 Q172 114 166 128 L152 142 Z" fill="#ffcf9f" stroke="#d9a06b" stroke-width="3"/><path d="M120 96 L120 142" stroke="#d9a06b" stroke-width="3"/><circle cx="150" cy="66" r="10" fill="#58b368"/><path d="M144 66 L149 72 L158 60" stroke="#ffffff" stroke-width="4" fill="none"/>'
+    if word == "big":
+        return '<circle cx="92" cy="104" r="40" fill="#4a90d9"/><circle cx="92" cy="104" r="52" fill="none" stroke="#4a90d9" stroke-width="4" stroke-dasharray="8 7"/><path d="M168 128 L196 128 M188 118 L198 128 L188 138" stroke="#e63946" stroke-width="6" fill="none"/>'
+    if word == "small":
+        return '<circle cx="120" cy="108" r="9" fill="#e63946"/><circle cx="120" cy="108" r="20" fill="none" stroke="#e63946" stroke-width="3" stroke-dasharray="6 5"/><path d="M52 76 L76 108 L52 108 Z" fill="none" stroke="#9db4c0" stroke-width="3"/>'
+    if word == "hot":
+        return thermometer_hot()
+    if word == "tall":
+        return '<rect x="70" y="52" width="26" height="96" fill="#8a5a33"/><rect x="66" y="148" width="34" height="8" fill="#6e4525"/><path d="M70 52 L83 30 L96 52" fill="#58b368"/><path d="M150 148 L150 96" stroke="#333" stroke-width="5"/><circle cx="150" cy="84" r="11" fill="#ffcf9f"/><path d="M184 60 L184 148 M176 68 L184 56 L192 68" stroke="#e63946" stroke-width="4" fill="none"/>'
+    if word == "short":
+        return '<path d="M100 148 L100 118" stroke="#333" stroke-width="7"/><circle cx="100" cy="104" r="13" fill="#ffcf9f"/><path d="M132 60 L132 148 M124 68 L132 56 L140 68" stroke="#e63946" stroke-width="4" fill="none"/><rect x="88" y="148" width="26" height="6" fill="#8a5a33"/>'
+    if word == "fast":
+        return '<path d="M60 92 H150 M52 112 H142 M66 132 H156" stroke="#4a90d9" stroke-width="7" stroke-linecap="round"/><path d="M154 78 L196 104 L154 130 Q166 104 154 78 Z" fill="#e63946"/>'
+    if word == "slow":
+        return animal("snail")
+    if word == "easy":
+        return '<path d="M76 64 Q120 150 164 80" stroke="#58b368" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M76 64 L96 60 L92 80 Z" fill="#e63946"/><circle cx="150" cy="92" r="14" fill="#ffd93d"/><path d="M144 88 Q150 84 156 88" stroke="#333" stroke-width="3" fill="none"/>'
+    if word == "sleek":
+        return '<path d="M64 116 Q120 84 176 116 Q120 132 64 116 Z" fill="#c0c8d0"/><path d="M76 104 Q120 88 164 104" stroke="#ffffff" stroke-width="5" fill="none"/><path d="M84 128 Q120 138 156 128" stroke="#9db4c0" stroke-width="3" fill="none"/>'
+    if word == "relaxing":
+        return '<path d="M72 112 Q72 88 96 88 L144 88 Q168 88 168 112 L168 132 L72 132 Z" fill="#7b6fd6"/><rect x="84" y="76" width="30" height="18" rx="8" fill="#9d94e8"/><path d="M120 92 Q132 82 144 92" stroke="#ffffff" stroke-width="4" fill="none"/>'
+    if word == "peaceful":
+        return '<path d="M84 116 Q120 84 156 116" stroke="#58b368" stroke-width="8" fill="none"/><circle cx="120" cy="92" r="16" fill="#ffffff"/><path d="M120 92 L136 84 L128 98 L140 100 L124 106 L126 116 L114 108 L104 114 L108 102 L96 98 L110 94 Z" fill="#ffffff"/>'
+    if word == "clear":
+        return '<path d="M96 64 L144 64 L138 140 L102 140 Z" fill="#dff3ff" stroke="#9db4c0" stroke-width="3"/><path d="M102 96 Q120 106 138 96 L136 128 Q120 136 104 128 Z" fill="#aee2ff" opacity="0.8"/><circle cx="114" cy="106" r="4" fill="#ffffff"/><circle cx="128" cy="118" r="3" fill="#ffffff"/>'
+    if word == "calm":
+        return '<ellipse cx="120" cy="126" rx="62" ry="16" fill="#4a90d9"/><path d="M76 122 Q120 110 164 122" stroke="#ffffff" stroke-width="4" fill="none"/><path d="M104 118 Q120 104 136 118" stroke="#ffffff" stroke-width="3" fill="none"/>'
+    if word == "hard":
+        return '<path d="M88 128 L112 84 L132 100 L156 72 L168 128 Z" fill="#9db4c0" stroke="#7d8a99" stroke-width="3"/><path d="M104 112 L120 98 M128 120 L144 104" stroke="#7d8a99" stroke-width="3"/>'
+    if word == "clean":
+        return '<circle cx="96" cy="104" r="18" fill="none" stroke="#4a90d9" stroke-width="4"/><circle cx="140" cy="88" r="13" fill="none" stroke="#4a90d9" stroke-width="4"/><circle cx="132" cy="122" r="9" fill="none" stroke="#4a90d9" stroke-width="3"/><path d="M90 92 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/>'
+    if word == "dirty":
+        return '<path d="M88 132 L104 96 L126 110 L142 88 L156 132 Z" fill="#8a7a5f"/><circle cx="104" cy="94" r="5" fill="#6e4525"/><circle cx="140" cy="100" r="4" fill="#6e4525"/><path d="M92 96 Q108 86 122 94 M126 116 Q140 108 152 116" stroke="#6e4525" stroke-width="3" fill="none"/>'
+    if word == "beautiful":
+        return (
+            '<circle cx="120" cy="82" r="14" fill="#ffd93d"/>'
+            + "".join(
+                f'<ellipse cx="{120 + 34 * __import__("math").cos(i * 1.256):.0f}" cy="{82 + 34 * __import__("math").sin(i * 1.256):.0f}" rx="18" ry="12" fill="#ff8fab" transform="rotate({i * 72} {120 + 34 * __import__("math").cos(i * 1.256):.0f} {82 + 34 * __import__("math").sin(i * 1.256):.0f})"/>'
+                for i in range(5)
+            )
+            + '<path d="M120 128 L120 148" stroke="#3e9b4f" stroke-width="6"/>'
+        )
+    if word == "rich":
+        return '<ellipse cx="104" cy="132" rx="34" ry="9" fill="#d9a400"/><ellipse cx="104" cy="122" rx="34" ry="9" fill="#ffd93d"/><ellipse cx="138" cy="124" rx="34" ry="9" fill="#d9a400"/><ellipse cx="138" cy="114" rx="34" ry="9" fill="#ffe066"/><circle cx="120" cy="92" r="13" fill="#ffd93d" stroke="#d9a400" stroke-width="3"/><path d="M120 84 L120 100" stroke="#d9a400" stroke-width="4"/>'
+    if word == "heavy":
+        return '<circle cx="120" cy="96" r="34" fill="#5b6470"/><rect x="108" y="52" width="24" height="18" rx="6" fill="#5b6470"/><text x="120" y="108" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="Arial, sans-serif">kg</text><path d="M84 140 Q120 152 156 140" stroke="#5b6470" stroke-width="6" fill="none"/>'
+    if word == "bright":
+        return '<circle cx="120" cy="104" r="28" fill="#ffd93d"/><path d="M120 56 V40 M84 68 L72 56 M156 68 L168 56 M72 104 H52 M188 104 H168 M84 140 L72 152 M156 140 L168 152" stroke="#ffb703" stroke-width="6" stroke-linecap="round"/>'
+    if word == "quiet":
+        return '<rect x="104" y="76" width="32" height="52" rx="6" fill="#33415c"/><circle cx="120" cy="140" r="4" fill="#33415c"/><path d="M96 64 L144 128" stroke="#e63946" stroke-width="8"/>'
+    if word == "sour":
+        return '<ellipse cx="120" cy="112" rx="36" ry="26" fill="#ffd93d" transform="rotate(-20 120 112)"/><path d="M104 96 Q120 88 136 96" stroke="#d9a400" stroke-width="4" fill="none"/><path d="M112 124 Q120 130 128 124" stroke="#d9a400" stroke-width="3" fill="none"/>'
+    if word == "bitter":
+        return '<rect x="96" y="84" width="48" height="48" rx="6" fill="#3d2317"/><path d="M96 108 H144 M120 84 V132" stroke="#241207" stroke-width="4"/><path d="M104 96 Q110 90 116 96 M124 96 Q130 90 136 96 M104 120 Q110 114 116 120 M124 120 Q130 114 136 120" stroke="#7a4a38" stroke-width="3" fill="none"/>'
+    if word == "salty":
+        return '<path d="M104 76 L136 76 L132 96 L108 96 Z" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><circle cx="112" cy="84" r="3" fill="#9db4c0"/><circle cx="124" cy="88" r="3" fill="#9db4c0"/><circle cx="118" cy="78" r="2.4" fill="#9db4c0"/><path d="M96 116 Q120 128 144 116 L140 136 Q120 144 100 136 Z" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/>'
+    if word == "spicy":
+        return '<path d="M104 80 Q140 84 138 112 Q136 134 116 136 Q96 134 98 110 Q100 92 104 80 Z" fill="#e63946"/><path d="M112 82 Q116 66 130 62" stroke="#3e7a3e" stroke-width="5" fill="none"/><path d="M108 96 Q100 84 108 74 M124 94 Q118 82 126 72" stroke="#ff8c42" stroke-width="3" fill="none"/>'
+    if word == "thick":
+        return '<rect x="92" y="72" width="56" height="68" rx="6" fill="#7b2d8b"/><rect x="98" y="78" width="44" height="56" fill="#f4f1de"/><path d="M106 94 H134 M106 106 H134 M106 118 H128" stroke="#9db4c0" stroke-width="3"/>'
+    if word == "thin":
+        return '<rect x="112" y="64" width="16" height="80" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><path d="M116 80 H124 M116 96 H124 M116 112 H124" stroke="#9db4c0" stroke-width="3"/>'
+    if word == "magic":
+        return '<path d="M86 132 L140 76" stroke="#8a5a33" stroke-width="7" stroke-linecap="round"/><path d="M140 76 L158 58 L164 76 L146 90 Z" fill="#ffd93d"/><path d="M158 58 l3 8 8 1 -6 6 1 8 -7 -4 -6 4 1 -8 -6 -6 8 -1 Z" fill="#b388ff"/><circle cx="96" cy="84" r="4" fill="#b388ff"/><circle cx="176" cy="104" r="4" fill="#ffd93d"/>'
+    if word == "adventure":
+        return '<rect x="84" y="104" width="72" height="36" rx="8" fill="#a9714b"/><path d="M84 122 H156" stroke="#8a5a33" stroke-width="4"/><circle cx="120" cy="88" r="18" fill="#4a90d9"/><path d="M120 74 L124 88 L120 102 L116 88 Z" fill="#e63946"/>'
+    if word == "able":
+        return (
+            person(arms="both_up", shirt="#58b368")
+            + '<path d="M176 70 L182 84 L196 84 L186 94 L190 108 L176 100 L162 108 L166 94 L156 84 L170 84 Z" fill="#ffd93d"/>'
+        )
+    if word == "alone":
+        return (
+            person(arms="down", shirt="#9aa0a6")
+            + '<ellipse cx="120" cy="160" rx="52" ry="9" fill="#000000" opacity="0.12"/>'
+        )
+    if word == "amazing":
+        return (
+            "".join(
+                f'<path d="M{120 + dx} {96 + dy} L{120 + dx * 1.6} {96 + dy * 1.6}" stroke="{c}" stroke-width="6" stroke-linecap="round"/>'
+                for dx, dy, c in [
+                    (-36, -22, "#e63946"),
+                    (0, -34, "#ffd93d"),
+                    (36, -22, "#4a90d9"),
+                    (-40, 14, "#58b368"),
+                    (40, 14, "#b388ff"),
+                    (0, 36, "#ff8c42"),
+                ]
+            )
+            + '<circle cx="120" cy="96" r="13" fill="#ffffff"/>'
+        )
+    if word == "ancient":
+        return '<path d="M72 140 L80 88 M104 140 L110 80 M136 140 L142 84 M164 140 L168 92" stroke="#b8a99a" stroke-width="12"/><path d="M64 84 H176" stroke="#8a7a5f" stroke-width="10"/><polygon points="56,74 120,44 184,74" fill="#a5522f"/>'
+    if word == "brief":
+        return clock_scene(12, 5)
+    if word == "common":
+        return '<circle cx="96" cy="104" r="18" fill="#4a90d9"/><circle cx="128" cy="96" r="18" fill="#58b368"/><circle cx="112" cy="124" r="18" fill="#ffb703"/>'
+    if word == "convenient":
+        return '<rect x="76" y="104" width="88" height="36" rx="12" fill="#7b6fd6"/><rect x="84" y="84" width="30" height="24" rx="8" fill="#9d94e8"/><rect x="120" y="84" width="30" height="24" rx="8" fill="#9d94e8"/><path d="M88 140 L84 152 M152 140 L156 152" stroke="#5b4bc4" stroke-width="6"/>'
+    if word == "curious":
+        return (
+            person(arms="point", shirt="#ffb703")
+            + '<circle cx="176" cy="84" r="16" fill="none" stroke="#33415c" stroke-width="5"/><path d="M188 96 L204 114" stroke="#33415c" stroke-width="7" stroke-linecap="round"/>'
+        )
+    if word == "deep":
+        return '<path d="M40 64 Q120 48 200 64 L200 140 Q120 156 40 140 Z" fill="#2b6cb0"/><path d="M40 90 Q120 76 200 90" stroke="#7fb3d5" stroke-width="5" fill="none"/><path d="M96 110 L120 142 L144 110" stroke="#ffffff" stroke-width="5" fill="none"/><path d="M120 142 L120 128" stroke="#ffffff" stroke-width="5"/>'
+    if word == "enough":
+        return '<path d="M88 104 L152 104 L142 140 L98 140 Z" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><circle cx="106" cy="96" r="9" fill="#e63946"/><circle cx="124" cy="90" r="9" fill="#ffb703"/><circle cx="140" cy="98" r="9" fill="#58b368"/>'
+    if word == "foreign":
+        return '<circle cx="120" cy="104" r="36" fill="#4a90d9"/><path d="M96 84 Q116 74 132 88 Q118 96 104 92 Q92 96 96 84 Z" fill="#58b368"/><path d="M132 118 Q146 108 156 116 Q146 128 132 126 Z" fill="#58b368"/><path d="M168 64 L186 82 L168 100 Z" fill="#ffffff" stroke="#9db4c0" stroke-width="2"/>'
+    if word == "formal":
+        return '<path d="M104 62 L88 140 L152 140 L136 62 L120 84 Z" fill="#33415c"/><path d="M104 62 L120 100 L110 140 L92 80 Z" fill="#47597a"/><polygon points="120,84 115,98 120,124 125,98" fill="#191410"/>'
+    if word == "frequent":
+        return (
+            '<rect x="84" y="68" width="72" height="64" rx="8" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><rect x="84" y="68" width="72" height="18" rx="8" fill="#4a90d9"/>'
+            + "".join(
+                f'<path d="M{96 + i * 16} 104 l4 6 10 -12" stroke="#58b368" stroke-width="3.5" fill="none"/>'
+                for i in range(3)
+            )
+        )
+    if word == "healthy":
+        return '<circle cx="104" cy="104" r="26" fill="#e63946"/><path d="M104 92 Q96 78 84 84 Q76 96 88 108 L104 122 L120 108 Q132 96 124 84 Q112 78 104 92 Z" fill="#e63946"/><path d="M120 56 L120 92" stroke="#58b368" stroke-width="5"/>'
+    if word == "modern":
+        return (
+            building(64, 48, 44, 104, "#5b8e9e")
+            + building(116, 64, 40, 88, "#7fb3d5")
+            + '<rect x="164" y="80" width="28" height="72" fill="#4a90d9"/>'
+        )
+    if word == "natural":
+        return (
+            tree(96, 104, 1.2)
+            + '<path d="M150 140 Q170 118 190 140 Q170 152 150 140 Z" fill="#58b368"/>'
+        )
+    if word == "necessary":
+        return '<rect x="92" y="72" width="56" height="68" rx="8" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><path d="M92 92 H148 M92 112 H148" stroke="#d7dee8" stroke-width="4"/><path d="M104 84 l6 8 12 -14" stroke="#58b368" stroke-width="5" fill="none"/><path d="M104 104 l6 8 12 -14" stroke="#58b368" stroke-width="5" fill="none"/>'
+    if word == "normal":
+        return '<path d="M64 104 H176" stroke="#33415c" stroke-width="7"/><circle cx="120" cy="104" r="14" fill="#e63946"/><path d="M64 84 H176" stroke="#9db4c0" stroke-width="3" stroke-dasharray="8 6"/>'
+    if word == "ordinary":
+        return '<circle cx="104" cy="104" r="24" fill="#9aa0a6"/><rect x="132" y="88" width="32" height="32" fill="#9aa0a6"/>'
+    if word == "patient":
+        return (
+            clock_scene(3, 0)
+            + '<circle cx="176" cy="124" r="13" fill="#ffcf9f"/><path d="M176 124 L176 112" stroke="#333" stroke-width="3"/>'
+        )
+    if word == "positive":
+        return '<circle cx="120" cy="104" r="34" fill="#ffd93d"/><path d="M120 80 V128 M96 104 H144" stroke="#e63946" stroke-width="11" stroke-linecap="round"/>'
+    if word == "pretty":
+        return '<circle cx="120" cy="96" r="15" fill="#ffd93d"/>' + "".join(
+            f'<ellipse cx="{120 + 36 * __import__("math").cos(i * 1.256):.0f}" cy="{96 + 36 * __import__("math").sin(i * 1.256):.0f}" rx="19" ry="13" fill="#ff8fab" transform="rotate({i * 72} {120 + 36 * __import__("math").cos(i * 1.256):.0f} {96 + 36 * __import__("math").sin(i * 1.256):.0f})"/>'
+            for i in range(5)
+        )
+    if word == "public":
+        return (
+            building(68, 76, 104, 68, "#eef3f8")
+            + '<path d="M84 76 L120 52 L156 76" fill="none" stroke="#33415c" stroke-width="7"/><path d="M96 88 V132 M120 88 V132 M144 88 V132" stroke="#9db4c0" stroke-width="6"/>'
+        )
+    if word == "real":
+        return '<circle cx="120" cy="104" r="34" fill="#e63946"/><path d="M104 104 Q110 94 120 100 Q130 106 136 98" stroke="#ffffff" stroke-width="4" fill="none"/>'
+    if word == "regular":
+        return (
+            '<rect x="80" y="72" width="80" height="64" rx="8" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/>'
+            + "".join(
+                f'<circle cx="{96 + i * 16}" cy="104" r="5" fill="{"#58b368" if i % 2 == 0 else "#9db4c0"}"/>'
+                for i in range(4)
+            )
+        )
+    if word == "simple":
+        return '<circle cx="120" cy="104" r="36" fill="none" stroke="#4a90d9" stroke-width="9"/>'
+    if word == "single":
+        return '<circle cx="120" cy="104" r="30" fill="#e63946"/><text x="120" y="116" font-size="30" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="Arial, sans-serif">1</text>'
+    if word == "smooth":
+        return '<path d="M56 116 Q120 76 184 116" stroke="#c0c8d0" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M72 104 Q120 76 168 104" stroke="#eef3f8" stroke-width="5" fill="none"/>'
+    if word == "special":
+        return '<path d="M120 56 L132 92 L170 94 L140 118 L150 154 L120 132 L90 154 L100 118 L70 94 L108 92 Z" fill="#ffd93d" stroke="#d9a400" stroke-width="3"/>'
+    if word == "tiny":
+        return '<circle cx="120" cy="112" r="7" fill="#e63946"/><circle cx="120" cy="112" r="16" fill="none" stroke="#33415c" stroke-width="4"/><circle cx="138" cy="94" r="10" fill="none" stroke="#33415c" stroke-width="4"/><path d="M146 102 L162 118" stroke="#33415c" stroke-width="5"/>'
+    if word == "usual":
+        return (
+            clock_scene(7, 30)
+            + '<circle cx="180" cy="128" r="14" fill="#ffd93d"/><path d="M180 118 L180 128 L188 132" stroke="#333" stroke-width="3"/>'
+        )
+    if word == "various":
+        return '<circle cx="92" cy="96" r="20" fill="#e63946"/><rect x="122" y="76" width="36" height="36" fill="#4a90d9"/><polygon points="120,124 142,124 131,146" fill="#58b368"/><path d="M84 140 H160" stroke="#33415c" stroke-width="5"/>'
+    if word == "wide":
+        return '<path d="M60 104 H180 M76 88 V120 M164 88 V120" stroke="#33415c" stroke-width="6"/><path d="M60 104 L76 92 M60 104 L76 116 M180 104 L164 92 M180 104 L164 116" stroke="#e63946" stroke-width="6" fill="none"/>'
+    if word == "wild":
+        return (
+            animal("lion")
+            + '<path d="M52 140 Q64 122 76 140 M164 140 Q176 122 188 140" stroke="#3e9b4f" stroke-width="6" fill="none"/>'
+        )
+    if word == "wrong":
+        return '<circle cx="120" cy="104" r="38" fill="none" stroke="#e63946" stroke-width="8"/><path d="M104 88 L136 120 M136 88 L104 120" stroke="#e63946" stroke-width="9" stroke-linecap="round"/>'
+    if word == "often":
+        return (
+            '<rect x="88" y="70" width="64" height="60" rx="8" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/>'
+            + "".join(
+                f'<path d="M{100 + i * 14} 96 l4 6 9 -11" stroke="#58b368" stroke-width="3.5" fill="none"/>'
+                for i in range(3)
+            )
+            + "".join(
+                f'<path d="M{100 + i * 14} 116 l4 6 9 -11" stroke="#58b368" stroke-width="3.5" fill="none"/>'
+                for i in range(3)
+            )
+        )
+    if word == "really":
+        return '<path d="M104 140 L104 96 Q104 78 122 78 L142 78 Q158 78 158 94 L158 116 Q158 128 146 128 L126 128 L112 144 Z" fill="#4a90d9"/><path d="M118 104 l6 8 12 -14" stroke="#ffffff" stroke-width="5" fill="none"/>'
+    if word == "together":
+        return (
+            person(arms="hold", shirt="#e63946")
+            + '<g transform="translate(72,18) scale(0.82)">'
+            + person(arms="hold", shirt="#4a90d9")
+            + "</g>"
+        )
+    if word == "very":
+        return '<text x="120" y="122" font-size="58" font-weight="bold" fill="#e63946" text-anchor="middle" font-family="Arial, sans-serif">!</text><circle cx="120" cy="104" r="44" fill="none" stroke="#e63946" stroke-width="6"/>'
+    if word == "class":
+        return (
+            '<rect x="72" y="60" width="96" height="52" fill="#dff3ff" stroke="#9db4c0" stroke-width="3"/>'
+            '<path d="M84 84 H156 M84 98 H156" stroke="#4a90d9" stroke-width="4"/>'
+            + '<g transform="translate(-52,44) scale(0.62)">'
+            + person(shirt="#ef476f")
+            + "</g>"
+            + '<g transform="translate(52,44) scale(0.62)">'
+            + person(shirt="#58b368")
+            + "</g>"
+        )
+    if word == "paper":
+        return '<rect x="92" y="56" width="56" height="76" rx="4" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><path d="M104 80 H136 M104 96 H136 M104 112 H128" stroke="#9db4c0" stroke-width="4"/><path d="M136 56 L148 68 L136 68 Z" fill="#dff3ff"/>'
+    if word == "ruler":
+        return '<rect x="64" y="96" width="112" height="22" rx="4" fill="#f2c14e" stroke="#d9a400" stroke-width="3"/><path d="M80 96 V108 M96 96 V104 M112 96 V108 M128 96 V104 M144 96 V108 M160 96 V104" stroke="#8a5a33" stroke-width="3"/>'
+    if word == "subject":
+        return (
+            obj("thickbook")
+            + '<circle cx="168" cy="76" r="16" fill="#4a90d9"/><path d="M168 64 V76 L176 82" stroke="#ffffff" stroke-width="3" fill="none"/>'
+        )
+    if word == "math":
+        return '<text x="120" y="92" font-size="40" font-weight="bold" fill="#33415c" text-anchor="middle" font-family="Arial, sans-serif">+ x</text><text x="120" y="134" font-size="40" font-weight="bold" fill="#e63946" text-anchor="middle" font-family="Arial, sans-serif">= ?</text>'
+    if word == "test":
+        return '<rect x="92" y="60" width="56" height="76" rx="4" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><path d="M104 84 H136 M104 100 H136 M104 116 H124" stroke="#9db4c0" stroke-width="4"/><circle cx="136" cy="124" r="9" fill="#58b368"/><path d="M131 124 l4 4 7 -8" stroke="#ffffff" stroke-width="3" fill="none"/>'
+    if word == "behavior":
+        return (
+            person(arms="down", shirt="#ffb703")
+            + '<path d="M64 96 Q92 76 120 96 M176 96 Q148 76 120 96" stroke="#e63946" stroke-width="5" fill="none" stroke-dasharray="8 6"/>'
+        )
+    if word == "home":
+        return '<polygon points="64,104 120,56 176,104" fill="#c0392b"/><rect x="80" y="104" width="80" height="44" fill="#f7e3b0"/><rect x="112" y="120" width="16" height="28" fill="#5a3a22"/><rect x="144" y="96" width="14" height="22" fill="#8a5a33"/><circle cx="150" cy="88" r="6" fill="#ffffff" opacity="0.8"/>'
+    if word == "window":
+        return '<rect x="84" y="56" width="72" height="84" rx="6" fill="#dff3ff" stroke="#ffffff" stroke-width="6"/><path d="M120 56 V140 M84 98 H156" stroke="#ffffff" stroke-width="6"/><circle cx="140" cy="78" r="10" fill="#ffd93d"/>'
+    if word == "wall":
+        return (
+            '<rect x="64" y="64" width="112" height="72" fill="#e8dcc3"/>'
+            + "".join(
+                f'<path d="M64 {76 + i * 16} H176" stroke="#b8a99a" stroke-width="3"/>'
+                for i in range(4)
+            )
+            + "".join(
+                f'<path d="M{88 + (i % 2) * 32} {64 + (i // 2) * 16} V{80 + (i // 2) * 16}" stroke="#b8a99a" stroke-width="3"/>'
+                for i in range(6)
+            )
+        )
+    if word == "floor":
+        return '<path d="M48 148 L96 84 L144 84 L192 148 Z" fill="#c99b6d"/><path d="M72 126 H168 M84 108 H156 M96 84 L84 148 M144 84 L156 148" stroke="#a97c50" stroke-width="4"/>'
+    if word == "tv":
+        return '<rect x="76" y="72" width="88" height="56" rx="8" fill="#33415c"/><rect x="84" y="80" width="72" height="40" rx="4" fill="#aee2ff"/><path d="M112 92 Q120 84 128 92 Q136 100 128 108 Q120 116 112 108 Q104 100 112 92 Z" fill="#ffffff"/><path d="M104 128 L136 128" stroke="#33415c" stroke-width="6"/>'
+    if word == "shirt":
+        return '<path d="M104 62 L88 96 L102 106 L102 144 L138 144 L138 106 L152 96 L136 62 Q120 74 104 62 Z" fill="#4a90d9"/><path d="M104 62 Q120 74 136 62 L132 84 Q120 90 108 84 Z" fill="#357abd"/>'
+    if word == "pants":
+        return '<path d="M96 62 H144 L150 144 L126 144 L120 104 L114 144 L90 144 Z" fill="#33415c"/><path d="M96 78 H144" stroke="#5b6470" stroke-width="4"/><path d="M104 62 V76 M136 62 V76" stroke="#ffd93d" stroke-width="3"/>'
+    if word == "shoes":
+        return '<path d="M76 116 Q92 94 116 90 L124 104 L162 114 Q172 118 170 128 L76 128 Z" fill="#e63946"/><path d="M76 128 L170 128 L170 138 L76 138 Z" fill="#ffffff"/><path d="M102 96 L122 104 M110 100 L130 108" stroke="#ffffff" stroke-width="4"/><path d="M84 112 Q100 104 116 112" stroke="#c9184a" stroke-width="3" fill="none"/>'
+    if word == "skirt":
+        return '<path d="M104 62 H136 L152 128 L88 128 Z" fill="#ef476f"/><path d="M104 62 H136 L138 78 L102 78 Z" fill="#c9184a"/><path d="M100 104 H140" stroke="#ffffff" stroke-width="4"/>'
+    if word == "dress":
+        return '<path d="M110 58 L104 92 L84 140 L156 140 L136 92 L130 58 Q120 68 110 58 Z" fill="#ff8fab"/><path d="M104 92 H136" stroke="#ffffff" stroke-width="5"/><circle cx="120" cy="80" r="4" fill="#ffffff"/>'
+    if word == "coat":
+        return '<path d="M102 60 L86 144 L154 144 L138 60 L120 78 Z" fill="#8a5a33"/><path d="M120 78 L120 144" stroke="#6e4525" stroke-width="4"/><circle cx="120" cy="96" r="3.4" fill="#ffd93d"/><circle cx="120" cy="114" r="3.4" fill="#ffd93d"/><circle cx="120" cy="132" r="3.4" fill="#ffd93d"/>'
+    if word == "jacket":
+        return '<path d="M104 60 L88 144 L152 144 L136 60 L120 76 Z" fill="#2273d8"/><path d="M120 76 L120 144" stroke="#174f9e" stroke-width="5"/><path d="M104 60 L120 76 L112 96 L100 80 Z" fill="#174f9e"/>'
+    if word == "scarf":
+        return '<ellipse cx="116" cy="84" rx="36" ry="18" fill="#e63946"/><path d="M82 80 Q116 96 150 80 L150 98 Q116 112 82 98 Z" fill="#c9184a"/><path d="M142 92 L156 134 L140 140 L128 102 Z" fill="#e63946"/><path d="M140 134 L136 146 M150 130 L148 144 M156 124 L156 138" stroke="#c9184a" stroke-width="3"/>'
+    if word == "sneakers":
+        return '<path d="M72 118 Q88 92 114 88 L122 102 L162 112 Q174 116 172 128 L72 128 Z" fill="#4a90d9"/><path d="M72 128 L172 128 L172 140 L72 140 Z" fill="#ffffff"/><path d="M100 94 L140 108 M108 100 L148 114" stroke="#ffffff" stroke-width="4"/>'
+    if word == "tie":
+        return '<polygon points="120,58 112,74 118,104 122,104 128,74" fill="#c0392b"/><polygon points="112,74 128,74 124,88 116,88" fill="#e63946"/>'
+    if word == "tree":
+        return tree(120, 108, 1.9, True)
+    if word == "flower":
+        return (
+            '<circle cx="120" cy="84" r="15" fill="#ffd93d"/>'
+            + "".join(
+                f'<ellipse cx="{120 + 30 * __import__("math").cos(i * 1.256):.0f}" cy="{84 + 30 * __import__("math").sin(i * 1.256):.0f}" rx="19" ry="13" fill="#ff8fab" transform="rotate({i * 72} {120 + 30 * __import__("math").cos(i * 1.256):.0f} {84 + 30 * __import__("math").sin(i * 1.256):.0f})"/>'
+                for i in range(5)
+            )
+            + '<path d="M120 116 L120 148" stroke="#3e9b4f" stroke-width="6"/><path d="M120 132 Q104 124 96 134 Q108 144 120 138" fill="#58b368"/>'
+        )
+    if word == "wind":
+        return '<path d="M64 88 Q110 72 150 88 Q176 96 164 112 Q152 124 130 116" stroke="#4a90d9" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M84 124 Q120 110 156 124" stroke="#4a90d9" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M176 84 Q188 98 178 112" stroke="#4a90d9" stroke-width="6" fill="none"/>'
+    if word == "sea":
+        return '<path d="M0 96 Q60 82 120 96 T240 96 L240 180 L0 180 Z" fill="#2b8bc2"/><path d="M0 124 Q60 112 120 124 T240 124 L240 180 L0 180 Z" fill="#3aa7d6"/><path d="M40 112 Q70 102 100 112 M140 140 Q170 130 200 140" stroke="#ffffff" stroke-width="5" fill="none"/>'
+    if word == "grass":
+        return "".join(
+            f'<path d="M{72 + i * 16} 150 Q{68 + i * 16} 104 {60 + i * 16} 84 M{72 + i * 16} 150 Q{76 + i * 16} 100 {84 + i * 16} 88" stroke="#3e9b4f" stroke-width="5" fill="none" stroke-linecap="round"/>'
+            for i in range(6)
+        )
+    if word == "stone":
+        return '<path d="M76 132 Q84 96 120 90 Q156 84 164 112 Q170 138 140 144 Q100 150 76 132 Z" fill="#9db4c0" stroke="#7d8a99" stroke-width="3"/><path d="M92 112 Q112 100 132 108" stroke="#7d8a99" stroke-width="4" fill="none"/>'
+    if word == "lightning":
+        return '<path d="M130 48 L92 106 L116 106 L96 152 L156 88 L126 88 L148 48 Z" fill="#ffd93d" stroke="#d9a400" stroke-width="3"/>'
+    if word == "nut":
+        return '<ellipse cx="120" cy="110" rx="26" ry="32" fill="#d9a05b"/><ellipse cx="120" cy="104" rx="18" ry="24" fill="#c68b59"/><path d="M120 78 Q128 62 142 60" stroke="#8a5a33" stroke-width="5" fill="none"/><circle cx="112" cy="100" r="3" fill="#8a5a33"/><circle cx="128" cy="116" r="3" fill="#8a5a33"/>'
+    if word == "rock":
+        return '<path d="M64 140 L80 84 L128 64 L176 104 L172 140 Z" fill="#8a939e" stroke="#6b7c8d" stroke-width="3"/><path d="M80 84 L128 64 L120 108 L92 116 Z" fill="#9db4c0"/><path d="M128 64 L176 104 L144 112 L120 108 Z" fill="#7d8a99"/>'
+    if word == "sand":
+        return '<path d="M72 128 Q120 96 168 128 L168 142 Q120 156 72 142 Z" fill="#f2d492"/><path d="M84 122 Q120 104 156 122" stroke="#d9a400" stroke-width="4" fill="none"/><path d="M140 92 L164 92 L160 118 L144 118 Z" fill="#e63946"/><path d="M140 92 Q152 80 164 92" fill="#c9184a"/>'
+    if word == "museum":
+        return (
+            building(68, 72, 104, 72, "#eef3f8")
+            + '<polygon points="60,74 120,44 180,74" fill="#33415c"/><path d="M88 88 V132 M104 88 V132 M120 88 V132 M136 88 V132 M152 88 V132" stroke="#9db4c0" stroke-width="6"/>'
+        )
+    if word == "library":
+        return (
+            building(68, 64, 104, 80, "#f7e3b0")
+            + '<rect x="92" y="100" width="56" height="44" fill="#8a5a33"/><path d="M100 108 V136 M112 108 V136 M124 108 V136 M136 108 V136" stroke="#ffd93d" stroke-width="5"/>'
+        )
+    if word == "theater":
+        return '<rect x="72" y="64" width="96" height="76" rx="6" fill="#5b3a8e"/><path d="M72 64 L168 64 L160 88 L80 88 Z" fill="#ffd93d"/><circle cx="120" cy="112" r="13" fill="#ffffff"/><path d="M108 120 Q120 130 132 120" stroke="#ffffff" stroke-width="4" fill="none"/>'
+    if word == "building":
+        return (
+            building(80, 44, 80, 104, "#7fb3d5")
+            + '<rect x="108" y="118" width="24" height="30" fill="#33415c"/>'
+        )
+    if word == "cinema":
+        return '<rect x="68" y="66" width="104" height="64" rx="6" fill="#ffffff" stroke="#33415c" stroke-width="4"/><path d="M84 84 L156 84 L156 112 L84 112 Z" fill="#dff3ff"/><path d="M112 88 L132 98 L112 108 Z" fill="#e63946"/><path d="M92 140 Q120 130 148 140" stroke="#33415c" stroke-width="5" fill="none"/>'
+    if word == "corner":
+        return '<path d="M60 150 L120 150 L120 60 L180 60" stroke="#33415c" stroke-width="12" fill="none"/><path d="M120 60 L120 150" stroke="#e63946" stroke-width="7"/><circle cx="120" cy="60" r="10" fill="#ffd93d"/>'
+    if word == "material":
+        return '<rect x="76" y="104" width="88" height="28" fill="#a9714b"/><rect x="84" y="78" width="72" height="26" fill="#c68b59"/><rect x="92" y="54" width="56" height="24" fill="#8a5a33"/><path d="M76 118 H164 M84 91 H156" stroke="#6e4525" stroke-width="3"/>'
+    if word == "example":
+        return '<path d="M88 84 L152 84 L152 132 L88 132 Z" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><path d="M100 100 H140 M100 114 H128" stroke="#9db4c0" stroke-width="4"/><circle cx="120" cy="72" r="12" fill="#ffd93d"/><text x="120" y="79" font-size="17" font-weight="bold" fill="#33415c" text-anchor="middle" font-family="Arial, sans-serif">!</text>'
+    if word == "forms":
+        return '<circle cx="92" cy="92" r="24" fill="#e63946"/><rect x="128" y="70" width="44" height="44" fill="#4a90d9"/><polygon points="120,128 142,128 131,104" fill="#58b368"/>'
+    if word == "across":
+        return '<path d="M0 130 Q120 108 240 130 L240 180 L0 180 Z" fill="#4a90d9"/><path d="M56 138 L184 96" stroke="#8a5a33" stroke-width="9"/><path d="M56 138 L184 96" stroke="#a9714b" stroke-width="4"/><path d="M84 150 Q120 140 156 150" stroke="#ffffff" stroke-width="4" fill="none"/>'
+    if word == "mystery":
+        return '<path d="M92 76 Q92 58 112 58 Q132 58 132 76 Q132 90 120 96 L120 108" stroke="#4a90d9" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="120" cy="124" r="6" fill="#4a90d9"/><path d="M84 132 Q120 120 156 132" stroke="#d7dee8" stroke-width="5" fill="none"/>'
+    if word == "sun":
+        return '<circle cx="120" cy="102" r="34" fill="#ffd93d"/><circle cx="120" cy="102" r="46" fill="none" stroke="#ffb703" stroke-width="6" stroke-dasharray="10 8"/><circle cx="108" cy="96" r="4" fill="#333"/><circle cx="132" cy="96" r="4" fill="#333"/><path d="M106 112 Q120 122 134 112" stroke="#b55242" stroke-width="4" fill="none"/>'
+    if word == "moon":
+        return '<circle cx="120" cy="102" r="40" fill="#f4f1de"/><circle cx="106" cy="88" r="9" fill="#ddd6b8"/><circle cx="134" cy="112" r="7" fill="#ddd6b8"/><circle cx="112" cy="120" r="5" fill="#ddd6b8"/><path d="M176 56 l3 8 8 1 -6 6 1 8 -7 -4 -6 4 1 -8 -6 -6 8 -1 Z" fill="#ffd93d"/>'
+    if word == "star":
+        return '<path d="M120 48 L134 88 L176 90 L142 118 L154 158 L120 134 L86 158 L98 118 L64 90 L106 88 Z" fill="#ffd93d" stroke="#d9a400" stroke-width="3"/><circle cx="112" cy="100" r="4" fill="#333"/><path d="M112 112 Q120 118 128 112" stroke="#333" stroke-width="3" fill="none"/>'
+    if word == "earth":
+        return '<circle cx="120" cy="104" r="42" fill="#4a90d9"/><path d="M92 84 Q110 70 128 82 Q138 92 124 102 Q104 106 94 96 Z" fill="#58b368"/><path d="M128 118 Q146 108 158 120 Q148 136 128 132 Z" fill="#58b368"/><path d="M92 124 Q100 114 112 120 Q104 132 92 124 Z" fill="#58b368"/>'
+    if word == "mars":
+        return '<circle cx="120" cy="104" r="36" fill="#e07a5f"/><circle cx="104" cy="92" r="8" fill="#c45a41"/><circle cx="136" cy="116" r="10" fill="#c45a41"/><circle cx="120" cy="128" r="6" fill="#c45a41"/><path d="M88 76 Q120 62 152 76" stroke="#ffb09a" stroke-width="6" fill="none"/>'
+    if word == "venus":
+        return '<circle cx="120" cy="104" r="36" fill="#f2d492"/><path d="M92 92 Q120 80 148 92 M90 112 Q120 100 150 112 M100 130 Q120 122 140 130" stroke="#d9a05b" stroke-width="6" fill="none"/>'
+    if word == "comet":
+        return '<circle cx="88" cy="118" r="20" fill="#dff3ff" stroke="#4a90d9" stroke-width="3"/><path d="M104 104 L176 52 M100 118 L184 78 M108 130 L182 102" stroke="#aee2ff" stroke-width="9" stroke-linecap="round"/><circle cx="82" cy="112" r="6" fill="#ffffff"/>'
+    if word == "planet":
+        return '<circle cx="120" cy="104" r="32" fill="#b388ff"/><path d="M96 92 Q120 84 144 92 M94 112 Q120 104 146 112" stroke="#8e6bc8" stroke-width="7" fill="none"/><path d="M62 118 Q120 142 178 104" stroke="#ffd93d" stroke-width="8" fill="none"/><path d="M62 118 Q120 142 178 104" stroke="#d9a400" stroke-width="3" fill="none"/>'
+    if word == "saturn":
+        return '<circle cx="120" cy="104" r="30" fill="#f2c14e"/><path d="M98 92 Q120 84 142 92 M96 110 Q120 102 144 110" stroke="#d9a400" stroke-width="7" fill="none"/><ellipse cx="120" cy="104" rx="62" ry="17" fill="none" stroke="#ffe066" stroke-width="9"/><ellipse cx="120" cy="104" rx="62" ry="17" fill="none" stroke="#d9a400" stroke-width="3"/>'
+    if word == "neptune":
+        return '<circle cx="120" cy="104" r="36" fill="#2273d8"/><path d="M92 92 Q120 82 148 92 M90 116 Q120 106 150 116" stroke="#7fb3ff" stroke-width="7" fill="none"/><ellipse cx="134" cy="98" rx="12" ry="7" fill="#174f9e"/>'
+    if word == "asteroid":
+        return '<path d="M84 84 L108 64 L138 78 L132 112 L96 124 L76 104 Z" fill="#9a8a7a" stroke="#7d8a99" stroke-width="3"/><circle cx="104" cy="94" r="8" fill="#7d8a99"/><circle cx="126" cy="108" r="6" fill="#7d8a99"/><circle cx="162" cy="128" r="13" fill="#8a939e"/><circle cx="72" cy="132" r="10" fill="#8a939e"/>'
+    if word == "galaxy":
+        return '<path d="M120 104 m-56 0 a56 56 0 1 1 56 56 a34 34 0 1 0 -34 -34 a18 18 0 1 1 18 18" stroke="#b388ff" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="120" cy="104" r="13" fill="#ffd93d"/><circle cx="84" cy="66" r="3" fill="#ffffff"/><circle cx="162" cy="70" r="3" fill="#ffffff"/><circle cx="170" cy="132" r="3" fill="#ffffff"/>'
+    if word == "universe":
+        return '<circle cx="88" cy="96" r="22" fill="#4a90d9"/><circle cx="152" cy="76" r="14" fill="#e07a5f"/><circle cx="166" cy="128" r="10" fill="#ffd93d"/><path d="M60 60 Q120 140 180 66" stroke="#ffffff" stroke-width="3" stroke-dasharray="7 6" fill="none"/><circle cx="120" cy="104" r="6" fill="#ffffff"/>'
+    if word == "meteor":
+        return '<circle cx="84" cy="76" r="13" fill="#ffd93d"/><path d="M92 86 L176 128 M88 96 L168 148" stroke="#ffb703" stroke-width="8" stroke-linecap="round"/><path d="M92 86 L176 128" stroke="#ffe066" stroke-width="3"/>'
+    if word == "orbit":
+        return '<circle cx="120" cy="104" r="20" fill="#4a90d9"/><path d="M120 84 Q110 72 112 62 Q124 66 124 80 Z" fill="#58b368"/><ellipse cx="120" cy="104" rx="66" ry="26" fill="none" stroke="#ffffff" stroke-width="4"/><circle cx="176" cy="92" r="9" fill="#ffd93d"/>'
+    if word == "strong":
+        return (
+            person(arms="both_up", shirt="#e63946")
+            + '<path d="M84 76 Q80 60 92 56 Q100 66 96 78 Z" fill="#ffcf9f"/><path d="M156 76 Q160 60 148 56 Q140 66 144 78 Z" fill="#ffcf9f"/>'
+        )
+    if word == "weak":
+        return '<path d="M120 148 Q118 116 104 104" stroke="#3e9b4f" stroke-width="7" fill="none"/><path d="M104 104 Q84 96 78 80 Q96 76 108 92 Q116 82 132 86 Q126 104 104 104 Z" fill="#9db4c0"/><path d="M96 148 L144 148" stroke="#8a5a33" stroke-width="6"/>'
+    if word == "run":
+        return (
+            '<path d="M48 96 H88 M40 116 H84 M52 136 H92" stroke="#4a90d9" stroke-width="7" stroke-linecap="round"/>'
+            '<g transform="rotate(-13 120 110)">'
+            + person(arms="point", shirt="#e63946", pants="#33415c")
+            + "</g>"
+        )
+    if word == "jump":
+        return (
+            '<ellipse cx="120" cy="156" rx="34" ry="8" fill="#000000" opacity="0.18"/>'
+            '<path d="M120 104 L120 84" stroke="#e63946" stroke-width="7"/>'
+            '<path d="M120 84 L106 62 M120 84 L134 62" stroke="#e63946" stroke-width="7"/>'
+            + person(arms="both_up", shirt="#58b368")
+        )
+    if word == "fly":
+        return (
+            person(arms="both_up", shirt="#4a90d9")
+            + '<path d="M52 132 Q80 120 108 132 M132 132 Q160 120 188 132" stroke="#aee2ff" stroke-width="6" fill="none"/><ellipse cx="72" cy="82" rx="26" ry="11" fill="#ffffff"/><ellipse cx="172" cy="72" rx="22" ry="10" fill="#ffffff"/>'
+        )
+    if word == "glide":
+        return '<path d="M52 108 L188 84 L176 108 Z" fill="#e63946"/><circle cx="124" cy="96" r="13" fill="#ffcf9f"/><path d="M112 86 Q112 74 124 74 Q136 74 136 86" fill="#5a3a22"/><path d="M72 132 Q120 120 168 132" stroke="#aee2ff" stroke-width="5" fill="none"/>'
+    if word == "drive":
+        return (
+            vehicle("car")
+            + '<circle cx="122" cy="92" r="13" fill="#ffcf9f"/><path d="M110 84 Q114 72 124 74 Q134 76 132 88" fill="#5a3a22"/>'
+        )
+    if word == "survive":
+        return (
+            '<ellipse cx="120" cy="140" rx="58" ry="16" fill="#f2d492"/><path d="M120 136 L120 104" stroke="#8a5a33" stroke-width="6"/><polygon points="120,104 142,118 120,132" fill="#e63946"/>'
+            + person(shirt="#58b368", arms="wave")
+        )
+    if word == "surround":
+        return person(shirt="#e63946", arms="down") + "".join(
+            f'<circle cx="{120 + 52 * __import__("math").cos(i * 1.047):.0f}" cy="{104 + 40 * __import__("math").sin(i * 1.047):.0f}" r="13" fill="#ffcf9f"/><path d="M{108 + 52 * __import__("math").cos(i * 1.047):.0f} {92 + 40 * __import__("math").sin(i * 1.047):.0f} Q{120 + 52 * __import__("math").cos(i * 1.047):.0f} {80 + 40 * __import__("math").sin(i * 1.047):.0f} {132 + 52 * __import__("math").cos(i * 1.047):.0f} {92 + 40 * __import__("math").sin(i * 1.047):.0f}" fill="#5a3a22"/>'
+            for i in range(6)
+        )
+    if word == "rest":
+        return (
+            '<rect x="76" y="118" width="88" height="12" rx="5" fill="#8a5a33"/><path d="M84 110 L84 148 M156 110 L156 148" stroke="#6e4525" stroke-width="8"/>'
+            + person(arms="hold", shirt="#7fb3d5")
+            + '<path d="M152 108 Q164 100 168 112 Q164 124 152 120 Z" fill="#ffffff"/>'
+        )
+    if word == "wake":
+        return (
+            '<circle cx="64" cy="66" r="20" fill="#ffb703"/><path d="M64 34 V24 M40 44 L32 34 M88 44 L96 34" stroke="#ffb703" stroke-width="5" stroke-linecap="round"/>'
+            + person(arms="both_up", shirt="#ffd93d")
+        )
+    if word == "suffer":
+        return (
+            face_expr("scared")
+            + '<path d="M76 52 Q70 62 76 70 Q82 62 76 52 Z" fill="#4a90d9"/><path d="M164 52 Q158 62 164 70 Q170 62 164 52 Z" fill="#4a90d9"/>'
+        )
+    if word == "fill":
+        return '<path d="M104 58 L104 84 M104 64 Q120 54 136 64 L136 84" stroke="#5b6470" stroke-width="7" fill="none"/><path d="M118 84 L118 106" stroke="#4a90d9" stroke-width="6"/><path d="M92 106 L148 106 L140 144 L100 144 Z" fill="#9db4c0"/><path d="M96 118 Q120 110 144 118 L140 136 Q120 142 100 136 Z" fill="#4a90d9"/>'
+    if word == "push":
+        return (
+            '<rect x="146" y="96" width="44" height="36" rx="5" fill="#a9714b"/><path d="M146 114 H190" stroke="#8a5a33" stroke-width="4"/><circle cx="158" cy="138" r="8" fill="#33415c"/><circle cx="180" cy="138" r="8" fill="#33415c"/>'
+            + person(arms="point", shirt="#e63946")
+        )
+    if word == "pull":
+        return (
+            '<rect x="52" y="100" width="40" height="34" rx="5" fill="#a9714b"/><path d="M92 116 L132 108" stroke="#8a5a33" stroke-width="7"/><circle cx="62" cy="140" r="8" fill="#33415c"/><circle cx="84" cy="140" r="8" fill="#33415c"/>'
+            + person(arms="point", shirt="#58b368")
+        )
+    if word == "difficulty":
+        return '<path d="M56 152 L104 60 L150 112 L186 72 L186 152 Z" fill="#8a939e"/><path d="M104 60 L118 84 L90 86 Z" fill="#ffffff"/><circle cx="128" cy="104" r="11" fill="#ffcf9f"/><path d="M128 104 L140 124 L132 140 M128 104 L114 118 L100 112" stroke="#33415c" stroke-width="6" fill="none"/>'
+    if word == "effort":
+        return '<circle cx="150" cy="106" r="32" fill="#9db4c0"/><path d="M126 92 Q150 80 172 96" stroke="#7d8a99" stroke-width="5" fill="none"/><path d="M76 150 L120 108" stroke="#33415c" stroke-width="10"/><circle cx="88" cy="84" r="14" fill="#ffcf9f"/><path d="M88 84 L118 104" stroke="#e63946" stroke-width="9" stroke-linecap="round"/>'
+    if word == "easily":
+        return '<path d="M72 64 Q120 150 168 72" stroke="#58b368" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="158" cy="86" r="15" fill="#ffd93d"/><path d="M152 82 Q158 78 164 82" stroke="#333" stroke-width="3" fill="none"/><path d="M64 140 Q120 152 176 140" stroke="#9db4c0" stroke-width="4" fill="none"/>'
+    if word == "awful":
+        return '<path d="M88 132 L120 84 L152 132 Z" fill="#8a5a33"/><path d="M104 108 L120 92 L136 108" stroke="#5a3a22" stroke-width="4" fill="none"/><ellipse cx="120" cy="70" rx="34" ry="16" fill="#5d6b7a"/><path d="M104 76 L98 92 M136 76 L142 92" stroke="#5d6b7a" stroke-width="5"/>'
+    if word == "realnew":
+        return '<circle cx="104" cy="104" r="30" fill="#e63946"/><path d="M104 82 Q116 68 130 74 Q124 88 112 90" fill="#58b368"/><ellipse cx="92" cy="94" rx="10" ry="6" fill="#ffffff" opacity="0.6" transform="rotate(-24 92 94)"/>'
+    if word == "silent":
+        return (
+            face_expr("happy")
+            + '<path d="M96 128 Q120 118 144 128" stroke="#ffffff" stroke-width="0" fill="none"/><path d="M104 116 L136 116" stroke="#b55242" stroke-width="5" stroke-linecap="round"/><path d="M70 60 L64 72 M170 60 L176 72" stroke="#33415c" stroke-width="4"/>'
+        )
+    if word == "quietly":
+        return (
+            person(arms="hold", shirt="#7fb3d5")
+            + '<path d="M120 78 L120 88" stroke="#b55242" stroke-width="4"/><circle cx="120" cy="92" r="4" fill="#b55242"/>'
+        )
+    if word == "anxious":
+        return (
+            person(arms="hold", shirt="#ffb703")
+            + '<path d="M104 64 Q120 56 136 64" stroke="#33415c" stroke-width="4" fill="none"/><circle cx="152" cy="70" r="5" fill="#4a90d9"/><path d="M168 84 Q160 94 168 102 Q176 94 168 84 Z" fill="#4a90d9"/>'
+        )
+    if word == "nervous":
+        return (
+            person(arms="down", shirt="#58b368")
+            + '<path d="M84 70 Q80 82 88 88 M156 70 Q160 82 152 88" stroke="#33415c" stroke-width="5" fill="none"/><circle cx="172" cy="96" r="5" fill="#4a90d9"/><circle cx="68" cy="96" r="5" fill="#4a90d9"/>'
+        )
+    if word == "worried":
+        return (
+            person(arms="hold", shirt="#b388ff")
+            + '<circle cx="168" cy="64" r="20" fill="#ffffff" stroke="#4a90d9" stroke-width="4"/><text x="168" y="72" font-size="24" font-weight="bold" fill="#4a90d9" text-anchor="middle" font-family="Arial, sans-serif">?</text><path d="M156 80 L146 92" stroke="#4a90d9" stroke-width="4"/>'
+        )
+    if word == "suddenly":
+        return (
+            face_expr("surprised")
+            + '<path d="M120 20 L108 48 L122 48 L104 78 L142 44 L126 44 L138 20 Z" fill="#ffd93d" stroke="#d9a400" stroke-width="2"/>'
+        )
+    if word == "alreadycheck":
+        return '<rect x="88" y="68" width="64" height="68" rx="8" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><path d="M104 112 L118 124 L140 96" stroke="#58b368" stroke-width="8" fill="none" stroke-linecap="round"/>'
+    if word == "difficulty":
+        return '<path d="M56 152 L104 60 L150 112 L186 72 L186 152 Z" fill="#8a939e"/><path d="M104 60 L118 84 L90 86 Z" fill="#ffffff"/><circle cx="128" cy="104" r="11" fill="#ffcf9f"/><path d="M128 104 L140 124 L132 140 M128 104 L114 118 L100 112" stroke="#33415c" stroke-width="6" fill="none"/>'
+    if word == "effort":
+        return '<circle cx="150" cy="106" r="32" fill="#9db4c0"/><path d="M126 92 Q150 80 172 96" stroke="#7d8a99" stroke-width="5" fill="none"/><path d="M76 150 L120 108" stroke="#33415c" stroke-width="10"/><circle cx="88" cy="84" r="14" fill="#ffcf9f"/><path d="M88 84 L118 104" stroke="#e63946" stroke-width="9" stroke-linecap="round"/>'
+    if word == "equipment":
+        return '<rect x="80" y="96" width="80" height="44" rx="8" fill="#c0392b"/><path d="M104 96 Q120 74 136 96" fill="none" stroke="#6e4525" stroke-width="7"/><rect x="112" y="110" width="16" height="12" fill="#ffd93d"/><path d="M96 84 L104 96 M144 84 L136 96" stroke="#6e4525" stroke-width="4"/>'
+    if word == "model":
+        return '<rect x="88" y="112" width="28" height="28" fill="#e63946"/><rect x="116" y="112" width="28" height="28" fill="#4a90d9"/><rect x="102" y="84" width="28" height="28" fill="#58b368"/><polygon points="120,60 134,84 106,84" fill="#ffd93d"/>'
+    if word == "pattern":
+        return (
+            "".join(
+                f'<polygon points="{64 + i * 22},92 {76 + i * 22},76 {88 + i * 22},92 {76 + i * 22},108" fill="{["#e63946", "#4a90d9", "#58b368"][i % 3]}"/>'
+                for i in range(5)
+            )
+            + '<path d="M56 128 H184" stroke="#33415c" stroke-width="4"/>'
+        )
+    if word == "pollution":
+        return (
+            place("factory")
+            + '<ellipse cx="96" cy="56" rx="34" ry="16" fill="#5d6b7a" opacity="0.85"/><ellipse cx="150" cy="46" rx="28" ry="13" fill="#748394" opacity="0.8"/>'
+        )
+    if word == "pressure":
+        return '<path d="M104 64 L136 64 L124 92 L136 120 L104 120 L116 92 Z" fill="none" stroke="#33415c" stroke-width="6"/><rect x="92" y="120" width="56" height="22" rx="5" fill="#5b6470"/><text x="120" y="136" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="Arial, sans-serif">kg</text>'
+    if word == "process":
+        return '<path d="M84 84 Q120 62 156 84" stroke="#4a90d9" stroke-width="9" fill="none"/><path d="M156 84 L142 72 M156 84 L142 96" stroke="#4a90d9" stroke-width="9" fill="none"/><path d="M156 124 Q120 146 84 124" stroke="#e63946" stroke-width="9" fill="none"/><path d="M84 124 L98 112 M84 124 L98 136" stroke="#e63946" stroke-width="9" fill="none"/>'
+    if word == "shape":
+        return '<circle cx="120" cy="104" r="36" fill="none" stroke="#e63946" stroke-width="10"/>'
+    if word == "technology":
+        return '<rect x="98" y="64" width="44" height="40" rx="10" fill="#9db4c0"/><path d="M120 64 L120 48" stroke="#5b6470" stroke-width="5"/><circle cx="120" cy="44" r="6" fill="#e63946"/><circle cx="110" cy="84" r="4" fill="#33415c"/><circle cx="130" cy="84" r="4" fill="#33415c"/><path d="M108 96 Q120 104 132 96" stroke="#33415c" stroke-width="3" fill="none"/><rect x="106" y="104" width="28" height="30" fill="#7d8a99"/>'
+    if word == "unit2":
+        return '<rect x="64" y="96" width="112" height="24" rx="8" fill="#ffd93d" stroke="#d9a400" stroke-width="3"/><path d="M84 96 V112 M104 96 V108 M124 96 V112 M144 96 V108 M164 96 V112" stroke="#8a5a33" stroke-width="3"/>'
+    if word == "version2":
+        return '<path d="M92 96 L148 96 L142 140 L98 140 Z" fill="#a9714b"/><rect x="92" y="88" width="56" height="14" fill="#8a5a33"/><circle cx="150" cy="84" r="16" fill="#e63946"/><text x="150" y="90" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="Arial, sans-serif">v2</text>'
+    if word == "article":
+        return '<path d="M88 64 L152 64 L146 140 L94 140 Z" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><rect x="98" y="74" width="44" height="26" fill="#aee2ff"/><path d="M98 112 H142 M98 124 H142 M98 136 H128" stroke="#9db4c0" stroke-width="4"/>'
+    if word == "chapter":
+        return (
+            obj("thickbook")
+            + '<path d="M132 78 L142 78 L142 112 L132 104 Z" fill="#e63946"/>'
+        )
+    if word == "education":
+        return (
+            obj("thickbook")
+            + '<path d="M96 70 L120 52 L144 70 L120 84 Z" fill="#33415c"/><path d="M120 84 L120 96" stroke="#ffd93d" stroke-width="4"/><circle cx="120" cy="100" r="5" fill="#ffd93d"/>'
+        )
+    if word == "essay":
+        return (
+            '<rect x="88" y="64" width="56" height="76" rx="4" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><path d="M100 84 H132 M100 98 H132 M100 112 H124" stroke="#9db4c0" stroke-width="4"/>'
+            + obj("pencil")
+        )
+    if word == "grammar":
+        return (
+            obj("thickbook")
+            + '<circle cx="156" cy="84" r="15" fill="#58b368"/><path d="M148 84 l6 6 11 -13" stroke="#ffffff" stroke-width="4" fill="none"/>'
+        )
+    if word == "homework":
+        return obj("thickbook") + clock_scene(7, 0)
+    if word == "knowledge":
+        return '<path d="M84 108 Q72 78 98 66 Q106 50 126 60 Q148 48 158 70 Q176 82 164 106 Q168 130 140 134 Q132 148 112 140 Q88 138 84 108 Z" fill="#ff8fab" stroke="#d6336c" stroke-width="3"/><path d="M98 84 Q112 76 124 86 M104 108 Q120 98 134 108" stroke="#d6336c" stroke-width="3.5" fill="none"/><circle cx="168" cy="64" r="14" fill="#ffd93d"/><path d="M168 52 V64 M168 76 V80" stroke="#d9a400" stroke-width="4"/>'
+    if word == "literature":
+        return (
+            obj("thickbook")
+            + '<path d="M84 138 Q92 82 148 52 Q164 78 132 112 Q108 136 84 138 Z" fill="#f4f1de" stroke="#c9b489" stroke-width="3"/>'
+        )
+    if word == "magazine":
+        return '<rect x="88" y="72" width="44" height="60" rx="4" fill="#ef476f" transform="rotate(-8 110 102)"/><rect x="106" y="66" width="44" height="60" rx="4" fill="#4a90d9" transform="rotate(6 128 96)"/><circle cx="122" cy="92" r="10" fill="#ffd93d"/>'
+    if word == "page1":
+        return '<rect x="88" y="56" width="64" height="88" rx="4" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><text x="120" y="118" font-size="52" font-weight="bold" fill="#33415c" text-anchor="middle" font-family="Arial, sans-serif">1</text>'
+    if word == "passage":
+        return '<rect x="76" y="76" width="88" height="52" rx="24" fill="#f4f1de" stroke="#c9b489" stroke-width="3"/><path d="M92 96 H148 M92 112 H140" stroke="#b8a99a" stroke-width="4"/>'
+    if word == "review":
+        return (
+            obj("book")
+            + '<circle cx="162" cy="76" r="16" fill="none" stroke="#33415c" stroke-width="5"/><path d="M174 88 L192 108" stroke="#33415c" stroke-width="7" stroke-linecap="round"/>'
+        )
+    if word == "textpage":
+        return '<rect x="88" y="60" width="64" height="80" rx="4" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><rect x="88" y="60" width="64" height="16" fill="#33415c"/><path d="M98 88 H142 M98 102 H142 M98 116 H132" stroke="#9db4c0" stroke-width="4"/>'
+    if word == "university":
+        return '<path d="M96 76 L120 58 L144 76 L120 90 Z" fill="#33415c"/><path d="M120 90 L120 102" stroke="#ffd93d" stroke-width="4"/><circle cx="120" cy="106" r="5" fill="#ffd93d"/><path d="M96 116 Q120 106 144 116 L140 132 Q120 140 100 132 Z" fill="#f4f1de" stroke="#c9b489" stroke-width="3"/>'
+    if word == "belief":
+        return '<path d="M104 132 Q96 104 108 92 L120 84 L132 92 Q144 104 136 132 Z" fill="#ffcf9f" stroke="#d9a06b" stroke-width="3"/><path d="M120 84 L120 62" stroke="#d9a06b" stroke-width="4"/><path d="M120 62 l3 8 8 1 -6 6 1 8 -7 -4 -6 4 1 -8 -6 -6 8 -1 Z" fill="#ffd93d"/>'
+    if word == "feeling":
+        return (
+            face_expr("happy")
+            + '<path d="M170 58 l2.5 6 6 .7 -4.5 4 1.2 6 -5.2 -3 -5.2 3 1.2 -6 -4.5 -4 6 -.7 Z" fill="#e63946"/>'
+        )
+    if word == "friendly":
+        return (
+            '<g transform="translate(-38,16) scale(0.85)">'
+            + person(arms="point", shirt="#e63946")
+            + '</g><g transform="translate(38,16) scale(0.85)">'
+            + person(arms="point", shirt="#4a90d9")
+            + '</g><circle cx="120" cy="92" r="6" fill="#ffd93d"/>'
+        )
+    if word == "gentle":
+        return (
+            animal("sheep")
+            + '<circle cx="168" cy="92" r="14" fill="#ffcf9f"/><circle cx="168" cy="92" r="6" fill="#ffdbac"/>'
+        )
+    if word == "glad":
+        return (
+            person(arms="both_up", shirt="#58b368")
+            + '<path d="M60 60 l3 8 8 1 -6 6 1 8 -6 -3 -6 3 1 -8 -6 -6 8 -1 Z" fill="#ffd93d"/>'
+        )
+    if word == "manner":
+        return person(arms="wave", shirt="#7b6fd6", hat="hat_yellow")
+    if word == "medicine":
+        return '<rect x="104" y="72" width="32" height="64" rx="10" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><rect x="104" y="64" width="32" height="14" rx="5" fill="#e63946"/><path d="M120 92 V116 M108 104 H132" stroke="#e63946" stroke-width="7"/><circle cx="96" cy="128" r="8" fill="#4a90d9"/><circle cx="144" cy="132" r="8" fill="#ffb703"/>'
+    if word == "mood":
+        return "".join(
+            f'<g transform="translate({dx},0)">{face_expr(m)}</g>'
+            for dx, m in [(-56, "happy"), (0, "sad"), (56, "surprised")]
+        )
+    if word == "pleasant":
+        return '<circle cx="120" cy="100" r="34" fill="#ffd93d"/><circle cx="108" cy="94" r="4" fill="#333"/><circle cx="132" cy="94" r="4" fill="#333"/><path d="M106 112 Q120 124 134 112" stroke="#b55242" stroke-width="4" fill="none"/><path d="M92 84 L148 84 L144 96 L96 96 Z" fill="#33415c"/>'
+    if word == "polite":
+        return (
+            '<g transform="rotate(16 120 105)">'
+            + person(arms="down", shirt="#ffffff", pants="#33415c")
+            + "</g>"
+        )
+    if word == "certain":
+        return (
+            person(arms="both_up", shirt="#58b368")
+            + '<circle cx="176" cy="70" r="16" fill="#58b368"/><path d="M168 70 l6 6 11 -13" stroke="#ffffff" stroke-width="4" fill="none"/>'
+        )
+    if word == "correct":
+        return '<circle cx="120" cy="104" r="42" fill="#58b368"/><path d="M98 104 l16 18 30 -36" stroke="#ffffff" stroke-width="11" fill="none" stroke-linecap="round"/>'
+    if word == "fact":
+        return '<path d="M92 84 L148 84 L142 134 L98 134 Z" fill="#f7e3b0" stroke="#c9b489" stroke-width="3"/><rect x="104" y="76" width="32" height="14" fill="#8a5a33"/><path d="M110 108 l7 7 13 -15" stroke="#58b368" stroke-width="5" fill="none"/>'
+    if word == "result":
+        return '<path d="M120 56 L120 140" stroke="#333" stroke-width="6"/>' + "".join(
+            f'<rect x="{120 + (i % 2) * 16}" y="{60 + (i // 2) * 16}" width="16" height="16" fill="{"#222" if (i % 2 == 0) == ((i // 2) % 2 == 0) else "#ffffff"}"/>'
+            for i in range(8)
+        )
+    if word == "seat":
+        return "".join(
+            f'<g transform="translate({dx},0)"><rect x="92" y="84" width="26" height="34" rx="8" fill="#c0392b"/><rect x="88" y="114" width="34" height="18" rx="6" fill="#a93226"/></g>'
+            for dx in (-44, 0, 44)
+        )
+    if word == "task":
+        return '<rect x="92" y="66" width="56" height="72" rx="6" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><rect x="108" y="58" width="24" height="16" rx="5" fill="#8a5a33"/><path d="M104 92 H136 M104 108 H136 M104 124 H128" stroke="#9db4c0" stroke-width="4"/><path d="M132 118 L152 138" stroke="#ffb703" stroke-width="7" stroke-linecap="round"/>'
+    if word == "truth":
+        return prop("scales", "#ffd93d")
+    if word == "degree":
+        return '<path d="M96 78 L120 60 L144 78 L120 92 Z" fill="#33415c"/><path d="M120 92 L120 104" stroke="#ffd93d" stroke-width="4"/><circle cx="120" cy="108" r="5" fill="#ffd93d"/><path d="M104 116 Q120 108 136 116 L132 132 Q120 138 108 132 Z" fill="#f4f1de" stroke="#c9b489" stroke-width="3"/>'
+    if word == "grade":
+        return '<rect x="92" y="64" width="56" height="72" rx="6" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><text x="120" y="112" font-size="34" font-weight="bold" fill="#e63946" text-anchor="middle" font-family="Arial, sans-serif">A+</text><path d="M104 84 H136" stroke="#9db4c0" stroke-width="4"/>'
+    if word == "score":
+        return '<rect x="72" y="68" width="96" height="52" rx="8" fill="#33415c"/><text x="120" y="104" font-size="30" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="Arial, sans-serif">100</text><circle cx="84" cy="80" r="4" fill="#e63946"/><circle cx="156" cy="80" r="4" fill="#58b368"/>'
+    if word == "training":
+        return '<path d="M40 136 H200" stroke="#c0392b" stroke-width="9"/>'
+    if word == "audience":
+        return "".join(
+            person(arms="down", shirt=c) for c in ["#e63946", "#4a90d9", "#58b368"]
+        )
+    if word == "scene":
+        return '<rect x="72" y="56" width="96" height="76" rx="6" fill="#2b2118"/><ellipse cx="120" cy="100" rx="34" ry="22" fill="#aee2ff"/><path d="M72 56 L92 132 M168 56 L148 132" stroke="#c9184a" stroke-width="14"/>'
+    if word == "news":
+        return (
+            obj("tv")
+            + '<rect x="76" y="68" width="34" height="44" rx="4" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><path d="M76 80 H110" stroke="#e63946" stroke-width="4"/>'
+        )
+    if word == "voice":
+        return '<circle cx="96" cy="104" r="26" fill="#ffcf9f"/><path d="M84 92 Q88 74 104 74 Q118 76 116 92 Q104 84 94 88 Z" fill="#5a3a22"/><circle cx="92" cy="100" r="3" fill="#333"/><path d="M136 84 Q152 104 136 124 M156 72 Q182 104 156 136" stroke="#4a90d9" stroke-width="6" fill="none"/>'
+    if word == "custom":
+        return '<path d="M72 116 L120 76 L168 116" stroke="#8a3324" stroke-width="10" fill="none"/><path d="M84 122 Q120 104 156 122" stroke="#a5522f" stroke-width="8" fill="none"/><path d="M92 122 V140 M120 114 V140 M148 122 V140" stroke="#8a5a33" stroke-width="6"/><rect x="64" y="140" width="112" height="8" fill="#8a5a33"/>'
+    if word == "festival":
+        return (
+            '<circle cx="120" cy="96" r="42" fill="none" stroke="#33415c" stroke-width="6"/>'
+            + "".join(
+                f'<path d="M120 96 L{120 + 42 * __import__("math").cos(i * 1.047):.0f} {96 + 42 * __import__("math").sin(i * 1.047):.0f}" stroke="#33415c" stroke-width="4"/><circle cx="{120 + 42 * __import__("math").cos(i * 1.047):.0f}" cy="{96 + 42 * __import__("math").sin(i * 1.047):.0f}" r="9" fill="{["#e63946", "#ffb703", "#58b368", "#4a90d9", "#b388ff", "#ff8fab"][i]}"/>'
+                for i in range(6)
+            )
+            + '<path d="M120 138 L112 162 M120 138 L128 162" stroke="#33415c" stroke-width="6"/>'
+        )
+    if word == "freedom":
+        return (
+            animal("bird")
+            + '<path d="M120 150 L96 150 L106 132 L132 132 L142 150" fill="none" stroke="#8a5a33" stroke-width="5"/>'
+        )
+    if word == "society":
+        return (
+            building(52, 84, 44, 64, "#7fb3d5")
+            + building(148, 84, 44, 64, "#ffb703")
+            + person(arms="wave", shirt="#e63946")
+            + person(arms="wave", shirt="#58b368")
+        )
+    if word == "information":
+        return '<circle cx="120" cy="104" r="38" fill="#4a90d9"/><text x="120" y="120" font-size="44" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="Arial, sans-serif">i</text><path d="M120 142 L120 156 M104 158 H136" stroke="#33415c" stroke-width="6"/>'
+    if word == "population":
+        return "".join(
+            f'<circle cx="{72 + i * 24}" cy="{88 + (i // 4) * 34}" r="9" fill="#ffcf9f"/><path d="M{64 + i * 24} {106 + (i // 4) * 34} Q{72 + i * 24} {94 + (i // 4) * 34} {80 + i * 24} {106 + (i // 4) * 34}" fill="#4a90d9"/>'
+            for i in range(12)
+        )
+    if word == "progress":
+        return '<path d="M72 140 L100 140 L100 116 L128 116 L128 92 L156 92 L156 68 L176 68" fill="none" stroke="#58b368" stroke-width="12"/><path d="M176 68 L160 60 M176 68 L168 82" stroke="#58b368" stroke-width="6"/>'
+    if word == "report":
+        return '<rect x="88" y="64" width="64" height="76" rx="6" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><path d="M104 88 H136 M104 102 H136" stroke="#9db4c0" stroke-width="4"/><path d="M104 126 L116 112 L128 120 L140 104" stroke="#e63946" stroke-width="4" fill="none"/>'
+    if word == "argument":
+        return (
+            '<g transform="translate(-40,14)">'
+            + person(arms="point", shirt="#e63946")
+            + '</g><g transform="translate(40,14) scale(-1,1) translate(-240,0)">'
+            + person(arms="point", shirt="#4a90d9")
+            + '</g><circle cx="120" cy="56" r="13" fill="#ffd93d"/><path d="M114 52 L126 60" stroke="#333" stroke-width="3"/>'
+        )
+    if word == "discussion":
+        return (
+            '<ellipse cx="120" cy="126" rx="46" ry="16" fill="#8a5a33"/><g transform="translate(-52,8) scale(0.8)">'
+            + person(arms="hold", shirt="#58b368")
+            + '</g><g transform="translate(52,8) scale(0.8)">'
+            + person(arms="hold", shirt="#ffb703")
+            + "</g>"
+        )
+    if word == "language":
+        return '<path d="M76 72 H164 V116 H116 L92 138 L92 116 H76 Z" fill="#ffffff" stroke="#4a90d9" stroke-width="4"/><text x="120" y="104" font-size="24" font-weight="bold" fill="#33415c" text-anchor="middle" font-family="Arial, sans-serif">ABC</text>'
+    if word == "opinion":
+        return (
+            person(arms="point", shirt="#b388ff")
+            + '<ellipse cx="172" cy="64" rx="26" ry="18" fill="#ffffff" stroke="#9db4c0" stroke-width="3"/><path d="M162 78 L156 92 L170 82" fill="#ffffff" stroke="#9db4c0" stroke-width="3"/><circle cx="164" cy="62" r="3" fill="#333"/><circle cx="176" cy="62" r="3" fill="#333"/><path d="M162 70 Q168 74 174 70" stroke="#333" stroke-width="3" fill="none"/>'
+        )
+    if word == "topic":
+        return '<path d="M120 56 V148" stroke="#8a5a33" stroke-width="8"/><path d="M120 64 L168 76 L120 92 Z" fill="#e63946"/><path d="M120 96 L164 108 L120 124 Z" fill="#4a90d9"/>'
+    if word == "meaning":
+        return (
+            obj("book")
+            + '<circle cx="172" cy="64" r="17" fill="#ffd93d"/><path d="M172 52 V64 M162 58 L168 66 M182 58 L176 66" stroke="#d9a400" stroke-width="4"/>'
+        )
+    if word == "sleep":
+        return (
+            '<rect x="56" y="112" width="128" height="18" rx="8" fill="#8a5a33"/>'
+            '<rect x="88" y="98" width="72" height="20" rx="9" fill="#ffffff"/>'
+            '<path d="M88 108 Q120 96 160 108 L160 118 Q120 128 88 118 Z" fill="#7fb3d5"/>'
+            '<circle cx="102" cy="102" r="13" fill="#ffcf9f"/>'
+            '<path d="M94 98 Q102 88 112 94" stroke="#5a3a22" stroke-width="4" fill="none"/>'
+            '<text x="158" y="84" font-size="24" font-weight="bold" fill="#4a90d9" font-family="Arial, sans-serif">Z</text>'
+            '<text x="176" y="64" font-size="30" font-weight="bold" fill="#4a90d9" font-family="Arial, sans-serif">z</text>'
+            '<circle cx="196" cy="36" r="13" fill="#f4f1de"/><circle cx="190" cy="32" r="10" fill="#14213d"/>'
+        )
+    if word == "plate":
+        return (
+            '<ellipse cx="120" cy="120" rx="58" ry="20" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/>'
+            '<ellipse cx="120" cy="116" rx="42" ry="13" fill="#eef3f8"/>'
+            '<path d="M64 88 L60 132 M72 88 L70 132 M80 88 L80 132" stroke="#9db4c0" stroke-width="5" stroke-linecap="round"/>'
+            '<path d="M160 88 Q172 112 164 132" stroke="#9db4c0" stroke-width="6" fill="none"/>'
+        )
     if word == "soon":
         return (
             clock_scene(10, 10)
@@ -2485,7 +4207,7 @@ def special(word: str) -> str:
             + '<circle cx="176" cy="66" r="5" fill="#4a90d9"/><circle cx="192" cy="84" r="5" fill="#4a90d9"/><circle cx="184" cy="104" r="5" fill="#4a90d9"/>'
         )
     if word == "never":
-        return '<path d="M96 70 L144 124" stroke="#e63946" stroke-width="14"/>'
+        return '<path d="M120 52 L132 88 L168 90 L138 114 L148 150 L120 130 L92 150 L102 114 L72 90 L108 88 Z" fill="#ffd93d" stroke="#d9a400" stroke-width="3"/><circle cx="120" cy="104" r="46" fill="none" stroke="#e63946" stroke-width="9"/><path d="M88 72 L152 136" stroke="#e63946" stroke-width="9" stroke-linecap="round"/>'
     if word == "yet":
         return (
             '<path d="M104 58 H136 M104 142 H136 M110 58 L130 100 L110 142 M130 58 L110 100 L130 142" stroke="#8a5a33" stroke-width="6" fill="none"/>'
@@ -2615,19 +4337,37 @@ def render(word: str, cat: str, salt: int = 0) -> str:
         '<ellipse cx="120" cy="162" rx="56" ry="10" fill="#000000" opacity="0.10"/>'
     )
     if kind == "animal":
-        inner += shadow + animal(args[0])
+        inner += (
+            shadow
+            + f'<g transform="translate(-42,-38) scale(1.35)">{animal(args[0])}</g>'
+        )
     elif kind == "fruit":
-        inner += shadow + fruit(args[0])
+        inner += (
+            shadow
+            + f'<g transform="translate(-36,-33) scale(1.3)">{fruit(args[0])}</g>'
+        )
     elif kind == "food":
-        inner += food(args[0])
+        inner += f'<g transform="translate(-36,-34) scale(1.3)">{food(args[0])}</g>'
     elif kind == "object":
-        inner += shadow + obj(args[0])
+        inner += (
+            shadow + f'<g transform="translate(-36,-33) scale(1.3)">{obj(args[0])}</g>'
+        )
     elif kind == "vehicle":
-        inner += shadow + vehicle(args[0])
+        inner += (
+            shadow
+            + f'<g transform="translate(-54,-49) scale(1.45)">{vehicle(args[0])}</g>'
+        )
     elif kind == "place":
         inner += place(args[0])
     elif kind == "body":
-        inner += body_part(args[0])
+        if args[0] == "skeleton":
+            inner += (
+                f'<g transform="translate(-36,-30) scale(1.3)">{body_part(args[0])}</g>'
+            )
+        elif args[0] == "skin":
+            inner += body_part(args[0])
+        else:
+            inner += f'<g transform="translate(-66,-55) scale(1.55)">{body_part(args[0])}</g>'
     elif kind == "face":
         inner += face_expr(args[0])
     elif kind == "person":
@@ -2639,7 +4379,7 @@ def render(word: str, cat: str, salt: int = 0) -> str:
         pn = args[0]
         color = args[1] if len(args) > 1 else "#ffd93d"
         frag = food("bread") if pn == "breadprop" else prop(pn, color)
-        inner += shadow + f'<g transform="translate(24,-8) scale(0.92)">{frag}</g>'
+        inner += shadow + f'<g transform="translate(-20,-19) scale(1.18)">{frag}</g>'
     elif kind == "count":
         inner += count_scene(word, args[0], word)
     elif kind == "clock":
@@ -2721,6 +4461,11 @@ def q(s: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="단어 그림 제작")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--force-all",
+        action="store_true",
+        help="파일 그림이 이미 있어도 전부 다시 그립니다",
+    )
     args = parser.parse_args()
 
     text = WORDS_JS.read_text(encoding="utf-8")
@@ -2730,6 +4475,14 @@ def main() -> int:
     cur_en = {w[0].lower() for _c, w in all_words}
     # 파일 그림이 아직 없는 단어(이모지/글자 아이콘)를 전부 그립니다.
     emoji_en = {w[0].lower() for _c, w in all_words if not w[2].startswith("./assets/")}
+    if args.force_all:
+        emoji_en = {
+            w[0].lower()
+            for _c, w in all_words
+            if not (
+                w[2].startswith("./assets/") and not w[2].startswith("./assets/words/")
+            )
+        }
     redraw = set(emoji_en) | {e for e in RESTORED if e not in cur_en}
     print(
         f"draw targets: {len(redraw)} (emoji {len(emoji_en)} + restored {len(RESTORED)})"
@@ -2743,7 +4496,8 @@ def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     hashes = {}
     for existing in OUT_DIR.glob("*.svg"):
-        hashes[hashlib.md5(existing.read_bytes()).hexdigest()] = existing.stem
+        if existing.stem.lower() not in redraw:
+            hashes[hashlib.md5(existing.read_bytes()).hexdigest()] = existing.stem
     for cat in order:
         for w in bycat[cat]:
             if w[0].lower() in redraw:

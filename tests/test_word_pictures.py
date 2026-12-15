@@ -36,6 +36,18 @@ def test_every_word_icon_is_unique() -> None:
     assert dupes == [], f"duplicate icons: {dupes}"
 
 
+def test_every_word_has_an_intentional_scene() -> None:
+    import sys
+
+    sys.path.insert(0, str(ROOT))
+    import tools.word_pictures as wp
+
+    missing = [
+        w[0] for w in _words() if w[0] not in wp.SCENES and not w[2].endswith(".webp")
+    ]
+    assert missing == [], f"words without an intentional scene: {missing[:20]}"
+
+
 def test_every_word_has_a_picture_file() -> None:
     words = _words()
     emoji_words = [w[0] for w in words if not w[2].startswith("./assets/")]

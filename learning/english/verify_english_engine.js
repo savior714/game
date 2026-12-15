@@ -48,9 +48,9 @@ Object.keys(WORDS).forEach(catId => {
       errors.push(`[${catId}][en: ${en}] 빈 문자열 또는 null 값이 감지됨`);
     }
 
-    // 4. 레벨 범위 (0-6)
-    if (lv < 0 || lv > 6) {
-      errors.push(`[${catId}][en: ${en}] 레벨 범위(0~6)를 벗어남: ${lv}`);
+    // 4. 학년 범위 (1-9: 초등 1-6, 중등 7-9)
+    if (lv < 1 || lv > 9) {
+      errors.push(`[${catId}][en: ${en}] 학년 범위(1~9)를 벗어남: ${lv}`);
     }
 
     // 5. 이모지 유효성 (Emoji length/existence)

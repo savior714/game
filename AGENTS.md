@@ -22,7 +22,7 @@ This file is the only governing document. Old harness documents were removed in 
 2. Ask a human only before dangerous or irreversible actions: deletion, publishing, secret or authority changes, history rewrites. Never force-push, never use `--no-verify`, never silence failures with broad ignores.
 3. Preserve foreign and dirty state. Never overwrite work you did not start.
 4. Verify by risk. Small changes: focused run. Large or deploy-touching changes: lint, typecheck, focused tests, and browser or build proof as applicable. Report `PASS` or `BLOCKED` with evidence actually executed.
-5. Publish by fast-forward to `main` only after verification. If `main` moved, reapply on the latest `main` and rerun affected proof.
+5. Publish by fast-forward to `main` only after verification, through `python3 scripts/git/publish.py` (fast-forward only; refuses a dirty tree or a moved `main`). If `main` moved, reapply on the latest `main` and rerun affected proof.
 6. Layout: `learning/` holds subjects, auth client, reward, and sync client. `games/<name>/` holds `source/` plus the standalone artifact `index.html`. `server/` holds account and sync only. `shared/` holds common domain and UI code.
 7. Run commands directly; there is no single entrypoint. Examples:
    - `uv run pytest tests/<focused> -q`

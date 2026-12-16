@@ -55,9 +55,10 @@ console.log(JSON.stringify({{
   batchId: EnglishWeeklyWordDefinitions.batchId,
   definitions: EnglishWeeklyWordDefinitions.all,
   normalizedLookup: EnglishWeeklyWordDefinitions.get(' Across '),
-  spelling: buildQuestion('spelling', across),
-  sentence: buildQuestion('sentence', across),
-  typing: buildQuestion('typing', across),
+  spelling: buildQuestion('spelling', across, {{ isWeekly: true }}),
+  sentence: buildQuestion('sentence', across, {{ isWeekly: true }}),
+  typing: buildQuestion('typing', across, {{ isWeekly: true }}),
+  generalTyping: buildQuestion('typing', across),
   unmapped: buildQuestion('typing', apple),
 }}));
 """
@@ -77,6 +78,9 @@ console.log(JSON.stringify({{
     assert payload["sentence"]["koHint"] == EXPECTED_DEFINITIONS["across"]
     assert payload["typing"]["main"] == EXPECTED_DEFINITIONS["across"]
     assert payload["typing"]["englishDefinition"] == EXPECTED_DEFINITIONS["across"]
+    assert payload["generalTyping"]["main"] == "가로질러", (
+        "주간 단어가 아닌 일반 문제는 한국어 뜻을 그대로 써야 함"
+    )
     assert payload["unmapped"] == {"type": "typing", "main": "사과", "word": "apple"}
 
 

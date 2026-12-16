@@ -363,12 +363,13 @@ function kindForEntryDefault(entry) {
   return 'typing';
 }
 
-/** 주간 단어의 특수 유형은 단어를 한 번 이상 확인한 뒤(stage 2부터) 자료가 받쳐 줄 때만 고릅니다. */
+/** 주간 단어의 특수 유형은 단어를 한 번 이상 확인한 뒤(stage 2부터) 자료가 받쳐 줄 때만 고릅니다.
+ *  문장 유형은 주간 단어에 쓰지 않습니다. 주간 단어는 카테고리가 없어 `At school I use _____ .` 틀에
+ *  동사·형용사가 명사 자리로 들어가면서 의미 없는 문장이 되기 때문입니다. */
 function specialKindsFor(entry) {
   if (!entry.isWeekly || entry.stage < 2) return [];
   const kinds = [];
   if (canUseMinimalPair(entry)) kinds.push('minimal_pair');
-  kinds.push('sentence');
   if (hasShoppingDialogue(entry.en)) kinds.push('shopping_dialogue');
   return kinds;
 }

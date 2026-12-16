@@ -90,12 +90,15 @@
    * 학원 시험지 원문만 등록된 주간 단어는 ko(한국어 뜻)가 비어 있어서
    * main/hint/koHint가 ''인 채로 렌더링되어 문제 내용이 보이지 않는 경우가 있었다.
    */
-  function fillQuestionPrompt(question, koreanMeaning, definition) {
+  function fillQuestionPrompt(question, koreanMeaning, definition, isWeekly) {
     ['main', 'hint', 'koHint'].forEach(function (field) {
       if (!Object.prototype.hasOwnProperty.call(question, field)) return;
       var value = question[field];
       var isBlank = typeof value === 'string' && value.trim() === '';
+      // 한국어 뜻이 있는 본문은 주간 단어 문제에서만 학원 설명으로 바꿉니다.
+      // 일반 단어 문제까지 주간 단어의 설명으로 덮으면 과목이 서로 섞입니다.
       var isKoreanMeaning =
+        isWeekly &&
         typeof koreanMeaning === 'string' &&
         koreanMeaning.trim() !== '' &&
         value === koreanMeaning;
@@ -114,7 +117,7 @@
     if (meta && meta.word) enriched.word = meta.word;
     if (meta && meta.isWeekly !== undefined) enriched.isWeekly = meta.isWeekly;
 
-    fillQuestionPrompt(enriched, koreanMeaning, definition);
+    fillQuestionPrompt(enriched, koreanMeaning, definition, !!(meta && meta.isWeekly));
     return enriched;
   }
 

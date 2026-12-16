@@ -122,6 +122,11 @@ HARNESS = r"""
   }
   var multiAnswerLeak = ['short', 'tight', 'loose'].filter(function (w) { return dialogueChoices[w]; });
 
+  // 5. 주간 단어 설명이 일반 단어 문제까지 덮지 않는지
+  setWeekly([{ word: 'apple', academyDescription: 'a round fruit with red or green skin', ko: '사과', icon: '' }]);
+  var appleGeneral = buildQuestion('kor2word', ['apple', '사과', '🍎', 1], { cat: 'fruits' }).main;
+  var appleWeekly = buildQuestion('kor2word', ['apple', '사과', '🍎', 1], { cat: 'fruits', isWeekly: true }).main;
+
   Math.random = realRandom;
   console.log(JSON.stringify({
     brokenPrompt: brokenPrompt,
@@ -131,6 +136,8 @@ HARNESS = r"""
     englishOnlyStage1: englishOnlyStage1,
     koreanStage1: koreanStage1,
     multiAnswerLeak: multiAnswerLeak,
+    appleGeneral: appleGeneral,
+    appleWeekly: appleWeekly,
   }));
 })();
 """
@@ -196,6 +203,16 @@ def test_special_types_still_appear_at_stage3(report: dict) -> None:
     counts = report["stage3"]
     assert "minimal_pair" in counts, (
         f"stage 3에서는 비슷한 철자 문제가 나와야 함: {counts}"
+    )
+    assert "sentence" not in counts, (
+        f"주간 단어에 문장 유형을 쓰면 의미 없는 문장이 나옴: {counts}"
+    )
+
+
+def test_weekly_definition_does_not_leak_into_general_questions(report: dict) -> None:
+    assert report["appleGeneral"] == "사과", "일반 단어 본문이 학원 설명으로 덮임"
+    assert report["appleWeekly"] == "a round fruit with red or green skin", (
+        "주간 단어 문제는 학원 설명을 써야 함"
     )
 
 

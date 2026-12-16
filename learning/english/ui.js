@@ -125,20 +125,20 @@ const CHAR_STAGES = [
     img: './assets/characters/egg.webp',
   },
   {
-    points: 3, name: '병아리',
-    img: './assets/characters/chick.webp',
+    points: 3, name: '아기 부엉이',
+    img: './assets/characters/baby.webp',
   },
   {
-    points: 8, name: '아기 새',
-    img: './assets/characters/fledgling.webp',
+    points: 8, name: '어린 부엉이',
+    img: './assets/characters/juvenile.webp',
   },
   {
-    points: 15, name: '오리',
-    img: './assets/characters/duck.webp',
+    points: 15, name: '어른 부엉이',
+    img: './assets/characters/adult.webp',
   },
   {
     points: 25, name: '부엉이 선생님',
-    img: './assets/characters/owl-teacher.webp',
+    img: './assets/characters/teacher.webp',
   },
 ];
 

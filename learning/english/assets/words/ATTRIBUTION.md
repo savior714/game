@@ -360,3 +360,9 @@
 - yacht: File:A MYA Langkawi Yacht - Seychelles - 2025 - 10.jpg by NorbertNagel (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:A_MYA_Langkawi_Yacht_-_Seychelles_-_2025_-_10.jpg
 - zebra: File:Equus zebra hartmannae - Etosha 2015.jpg by Yathin S Krishnappa (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Equus_zebra_hartmannae_-_Etosha_2015.jpg
 - zoo: File:Ponderosa Zoo Serval Enclosure 2021.jpg by TheArmchairSoldier (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Ponderosa_Zoo_Serval_Enclosure_2021.jpg
+
+## AI 클레이 렌더로 교체된 단어
+
+아래 단어는 위키미디어 사진 대신 AI 생성 클레이 렌더 그림(사람 승인 완료)으로 교체되었습니다. 위에 적힌 사진 출처는 그 단어의 옛 파일에 대한 기록이며 화면에는 더 이상 쓰이지 않습니다. 진행 장부는 AI_WORD_IMAGES.json입니다.
+
+- 2026-12-16: cow, dog, eagle, giraffe, horse, koala, lion, monkey, mouse, panda, pig, rabbit, shark, sheep, snake, tiger, whale

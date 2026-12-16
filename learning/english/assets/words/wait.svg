@@ -1,1 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180"><rect width="240" height="180" fill="#fdeef4"/><ellipse cx="120" cy="166" rx="104" ry="18" fill="#000000" opacity="0.08"/><ellipse cx="120" cy="92" rx="86" ry="72" fill="#ffffff" opacity="0.55"/><path d="M189 29 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M22 58 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M75 87 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M128 116 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><ellipse cx="120" cy="162" rx="56" ry="10" fill="#000000" opacity="0.10"/><g transform="translate(-21.6,-18.9) scale(1.18)"><g><path d="M106 140 L102 168 L114 168 L119 146 L124 168 L136 168 L132 140 Z" fill="#33415c"/><rect x="100" y="104" width="40" height="40" rx="10" fill="#58b368"/><path d="M98 114 L108 130" stroke="#e8a87c" stroke-width="10" stroke-linecap="round"/><path d="M142 114 L132 130" stroke="#e8a87c" stroke-width="10" stroke-linecap="round"/><circle cx="120" cy="66" r="24" fill="#8d5524"/><path d="M96 64 Q96 38 120 38 Q144 38 144 64 Q132 50 120 52 Q108 50 96 64 Z" fill="#191410"/><circle cx="111" cy="68" r="2.6" fill="#333"/><circle cx="129" cy="68" r="2.6" fill="#333"/><path d="M112 78 Q120 84 128 78" stroke="#b55242" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></g><g transform="translate(104,44) scale(0.55)"><circle cx="120" cy="108" r="34" fill="#ffffff" stroke="#33415c" stroke-width="7"/><path d="M120 108 L120 88 M120 108 L134 116" stroke="#33415c" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="108" r="4" fill="#e63946"/></g></svg>
+<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <g id="color">
+    <line x1="50.258" x2="53.1419" y1="55.036" y2="59.8645" fill="#FFFFFF" stroke="none" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <line x1="21.7419" x2="18.858" y1="55.036" y2="59.8645" fill="#FFFFFF" stroke="none" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <path fill="#d0cfce" stroke="none" d="M46.1859,14.7917c2.2534-4.6476,4.2653-4.0842,6.1673-4.3168c1.2869-0.1573,6.4609,3.1641,6.4609,6.5799 s-2.2433,4.739-3.5597,5.4867"/>
+    <path fill="#d0cfce" stroke="none" d="M25.8141,14.7917c-2.2533-4.6476-4.2652-4.0842-6.1672-4.3168c-1.287-0.1573-6.461,3.1641-6.461,6.5799 s2.2433,4.739,3.5597,5.4867"/>
+    <circle cx="36" cy="36.2941" r="23" fill="#FFFFFF" stroke="none" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <line x1="36.0257" x2="36.0257" y1="18.9893" y2="35.9893" fill="#FFFFFF" stroke="none" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <line x1="35.9742" x2="29.9742" y1="35.9349" y2="46.3272" fill="#FFFFFF" stroke="none" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2.0785"/>
+  </g>
+  <g id="hair"/>
+  <g id="skin"/>
+  <g id="skin-shadow"/>
+  <g id="line">
+    <line x1="50.258" x2="53.1419" y1="55.036" y2="59.8645" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <line x1="21.7419" x2="18.858" y1="55.036" y2="59.8645" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="M48.8497,12.5761c0.9692-0.8502,2.2395-1.3655,3.6301-1.3655c3.0417,0,5.5076,2.4657,5.5076,5.5075 c0,1.1088-0.3277,2.1411-0.8914,3.0052"/>
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="M23.1504,12.5761c-0.9693-0.8502-2.2396-1.3655-3.6302-1.3655c-3.0417,0-5.5075,2.4657-5.5075,5.5075 c0,1.1088,0.3276,2.1411,0.8914,3.0052"/>
+    <circle cx="36" cy="36.2941" r="23" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <line x1="36.0257" x2="36.0257" y1="18.9893" y2="35.9893" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <line x1="35.9742" x2="29.9742" y1="35.9349" y2="46.3272" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2.0785"/>
+  </g>
+</svg>

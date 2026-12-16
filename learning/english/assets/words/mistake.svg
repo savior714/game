@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180"><rect width="240" height="180" fill="#aee2ff"/><circle cx="206" cy="30" r="17" fill="#ffd93d"/><circle cx="206" cy="30" r="25" fill="#ffd93d" opacity="0.35"/><g fill="#ffffff" opacity="0.92"><ellipse cx="150" cy="22" rx="20.8" ry="8.0"/><ellipse cx="161.2" cy="25" rx="14.4" ry="6.4"/></g><g fill="#ffffff" opacity="0.92"><ellipse cx="205" cy="42" rx="16.900000000000002" ry="6.5"/><ellipse cx="214.1" cy="45" rx="11.700000000000001" ry="5.2"/></g><path d="M0 140 Q60 118 120 138 T240 132 L240 180 L0 180 Z" fill="#7ec850"/><path d="M0 156 Q70 142 140 156 T240 152 L240 180 L0 180 Z" fill="#5cb53e"/><circle cx="116" cy="150" r="2.4" fill="#ff8fab"/><circle cx="157" cy="163" r="2.4" fill="#ff8fab"/><circle cx="198" cy="154" r="2.4" fill="#ff8fab"/><circle cx="9" cy="167" r="2.4" fill="#ff8fab"/><circle cx="50" cy="158" r="2.4" fill="#ff8fab"/><circle cx="91" cy="171" r="2.4" fill="#ff8fab"/><ellipse cx="120" cy="162" rx="56" ry="10" fill="#000000" opacity="0.10"/><g transform="translate(-20,-19) scale(1.18)"><circle cx="120" cy="106" r="40" fill="#ffffff" stroke="#e63946" stroke-width="5"/><text x="120" y="124" font-size="52" font-weight="bold" fill="#e63946" text-anchor="middle" font-family="Arial, sans-serif">!</text></g></svg>
+<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <g id="color">
+    <path fill="#ea5a47" d="m58.14 21.78-7.76-8.013-14.29 14.22-14.22-14.22-8.013 8.013 14.36 14.22-14.36 14.22 8.014 8.013 14.22-14.22 14.29 14.22 7.76-8.013-14.22-14.22z"/>
+  </g>
+  <g id="hair"/>
+  <g id="skin"/>
+  <g id="skin-shadow"/>
+  <g id="line">
+    <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="m58.14 21.78-7.76-8.013-14.29 14.22-14.22-14.22-8.013 8.013 14.35 14.22-14.35 14.22 8.014 8.013 14.22-14.22 14.29 14.22 7.76-8.013-14.22-14.22z"/>
+  </g>
+</svg>

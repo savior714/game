@@ -1,1 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180"><rect width="240" height="180" fill="#aee2ff"/><circle cx="206" cy="30" r="17" fill="#ffd93d"/><circle cx="206" cy="30" r="25" fill="#ffd93d" opacity="0.35"/><g fill="#ffffff" opacity="0.92"><ellipse cx="36" cy="30" rx="26.0" ry="10.0"/><ellipse cx="50.0" cy="33" rx="18.0" ry="8.0"/></g><g fill="#ffffff" opacity="0.92"><ellipse cx="150" cy="22" rx="20.8" ry="8.0"/><ellipse cx="161.2" cy="25" rx="14.4" ry="6.4"/></g><g fill="#ffffff" opacity="0.92"><ellipse cx="90" cy="18" rx="15.6" ry="6.0"/><ellipse cx="98.4" cy="21" rx="10.799999999999999" ry="4.8"/></g><path d="M0 140 Q60 118 120 138 T240 132 L240 180 L0 180 Z" fill="#7ec850"/><path d="M0 156 Q70 142 140 156 T240 152 L240 180 L0 180 Z" fill="#5cb53e"/><circle cx="109" cy="150" r="2.4" fill="#ff8fab"/><circle cx="150" cy="163" r="2.4" fill="#ff8fab"/><circle cx="191" cy="154" r="2.4" fill="#ff8fab"/><circle cx="232" cy="167" r="2.4" fill="#ff8fab"/><circle cx="43" cy="158" r="2.4" fill="#ff8fab"/><circle cx="84" cy="171" r="2.4" fill="#ff8fab"/><path d="M72 140 L80 88 M104 140 L110 80 M136 140 L142 84 M164 140 L168 92" stroke="#b8a99a" stroke-width="12"/><path d="M64 84 H176" stroke="#8a7a5f" stroke-width="10"/><polygon points="56,74 120,44 184,74" fill="#a5522f"/></svg>
+<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <g id="color">
+    <rect x="18.54" y="26" width="34.92" height="25.95" fill="#9b9b9a"/>
+    <rect x="12" y="56" width="48" height="4" fill="#fff" stroke-miterlimit="10"/>
+    <rect x="14.13" y="22" width="43.74" height="4" fill="#fff" stroke-miterlimit="10"/>
+    <rect x="15.72" y="52" width="40.55" height="4" fill="#fff" stroke-miterlimit="10"/>
+    <rect x="18.5" y="26" width="4" height="26" fill="#fff" stroke-miterlimit="10"/>
+    <rect x="27.35" y="26.15" width="4" height="26" fill="#fff" stroke-miterlimit="10"/>
+    <rect x="49.52" y="25.95" width="3.941" height="26" fill="#fff" stroke-miterlimit="10"/>
+    <polygon fill="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" points="36 12 19 21.75 53 21.75"/>
+    <rect x="40.35" y="26.15" width="4" height="26" fill="#fff" stroke-miterlimit="10"/>
+  </g>
+  <g id="hair"/>
+  <g id="skin"/>
+  <g id="skin-shadow"/>
+  <g id="line">
+    <rect x="11.99" y="55.89" width="48.01" height="3.993" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <rect x="14.18" y="21.76" width="43.65" height="3.999" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2.001"/>
+    <rect x="15.27" y="51.76" width="41.47" height="3.993" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <rect x="18.35" y="25.61" width="4.298" height="26.3" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="1.702"/>
+    <rect x="27.35" y="25.61" width="4.298" height="26.3" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="1.702"/>
+    <rect x="49.35" y="25.61" width="4.298" height="26.3" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="1.702"/>
+    <polygon transform="matrix(1.091 0 0 .9982 -3.283 .098)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="1.916" points="36 12 19 21.75 53 21.75"/>
+    <rect x="40.35" y="25.61" width="4.298" height="26.3" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="1.702"/>
+  </g>
+</svg>

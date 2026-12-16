@@ -98,4 +98,7 @@ def test_restored_words_are_back_with_pictures() -> None:
         "mercury",
     ]:
         assert en in by_en, en
-        assert by_en[en][2] == f"./assets/words/{en}.svg", en
+        assert by_en[en][2] in (
+            f"./assets/words/{en}.svg",
+            f"./assets/words/{en}.webp",
+        ), en

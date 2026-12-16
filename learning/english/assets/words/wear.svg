@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180"><rect width="240" height="180" fill="#fdeef4"/><ellipse cx="120" cy="166" rx="104" ry="18" fill="#000000" opacity="0.08"/><ellipse cx="120" cy="92" rx="86" ry="72" fill="#ffffff" opacity="0.55"/><path d="M125 97 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M178 126 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M11 35 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M64 64 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><ellipse cx="120" cy="162" rx="56" ry="10" fill="#000000" opacity="0.10"/><g transform="translate(-21.6,-18.9) scale(1.18)"><g><path d="M106 140 L102 168 L114 168 L119 146 L124 168 L136 168 L132 140 Z" fill="#33415c"/><rect x="100" y="104" width="40" height="40" rx="10" fill="#e63946"/><path d="M98 112 L82 136" stroke="#e8a87c" stroke-width="10" stroke-linecap="round"/><path d="M142 112 L158 136" stroke="#e8a87c" stroke-width="10" stroke-linecap="round"/><circle cx="120" cy="66" r="24" fill="#ffcf9f"/><path d="M96 64 Q96 38 120 38 Q144 38 144 64 Q132 50 120 52 Q108 50 96 64 Z" fill="#5a3a22"/><circle cx="111" cy="68" r="2.6" fill="#333"/><circle cx="129" cy="68" r="2.6" fill="#333"/><path d="M112 78 Q120 84 128 78" stroke="#b55242" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></g></svg>
+<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <g id="color">
+    <path fill="#61b2e4" d="m23.5126,14.3094l-2.69,1.7114v39.9792h30.3548V16.0208l-2.8717-1.6316-3.2072-.8607.1615-.6129c.2702-1.0254-.2608-2.0923-1.2416-2.4952l-3.458-1.4202c-2.4845-1.0203-5.2265-1.2355-7.8397-.6152l-2.029.4816c-2.057.4883-3.7802,1.8857-4.6828,3.7974l-.3728.7895-2.1235.8558Z"/>
+    <polygon fill="#61b2e4" points="61 31.3289 51.1774 28.3289 51.1774 16.0208 64 22.0208 61 31.3289"/>
+    <path fill="#92d3f5" d="m44.8123,11.273s2.5708,1.0866-3.7875,11.1338l-3.2087-5.165,4.5054-4.8457,1.5524-1.7815"/>
+    <path fill="#92d3f5" d="m27.9297,10.6105l2.0075,2.7494,4.5124,4.8532-3.2087,5.165c-7.1583-8.8534-4.7072-11.2827-4.7072-11.2827"/>
+    <polygon fill="#61b2e4" points="11 31.3289 20.8226 28.3289 20.8226 16.0208 8 22.0208 11 31.3289"/>
+  </g>
+  <g id="line">
+    <polyline fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" points="48.3057 15.2396 51.1774 16.0208 51.1774 56 20.8226 56 20.8226 16.0208 23.5126 15.1598"/>
+    <polygon fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" points="61 31.3289 51.1774 28.3289 51.1774 16.0208 64 22.0208 61 31.3289"/>
+    <polygon fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" points="11 31.3289 20.8226 28.3289 20.8226 16.0208 8 22.0208 11 31.3289"/>
+    <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m42.3216,12.3962l-4.5054,4.8457,3.2087,5.165c7.1583-8.8534,4.7072-11.2827,4.7072-11.2827-10.4429-8.3615-19.6909,0-19.6909,0,0,0-2.4511,2.4293,4.7072,11.2827l3.2087-5.165-4.5124-4.8532"/>
+    <circle cx="35.8866" cy="21.6749" r="0.8529"/>
+    <circle cx="35.8866" cy="24.9416" r="0.8529"/>
+    <circle cx="35.8866" cy="28.2084" r="0.8529"/>
+  </g>
+</svg>

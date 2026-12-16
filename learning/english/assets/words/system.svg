@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180"><rect width="240" height="180" fill="#fdeeda"/><ellipse cx="120" cy="166" rx="104" ry="18" fill="#000000" opacity="0.08"/><ellipse cx="120" cy="92" rx="86" ry="72" fill="#ffffff" opacity="0.55"/><path d="M106 20 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M159 49 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M212 78 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M45 107 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><ellipse cx="120" cy="162" rx="56" ry="10" fill="#000000" opacity="0.10"/><g transform="translate(-20,-19) scale(1.18)"><g fill="#9db4c0"><rect x="108" y="58" width="24" height="92" rx="6"/><rect x="74" y="92" width="92" height="24" rx="6"/><rect x="86" y="70" width="24" height="24" transform="rotate(45 98 82)"/><rect x="130" y="70" width="24" height="24" transform="rotate(45 142 82)"/><rect x="86" y="114" width="24" height="24" transform="rotate(45 98 126)"/><rect x="130" y="114" width="24" height="24" transform="rotate(45 142 126)"/></g><circle cx="120" cy="104" r="20" fill="#eef3f8"/></g></svg>
+<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <g id="color">
+    <g id="color-2">
+      <path fill="#9b9b9a" d="M61.6298,56.4652H8.8592l-.0661-30.4753c-.0049-2.2661,1.8307-4.1057,4.0968-4.1057h48.74v34.581Z"/>
+      <path fill="#3f3f3f" d="M5.7327,57.1602h61.1021c0,1.6044-1.3026,2.907-2.907,2.907H8.6397c-1.6044,0-2.907-1.3026-2.907-2.907h0Z"/>
+    </g>
+  </g>
+  <g id="skin-shadow">
+    <path fill="#fff" d="M60.457,56.3174L9.7774,32.5469v-8.537c0-.9894,1.0286-1.6431,1.9244-1.2229l50.9227,23.8846-.0158,9.6702-2.1516-.0243Z"/>
+  </g>
+  <g id="line">
+    <g id="line-2">
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.7774,53.2474v-28.7413c0-1.448,1.1685-2.6218,2.6098-2.6218h46.6328c1.4414,0,2.6098,1.1738,2.6098,2.6218v28.8499"/>
+    </g>
+    <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.1312,56.4652h61.7036v.3456c0,1.7973-1.4592,3.2564-3.2564,3.2564H8.3876c-1.7973,0-3.2564-1.4592-3.2564-3.2564v-.3456h0Z"/>
+    <polygon fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" points="33.8327 25.7235 37.8856 25.7235 37.8856 25.7235 33.8327 25.7235"/>
+  </g>
+</svg>

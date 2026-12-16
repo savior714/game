@@ -1,1 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180"><rect width="240" height="180" fill="#e9f7ee"/><ellipse cx="120" cy="166" rx="104" ry="18" fill="#000000" opacity="0.08"/><ellipse cx="120" cy="92" rx="86" ry="72" fill="#ffffff" opacity="0.55"/><path d="M180 42 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M13 71 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M66 100 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M119 129 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><ellipse cx="120" cy="162" rx="56" ry="10" fill="#000000" opacity="0.10"/><g transform="translate(9.6,8.4) scale(0.9204)"><g><path d="M106 140 L102 168 L114 168 L119 146 L124 168 L136 168 L132 140 Z" fill="#33415c"/><rect x="100" y="104" width="40" height="40" rx="10" fill="#3ec1d3"/><path d="M98 112 L82 136" stroke="#e8a87c" stroke-width="10" stroke-linecap="round"/><path d="M142 112 L158 136" stroke="#e8a87c" stroke-width="10" stroke-linecap="round"/><circle cx="120" cy="66" r="24" fill="#ffcf9f"/><path d="M94 58 Q120 32 146 58 L162 64 L146 70 L94 70 Z" fill="#e63946"/><circle cx="111" cy="68" r="2.6" fill="#333"/><circle cx="129" cy="68" r="2.6" fill="#333"/><path d="M112 78 Q120 84 128 78" stroke="#b55242" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></g></svg>
+<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <g id="color">
+    <path fill="#92D3F5" d="M54,60.9V57c0-5-4.2-9-9.2-9c-6,5-12,5-18,0c-5,0-8.8,4-8.8,9v3.9H54z"/>
+  </g>
+  <g id="hair">
+    <path fill="#F1B31C" d="M24,36c-2,0-3-12,0-16c6-8,18-8,24,0c3,4,2,16,0,16"/>
+  </g>
+  <g id="skin">
+    <path fill="#FCEA2B" d="M25,34c0,8,4.8,11.9,10.8,11.9S47,42,47,34s-3-10-3-10c-8,4-14,2-16,0C28,24,25,26,25,34z"/>
+  </g>
+  <g id="skin-shadow"/>
+  <g id="line">
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M24,36c-2,0-3-12,0-16 c6-8,18-8,24,0c3,4,2,16,0,16"/>
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M54,60v-3.1 c0-5-4.2-9-9.2-9c-6,5-12,5-18,0c-5,0-8.8,4-8.8,9V60"/>
+    <path d="M42,33c0,1.1-0.9,2-2,2s-2-0.9-2-2s0.9-2,2-2S42,31.9,42,33"/>
+    <path d="M34,33c0,1.1-0.9,2-2,2s-2-0.9-2-2s0.9-2,2-2C33.1,31,34,31.9,34,33"/>
+    <path fill="none" stroke="#000000" stroke-linejoin="round" stroke-width="2" d="M25,34c0,8,4.8,11.9,10.8,11.9S47,42,47,34 s-3-10-3-10c-8,4-14,2-16,0C28,24,25,26,25,34z"/>
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M32.8,39.2 c1.9,1,4.1,1,6,0"/>
+  </g>
+</svg>

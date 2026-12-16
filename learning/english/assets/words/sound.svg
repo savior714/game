@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180"><rect width="240" height="180" fill="#fdeef4"/><ellipse cx="120" cy="166" rx="104" ry="18" fill="#000000" opacity="0.08"/><ellipse cx="120" cy="92" rx="86" ry="72" fill="#ffffff" opacity="0.55"/><path d="M205 117 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M38 26 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M91 55 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M144 84 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><ellipse cx="120" cy="162" rx="56" ry="10" fill="#000000" opacity="0.10"/><g transform="translate(-21.6,-18.9) scale(1.18)"><g><path d="M106 140 L102 168 L114 168 L119 146 L124 168 L136 168 L132 140 Z" fill="#33415c"/><rect x="100" y="104" width="40" height="40" rx="10" fill="#4a90d9"/><path d="M98 112 L76 128" stroke="#e8a87c" stroke-width="10" stroke-linecap="round"/><path d="M142 112 L166 84" stroke="#e8a87c" stroke-width="10" stroke-linecap="round"/><circle cx="169" cy="80" r="7" fill="#ffcf9f"/><circle cx="120" cy="66" r="24" fill="#ffcf9f"/><circle cx="120" cy="38" r="9" fill="#5a3a22"/><path d="M96 66 Q96 38 120 38 Q144 38 144 66 L144 58 Q120 46 96 58 Z" fill="#5a3a22"/><circle cx="111" cy="68" r="2.6" fill="#333"/><circle cx="129" cy="68" r="2.6" fill="#333"/><path d="M112 78 Q120 84 128 78" stroke="#b55242" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></g><g transform="translate(104,44) scale(0.55)"><path d="M96 118 Q96 76 120 70 Q144 76 144 118 L152 130 L88 130 Z" fill="#ffd93d"/><circle cx="120" cy="140" r="8" fill="#d9a400"/><circle cx="120" cy="62" r="8" fill="#d9a400"/></g></svg>
+<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <g id="color">
+    <path fill="#9b9b9a" stroke="none" d="M12.0791,44.4113v-16.694c0-1.1046,0.8955-2,2-2h11.712v20.692h-11.712 C12.9754,46.4093,12.0803,45.5151,12.0791,44.4113z"/>
+    <path fill="#d0cfce" stroke="none" d="M42.2681,58.4333l-14.5-11.579c0.036-0.0961,0.0566-0.1974,0.061-0.3v-21.25 c-0.0054-0.0394-0.0135-0.0785-0.024-0.117l14.459-11.74L42.2681,58.4333z"/>
+  </g>
+  <g id="hair"/>
+  <g id="skin"/>
+  <g id="skin-shadow"/>
+  <g id="line">
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M43.2188,11.3752 l-16.435,13.346h-12.712c-1.6548,0.005-2.995,1.3452-3,3v16.692c0.005,1.6548,1.3452,2.995,3,3h12.712l16.436,13.128 L43.2188,11.3752z"/>
+    <line x1="26.7838" x2="26.7838" y1="25.3332" y2="46.5832" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M54.6738,24.6122 c5.0427,6.7235,5.0427,15.9684,0,22.692"/>
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M50.3689,28.7825 c3.1892,4.2523,3.1892,10.0991,0,14.3514"/>
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M58.8689,19.7825 c7.1892,9.5856,7.1892,22.7658,0,32.3514"/>
+  </g>
+</svg>

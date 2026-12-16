@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180"><rect width="240" height="180" fill="#e6f0fd"/><ellipse cx="120" cy="166" rx="104" ry="18" fill="#000000" opacity="0.08"/><ellipse cx="120" cy="92" rx="86" ry="72" fill="#ffffff" opacity="0.55"/><path d="M175 107 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M228 16 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M61 45 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M114 74 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><circle cx="200" cy="32" r="16" fill="#ffd93d"/><circle cx="120" cy="104" r="44" fill="#ffffff" stroke="#33415c" stroke-width="6"/><path d="M150.0 104.0 L156.0 104.0" stroke="#33415c" stroke-width="3"/><path d="M146.0 119.0 L151.2 122.0" stroke="#33415c" stroke-width="3"/><path d="M135.0 130.0 L138.0 135.2" stroke="#33415c" stroke-width="3"/><path d="M120.0 134.0 L120.0 140.0" stroke="#33415c" stroke-width="3"/><path d="M105.0 130.0 L102.0 135.2" stroke="#33415c" stroke-width="3"/><path d="M94.0 119.0 L88.8 122.0" stroke="#33415c" stroke-width="3"/><path d="M90.0 104.0 L84.0 104.0" stroke="#33415c" stroke-width="3"/><path d="M94.0 89.0 L88.8 86.0" stroke="#33415c" stroke-width="3"/><path d="M105.0 78.0 L102.0 72.8" stroke="#33415c" stroke-width="3"/><path d="M120.0 74.0 L120.0 68.0" stroke="#33415c" stroke-width="3"/><path d="M135.0 78.0 L138.0 72.8" stroke="#33415c" stroke-width="3"/><path d="M146.0 89.0 L151.2 86.0" stroke="#33415c" stroke-width="3"/><path d="M120 104 L125.7 82.7" stroke="#33415c" stroke-width="7" stroke-linecap="round"/><path d="M120 104 L120.0 136.0" stroke="#e63946" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="104" r="5" fill="#e63946"/></svg>
+<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <g id="color">
+    <polyline fill="#d0cfce" stroke="#d0cfce" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" points="53.7559,19.7366 58.3424,16.187 61.4023,20.1407 57.1493,23.4322"/>
+    <rect x="31.3126" y="7" width="11.0083" height="6.2941" fill="#d0cfce" stroke="none"/>
+    <circle cx="36.8214" cy="36.2941" r="23" fill="#FFFFFF" stroke="none" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+  </g>
+  <g id="hair"/>
+  <g id="skin"/>
+  <g id="skin-shadow"/>
+  <g id="line">
+    <circle cx="36.8214" cy="36.2941" r="23" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <polyline fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" points="56.366,17.7166 58.3424,16.187 61.4023,20.1407 59.5696,21.5591"/>
+    <polyline fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" points="32.3214,9.7271 32.3214,7 41.3214,7 41.3214,9.8931"/>
+    <circle cx="36.3475" cy="16.9817" r="1" fill="#000000" stroke="none"/>
+    <circle cx="36.3475" cy="55.0239" r="1" fill="#000000" stroke="none"/>
+    <ellipse cx="49.7975" cy="22.5528" rx="0.9878" ry="1.0121" transform="matrix(0.7071 -0.7071 0.7071 0.7071 -1.3619 41.8177)" fill="#000000" stroke="none"/>
+    <ellipse cx="22.8975" cy="49.4528" rx="0.9878" ry="1.0121" transform="matrix(0.7071 -0.7071 0.7071 0.7071 -28.2619 30.6754)" fill="#000000" stroke="none"/>
+    <circle cx="55.3686" cy="36.0028" r="1" fill="#000000" stroke="none"/>
+    <circle cx="17.3264" cy="36.0028" r="1" fill="#000000" stroke="none"/>
+    <line x1="36.8399" x2="21.4399" y1="35.91" y2="35.91" fill="#000000" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <line x1="36.8846" x2="25.9952" y1="35.9253" y2="46.8147" fill="#000000" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <ellipse cx="49.7975" cy="49.4528" rx="1.0121" ry="0.9878" transform="matrix(0.7071 -0.7071 0.7071 0.7071 -20.3831 49.6965)" fill="#000000" stroke="none"/>
+    <ellipse cx="22.8975" cy="22.5528" rx="1.0121" ry="0.9878" transform="matrix(0.7071 -0.7071 0.7071 0.7071 -9.2407 22.7965)" fill="#000000" stroke="none"/>
+  </g>
+</svg>

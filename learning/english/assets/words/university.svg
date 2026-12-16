@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180"><rect width="240" height="180" fill="#aee2ff"/><circle cx="206" cy="30" r="17" fill="#ffd93d"/><circle cx="206" cy="30" r="25" fill="#ffd93d" opacity="0.35"/><g fill="#ffffff" opacity="0.92"><ellipse cx="36" cy="30" rx="26.0" ry="10.0"/><ellipse cx="50.0" cy="33" rx="18.0" ry="8.0"/></g><g fill="#ffffff" opacity="0.92"><ellipse cx="150" cy="22" rx="20.8" ry="8.0"/><ellipse cx="161.2" cy="25" rx="14.4" ry="6.4"/></g><g fill="#ffffff" opacity="0.92"><ellipse cx="90" cy="18" rx="15.6" ry="6.0"/><ellipse cx="98.4" cy="21" rx="10.799999999999999" ry="4.8"/></g><path d="M0 140 Q60 118 120 138 T240 132 L240 180 L0 180 Z" fill="#7ec850"/><path d="M0 156 Q70 142 140 156 T240 152 L240 180 L0 180 Z" fill="#5cb53e"/><circle cx="78" cy="150" r="2.4" fill="#ff8fab"/><circle cx="119" cy="163" r="2.4" fill="#ff8fab"/><circle cx="160" cy="154" r="2.4" fill="#ff8fab"/><circle cx="201" cy="167" r="2.4" fill="#ff8fab"/><circle cx="12" cy="158" r="2.4" fill="#ff8fab"/><circle cx="53" cy="171" r="2.4" fill="#ff8fab"/><path d="M96 76 L120 58 L144 76 L120 90 Z" fill="#33415c"/><path d="M120 90 L120 102" stroke="#ffd93d" stroke-width="4"/><circle cx="120" cy="106" r="5" fill="#ffd93d"/><path d="M96 116 Q120 106 144 116 L140 132 Q120 140 100 132 Z" fill="#f4f1de" stroke="#c9b489" stroke-width="3"/></svg>
+<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <g id="color">
+    <polyline fill="#3f3f3f" stroke="#3f3f3f" stroke-miterlimit="10" stroke-width="2" points="56 27.9166 56 45.896 16 45.896 16 27.9166"/>
+    <line x1="10.0432" x2="10.0432" y1="28.5" y2="36.9063" fill="none" stroke="#f1b31c" stroke-miterlimit="10" stroke-width="2"/>
+    <circle cx="10.0432" cy="36.9063" r="2" fill="#f1b31c"/>
+    <polygon fill="#f1b31c" stroke="#f1b31c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.747" points="12.0432 45.896 8.25 45.896 10.1466 37.7763 10.1466 37.7763 12.0432 45.896"/>
+    <rect x="4" y="22.875" width="64" height="5.0417" fill="#3f3f3f"/>
+    <polyline fill="#3f3f3f" points="56 30.9166 56 45.896 16 45.896 16 30.9166"/>
+  </g>
+  <g id="line">
+    <circle cx="36" cy="22.0023" r="3"/>
+    <rect x="4" y="22.875" width="64" height="5.0417" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <polyline fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.747" points="56 30.9166 56 45.896 16 45.896 16 30.9166"/>
+  </g>
+</svg>

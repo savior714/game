@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180"><rect width="240" height="180" fill="#e9f7ee"/><ellipse cx="120" cy="166" rx="104" ry="18" fill="#000000" opacity="0.08"/><ellipse cx="120" cy="92" rx="86" ry="72" fill="#ffffff" opacity="0.55"/><path d="M220 42 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M53 71 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M106 100 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><path d="M159 129 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd93d"/><ellipse cx="120" cy="162" rx="56" ry="10" fill="#000000" opacity="0.10"/><g transform="translate(-21.6,-18.9) scale(1.18)"><g><path d="M106 140 L102 168 L114 168 L119 146 L124 168 L136 168 L132 140 Z" fill="#33415c"/><rect x="100" y="104" width="40" height="40" rx="10" fill="#4a90d9"/><path d="M98 112 L76 128" stroke="#e8a87c" stroke-width="10" stroke-linecap="round"/><path d="M142 112 L166 84" stroke="#e8a87c" stroke-width="10" stroke-linecap="round"/><circle cx="169" cy="80" r="7" fill="#ffcf9f"/><circle cx="120" cy="66" r="24" fill="#ffcf9f"/><circle cx="120" cy="38" r="9" fill="#5a3a22"/><path d="M96 66 Q96 38 120 38 Q144 38 144 66 L144 58 Q120 46 96 58 Z" fill="#5a3a22"/><circle cx="111" cy="68" r="2.6" fill="#333"/><circle cx="129" cy="68" r="2.6" fill="#333"/><path d="M112 78 Q120 84 128 78" stroke="#b55242" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></g><g transform="translate(104,44) scale(0.55)"><path d="M96 52 V150" stroke="#8a5a33" stroke-width="7"/><path d="M96 56 L156 70 L96 92 Z" fill="#e63946"/><circle cx="112" cy="72" r="6" fill="#ffffff"/></g></svg>
+<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <g id="color">
+    <path fill="#d0cfce" stroke="none" d="M43.1374,33.3 l11.8622,4.1237c1.2058,0.4192,2.3293,1.0434,3.315,1.8546 c2.8064,2.3099,8.0677,7.0692,4.5695,7.67c-4.6427,0.7974-27.5488-6.0191-34.2446-8.128 c-6.6959-2.1089-13.9071-6.0905-18.4098-9.464c-3.941-2.9528,2.243-1.9173,2.243-1.9173s7.116,1.0479,10.0418,1.7994l3.2761,0.0835"/>
+    <polyline fill="#9b9b9a" stroke="none" points="23.5,29.4234 14.6898,16.1089 10.3451,14.4641 11.4,27.9556"/>
+    <polyline fill="#9b9b9a" stroke="none" points="44,40.2 26.1047,22.6204 23.5352,22.5103 33.4,38.4"/>
+  </g>
+  <g id="hair"/>
+  <g id="skin"/>
+  <g id="skin-shadow"/>
+  <g id="line">
+    <polyline fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" points="20.382,26.3985 14.0939,15.9336 11.0157,14.8931 12.1468,25.0383"/>
+    <polyline fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" points="44.2447,39.3708 26.1047,22.6204 23.5352,22.5103 33.0704,37.5285"/>
+    <ellipse cx="32.4526" cy="44.1922" rx="2" ry="2" fill="#000000" stroke="none"/>
+    <ellipse cx="37.7723" cy="45.7704" rx="2" ry="2" fill="#000000" stroke="none"/>
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="M43.2603,34.3292l11.4341,3.2856c1.4513,0.417,2.7953,1.1264,3.9549,2.0935c2.86,2.3851,7.6527,6.8448,4.2739,7.425 c-4.6427,0.7974-27.5488-6.0191-34.2447-8.128c-6.6958-2.109-13.907-6.0905-18.4097-9.4641 c-3.941-2.9527,2.243-1.9172,2.243-1.9172s7.116,1.0479,10.0418,1.7994l2.9414,0.7554"/>
+  </g>
+</svg>

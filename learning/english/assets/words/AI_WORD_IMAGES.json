@@ -1,7 +1,7 @@
 {
  "purpose": "영어 게임 단어 그림을 Nano Banana 클레이 렌더로 순차 교체하는 장부",
  "style_contract": "soft 3D clay render illustration for a kids educational tablet app, matte modeling clay texture, gentle rounded forms, soft studio lighting, desaturated pastel colors, isolated on a plain solid pure white background, full subject visible with empty margin around it, no other objects. Absolutely no letters, numbers or text anywhere, no pencil, no speech bubble, no rainbow, no scenery.",
- "capture": "ego-browser + Gemini Neon(높음) → screenshot → skills/nano-banana-ego-images/scripts/cutout.py → transparent webp",
+ "capture": "ego-browser + Gemini Neon(높음) → canvas 추출(또는 회수) → ~/.claude/skills/nano-banana-ego-images/scripts/cutout.py → transparent webp",
  "register": "승인된 파일만 learning/english/assets/words/<단어>.webp로 등록. svg를 가리키던 줄은 words.js에서 .webp로 바꾼다. 교체된 단어는 ATTRIBUTION.md 사진 출처가 더 이상 쓰이지 않으므로 상태를 replaced로 적는다.",
  "order": "words.js 카테고리 순서 그대로",
  "words": [

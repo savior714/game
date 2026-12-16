@@ -104,12 +104,33 @@ HARNESS = r"""
   forceStage('intetnashial', 3);
   var noCandidates = typeCounts(weeklyEntries()[0], 300);
 
+  // 5. 영어 설명만 있는 주간 단어: 정답이 한국어가 아니므로 영어→뜻 방향이 나오면 안 됨
+  setWeekly([{ word: 'curiosity', academyDescription: 'a strong desire to know or learn', ko: '', icon: '' }]);
+  forceStage('curiosity', 1);
+  var englishOnlyStage1 = typeCounts(weeklyEntries()[0], 200);
+
+  // 6. 한국어 뜻이 있으면 영어→뜻 방향이 나올 수 있음
+  setWeekly([{ word: 'curiosity', academyDescription: 'a strong desire to know or learn', ko: '호기심', icon: '' }]);
+  forceStage('curiosity', 1);
+  var koreanStage1 = typeCounts(weeklyEntries()[0], 200);
+
+  // 7. 정답이 여러 개인 대화문: 다른 정답은 보기에 나오면 안 됨
+  var dialogueChoices = {};
+  for (var d = 0; d < 200; d++) {
+    var dq = buildQuestion('shopping_dialogue', ['long', '긴', '', 7], { cat: 'clothing' });
+    dq.choices.forEach(function (c) { dialogueChoices[c] = true; });
+  }
+  var multiAnswerLeak = ['short', 'tight', 'loose'].filter(function (w) { return dialogueChoices[w]; });
+
   Math.random = realRandom;
   console.log(JSON.stringify({
     brokenPrompt: brokenPrompt,
     stage1: stage1,
     stage3: stage3,
     noCandidates: noCandidates,
+    englishOnlyStage1: englishOnlyStage1,
+    koreanStage1: koreanStage1,
+    multiAnswerLeak: multiAnswerLeak,
   }));
 })();
 """
@@ -181,3 +202,21 @@ def test_special_types_still_appear_at_stage3(report: dict) -> None:
 def test_minimal_pair_requires_similar_spelling_candidates(report: dict) -> None:
     counts = report["noCandidates"]
     assert "minimal_pair" not in counts, f"비슷한 철자 오답이 없는데 출제됨: {counts}"
+
+
+def test_english_only_meaning_never_uses_en2ko(report: dict) -> None:
+    counts = report["englishOnlyStage1"]
+    assert "en2ko" not in counts, (
+        f"한국어 뜻이 없는데 영어→뜻 문제가 나옴(정답이 한국어가 아님): {counts}"
+    )
+
+
+def test_korean_meaning_allows_en2ko(report: dict) -> None:
+    counts = report["koreanStage1"]
+    assert "en2ko" in counts, f"한국어 뜻이 있으면 영어→뜻 방향이 나와야 함: {counts}"
+
+
+def test_multi_answer_dialogue_excludes_other_answers(report: dict) -> None:
+    assert report["multiAnswerLeak"] == [], (
+        f"같은 대화문에서 정답이 될 수 있는 단어가 보기에 나옴: {report['multiAnswerLeak']}"
+    )

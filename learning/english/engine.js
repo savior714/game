@@ -244,18 +244,19 @@ function buildRoundQueue() {
 /* ═══════════════════════════════════
    보기 만들기
 ═══════════════════════════════════ */
-function makeWordChoices(word, field) {
+function makeWordChoices(word, field, excludeValues) {
   const correctVal = word[field === 'en' ? 0 : 1];
   const confusable = {
     '주황색': ['주홍색'], '주홍색': ['주황색'],
     'orange': ['vermilion'], 'vermilion': ['orange'],
     '무지개': ['무지개색'], '무지개색': ['무지개'],
   };
-  const exclude = confusable[correctVal] || [];
+  const exclude = new Set(confusable[correctVal] || []);
+  for (const v of excludeValues || []) exclude.add(String(v).toLowerCase());
   const pool = new Set();
   for (const e of GENERAL_ENTRIES) {
     const val = field === 'en' ? e.en : e.ko;
-    if (val !== correctVal && !exclude.includes(val)) pool.add(val);
+    if (val !== correctVal && !exclude.has(String(val).toLowerCase())) pool.add(val);
   }
   const unique = shuffle([...pool]);
   return shuffle([correctVal, ...unique.slice(0, 3)]);
@@ -296,7 +297,9 @@ function buildQuestion(type, word, meta) {
       q = buildQuestion('sentence', word, meta);
     } else {
       const dialogue = matching[Math.floor(Math.random() * matching.length)];
-      q = { type, id: dialogue.id, speaker: dialogue.speaker, ico, koHint: ko, line: dialogue.line, blank: true, answer: en, choices: makeWordChoices(word, 'en'), word: en };
+      // 같은 대화문에서 정답이 여러 개면 다른 정답도 보기에서 뺍니다.
+      const otherAnswers = dialogue.answer.filter(a => String(a).toLowerCase() !== en.toLowerCase());
+      q = { type, id: dialogue.id, speaker: dialogue.speaker, ico, koHint: ko, line: dialogue.line, blank: true, answer: en, choices: makeWordChoices(word, 'en', otherAnswers), word: en };
     }
   } else if (type === 'typing') {
     q = { type, ico, main: ko, answer: en, word: en };
@@ -331,6 +334,11 @@ function buildQuestion(type, word, meta) {
   return q;
 }
 
+/** 영어→뜻 방향은 정답이 한국어 뜻이므로 한국어 뜻이 있을 때만 낼 수 있습니다. */
+function hasKoreanMeaning(entry) {
+  return /[가-힣]/.test(String(entry.ko || ''));
+}
+
 function kindForEntryDefault(entry) {
   // 뜻·설명이 없으면 본문에 정답이 드러나지 않는 철자 문제만 냅니다.
   if (!hasDistinctPrompt(entry)) return 'spelling';
@@ -347,6 +355,8 @@ function kindForEntryDefault(entry) {
     } else if (Math.random() < 0.5) {
       dir = 'en2ko';
     }
+    // 한국어 뜻이 없으면 영어→뜻 문제의 정답이 비거나 영어가 되어 풀 수 없습니다.
+    if (dir === 'en2ko' && !hasKoreanMeaning(entry)) return 'kor2word';
     return dir === 'en2ko' ? 'en2ko' : 'kor2word';
   }
   if (entry.stage === 2) return 'spelling';

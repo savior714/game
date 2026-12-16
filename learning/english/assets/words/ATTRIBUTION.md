@@ -2,7 +2,6 @@
 
 사진은 Wikimedia Commons에서 가져왔습니다. 각 사진의 제목, 저작자, 라이선스, 페이지 주소는 아래에 적어 둡니다.
 이모지 그림은 OpenMoji (CC BY-SA 4.0, https://openmoji.org) SVG입니다.
-기존 `learning/english/assets/`에 있던 stomach·intestine·submarine 사진은 이전 작업에서 받은 파일이라 이 목록에 없습니다.
 
 - actor: File:Chaplin The Kid edit.jpg by Unknown photographer (Public domain) — https://commons.wikimedia.org/wiki/File:Chaplin_The_Kid_edit.jpg
 - airplane: File:Patrouille de France Radom 3 1.JPG by Łukasz Golowanow (Attribution) — https://commons.wikimedia.org/wiki/File:Patrouille_de_France_Radom_3_1.JPG
@@ -12,7 +11,7 @@
 - ant: File:Insect closeup ant.jpg by Memainak (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Insect_closeup_ant.jpg
 - apartment: File:Dülmen, Alte Brennerei Löhning -- 2015 -- 8609-13.jpg by Dietmar Rabich (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Alte_Brennerei_L%C3%B6hning_--_2015_--_8609-13.jpg
 - apple: File:Red Apple.jpg by Abhijit Tembhekar from Mumbai, India (CC BY 2.0) — https://commons.wikimedia.org/wiki/File:Red_Apple.jpg
-- artist: File:Street Craftsman in Olinda.jpg by Wilfredo Rodríguez (Wilfredor) (CC0) — https://commons.wikimedia.org/wiki/File:Street_Craftsman_in_Olinda.jpg
+- artist: File:Street artist painting in a painting easel, Dresden - 1384.jpg by Jorge Royan (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File:Street_artist_painting_in_a_painting_easel,_Dresden_-_1384.jpg
 - asteroid: File:Psyche asteroid (Artist's Concept) (5) rock and metal intimately mixed.jpg by Maxar/ASU/P.Rubin/NASA/JPL-Caltech (Public domain) — https://commons.wikimedia.org/wiki/File:Psyche_asteroid_(Artist%27s_Concept)_(5)_rock_and_metal_intimately_mixed.jpg
 - astronaut: File:ISS-32 American EVA b3 Aki Hoshide.jpg by Akihiko Hoshide / NASA (Public domain) — https://commons.wikimedia.org/wiki/File:ISS-32_American_EVA_b3_Aki_Hoshide.jpg
 - athlete: File:Warrior Games athletes honored at Navy-Air Force football game 141004-D-DB155-022.jpg by EJ Hersom (Public domain) — https://commons.wikimedia.org/wiki/File:Warrior_Games_athletes_honored_at_Navy-Air_Force_football_game_141004-D-DB155-022.jpg
@@ -49,7 +48,7 @@
 - camel: File:07. Camel Profile, near Silverton, NSW, 07.07.2007.jpg by Jjron (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File:07._Camel_Profile,_near_Silverton,_NSW,_07.07.2007.jpg
 - candy: File:Candy 6577.jpg by PereslavlFoto (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File:Candy_6577.jpg
 - canoe: File:Boat on Euphrates.jpg by Christiaan Briggs (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File:Boat_on_Euphrates.jpg
-- car: File:Cape Town (ZA), Wale Street -- 2024 -- 3544.jpg by Dietmar Rabich (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Cape_Town_(ZA),_Wale_Street_--_2024_--_3544.jpg
+- car: File:Fiat 500 in Emilia-Romagna.jpg by Petar Milošević (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Fiat_500_in_Emilia-Romagna.jpg
 - carrot: File:Carrots of many colors.jpg by Stephen Ausmus (Public domain) — https://commons.wikimedia.org/wiki/File:Carrots_of_many_colors.jpg
 - castle: File:Schloss Neuschwanstein 2013.jpg by Thomas Wolf, www.foto-tw.de (CC BY-SA 3.0 de) — https://commons.wikimedia.org/wiki/File:Schloss_Neuschwanstein_2013.jpg
 - cat: File:Felis catus-cat on snow.jpg by Von.grzanka (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File:Felis_catus-cat_on_snow.jpg
@@ -76,7 +75,7 @@
 - cook: File:Cook, 1940s.jpg by William S. Bike (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Cook,_1940s.jpg
 - cookie: File:Plate of chocolate chip cookies, ready to munch.jpg by The-Wuje (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Plate_of_chocolate_chip_cookies,_ready_to_munch.jpg
 - corn: File:Yellow Corn on the Cob (35115370841).jpg by Willis Lam (CC BY-SA 2.0) — https://commons.wikimedia.org/wiki/File:Yellow_Corn_on_the_Cob_(35115370841).jpg
-- corner: File:Nighttime view of the Broad in LA, corner dllu.jpg by Dllu (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Nighttime_view_of_the_Broad_in_LA,_corner_dllu.jpg
+- corner: File:Shops at a street corner near the Louis S. St-Laurent Building, Old Quebec.jpg by Wilfredo Rodríguez (Wilfredor) (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Shops_at_a_street_corner_near_the_Louis_S._St-Laurent_Building,_Old_Quebec.jpg
 - court: File:Supreme Court of the United Kingdom, Court 1 Interior, London, UK - Diliff.jpg by Diliff (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File:Supreme_Court_of_the_United_Kingdom,_Court_1_Interior,_London,_UK_-_Diliff.jpg
 - cow: File:Cow (Fleckvieh breed) Oeschinensee Slaunger 2009-07-07.jpg by Kim Hansen (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File:Cow_(Fleckvieh_breed)_Oeschinensee_Slaunger_2009-07-07.jpg
 - crab: File:Crab Carpilius convexus.jpg by Brocken Inaglory (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File:Crab_Carpilius_convexus.jpg
@@ -102,7 +101,7 @@
 - downtown: File:Downtown Oklahoma City skyline.jpg by Urbanative (CC0) — https://commons.wikimedia.org/wiki/File:Downtown_Oklahoma_City_skyline.jpg
 - drawer: File:Drawer.agr.jpg by ArnoldReinhold (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File:Drawer.agr.jpg
 - dress: File:Dress with circle skirt in the wind - pose 2.jpg by Tobias ToMar Maier (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File:Dress_with_circle_skirt_in_the_wind_-_pose_2.jpg
-- driver: File:Waiting Ritual, Driver's Perspective at Taxi Rank.jpg by LondekaT (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Waiting_Ritual,_Driver%27s_Perspective_at_Taxi_Rank.jpg
+- driver: File:Man of Marrakesh, Morocco (2).jpg by Thomas Leuthard (CC BY 2.0) — https://commons.wikimedia.org/wiki/File:Man_of_Marrakesh,_Morocco_(2).jpg
 - duck: File:Anas platyrhynchos male female.jpg by This picture was realized by Richard Bartz by using a Canon EF 70-300mm f/4-5.6 IS USM Lens (CC BY-SA 2.5) — https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_male_female.jpg
 - eagle: File:Kaiseradler Aquila heliaca 2 amk.jpg by user:AngMoKio (CC BY-SA 2.5) — https://commons.wikimedia.org/wiki/File:Kaiseradler_Aquila_heliaca_2_amk.jpg
 - ear: File:Human right ear (cropped).jpg by Genusfotografen (Tomas Gunnarsson) / Wikimedia Sverige (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Human_right_ear_(cropped).jpg
@@ -112,7 +111,7 @@
 - elephant: File:African Bush Elephant.jpg by Muhammad Mahdi Karim Facebook
 - engineer: File:Kitty Joyner - Electrical Engineer - GPN-2000-001933.jpg by NACA (Public domain) — https://commons.wikimedia.org/wiki/File:Kitty_Joyner_-_Electrical_Engineer_-_GPN-2000-001933.jpg
 - eye: File:Eye orbit anatomy anterior2.jpg by Patrick J. Lynch, medical illustrator (CC BY 2.5) — https://commons.wikimedia.org/wiki/File:Eye_orbit_anatomy_anterior2.jpg
-- eyebrow: File:Old man, Bihar, India, 04-2012.jpg by Yann (talk) (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Old_man,_Bihar,_India,_04-2012.jpg
+- eyebrow: File:MPOTY 2015 The Heroin Highway dilated eye close up.jpg by U.S. Air Force photo by Staff Sgt. Kenny Holston (Public domain) — https://commons.wikimedia.org/wiki/File:MPOTY_2015_The_Heroin_Highway_dilated_eye_close_up.jpg
 - face: File:Boy Face from Venezuela.jpg by Wilfredo Rodríguez (Wilfredor) (CC0) — https://commons.wikimedia.org/wiki/File:Boy_Face_from_Venezuela.jpg
 - factory: File:Egger factory chimneys above Bridge End Industrial Estate - geograph.org.uk - 2658479.jpg by Andrew Curtis (CC BY-SA 2.0) — https://commons.wikimedia.org/wiki/File:Egger_factory_chimneys_above_Bridge_End_Industrial_Estate_-_geograph.org.uk_-_2658479.jpg
 - fan: File:Astron electric fan.jpg by DiwangPingkian (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File:Astron_electric_fan.jpg
@@ -152,7 +151,7 @@
 - heart: File:Tapir heart (Tapirus terrestris).jpg by Museum of Veterinary Anatomy FMVZ USP / Wagner Souza e Silva (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Tapir_heart_(Tapirus_terrestris).jpg
 - hedgehog: File:West European Hedgehog (Erinaceus europaeus)1.jpg by Hrald (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File:West_European_Hedgehog_(Erinaceus_europaeus)1.jpg
 - helicopter: File:Royal Air Force Chinook helicopter firing flares over Afghanistan MOD 45158742.jpg by Cpl Lee Goddard (OGL 2) — https://commons.wikimedia.org/wiki/File:Royal_Air_Force_Chinook_helicopter_firing_flares_over_Afghanistan_MOD_45158742.jpg
-- hip: File:Hip replacement Image 3684-PH.jpg by X-ray Image ID: 3684. Photographer: Unknown. (Public domain) — https://commons.wikimedia.org/wiki/File:Hip_replacement_Image_3684-PH.jpg
+- hip: File:Young woman wearing denim shorts, crop top and face mask in Madison, Wisconsin 2020.jpg by John Benson (CC BY 2.0) — https://commons.wikimedia.org/wiki/File:Young_woman_wearing_denim_shorts,_crop_top_and_face_mask_in_Madison,_Wisconsin_2020.jpg
 - home: File:Benjamin Harrison Home Exterior, Indianapolis, Indiana - Sarah Stierch.jpg by Sarah Stierch (CC BY-SA 2.0) — https://commons.wikimedia.org/wiki/File:Benjamin_Harrison_Home_Exterior,_Indianapolis,_Indiana_-_Sarah_Stierch.jpg
 - honey: File:Dipper stick and honey in a jar.jpg by Shixart1985 (CC BY 2.0) — https://commons.wikimedia.org/wiki/File:Dipper_stick_and_honey_in_a_jar.jpg
 - horse: File:Horse December 2014-1.jpg by Alvesgaspar (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Horse_December_2014-1.jpg
@@ -169,7 +168,7 @@
 - kangaroo: File:Eastern Grey Kangaroo Feeding edited.jpg by Eastern_Grey_Kangaroo_Feeding.jpg:  Toby Hudson
 - kitchen: File:Modern luxury living room with kitchen interior.jpg by Shixart1985 (CC BY 2.0) — https://commons.wikimedia.org/wiki/File:Modern_luxury_living_room_with_kitchen_interior.jpg
 - kiwi: File:Kiwi (Actinidia chinensis) 1 Luc Viatour.jpg by Luc Viatour (CC BY-SA 2.5) — https://commons.wikimedia.org/wiki/File:Kiwi_(Actinidia_chinensis)_1_Luc_Viatour.jpg
-- knee: File:Muscles of lower leg and knee; two figures. Red-chalk drawin Wellcome V0007900ER.jpg by https://wellcomeimages.org/indexplus/obf_images/c2/bf/f22411ed9a1537a49bae4b4bf001.jpg
+- knee: File:Human knees.jpg by Genusfotografen (Tomas Gunnarsson) / Wikimedia Sverige (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Human_knees.jpg
 - koala: File:Koala in Zoo Duisburg.jpg by Till Niermann (CC BY 3.0) — https://commons.wikimedia.org/wiki/File:Koala_in_Zoo_Duisburg.jpg
 - lake: File:Zagedan Lakes, Mountain cirque, Caucasus Mountains.jpg by Vyacheslav Argenberg (CC BY 4.0) — https://commons.wikimedia.org/wiki/File:Zagedan_Lakes,_Mountain_cirque,_Caucasus_Mountains.jpg
 - lamp: File:Postmodern children's ceramic table lamp with light bulb, unknown designer, 2024, ceramic, polyvinyl chloride, copper, linen, 26 X 12.5 X 12.5 cm, at Zara Home in the ParkLake Mall in Bucharest.jpg by Neoclassicism Enthusiast (CC0) — https://commons.wikimedia.org/wiki/File:Postmodern_children%27s_ceramic_table_lamp_with_light_bulb,_unknown_designer,_2024,_ceramic,_polyvinyl_chloride,_copper,_linen,_26_X_12.5_X_12.5_cm,_at_Zara_Home_in_the_ParkLake_Mall_in_Bucharest.jpg
@@ -181,7 +180,7 @@
 - library: File:Bookshelves in Hove Library 2025-08-20.jpg by Andy Li (CC0) — https://commons.wikimedia.org/wiki/File:Bookshelves_in_Hove_Library_2025-08-20.jpg
 - lightning: File:Lightning Pritzerbe 01 (MK).jpg by Mathias Krumbholz (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File:Lightning_Pritzerbe_01_(MK).jpg
 - lion: File:Lion (Panthera leo) male 6y.jpg by Charles J. Sharp (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Lion_(Panthera_leo)_male_6y.jpg
-- liver: File:Image of lungs and liver.jpg by Bhavya akula (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Image_of_lungs_and_liver.jpg
+- liver: File:Raw liver.jpg by Halima Waziri (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Raw_liver.jpg
 - lizard: File:Bosc's fringe-toed lizard (Acanthodactylus boskianus asper) juvenile.jpg by Charles J. Sharp (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Bosc%27s_fringe-toed_lizard_(Acanthodactylus_boskianus_asper)_juvenile.jpg
 - mall: File:Entrance in Torp shopping mall, Uddevalla.jpg by W.carter (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Entrance_in_Torp_shopping_mall,_Uddevalla.jpg
 - manager: File:Manager, Anders Johansson.jpg by Teambuddys (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Manager,_Anders_Johansson.jpg
@@ -318,7 +317,7 @@
 - telescope: File:Paris, Eiffelturm, Teleskop -- 2014 -- 1272.jpg by Dietmar Rabich (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Paris,_Eiffelturm,_Teleskop_--_2014_--_1272.jpg
 - temple: File:Temple of the Emerald Buddha.jpg by Nawit science (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Temple_of_the_Emerald_Buddha.jpg
 - theater: File:Don Quijote in Teatro Teresa Carreño.jpg by Theatrical Artwork by Laura Fiorucci. Picture by  Wilfredo Rodríguez (Wilfredor) (CC0) — https://commons.wikimedia.org/wiki/File:Don_Quijote_in_Teatro_Teresa_Carre%C3%B1o.jpg
-- throat: File:A woman suffering from Pharyngitis.png by https://www.myupchar.com/en (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:A_woman_suffering_from_Pharyngitis.png
+- throat: File:Young woman experiencing neck pain at home in a cozy living room.jpg by Shixart1985 (CC BY 2.0) — https://commons.wikimedia.org/wiki/File:Young_woman_experiencing_neck_pain_at_home_in_a_cozy_living_room.jpg
 - thumb: File:Width of man's thumb one inch ruler.png by WhatamIdoing (CC BY 4.0) — https://commons.wikimedia.org/wiki/File:Width_of_man%27s_thumb_one_inch_ruler.png
 - tie: File:Necktie-colour-isolation.jpg by One_For_the_Suits.jpg: Michael Cooper
 - tiger: File:Panthera tigris altaica 13 - Buffalo Zoo.jpg by Dave Pape (Public domain) — https://commons.wikimedia.org/wiki/File:Panthera_tigris_altaica_13_-_Buffalo_Zoo.jpg

@@ -136,7 +136,7 @@ QUERY_OVERRIDES = {
     "downtown": "downtown city skyline",
     "factory": "factory industrial building",
     "gate": "garden gate",
-    "knee": "human knee leg joint",
+    "knee": "Human knees",
     "ankle": "human ankle foot",
     "thumb": "human thumb hand",
     "toe": "human foot toes",
@@ -157,8 +157,9 @@ QUERY_OVERRIDES = {
     "soup": "soup bowl hot",
     "doctor": "doctor physician hospital",
     "captain": "ship captain uniform",
-    "throat": "human throat neck anatomy",
-    "hip": "human hip joint anatomy",
+    "throat": "woman touching neck",
+    "hip": "woman hips jeans",
+    "liver": "Raw liver",
     "sofa": "sofa couch living room",
     "storm": "thunderstorm sky clouds",
     "coast": "rocky coast ocean cliffs",
@@ -166,6 +167,10 @@ QUERY_OVERRIDES = {
     "corner": "street corner city",
     "bone": "skeleton bone anatomy",
     "lip": "human lips closeup",
+    "driver": "taxi driver",
+    "car": "red car side",
+    "eyebrow": "eyebrow close-up",
+    "artist": "artist painting easel",
 }
 
 

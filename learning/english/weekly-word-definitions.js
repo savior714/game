@@ -68,13 +68,20 @@
   }
 
   function resolveDefinition(meta, englishWord) {
+    var normalizedWord = typeof englishWord === 'string' ? englishWord.trim().toLowerCase() : '';
+    var candidates = [];
     var metaDefinition = meta
       ? (meta.academyDescription !== undefined ? meta.academyDescription : meta.prompt)
       : undefined;
-    if (typeof metaDefinition === 'string' && metaDefinition.trim()) return metaDefinition.trim();
+    if (typeof metaDefinition === 'string' && metaDefinition.trim()) candidates.push(metaDefinition.trim());
 
     var storedDefinition = getDefinition(englishWord);
-    if (typeof storedDefinition === 'string' && storedDefinition.trim()) return storedDefinition.trim();
+    if (typeof storedDefinition === 'string' && storedDefinition.trim()) candidates.push(storedDefinition.trim());
+
+    for (var i = 0; i < candidates.length; i++) {
+      // 단어 자체가 설명으로 저장된 항목은 정의로 쓰지 않습니다(정답 노출).
+      if (candidates[i].toLowerCase() !== normalizedWord) return candidates[i];
+    }
     return null;
   }
 

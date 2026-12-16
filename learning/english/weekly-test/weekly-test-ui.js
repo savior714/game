@@ -131,7 +131,9 @@
 
     $('q-number').textContent = (currentIndex + 1) + ' / ' + total;
     $('q-progress-bar').style.width = ((currentIndex + 1) / total * 100) + '%';
-    $('q-prompt').textContent = currentItem.prompt;
+    var promptEl = $('q-prompt');
+    promptEl.textContent = currentItem.prompt;
+    promptEl.style.display = currentItem.prompt ? '' : 'none';
 
     var input = $('answer-input');
     input.value = '';

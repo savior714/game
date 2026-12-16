@@ -1,9 +1,10 @@
 """영어 문제 유형 적격성 - 본문 누수와 자료 없는 특수 유형 차단 검증.
 
-production JS(engine.js, advanced-questions.js, stage-store.js, words.js)를
-Node vm 실행 틀로 직접 돌려 확인합니다.
+production JS(engine.js, advanced-questions.js, weekly-vocabulary-store.js,
+weekly-word-definitions.js, stage-store.js, words.js)를 Node vm 실행 틀로 직접 돌려 확인합니다.
 
 - 주간 단어의 설명이 단어 자신과 같으면 그 단어를 본문으로 쓰지 않습니다.
+  (engine.js의 뜻 정리와 weekly-word-definitions.js의 정의 채우기가 모두 해당)
 - 비슷한 철자 구별 문제는 철자가 비슷한 오답 3개를 만들 수 있을 때만 나옵니다.
 - 주간 단어의 특수 유형(비슷한 철자·문장·쇼핑 대화)은 stage 2부터만 나옵니다.
 """
@@ -23,8 +24,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PRODUCTION_FILES = [
     "learning/english/words.js",
     "learning/english/advanced-questions.js",
+    "learning/english/weekly-vocabulary-store.js",
     "learning/english/stage-store.js",
     "learning/english/engine.js",
+    "learning/english/weekly-word-definitions.js",
 ]
 
 PROLOGUE = """
@@ -36,6 +39,8 @@ const localStorage = {
   removeItem(k) { delete this._store[k]; },
   clear() { this._store = {}; },
 };
+// 실행 환경이 자체 localStorage를 노출해도 시험용 저장소를 쓰게 고정합니다.
+Object.defineProperty(window, 'localStorage', { value: localStorage, configurable: true, writable: true });
 const document = { getElementById: () => null };
 """
 
@@ -49,8 +54,17 @@ HARNESS = r"""
     return seed / 4294967296;
   };
 
-  function setWeekly(words) {
-    localStorage.setItem('englishWeeklyWords', JSON.stringify(words));
+  function setWeekly(items) {
+    var setId = '2026-12-16';
+    WeeklyVocabularyStore.saveLocalMutation({
+      schemaVersion: 1,
+      setId: setId,
+      testDate: setId,
+      title: 'test',
+      items: items.map(function (it) {
+        return WeeklyVocabularyStore.createItem(setId, it);
+      }),
+    });
     loadWeeklyWords();
   }
   function forceStage(en, stage) {
@@ -63,7 +77,8 @@ HARNESS = r"""
     for (var i = 0; i < times; i++) {
       var q = buildQuestionForEntry(withRecord(entry));
       counts[q.type] = (counts[q.type] || 0) + 1;
-      if ((q.main || '').toLowerCase() === String(q.answer || '').toLowerCase()) {
+      var prompt = String(q.main || q.hint || q.koHint || '');
+      if (prompt.toLowerCase() === String(q.answer || '').toLowerCase()) {
         counts.selfAnswer = (counts.selfAnswer || 0) + 1;
       }
     }
@@ -71,12 +86,12 @@ HARNESS = r"""
   }
 
   // 1. 설명이 단어 자신인 주간 단어 (화면에 정답이 그대로 보였던 경우)
-  setWeekly([{ en: 'intetnashial', ko: '', icon: '' }]);
-  forceStage('intetnashial', 3);
+  setWeekly([{ word: 'washbasin', academyDescription: 'washbasin', ko: '', icon: '' }]);
+  forceStage('washbasin', 2);
   var brokenPrompt = typeCounts(weeklyEntries()[0], 300);
 
   // 2. 정상 주간 단어, 새 단어 단계
-  setWeekly([{ en: 'planet', ko: '행성', icon: '' }]);
+  setWeekly([{ word: 'planet', academyDescription: '', ko: '행성', icon: '' }]);
   forceStage('planet', 1);
   var stage1 = typeCounts(weeklyEntries()[0], 300);
 
@@ -85,7 +100,7 @@ HARNESS = r"""
   var stage3 = typeCounts(weeklyEntries()[0], 300);
 
   // 4. 뜻은 있지만 철자가 비슷한 단어가 없는 주간 단어, 단계 3
-  setWeekly([{ en: 'intetnashial', ko: '창자의', icon: '' }]);
+  setWeekly([{ word: 'intetnashial', academyDescription: '', ko: '창자의', icon: '' }]);
   forceStage('intetnashial', 3);
   var noCandidates = typeCounts(weeklyEntries()[0], 300);
 

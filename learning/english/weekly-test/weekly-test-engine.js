@@ -85,8 +85,21 @@
     return ops;
   }
 
-  function buildTestSet() {
-    var canonicalSet = null;
+  /**
+   * 문제 본문: 학원 설명을 쓰되, 빈 값이거나 단어 자신이면 한국어 뜻으로 넘어갑니다.
+   * 정답 단어를 본문에 그대로 보여 주면 시험이 의미가 없어집니다.
+   */
+  function promptFor(answer, description, koreanMeaning) {
+    var word = String(answer || '').trim().toLowerCase();
+    var candidates = [description, koreanMeaning];
+    for (var i = 0; i < candidates.length; i++) {
+      var value = String(candidates[i] || '').trim();
+      if (value && value.toLowerCase() !== word) return value;
+    }
+    return '';
+  }
+
+  function buildTestSet() {    var canonicalSet = null;
     if (root && root.WeeklyVocabularyStore && typeof root.WeeklyVocabularyStore.getCurrentSet === 'function') {
       try {
         canonicalSet = root.WeeklyVocabularyStore.getCurrentSet();
@@ -110,10 +123,12 @@
 
     if (canonicalSet && Array.isArray(canonicalSet.items) && canonicalSet.items.length > 0) {
       var items = canonicalSet.items.map(function (it) {
+        var answer = it.word || it.answer;
+        var description = it.academyDescription !== undefined ? it.academyDescription : it.prompt;
         return {
           id: it.itemId || it.id,
-          answer: it.word || it.answer,
-          prompt: it.academyDescription !== undefined ? it.academyDescription : it.prompt,
+          answer: answer,
+          prompt: promptFor(answer, description, it.ko),
           acceptedAnswers: it.acceptedAnswers || []
         };
       });

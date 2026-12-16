@@ -2,12 +2,12 @@
 id: MEMORY
 type: MEM
 status: active
-last_verified: 2026-10-22
+last_verified: 2026-12-17
 ---
 
 # Memory
 
-**Product SSOT:** `docs/specs/product/ACTIVE_PRODUCT_SCOPE.md`
+**Product SSOT:** `AGENTS.md` (제품 판단 절이 유일한 정본)
 
 ## Current direction
 
@@ -33,7 +33,7 @@ last_verified: 2026-10-22
 
 - `shared/domain/progress-engine.js`에는 과목/level별 attempts, correct, totalTime, weakness tag와 최근 정답 흐름 기반 난이도 계산이 이미 존재한다. 새 mastery 작업은 이를 무조건 폐기하지 않고 현재 ownership과 migration boundary를 먼저 확인한다.
 - `shared/domain/free-time-session.js`에는 독립적인 자유시간 세션 모델이 이미 존재한다. 학습→자유시간 integration에서 새 타이머 모델을 중복 만들지 않는다.
-- Math, English, Korean, Science의 핵심 quiz journey reliability stabilization은 `docs/specs/product/CORE_QUIZ_RELIABILITY_STABILIZATION.md`에 완료 계약으로 보존된다.
+- Math, English, Korean, Science의 핵심 quiz journey reliability stabilization은 완료된 baseline이다. 그 계약 문서는 2026 리셋으로 삭제되어 git history에만 있고, 회귀 판단은 `tests/`의 회귀 시험이 소유한다.
 
 ## Next execution boundary
 
@@ -49,5 +49,7 @@ last_verified: 2026-10-22
 ## Verify
 
 ```bash
-uv run pytest -q tests/test_active_product_scope_policy.py
+just test   # uv run pytest tests (browser·live 제외, 30s timeout)
 ```
+
+ocean_rescue 시험 묶음은 node toolchain(corepack)이 갖춰진 환경에서 개별 실행한다.

@@ -2,7 +2,7 @@
 
 AidenGame은 초등 저학년 어린이가 스스로 반복해서 사용하면서 실제 학습 숙련도를 높이고, 학습 완료 후 게임과 현실 보상을 얻는 개인용 학습 게임 플랫폼입니다.
 
-**제품 방향 SSOT:** [`docs/specs/product/ACTIVE_PRODUCT_SCOPE.md`](docs/specs/product/ACTIVE_PRODUCT_SCOPE.md)
+**제품 방향 SSOT:** [`AGENTS.md`](AGENTS.md) — 제품 판단(한국어) 절이 방향·우선순위를 소유합니다
 
 ## 🎯 현재 개발 초점
 
@@ -111,19 +111,16 @@ bash ./verify.sh
 
 주요 문서:
 
-- 실행 규약: `AGENTS.md`
-- 제품 방향 SSOT: `docs/specs/product/ACTIVE_PRODUCT_SCOPE.md`
-- 아키텍처·품질 경계: `PROJECT_RULES.md`
+- 실행 규약 · 제품 방향 SSOT: `AGENTS.md` (2026 리셋 이후 유일한 권위 문서)
 - 문서 권위 색인: `docs/README.md`
-- 완료된 Core Quiz reliability 계약: `docs/specs/product/CORE_QUIZ_RELIABILITY_STABILIZATION.md`
 - 세션 handoff: `docs/agent-context/memory/MEMORY.md`
 
 ## 📁 주요 디렉토리
 
-- `/`: 사용자 runtime HTML/CSS/JS entry
+- `/`: 사용자 runtime HTML/CSS/JS entry (메인 허브 `index.html`)
 - `shared/`: 과목/제품 공용 domain·UI 로직
-- `learning/`: Core Quiz, reward, Ocean Rescue 등 기능 도메인
-- `games/`: surface별 실험 영역. Space Explorer는 paused 상태이며, 디렉터리 전체가 동결된 것은 아니다.
-- `ocean-rescue/`: Ocean Rescue production standalone artifact
-- `docs/`: 제품 SSOT, feature spec, 기술 참고
+- `learning/`: Core Quiz(국어·수학·영어·과학), auth, reward·guardian, sync 클라이언트
+- `games/`: 게임별 standalone artifact. `games/ocean-rescue/`만 `source/` 빌드 대상이고 electricity·magnet 같은 단순 게임은 source 없이 단일 아티팩트다. Space Explorer는 paused 상태이며, 디렉터리 전체가 동결된 것은 아니다.
+- `server/`: 계정·동기화 백엔드. 현재 런타임은 Supabase Google OAuth와 Supabase 동기화이고(`server/db/supabase`에 마이그레이션·RLS), `server/src/`는 참조되지 않는 잔여물이다
+- `docs/`: 문서 권위 색인, plan·runbook, evidence, 기술 참고
 - `tests/`: 제품·회귀 계약

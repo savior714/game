@@ -13,7 +13,7 @@ This file is the only governing document. Old harness documents were removed in 
 - 계정과 기기 간 동기화는 자체 서버(Node·TypeScript)가 맡습니다. 학습 판단은 기기 쪽에 둡니다.
 - 실행 중 AI는 금지입니다. AI가 문제를 만들거나 숙달·난이도·다음 문제를 정하지 않습니다. AI는 콘텐츠와 자산 제작 보조로만 씁니다.
 - 자산은 사람 제작 SVG·래스터와 AI 생성을 모두 허용합니다. AI 자산은 사람 승인을 받은 뒤에만 정본으로 등록하고, 사람 제작 자산은 검증만으로 등록합니다.
-- 유료 도구·서비스·자산은 쓰지 않습니다. 버전은 고정하지 않고 최신 호환 버전을 씁니다. 생성 파일은 직접 고칠 수 있습니다.
+- 유료 도구·서비스·자산은 쓰지 않습니다. 버전은 기본 도구와 런타임은 최신 호환 버전을 쓰되, 빌드 재현성이 필요한 Ocean Rescue 툴체인(pnpm·node·pixi.js·vite·typescript)과 Python 개발 의존성은 저장소의 pin 파일과 Justfile 레시피가 정한 고정 버전을 따릅니다. 생성 파일은 직접 고칠 수 있습니다.
 - 아이 화면에는 약점 수치와 숙달 비율을 직접 보이지 않습니다. 오늘 목표와 긍정적 진행을 먼저 보여 줍니다.
 
 ## Rules (English)
@@ -23,7 +23,7 @@ This file is the only governing document. Old harness documents were removed in 
 3. Preserve foreign and dirty state. Never overwrite work you did not start.
 4. Verify by risk. Small changes: focused run. Large or deploy-touching changes: lint, typecheck, focused tests, and browser or build proof as applicable. Report `PASS` or `BLOCKED` with evidence actually executed.
 5. Publish by fast-forward to `main` only after verification, through `python3 scripts/git/publish.py` (fast-forward only; refuses a dirty tree or a moved `main`). If `main` moved, reapply on the latest `main` and rerun affected proof.
-6. Layout: `learning/` holds subjects, auth client, reward, and sync client. `games/<name>/` holds `source/` plus the standalone artifact `index.html`. `server/` holds account and sync only. `shared/` holds common domain and UI code.
+6. Layout: `learning/` holds subjects, auth client, reward, and sync client. `games/<name>/` holds the standalone artifact `index.html`; a game that needs a build also keeps its `source/` (only `games/ocean-rescue/` does today, while `games/electricity|magnet|bubble|marble/` are single-artifact games). `server/` holds account and sync only. `shared/` holds common domain and UI code.
 7. Run commands directly; there is no single entrypoint. Examples:
    - `uv run pytest tests/<focused> -q`
    - `uv run ruff check tests scripts/verify_korean_text.py tools/mcp_call_wrapper.py`

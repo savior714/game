@@ -176,11 +176,12 @@ body {
   filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.18));
 }
 
-#char-emoji svg {
+#char-emoji img {
   width: 112px;
   height: 112px;
   display: block;
   margin: 0 auto;
+  object-fit: contain;
 }
 
 #char-name {
@@ -620,7 +621,7 @@ body {
     text-align: left;
   }
   #char-emoji { font-size: 2.6rem; grid-row: span 2; }
-  #char-emoji svg { width: 54px; height: 54px; margin: 0; }
+  #char-emoji img { width: 54px; height: 54px; margin: 0; }
   #char-name { margin: 0; }
   #char-bar-track { margin: 0; }
   #char-caption { display: none; }

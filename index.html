@@ -7,6 +7,7 @@
   <meta name="description" content="숫자, 글자, 과학 놀이와 신나는 모험이 가득한 에이든 학습 게임 놀이터">
   <title>에이든 학습 게임 놀이터</title>
 
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
   <link rel="stylesheet" href="./shared/ui/hud.css">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -17,15 +18,6 @@
 
   <a class="skip-link" href="#playground">놀이 목록으로 바로가기</a>
 
-  <!-- 포근한 하늘과 구름 장식 -->
-  <div class="console-bg-glow" aria-hidden="true">
-    <span class="sky-cloud sky-cloud--one"></span>
-    <span class="sky-cloud sky-cloud--two"></span>
-    <span class="sky-doodle sky-doodle--one">✦</span>
-    <span class="sky-doodle sky-doodle--two">✿</span>
-    <span class="sky-doodle sky-doodle--three">●</span>
-  </div>
-
   <div class="console-wrapper">
     <!-- 통합 상단 내비게이션 -->
     <header class="console-hud ag-hud ag-hud--full gsap-stagger-item" data-subject="hub" aria-label="메인 내비게이션">
@@ -35,7 +27,7 @@
             <span class="ag-hud__brand-home">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V21h13V9.5"></path><path d="M9.5 21v-6h5v6"></path></svg>
             </span>
-            <span class="brand-spark">✦</span>
+            
           </span>
           <span class="brand-copy">
             <span class="ag-hud__brand-word text-xs font-black tracking-widest text-[#d7ff00] uppercase">AIDEN GAME LABS</span>
@@ -44,7 +36,7 @@
           <span class="ag-hud__brand-ver text-[11px] text-slate-100">v2.0</span>
         </a>
         <span class="ag-hud__divider" aria-hidden="true"></span>
-        <span class="ag-hud__subject"><span class="ag-hud__subject-emoji" aria-hidden="true">🎮</span> 학습 게임 놀이터</span>
+        <span class="ag-hud__subject"><span class="ag-hud__subject-emoji" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 8.5h11.6a4.3 4.3 0 0 1 4.2 5.2c-.3 1.6-1.5 3-3 3.3-1 .2-2-.1-2.7-.9l-1.7-2H9.4l-1.7 2c-.7.8-1.7 1.1-2.7.9-1.5-.3-2.7-1.7-3-3.3a4.3 4.3 0 0 1 4.2-5.2Z"/><path d="M7.8 11.2v3.4M6.1 12.9h3.4"/><circle cx="16" cy="11.5" r="1" fill="currentColor" stroke="none"/><circle cx="18.2" cy="13.7" r="1" fill="currentColor" stroke="none"/></svg></span> 학습 게임 놀이터</span>
       </div>
       <div class="ag-hud__right">
         <div id="reward-inventory-mount" class="ag-hud__reward hud-reward-mount" data-reward-surface="full"></div>
@@ -55,10 +47,6 @@
       <!-- 아이가 처음 만나는 환영 마당 -->
       <section class="arena-header gsap-stagger-item" aria-labelledby="arena-title">
         <div class="hero-copy">
-          <div class="hero-eyebrow">
-            <span aria-hidden="true">✨</span>
-            <span>INTERACTIVE LEARNING PLAYGROUND</span>
-          </div>
           <h1 id="arena-title" class="arena-title">
             오늘은 어떤<br>
             <span class="hero-title-highlight">신나는 놀이</span>를 해볼까?
@@ -69,86 +57,17 @@
           </p>
           <div class="hero-actions">
             <a href="#playground" class="hero-cta">
-              <span class="hero-cta__icon" aria-hidden="true">☝</span>
+              <span class="hero-cta__icon" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 14l6 6 6-6"/></svg></span>
               <span>놀이 고르러 가요</span>
-              <span class="hero-cta__arrow" aria-hidden="true">↓</span>
+              
             </a>
-            <span class="hero-note"><span aria-hidden="true">💛</span> 천천히 해도 괜찮아요</span>
+            <span class="hero-note"><span aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C6 16.5 3 13.2 3 9.6 3 6.9 5 5 7.4 5c1.8 0 3.6 1 4.6 2.6C13 6 14.8 5 16.6 5 19 5 21 6.9 21 9.6c0 3.6-3 6.9-9 10.9Z"/></svg></span> 천천히 해도 괜찮아요</span>
           </div>
         </div>
 
         <div class="hero-visual" aria-hidden="true">
           <span class="hero-speech">같이 놀아요!</span>
-          <svg class="hero-illustration" viewBox="0 0 540 340" role="img">
-            <defs>
-              <linearGradient id="book-page" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#FFFFFF"></stop>
-                <stop offset="1" stop-color="#FFF4D8"></stop>
-              </linearGradient>
-              <linearGradient id="dino-body" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#83E1BA"></stop>
-                <stop offset="1" stop-color="#4CC59C"></stop>
-              </linearGradient>
-            </defs>
-
-            <!-- 무지개와 구름 -->
-            <path d="M95 174a72 72 0 0 1 144 0" fill="none" stroke="#FF8B78" stroke-width="16" stroke-linecap="round"></path>
-            <path d="M111 174a56 56 0 0 1 112 0" fill="none" stroke="#FFD55C" stroke-width="16" stroke-linecap="round"></path>
-            <path d="M127 174a40 40 0 0 1 80 0" fill="none" stroke="#73D4B0" stroke-width="16" stroke-linecap="round"></path>
-            <g fill="#FFFFFF" stroke="#34425A" stroke-width="3.5">
-              <path d="M55 177c-13 0-17-18-5-23 1-17 25-20 31-6 14-7 28 3 25 16 13 1 14 18 1 19H55Z"></path>
-              <path d="M206 176c-11 0-14-15-4-20 2-13 21-15 26-4 12-5 23 3 20 14 11 1 11 15 1 16h-43Z"></path>
-            </g>
-
-            <!-- 반짝이는 별과 학습 말풍선 -->
-            <path d="m431 62 7 15 16 6-16 7-7 16-7-16-16-7 16-6 7-15Z" fill="#FFD55C" stroke="#34425A" stroke-width="3.5" stroke-linejoin="round"></path>
-            <path d="m472 139 4 9 10 4-10 4-4 10-4-10-10-4 10-4 4-9Z" fill="#FF9C8C"></path>
-            <circle cx="92" cy="83" r="6" fill="#7CC9F5"></circle>
-            <circle cx="118" cy="53" r="4" fill="#FF9C8C"></circle>
-            <g transform="rotate(-8 391 118)">
-              <rect x="350" y="87" width="82" height="60" rx="22" fill="#FFFFFF" stroke="#34425A" stroke-width="3.5"></rect>
-              <text x="391" y="127" text-anchor="middle" font-family="Arial Rounded MT Bold, sans-serif" font-size="27" font-weight="900" fill="#7C6DE2">ABC</text>
-            </g>
-            <g transform="rotate(8 99 244)">
-              <rect x="48" y="216" width="102" height="57" rx="22" fill="#FFFFFF" stroke="#34425A" stroke-width="3.5"></rect>
-              <text x="99" y="254" text-anchor="middle" font-family="Arial Rounded MT Bold, sans-serif" font-size="26" font-weight="900" fill="#F27B65">1 2 3</text>
-            </g>
-
-            <!-- 공룡 꼬리와 몸 -->
-            <ellipse cx="281" cy="302" rx="164" ry="18" fill="#E9D9B7" opacity=".6"></ellipse>
-            <path d="M324 244c60 14 86-17 67-40-3 24-34 18-57 6Z" fill="#55C69F" stroke="#34425A" stroke-width="5" stroke-linejoin="round"></path>
-            <path d="M231 270c-8 22-3 35 14 36 14 1 22-8 20-25m45-11c-2 24 5 35 20 34 15-1 20-12 13-31" fill="#55C69F" stroke="#34425A" stroke-width="5" stroke-linecap="round"></path>
-            <ellipse cx="281" cy="224" rx="76" ry="72" fill="url(#dino-body)" stroke="#34425A" stroke-width="5"></ellipse>
-            <ellipse cx="281" cy="235" rx="44" ry="48" fill="#C9F3D9"></ellipse>
-
-            <!-- 공룡 얼굴 -->
-            <path d="m225 112-8-25 25 12m30-19 8-25 16 24m22 10 18-18 4 28" fill="#FF8B78" stroke="#34425A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
-            <path d="M207 157c0-54 33-83 79-78 47 5 70 39 58 88-10 42-126 45-137-10Z" fill="url(#dino-body)" stroke="#34425A" stroke-width="5" stroke-linejoin="round"></path>
-            <ellipse cx="278" cy="163" rx="55" ry="35" fill="#A8EACB"></ellipse>
-            <ellipse cx="246" cy="135" rx="8" ry="11" fill="#34425A"></ellipse>
-            <ellipse cx="307" cy="135" rx="8" ry="11" fill="#34425A"></ellipse>
-            <circle cx="249" cy="131" r="2.8" fill="#FFFFFF"></circle>
-            <circle cx="310" cy="131" r="2.8" fill="#FFFFFF"></circle>
-            <ellipse cx="224" cy="157" rx="12" ry="7" fill="#FF9C9C" opacity=".85"></ellipse>
-            <ellipse cx="329" cy="157" rx="12" ry="7" fill="#FF9C9C" opacity=".85"></ellipse>
-            <circle cx="263" cy="157" r="3" fill="#34425A"></circle>
-            <circle cx="291" cy="157" r="3" fill="#34425A"></circle>
-            <path d="M263 176c10 10 22 10 31 0" fill="none" stroke="#34425A" stroke-width="4" stroke-linecap="round"></path>
-
-            <!-- 연필을 든 손 -->
-            <path d="M221 213c-26 0-35 19-25 32 9 11 25 4 39-9m96-24c24-9 40 4 35 19-4 13-20 12-37 5" fill="#69D2AA" stroke="#34425A" stroke-width="5" stroke-linecap="round"></path>
-            <g transform="rotate(28 363 205)">
-              <rect x="356" y="160" width="15" height="86" rx="6" fill="#FFD55C" stroke="#34425A" stroke-width="4"></rect>
-              <path d="m356 160 7-19 8 19" fill="#F5C7A4" stroke="#34425A" stroke-width="4" stroke-linejoin="round"></path>
-              <path d="m360 149 3-8 4 8" fill="#34425A"></path>
-              <path d="M356 229h15v17h-15Z" fill="#FF8B78" stroke="#34425A" stroke-width="4"></path>
-            </g>
-
-            <!-- 펼친 책 -->
-            <path d="M109 269c60-24 118-18 172 14 54-32 112-38 172-14l-10 48c-59-18-113-10-162 17-49-27-103-35-162-17Z" fill="url(#book-page)" stroke="#34425A" stroke-width="5" stroke-linejoin="round"></path>
-            <path d="M281 283v51" fill="none" stroke="#34425A" stroke-width="4" stroke-linecap="round"></path>
-            <path d="M137 283c36-8 68-4 99 10m-92 9c29-5 55-2 79 7m202-26c-36-8-68-4-99 10m92 9c-29-5-55-2-79 7" fill="none" stroke="#E7C989" stroke-width="4" stroke-linecap="round"></path>
-          </svg>
+          <img class="hero-illustration" src="./shared/illustrations/main-hub/dino.webp" alt="" width="558" height="500" decoding="async">
           <span class="hero-visual__shadow"></span>
         </div>
       </section>
@@ -156,37 +75,37 @@
       <!-- 공부 놀이와 모험을 한눈에 고르는 카드 마당 -->
       <section id="playground" class="dream-grid" aria-label="놀이 목록">
         <div class="console-card console-card-featured gsap-stagger-item">
-          <div class="card-watermark" aria-hidden="true">PLAY</div>
+          
           <div class="featured-heading">
             <div class="featured-heading__copy">
-              <div class="card-category">CORE QUIZ LABS</div>
+              
               <h2 class="card-title">공부도 <span>놀이처럼!</span></h2>
               <p class="card-desc">하고 싶은 카드를 눌러보세요.</p>
             </div>
             <div class="card-icon card-icon--featured" aria-hidden="true">
               <span class="card-icon-pulse"></span>
-              <span class="card-icon-glyph">✏️</span>
+              <svg class="card-icon-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.2L16.6 4.4a2.15 2.15 0 0 1 3 3L8.2 18.8 4 20Z"/><path d="M14.6 6.4l3 3"/></svg>
             </div>
           </div>
 
           <div class="core-subject-grid">
             <a href="./learning/math/index.html" class="core-subject-btn core-subject-btn--math" aria-label="수학 놀이 시작">
-              <span class="subject-icon-wrap"><span class="btn-emoji" aria-hidden="true">🔢</span></span>
+              <span class="subject-icon-wrap"><span class="btn-emoji" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M9 6.8h6"/><circle cx="9.3" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="9.3" cy="14.8" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="14.8" r="1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="14.8" r="1" fill="currentColor" stroke="none"/><path d="M9.5 18.2h5"/></svg></span></span>
               <span class="subject-copy"><strong>수학 놀이</strong><small>숫자와 계산</small></span>
               <span class="btn-arrow" aria-hidden="true">→</span>
             </a>
             <a href="./learning/english/index.html" class="core-subject-btn core-subject-btn--english" aria-label="영어 놀이 시작">
-              <span class="subject-icon-wrap"><span class="btn-emoji" aria-hidden="true">📚</span></span>
+              <span class="subject-icon-wrap"><span class="btn-emoji" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Z"/><path d="M12 6v14"/><path d="M6.5 8.5c1.2 0 2.3.2 3.3.6M6.5 11.5c1.2 0 2.3.2 3.3.6M14.2 9.1c1-.4 2.1-.6 3.3-.6M14.2 12.1c1-.4 2.1-.6 3.3-.6"/></svg></span></span>
               <span class="subject-copy"><strong>영어 놀이</strong><small>알파벳과 단어</small></span>
               <span class="btn-arrow" aria-hidden="true">→</span>
             </a>
             <a href="./learning/korean/index.html" class="core-subject-btn core-subject-btn--korean" aria-label="국어 놀이 시작">
-              <span class="subject-icon-wrap"><span class="btn-emoji" aria-hidden="true">📖</span></span>
+              <span class="subject-icon-wrap"><span class="btn-emoji" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><text x="12" y="16.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="currentColor" stroke="none">가</text></svg></span></span>
               <span class="subject-copy"><strong>국어 놀이</strong><small>글자와 이야기</small></span>
               <span class="btn-arrow" aria-hidden="true">→</span>
             </a>
             <a href="./learning/science/index.html" class="core-subject-btn core-subject-btn--science" aria-label="과학 놀이 시작">
-              <span class="subject-icon-wrap"><span class="btn-emoji" aria-hidden="true">🔬</span></span>
+              <span class="subject-icon-wrap"><span class="btn-emoji" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4"/><path d="M10.8 3v4.8L6 17a2.2 2.2 0 0 0 2 3.2h8A2.2 2.2 0 0 0 18 17l-4.8-9.2V3"/><path d="M8.2 14h7.6"/><circle cx="11" cy="16.8" r=".9" fill="currentColor" stroke="none"/><circle cx="13.4" cy="18" r=".7" fill="currentColor" stroke="none"/></svg></span></span>
               <span class="subject-copy"><strong>과학 놀이</strong><small>호기심과 발견</small></span>
               <span class="btn-arrow" aria-hidden="true">→</span>
             </a>
@@ -195,7 +114,7 @@
           <div class="weekly-test-direct-mount">
             <a href="./learning/english/weekly-test/index.html" id="main-weekly-test-link" class="weekly-test-direct-btn" aria-label="주간 영단어 시험 바로 시작">
               <span class="weekly-test-direct-btn__label">
-                <span class="wt-badge-icon" aria-hidden="true">📝</span>
+                <span class="wt-badge-icon" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4.5" width="12" height="16.5" rx="2"/><path d="M9.2 4.2a2.8 2.8 0 0 1 5.6 0"/><path d="M9.3 13.8l2 2 3.6-3.8"/></svg></span>
                 <span><strong>주간 영단어 시험</strong><small>이번 주 단어에 도전해요</small></span>
               </span>
               <span class="weekly-test-direct-btn__action"><span class="wt-direct-tag">도전</span><span aria-hidden="true">→</span></span>
@@ -205,7 +124,7 @@
 
         <!-- 바다 보상 게임 -->
         <a href="./games/ocean-rescue/index.html" id="ocean-rescue-card" class="console-card console-card--ocean gsap-stagger-item" aria-labelledby="ocean-rescue-card-title">
-          <div class="card-watermark" aria-hidden="true">OCEAN</div>
+          
           <div class="adventure-card__heading">
             <div>
               <div class="card-category">파랑파랑 바다 모험</div>
@@ -213,36 +132,13 @@
             </div>
             <div class="card-icon card-icon--cyan" aria-hidden="true">
               <span class="card-icon-pulse"></span>
-              <span class="card-icon-glyph">🌊</span>
+              <svg class="card-icon-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5c2-2.5 4-2.5 6 0s4 2.5 6 0 4-2.5 6 0"/><path d="M2 15c2-2.5 4-2.5 6 0s4 2.5 6 0 4-2.5 6 0"/></svg>
             </div>
           </div>
           <div class="adventure-art adventure-art--ocean" aria-hidden="true">
-            <svg viewBox="0 0 460 185">
-              <path d="M0 110c48-25 84 25 132 0s84 25 132 0 84 25 132 0 84 25 132 0v75H0Z" fill="#8DDDE9"></path>
-              <path d="M0 135c48-25 84 25 132 0s84 25 132 0 84 25 132 0 84 25 132 0v50H0Z" fill="#5BC4DB"></path>
-              <g transform="translate(55 36)">
-                <path d="M30 46h168c24 0 42 18 42 40s-18 38-42 38H30C13 124 0 108 0 85S13 46 30 46Z" fill="#FFD55C" stroke="#34425A" stroke-width="5"></path>
-                <path d="M85 46V24h70v22" fill="#FFBE45" stroke="#34425A" stroke-width="5" stroke-linejoin="round"></path>
-                <path d="M120 24V5h36" fill="none" stroke="#34425A" stroke-width="5" stroke-linecap="round"></path>
-                <circle cx="65" cy="84" r="22" fill="#DFF8FF" stroke="#34425A" stroke-width="5"></circle>
-                <circle cx="125" cy="84" r="22" fill="#DFF8FF" stroke="#34425A" stroke-width="5"></circle>
-                <circle cx="185" cy="84" r="22" fill="#DFF8FF" stroke="#34425A" stroke-width="5"></circle>
-                <path d="M240 76h22v22h-22" fill="#FF8B78" stroke="#34425A" stroke-width="5"></path>
-              </g>
-              <g transform="translate(346 74)">
-                <ellipse cx="43" cy="49" rx="38" ry="27" fill="#74D2A8" stroke="#34425A" stroke-width="4"></ellipse>
-                <circle cx="83" cy="46" r="16" fill="#9BE4BF" stroke="#34425A" stroke-width="4"></circle>
-                <circle cx="88" cy="42" r="2.8" fill="#34425A"></circle>
-                <path d="M88 52c5 3 9 2 12-1" fill="none" stroke="#34425A" stroke-width="3" stroke-linecap="round"></path>
-                <path d="M22 26 7 10c-7 14 1 25 15 28m42 36 15 14c6-14-1-24-15-27" fill="#9BE4BF" stroke="#34425A" stroke-width="4" stroke-linejoin="round"></path>
-                <path d="m28 48 14-13 16 13-4 17H32Z" fill="#4DB98D"></path>
-              </g>
-              <circle cx="383" cy="31" r="7" fill="#FFFFFF" opacity=".85"></circle>
-              <circle cx="407" cy="51" r="4" fill="#FFFFFF" opacity=".85"></circle>
-              <circle cx="34" cy="40" r="6" fill="#FFFFFF" opacity=".85"></circle>
-            </svg>
+            <img class="adventure-art-img" src="./shared/illustrations/main-hub/ocean.webp" alt="" width="542" height="301" decoding="async">
           </div>
-          <p class="card-desc">잠수정을 타고 바다 생물을 구조해요.<span class="play-time"><span aria-hidden="true">⏱</span> 정답 5개 맞히면 5분 출동!</span></p>
+          <p class="card-desc">잠수정을 타고 바다 생물을 구조해요.<span class="play-time"><span aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span> 정답 5개 맞히면 5분 출동!</span></p>
           <div class="card-action-bar">
             <span id="ocean-rescue-card-action-text">바다로 떠나요</span>
             <span class="card-action-btn" aria-hidden="true">→</span>
@@ -251,7 +147,7 @@
 
         <!-- 소행성 수학 탐사 보상 게임 -->
         <a href="./games/astro-voxel-math/index.html" id="astro-voxel-math-card" class="console-card console-card--astro gsap-stagger-item" aria-labelledby="astro-voxel-math-card-title">
-          <div class="card-watermark" aria-hidden="true">ASTRO</div>
+          
           <div class="adventure-card__heading">
             <div>
               <div class="card-category">반짝반짝 우주 기지</div>
@@ -259,27 +155,13 @@
             </div>
             <div class="card-icon card-icon--amber" aria-hidden="true">
               <span class="card-icon-pulse"></span>
-              <span class="card-icon-glyph">🚀</span>
+              <svg class="card-icon-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8c2.8 2 4.3 5.4 4.3 9.7l-4.3 3.7-4.3-3.7c0-4.3 1.5-7.7 4.3-9.7Z"/><circle cx="12" cy="9.2" r="1.9"/><path d="M7.9 12.9 5.2 16.4c1.4.3 2.7 0 3.9-.8M16.1 12.9 18.8 16.4c-1.4.3-2.7 0-3.9-.8"/><path d="M10.2 17.2c.4 1.7 1 3 1.8 4 .8-1 1.4-2.3 1.8-4"/></svg>
             </div>
           </div>
           <div class="adventure-art adventure-art--astro" aria-hidden="true">
-            <svg viewBox="0 0 460 185">
-              <path d="M0 150c30-12 58-12 88 0s58 12 88 0 58-12 88 0 58 12 88 0 58-12 88 0v35H0Z" fill="#3d5a9e" opacity=".55"></path>
-              <g transform="translate(196 40)">
-                <path d="M34 92c-8-22-6-44 4-64 10 20 12 42 4 64Z" fill="#E5484D"></path>
-                <path d="M38 28c10-8 20-10 30-6-8 8-14 16-18 26Z" fill="#E5484D"></path>
-                <rect x="26" y="62" width="28" height="30" rx="6" fill="#EEF1F7"></rect>
-                <circle cx="40" cy="76" r="7" fill="#6EE0FF" stroke="#34425A" stroke-width="3"></circle>
-                <path d="M26 92h-14l8 16 6-16Zm28 0h14l-8 16-6-16Z" fill="#FF8C3C"></path>
-              </g>
-              <g transform="translate(52 120)">
-                <rect x="0" y="8" width="60" height="8" rx="3" fill="#FFD84D"></rect>
-                <rect x="6" y="0" width="10" height="8" rx="3" fill="#8FE3C8"></rect>
-              </g>
-              <circle cx="392" cy="42" r="10" fill="#FFD84D" opacity=".9"></circle>
-            </svg>
+            <img class="adventure-art-img" src="./shared/illustrations/main-hub/astro.webp" alt="" width="342" height="369" decoding="async">
           </div>
-          <p class="card-desc">덧셈·뺄셈과 곱셈을 풀며 마이크로복셀 기지를 짓고 로켓을 쏘아 올려요.<span class="play-time"><span aria-hidden="true">⏱</span> 문제 10개 맞히면 로켓 발사!</span></p>
+          <p class="card-desc">덧셈·뺄셈과 곱셈을 풀며 마이크로복셀 기지를 짓고 로켓을 쏘아 올려요.<span class="play-time"><span aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span> 문제 10개 맞히면 로켓 발사!</span></p>
           <div class="card-action-bar">
             <span id="astro-voxel-math-card-action-text">우주로 출발해요</span>
             <span class="card-action-btn" aria-hidden="true">&rarr;</span>
@@ -288,7 +170,7 @@
 
         <!-- 우주 실험 -->
         <a href="./games/space-explorer/index.html" class="console-card console-card--space gsap-stagger-item" aria-labelledby="space-explorer-card-title">
-          <div class="card-watermark" aria-hidden="true">SPACE</div>
+          
           <div class="adventure-card__heading">
             <div>
               <div class="card-category">반짝반짝 우주 실험실</div>
@@ -296,26 +178,11 @@
             </div>
             <div class="card-icon card-icon--indigo" aria-hidden="true">
               <span class="card-icon-pulse"></span>
-              <span class="card-icon-glyph">🪐</span>
+              <svg class="card-icon-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5.2"/><ellipse cx="12" cy="12" rx="9.8" ry="3.1" transform="rotate(-18 12 12)"/></svg>
             </div>
           </div>
           <div class="adventure-art adventure-art--space" aria-hidden="true">
-            <svg viewBox="0 0 460 185">
-              <circle cx="369" cy="53" r="44" fill="#FFD55C" stroke="#34425A" stroke-width="5"></circle>
-              <ellipse cx="369" cy="55" rx="74" ry="18" fill="none" stroke="#FF9C8C" stroke-width="11" transform="rotate(-15 369 55)"></ellipse>
-              <path d="m69 37 5 12 12 5-12 5-5 12-5-12-12-5 12-5Zm323 88 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#FFFFFF"></path>
-              <circle cx="100" cy="116" r="5" fill="#FFD55C"></circle>
-              <circle cx="299" cy="28" r="5" fill="#8DDDE9"></circle>
-              <g transform="translate(129 13) rotate(15 85 82)">
-                <path d="M85 8c35 24 48 66 28 108H57C37 74 50 32 85 8Z" fill="#FFFFFF" stroke="#34425A" stroke-width="5" stroke-linejoin="round"></path>
-                <path d="M85 8c10 7 18 16 24 26H61C67 24 75 15 85 8Z" fill="#FF8B78"></path>
-                <circle cx="85" cy="65" r="21" fill="#A9E6F2" stroke="#34425A" stroke-width="5"></circle>
-                <path d="m57 88-29 30 32-2m53-28 29 30-32-2" fill="#FF8B78" stroke="#34425A" stroke-width="5" stroke-linejoin="round"></path>
-                <path d="M68 116h34l-6 25H74Z" fill="#7C6DE2" stroke="#34425A" stroke-width="5"></path>
-                <path d="M77 141c-8 15-3 28 8 36 11-8 16-21 8-36Z" fill="#FFD55C" stroke="#34425A" stroke-width="4"></path>
-                <path d="M82 142c-3 10-1 17 3 22 5-5 7-12 3-22Z" fill="#FF8B78"></path>
-              </g>
-            </svg>
+            <img class="adventure-art-img" src="./shared/illustrations/main-hub/space.webp" alt="" width="431" height="308" decoding="async">
           </div>
           <p class="card-desc">태양계 탐험 (실험)<span class="card-desc__small">행성의 움직임과 일식·월식을 살펴봐요.</span></p>
           <div class="card-action-bar">
@@ -326,7 +193,7 @@
 
         <!-- 작은 놀이와 실험 -->
         <div class="console-card console-card--play gsap-stagger-item">
-          <div class="card-watermark" aria-hidden="true">FUN</div>
+          
           <div class="adventure-card__heading">
             <div>
               <div class="card-category">만지고, 섞고, 통통!</div>
@@ -335,31 +202,31 @@
             </div>
             <div class="card-icon card-icon--amber" aria-hidden="true">
               <span class="card-icon-pulse"></span>
-              <span class="card-icon-glyph">🎮</span>
+              <svg class="card-icon-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 8.5h11.6a4.3 4.3 0 0 1 4.2 5.2c-.3 1.6-1.5 3-3 3.3-1 .2-2-.1-2.7-.9l-1.7-2H9.4l-1.7 2c-.7.8-1.7 1.1-2.7.9-1.5-.3-2.7-1.7-3-3.3a4.3 4.3 0 0 1 4.2-5.2Z"/><path d="M7.8 11.2v3.4M6.1 12.9h3.4"/><circle cx="16" cy="11.5" r="1" fill="currentColor" stroke="none"/><circle cx="18.2" cy="13.7" r="1" fill="currentColor" stroke="none"/></svg>
             </div>
           </div>
 
           <div class="quick-labs-list">
             <a href="./games/electricity/index.html" class="quick-lab-item quick-lab-item--power">
-              <span class="quick-lab-emoji" aria-hidden="true">⚡</span><span class="quick-lab-name"><strong>3D 전기 발전 섬</strong><small>밤마을에 불을 켜요</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
+              <span class="quick-lab-emoji" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5 5 13.2h5.4L9.4 21.5 18.5 10H13l0-7.5Z" fill="currentColor" stroke="none"/></svg></span><span class="quick-lab-name"><strong>3D 전기 발전 섬</strong><small>밤마을에 불을 켜요</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
             </a>
             <a href="./games/marble/index.html" class="quick-lab-item quick-lab-item--marble">
-              <span class="quick-lab-emoji" aria-hidden="true">🎮</span><span class="quick-lab-name"><strong>마블 게임</strong><small>공부하고 5분 놀이</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
+              <span class="quick-lab-emoji" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c3.5 2.4 5 5.2 4.6 8.5-.3 2.7-2 4.7-4.6 5.5-2.4.7-5-.3-6.3-2.4-1.1-1.8-.7-4 .9-5.5 1.4-1.3 3.4-1.4 4.9-.3"/></svg></span><span class="quick-lab-name"><strong>마블 게임</strong><small>공부하고 5분 놀이</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
             </a>
             <a href="./games/bubble/index.html" class="quick-lab-item quick-lab-item--bubble">
-              <span class="quick-lab-emoji" aria-hidden="true">🫧</span><span class="quick-lab-name"><strong>버블 게임</strong><small>공부하고 5분 놀이</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
+              <span class="quick-lab-emoji" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="14" r="5.5"/><circle cx="16.5" cy="9" r="3.5"/><circle cx="17.5" cy="16.5" r="2.5"/></svg></span><span class="quick-lab-name"><strong>버블 게임</strong><small>공부하고 5분 놀이</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
             </a>
             <a href="./games/magnet/index.html" class="quick-lab-item quick-lab-item--magnet">
-              <span class="quick-lab-emoji" aria-hidden="true">🧲</span><span class="quick-lab-name"><strong>자석 실험실</strong><small>자기장 놀이</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
+              <span class="quick-lab-emoji" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v7a5 5 0 0 0 10 0v-7"/><path d="M7 3.5h4v4H7zM13 3.5h4v4h-4z" fill="currentColor" stroke="none"/></svg></span><span class="quick-lab-name"><strong>자석 실험실</strong><small>자기장 놀이</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
             </a>
             <a href="./games/space-explorer/orbit-eclipse.html" class="quick-lab-item quick-lab-item--orbit">
-              <span class="quick-lab-emoji" aria-hidden="true">🌍</span><span class="quick-lab-name"><strong>공전·자전과 일식/월식</strong><small>지구와 달이 빙글빙글</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
+              <span class="quick-lab-emoji" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><ellipse cx="12" cy="12" rx="9.5" ry="3.2" transform="rotate(-20 12 12)"/><circle cx="18.8" cy="6.2" r="1.2" fill="currentColor" stroke="none"/></svg></span><span class="quick-lab-name"><strong>공전·자전과 일식/월식</strong><small>지구와 달이 빙글빙글</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
             </a>
             <a href="./games/space-explorer/paint-mixing.html" class="quick-lab-item quick-lab-item--paint">
-              <span class="quick-lab-emoji" aria-hidden="true">🎨</span><span class="quick-lab-name"><strong>물감 색 섞기 실험</strong><small>어떤 색이 될까?</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
+              <span class="quick-lab-emoji" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-.8 2-1.7 0-.9-.8-1.3-.8-2.1 0-.9.7-1.4 1.6-1.4H17a4.5 4.5 0 0 0 4.5-4.5C21.5 6.5 17.2 3 12 3Z"/><circle cx="8" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="12.5" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16.5" cy="9.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="9" cy="14.5" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="quick-lab-name"><strong>물감 색 섞기 실험</strong><small>어떤 색이 될까?</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
             </a>
             <a href="./games/space-explorer/dino-escape.html" class="quick-lab-item quick-lab-item--dino">
-              <span class="quick-lab-emoji" aria-hidden="true">🦖</span><span class="quick-lab-name"><strong>공룡 추격 탈출 게임</strong><small>공룡을 피해 달려요</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
+              <span class="quick-lab-emoji" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="11" cy="15.5" rx="4.6" ry="5.6" transform="rotate(-12 11 15.5)"/><circle cx="6" cy="7.5" r="1.5"/><circle cx="10.5" cy="5.8" r="1.7"/><circle cx="15" cy="7.5" r="1.5"/></svg></span><span class="quick-lab-name"><strong>공룡 추격 탈출 게임</strong><small>공룡을 피해 달려요</small></span><span class="quick-lab-arrow" aria-hidden="true">→</span>
             </a>
           </div>
         </div>
@@ -367,12 +234,12 @@
 
       <footer class="console-footer gsap-stagger-item">
         <div class="footer-cheer">
-          <span class="footer-cheer__icon" aria-hidden="true">🌱</span>
+          <span class="footer-cheer__icon" aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c0-3.5-2.5-6-7-6 0 4.5 2.5 6 7 6Z"/><path d="M12 11c0-3.5 2.5-6 7-6 0 4.5-2.5 6-7 6Z"/></svg></span>
           <span><strong>오늘도 즐겁게 배웠어요!</strong><small>조금씩, 천천히, 즐겁게.</small></span>
         </div>
         <div class="footer-meta">
           <span class="footer-brand">AIDEN GAME LABS · © 2026</span>
-          <a href="./learning/reward/guardian/index.html" class="guardian-link"><span aria-hidden="true">🛡️</span> 보호자 관리 <span aria-hidden="true">→</span></a>
+          <a href="./learning/reward/guardian/index.html" class="guardian-link"><span aria-hidden="true"><svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.5V11c0 4.5-3 8-7 10-4-2-7-5.5-7-10V5.5L12 3Z"/><path d="M9 11.5l2.2 2.2L15.5 9.5"/></svg></span> 보호자 관리 <span aria-hidden="true">→</span></a>
         </div>
       </footer>
     </main>

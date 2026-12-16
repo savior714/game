@@ -83,13 +83,14 @@ def test_styles_css_top_hud_and_header_readability() -> None:
 
     # 2. Arena subtitle readability
     assert ".arena-subtitle" in styles
-    assert "color: #E2E8F0;" in styles
+    assert "color: #625f58;" in styles
 
     # 3. Brand home affordance is styled by the shared HUD sheet
     hud_css = (ROOT / "shared/ui/hud.css").read_text(encoding="utf-8")
     assert ".ag-hud__brand-home" in hud_css
     assert ".ag-hud__brand-home svg" in hud_css
-    assert "color: #E2E8F0;" in styles
+    assert ".footer-cheer small" in styles
+    assert "color: #777065;" in styles
 
     # 4. Reward inventory empty slot readability (no unreadable dark text or low opacity)
     assert ".hud-reward-mount #reward-inventory .inventory-item.empty-slot" in styles
@@ -106,7 +107,7 @@ def test_styles_css_top_hud_and_header_readability() -> None:
     assert ".hud-reward-mount #reward-inventory .inventory-item .val" in styles
     assert "color: #FFFFFF !important;" in styles
     assert ".hud-reward-mount #reward-inventory .inventory-item .unit" in styles
-    assert "color: #E2E8F0 !important;" in styles
+    assert "color: #716c64 !important;" in styles
     assert ".hud-reward-mount #reward-inventory #inv-auth" in styles
 
 
@@ -141,8 +142,8 @@ def test_index_html_top_header_accessibility_markup() -> None:
     assert "text-[#d7ff00]" in html
     assert "ag-hud__brand-home" in html
 
-    # 3. Arena header badge has clear contrast
-    assert "INTERACTIVE LEARNING PLAYGROUND" in html
+    # 3. Arena header decorative English badge is removed
+    assert "INTERACTIVE LEARNING PLAYGROUND" not in html
 
     # 4. Arena subtitle has clear guidance text
     assert "오늘은 어떤 배움을 시작해볼까요?" in html

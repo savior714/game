@@ -23,12 +23,12 @@ def test_templates_index_is_aidengame_hub_page() -> None:
     assert "ag-hud__brand-home" in html
 
     # Modern Hub UI Structure & Functional Verification
-    assert "INTERACTIVE LEARNING PLAYGROUND" in html
+    assert "INTERACTIVE LEARNING PLAYGROUND" not in html
     assert "DREAM TEAM" not in html
     assert "console-hud" in html
     assert "dream-grid" in html
     assert "console-footer" in html
-    assert "CORE QUIZ LABS" in html
+    assert "CORE QUIZ LABS" not in html
     assert "SELECT" not in html
     assert "󰁌" not in html
     assert "fps-counter" not in html

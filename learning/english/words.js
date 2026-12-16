@@ -37,7 +37,7 @@ const WORDS = {
     ['seal','물개','./assets/words/seal.webp',7], ['shrimp','새우','./assets/words/shrimp.webp',7],
     ['snail','달팽이','./assets/words/snail.webp',7], ['spider','거미','./assets/words/spider.webp',7],
     ['squirrel','다람쥐','./assets/words/squirrel.webp',7], ['swan','백조','./assets/words/swan.webp',7],
-    ['turtle','거북이','./assets/words/turtle.webp',7], ['worm','지렁이','./assets/words/worm.svg',7],
+    ['turtle','거북이','./assets/words/turtle.webp',7], ['worm','지렁이','./assets/words/worm.webp',7],
   ]},
   fruits: { label:'과일', icon:'🍎', words:[
     ['apple','사과','./assets/words/apple.webp',1], ['grape','포도','./assets/words/grape.webp',1],

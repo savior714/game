@@ -1,7 +1,7 @@
 {
  "purpose": "영어 게임 단어 그림을 Nano Banana 클레이 렌더로 순차 교체하는 장부",
  "style_contract": "soft 3D clay render illustration for a kids educational tablet app, matte modeling clay texture, gentle rounded forms, soft studio lighting, desaturated pastel colors, isolated on a plain solid pure white background, full subject visible with empty margin around it, no other objects. Absolutely no letters, numbers or text anywhere, no pencil, no speech bubble, no rainbow, no scenery.",
- "capture": "ego-browser + Gemini Neon(높음) → canvas 추출(또는 회수) → ~/.claude/skills/nano-banana-ego-images/scripts/cutout.py → transparent webp",
+ "capture": "ego-browser + Gemini Neon(높음) → screenshot → skills/nano-banana-ego-images/scripts/cutout.py → transparent webp",
  "register": "승인된 파일만 learning/english/assets/words/<단어>.webp로 등록. svg를 가리키던 줄은 words.js에서 .webp로 바꾼다. 교체된 단어는 ATTRIBUTION.md 사진 출처가 더 이상 쓰이지 않으므로 상태를 replaced로 적는다.",
  "order": "words.js 카테고리 순서 그대로",
  "words": [
@@ -609,9 +609,9 @@
    "category": "animals",
    "category_label": "동물",
    "grade": 7,
-   "current": "assets/words/hen.svg",
+   "current": "assets/words/hen.webp",
    "refs": [
-    "assets/words/hen.svg"
+    "assets/words/hen.webp"
    ],
    "state": "replaced",
    "note": "nano banana clay render, 사람 승인 2026-12-16, 기존 wikimedia 사진 대체"
@@ -769,8 +769,8 @@
    "refs": [
     "assets/words/turtle.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "worm",
@@ -778,12 +778,12 @@
    "category": "animals",
    "category_label": "동물",
    "grade": 7,
-   "current": "assets/words/worm.svg",
+   "current": "assets/words/worm.webp",
    "refs": [
-    "assets/words/worm.svg"
+    "assets/words/worm.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "apple",
@@ -795,8 +795,8 @@
    "refs": [
     "assets/words/apple.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "grape",
@@ -808,8 +808,8 @@
    "refs": [
     "assets/words/grape.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "lemon",
@@ -834,8 +834,8 @@
    "refs": [
     "assets/words/pear.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "mango",
@@ -847,8 +847,8 @@
    "refs": [
     "assets/words/mango.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "melon",
@@ -860,8 +860,8 @@
    "refs": [
     "assets/words/melon.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "peach",
@@ -873,8 +873,8 @@
    "refs": [
     "assets/words/peach.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "kiwi",
@@ -886,8 +886,8 @@
    "refs": [
     "assets/words/kiwi.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "cherry",
@@ -899,8 +899,8 @@
    "refs": [
     "assets/words/cherry.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "orange",
@@ -912,8 +912,8 @@
    "refs": [
     "assets/words/orange.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "banana",
@@ -925,8 +925,8 @@
    "refs": [
     "assets/words/banana.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "plum",
@@ -938,8 +938,8 @@
    "refs": [
     "assets/words/plum.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "papaya",
@@ -951,8 +951,8 @@
    "refs": [
     "assets/words/papaya.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "pineapple",
@@ -964,8 +964,8 @@
    "refs": [
     "assets/words/pineapple.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "blueberry",
@@ -977,8 +977,8 @@
    "refs": [
     "assets/words/blueberry.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "raspberry",

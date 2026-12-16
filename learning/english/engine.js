@@ -150,7 +150,7 @@ function weeklyEntries() {
     const lower = en.toLowerCase();
     if (seen.has(lower)) continue;
     seen.add(lower);
-    const meaning = w.ko || w.academyDescription || '';
+    const meaning = weeklyMeaning(en, w);
     entries.push({
       en, ko: meaning, desc: w.academyDescription || '', icon: w.icon || '',
       grade: 0, cat: 'school', tuple: [en, meaning, w.icon || '', 0],
@@ -158,6 +158,39 @@ function weeklyEntries() {
     });
   }
   return entries;
+}
+
+/** 주간 단어의 뜻: 한국어 뜻을 먼저 쓰고, 없으면 학원 설명을 씁니다. 단어 자체는 뜻으로 쓰지 않습니다. */
+function weeklyMeaning(en, w) {
+  for (const raw of [w.ko, w.academyDescription]) {
+    const value = String(raw || '').trim();
+    if (value && value.toLowerCase() !== en.toLowerCase()) return value;
+  }
+  return '';
+}
+
+/** 문제 본문으로 쓸 뜻·설명이 정답 단어와 다른지 확인합니다. */
+function hasDistinctPrompt(entry) {
+  const prompt = String(entry.ko || '').trim();
+  const en = String(entry.en || '').trim();
+  return prompt !== '' && prompt.toLowerCase() !== en.toLowerCase();
+}
+
+function hasShoppingDialogue(en) {
+  if (typeof EnglishAdvancedQuestions === 'undefined') return false;
+  const dialogues = EnglishAdvancedQuestions.SHOP_DIALOGUES || [];
+  const lower = String(en || '').toLowerCase();
+  return dialogues.some(d => d.answer.some(ans => String(ans).toLowerCase() === lower));
+}
+
+/** 비슷한 철자 구별 문제는 본문이 있고 철자가 비슷한 오답 3개를 실제로 만들 수 있을 때만 냅니다. */
+function canUseMinimalPair(entry) {
+  if (!hasDistinctPrompt(entry)) return false;
+  if (typeof EnglishAdvancedQuestions === 'undefined' ||
+      typeof EnglishAdvancedQuestions.minimalPairCandidates !== 'function') {
+    return false;
+  }
+  return EnglishAdvancedQuestions.minimalPairCandidates(entry.en, WORDS, wEn).length >= 3;
 }
 
 function shuffle(list) {
@@ -299,9 +332,11 @@ function buildQuestion(type, word, meta) {
 }
 
 function kindForEntryDefault(entry) {
+  // 뜻·설명이 없으면 본문에 정답이 드러나지 않는 철자 문제만 냅니다.
+  if (!hasDistinctPrompt(entry)) return 'spelling';
   if (entry.review) return 'kor2word';
-  if (entry.isWeekly && Math.random() < 0.4) {
-    const specials = ['minimal_pair', 'sentence', 'shopping_dialogue'];
+  const specials = specialKindsFor(entry);
+  if (specials.length && Math.random() < 0.4) {
     return specials[Math.floor(Math.random() * specials.length)];
   }
   if (entry.stage <= 1) {
@@ -316,6 +351,16 @@ function kindForEntryDefault(entry) {
   }
   if (entry.stage === 2) return 'spelling';
   return 'typing';
+}
+
+/** 주간 단어의 특수 유형은 단어를 한 번 이상 확인한 뒤(stage 2부터) 자료가 받쳐 줄 때만 고릅니다. */
+function specialKindsFor(entry) {
+  if (!entry.isWeekly || entry.stage < 2) return [];
+  const kinds = [];
+  if (canUseMinimalPair(entry)) kinds.push('minimal_pair');
+  kinds.push('sentence');
+  if (hasShoppingDialogue(entry.en)) kinds.push('shopping_dialogue');
+  return kinds;
 }
 
 function _defaultPickQuestionType(level, entry) {

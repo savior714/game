@@ -283,7 +283,7 @@ function askQuestion() {
     qEl.innerHTML =
       renderTaskPrompt('빈칸에 들어갈 알파벳을 골라요', '🧩') +
       iconHtml +
-      `<div class="q-mini">뜻: ${escapeHtml(q.hint)}</div>` +
+      (q.hint ? `<div class="q-mini">뜻: ${escapeHtml(q.hint)}</div>` : '') +
       `<div class="q-blanked${longClass}" id="seq-word"></div>` +
       (q.blanks.length > 1 ? `<div class="q-mini" id="seq-progress">1 / ${q.blanks.length}번째 빈칸</div>` : '');
     renderSeqWord();

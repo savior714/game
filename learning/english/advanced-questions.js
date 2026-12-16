@@ -26,12 +26,13 @@ const EnglishAdvancedQuestions = (function () {
   }
 
   /**
-   * 철자가 비슷한 오답을 우선하는 4지선다 풀
-   * @param {function} fallbackChoices () => string[] — makeWordChoices 결과
+   * 철자가 비슷한 오답 후보를 점수순으로 모읍니다.
+   * 정답과의 편집 거리가 1~3인 단어만 쓰고, 길이가 비슷할수록 앞에 둡니다.
    */
-  function makeMinimalPairChoices(word, WORDS, wEn, fallbackChoices) {
-    const correct = wEn(word).trim();
-    const cLow = correct.toLowerCase();
+  function minimalPairCandidates(correct, WORDS, wEn) {
+    const target = String(correct || '').trim();
+    const cLow = target.toLowerCase();
+    if (!cLow) return [];
     const scored = [];
     for (const data of Object.values(WORDS)) {
       for (const w of data.words) {
@@ -40,21 +41,30 @@ const EnglishAdvancedQuestions = (function () {
         const vLow = v.toLowerCase();
         const dist = levenshtein(cLow, vLow);
         if (dist < 1 || dist > 3) continue;
-        const lenBonus = Math.abs(v.length - correct.length) <= 1 ? 0 : 0.3;
+        const lenBonus = Math.abs(v.length - target.length) <= 1 ? 0 : 0.3;
         scored.push({ v, score: dist + lenBonus });
       }
     }
     scored.sort((a, b) => a.score - b.score || Math.random() - 0.5);
-    const picks = [];
     const seen = new Set([cLow]);
+    const picks = [];
     for (const { v } of scored) {
-      if (picks.length >= 3) break;
       const k = v.toLowerCase();
-      if (!seen.has(k)) {
-        seen.add(k);
-        picks.push(v);
-      }
+      if (seen.has(k)) continue;
+      seen.add(k);
+      picks.push(v);
     }
+    return picks;
+  }
+
+  /**
+   * 철자가 비슷한 오답을 우선하는 4지선다 풀
+   * @param {function} fallbackChoices () => string[] — makeWordChoices 결과
+   */
+  function makeMinimalPairChoices(word, WORDS, wEn, fallbackChoices) {
+    const correct = wEn(word).trim();
+    const cLow = correct.toLowerCase();
+    const picks = minimalPairCandidates(correct, WORDS, wEn).slice(0, 3);
     const fb = fallbackChoices();
     let i = 0;
     while (picks.length < 3 && i < fb.length) {
@@ -159,6 +169,7 @@ const EnglishAdvancedQuestions = (function () {
 
   return {
     levenshtein,
+    minimalPairCandidates,
     makeMinimalPairChoices,
     buildSentenceQuestion,
     normalizeEquals,

@@ -31,7 +31,7 @@ const WORDS = {
     ['frog','개구리','./assets/words/frog.webp',7], ['goat','염소','./assets/words/goat.webp',7],
     ['goose','거위','./assets/words/goose.webp',7], ['gorilla','고릴라','./assets/words/gorilla.webp',7],
     ['hamster','햄스터','./assets/words/hamster.webp',7], ['hedgehog','고슴도치','./assets/words/hedgehog.webp',7],
-    ['hen','암탉','./assets/words/hen.svg',7], ['kangaroo','캥거루','./assets/words/kangaroo.webp',7],
+    ['hen','암탉','./assets/words/hen.webp',7], ['kangaroo','캥거루','./assets/words/kangaroo.webp',7],
     ['lizard','도마뱀','./assets/words/lizard.webp',7], ['ox','황소','./assets/words/ox.webp',7],
     ['parrot','앵무새','./assets/words/parrot.webp',7], ['raccoon','너구리','./assets/words/raccoon.webp',7],
     ['seal','물개','./assets/words/seal.webp',7], ['shrimp','새우','./assets/words/shrimp.webp',7],

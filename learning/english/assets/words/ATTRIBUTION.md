@@ -373,3 +373,4 @@
 - 2026-12-17: black, blue, brown, gold, gray, green, pink, purple, red, silver, white, yellow
 - 2026-12-17: eight, eleven, five, four, nine, one, seven, six, ten, three, twelve, two, zero
 - 2026-12-17: dozen, fifty, forty, hundred, million, thirty, thousand, twenty
+- 2026-12-17: ear, eye, foot, hand, mouth, nose

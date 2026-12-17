@@ -77,7 +77,7 @@ const WORDS = {
     ['eye','눈','./assets/words/eye.webp',1], ['nose','코','./assets/words/nose.webp',1],
     ['mouth','입','./assets/words/mouth.webp',1], ['ear','귀','./assets/words/ear.webp',1],
     ['hand','손','./assets/words/hand.webp',1], ['foot','발','./assets/words/foot.webp',1],
-    ['leg','다리','./assets/words/leg.svg',2], ['head','머리','./assets/words/head.svg',2],
+    ['leg','다리','./assets/words/leg.webp',2], ['head','머리','./assets/words/head.webp',2],
     ['face','얼굴','./assets/words/face.webp',2], ['cheek','뺨','./assets/words/cheek.webp',2],
     ['chest','가슴','./assets/words/chest.webp',3], ['elbow','팔꿈치','./assets/words/elbow.webp',3],
     ['knee','무릎','./assets/words/knee.webp',3], ['finger','손가락','./assets/words/finger.webp',3],

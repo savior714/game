@@ -374,3 +374,4 @@
 - 2026-12-17: eight, eleven, five, four, nine, one, seven, six, ten, three, twelve, two, zero
 - 2026-12-17: dozen, fifty, forty, hundred, million, thirty, thousand, twenty
 - 2026-12-17: ear, eye, foot, hand, mouth, nose
+- 2026-12-17: chest, elbow, face, head, knee, leg

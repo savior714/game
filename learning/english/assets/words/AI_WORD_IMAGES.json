@@ -1532,12 +1532,12 @@
    "category": "body",
    "category_label": "신체",
    "grade": 2,
-   "current": "assets/words/leg.svg",
+   "current": "assets/words/leg.webp",
    "refs": [
-    "assets/words/leg.svg"
+    "assets/words/leg.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "head",
@@ -1545,12 +1545,12 @@
    "category": "body",
    "category_label": "신체",
    "grade": 2,
-   "current": "assets/words/head.svg",
+   "current": "assets/words/head.webp",
    "refs": [
-    "assets/words/head.svg"
+    "assets/words/head.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "face",
@@ -1562,8 +1562,8 @@
    "refs": [
     "assets/words/face.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "cheek",
@@ -1588,8 +1588,8 @@
    "refs": [
     "assets/words/chest.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "elbow",
@@ -1601,8 +1601,8 @@
    "refs": [
     "assets/words/elbow.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "knee",
@@ -1614,8 +1614,8 @@
    "refs": [
     "assets/words/knee.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "finger",

@@ -1181,12 +1181,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 1,
-   "current": "assets/words/zero.svg",
+   "current": "assets/words/zero.webp",
    "refs": [
-    "assets/words/zero.svg"
+    "assets/words/zero.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 숫자 글자+방울 조합(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "one",
@@ -1194,12 +1194,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 1,
-   "current": "assets/words/one.svg",
+   "current": "assets/words/one.webp",
    "refs": [
-    "assets/words/one.svg"
+    "assets/words/one.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 숫자 글자+방울 조합(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "two",
@@ -1207,12 +1207,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 1,
-   "current": "assets/words/two.svg",
+   "current": "assets/words/two.webp",
    "refs": [
-    "assets/words/two.svg"
+    "assets/words/two.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 숫자 글자+방울 조합(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "three",
@@ -1220,12 +1220,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 1,
-   "current": "assets/words/three.svg",
+   "current": "assets/words/three.webp",
    "refs": [
-    "assets/words/three.svg"
+    "assets/words/three.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 숫자 글자+방울 조합(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "four",
@@ -1233,12 +1233,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 1,
-   "current": "assets/words/four.svg",
+   "current": "assets/words/four.webp",
    "refs": [
-    "assets/words/four.svg"
+    "assets/words/four.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 숫자 글자+방울 조합(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "five",
@@ -1246,12 +1246,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 1,
-   "current": "assets/words/five.svg",
+   "current": "assets/words/five.webp",
    "refs": [
-    "assets/words/five.svg"
+    "assets/words/five.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 숫자 글자+방울 조합(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "six",
@@ -1259,12 +1259,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 1,
-   "current": "assets/words/six.svg",
+   "current": "assets/words/six.webp",
    "refs": [
-    "assets/words/six.svg"
+    "assets/words/six.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 숫자 글자+방울 조합(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "seven",
@@ -1272,12 +1272,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 2,
-   "current": "assets/words/seven.svg",
+   "current": "assets/words/seven.webp",
    "refs": [
-    "assets/words/seven.svg"
+    "assets/words/seven.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 숫자 글자+방울 조합(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "eight",
@@ -1285,12 +1285,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 2,
-   "current": "assets/words/eight.svg",
+   "current": "assets/words/eight.webp",
    "refs": [
-    "assets/words/eight.svg"
+    "assets/words/eight.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 숫자 글자+방울 조합(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "nine",
@@ -1298,12 +1298,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 2,
-   "current": "assets/words/nine.svg",
+   "current": "assets/words/nine.webp",
    "refs": [
-    "assets/words/nine.svg"
+    "assets/words/nine.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 숫자 글자+방울 조합(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "ten",
@@ -1311,12 +1311,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 2,
-   "current": "assets/words/ten.svg",
+   "current": "assets/words/ten.webp",
    "refs": [
-    "assets/words/ten.svg"
+    "assets/words/ten.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 숫자 글자+방울 조합(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "eleven",
@@ -1324,12 +1324,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 3,
-   "current": "assets/words/eleven.svg",
+   "current": "assets/words/eleven.webp",
    "refs": [
-    "assets/words/eleven.svg"
+    "assets/words/eleven.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 숫자 글자+방울 조합(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "twelve",
@@ -1337,12 +1337,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 3,
-   "current": "assets/words/twelve.svg",
+   "current": "assets/words/twelve.webp",
    "refs": [
-    "assets/words/twelve.svg"
+    "assets/words/twelve.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 숫자 글자+방울 조합(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "twenty",
@@ -12667,5 +12667,8 @@
    "state": "pending",
    "note": ""
   }
- ]
+ ],
+ "style_contract_exceptions": {
+  "numbers": "numbers 분류만 예외: 스타일 계약의 무-text 금지를 풀어, 동일한 클레이로 만든 큰 숫자 글자 하나와 같은 수의 작은 방울 배열만 허용한다(원장님 승인 2026-12-17). zero는 빈 받침으로 표현."
+ }
 }

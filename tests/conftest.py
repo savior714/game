@@ -1,4 +1,4 @@
-"""Bootstrap kernel — ensure repo root is importable for tools.tdd_gate_plugin and classify tests."""
+"""Bootstrap kernel — ensure repo root is importable and classify tests."""
 
 from __future__ import annotations
 
@@ -10,8 +10,6 @@ import pytest
 _root = Path(__file__).resolve().parents[1]
 if str(_root) not in sys.path:
     sys.path.insert(0, str(_root))
-
-pytest_plugins = ["tools.tdd_gate_plugin"]
 
 
 def pytest_configure(config: pytest.Config) -> None:

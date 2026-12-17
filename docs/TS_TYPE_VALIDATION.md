@@ -1,7 +1,7 @@
 # TypeScript Type Validation Protocol
 
 > **SSOT**: macOS + Cursor/VSCode 환경에서 TypeScript 타입 검증 비용을 줄이는 전략.
-> 터미널·편집 도구 규칙은 [.agents/core/runtime_edit_tools.md](../.agents/core/runtime_edit_tools.md)를 따릅니다.
+> 터미널·편집 도구 규칙은 [`AGENTS.md`](../AGENTS.md)를 따릅니다.
 >
 > **핵심 원칙**: LLM은 "검증(Validation)"이 아닌 "수정(Fix)"에만 집중시킨다.
 > 컴파일러(`tsc`)가 할 수 있는 일을 LLM 토큰으로 대체하지 않는다.
@@ -143,7 +143,7 @@ export type User = z.infer<typeof UserSchema>;
 ### 3-1. Cursor / 에이전트 (macOS)
 
 - 타입 검증은 **쉘에서 `tsc` 실행** 후 에러 라인만 컨텍스트에 포함 (§1 Error-Only).
-- 파일 탐색·읽기는 IDE 전용 도구 사용 — [runtime_edit_tools.md](../.agents/core/runtime_edit_tools.md).
+- 파일 탐색·읽기는 IDE 전용 도구 사용.
 
 ### 3-2. VSCode
 
@@ -243,5 +243,5 @@ npx -p typescript tsc --noEmit 2>&1 | grep -E 'error TS[0-9]+' | head -30
 
 ---
 
-> **참조**: [TS_ADVANCED_PATTERNS.md](TS_ADVANCED_PATTERNS.md) · [AGENTS.md](../AGENTS.md) · [.agents/core/runtime_edit_tools.md](../.agents/core/runtime_edit_tools.md)
+> **참조**: [TS_ADVANCED_PATTERNS.md](TS_ADVANCED_PATTERNS.md) · [AGENTS.md](../AGENTS.md)
 > **관련 설정**: `.cursorrules` · `.vscode/tasks.json` (선택)

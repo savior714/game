@@ -1,10 +1,10 @@
 # Ocean Rescue Vite · ESM · TypeScript 기술 참고
 
 - **상태:** `STABLE_TECHNICAL_REFERENCE_NOT_CURRENT_PRIORITY`
-- **제품 방향 SSOT:** `docs/specs/product/ACTIVE_PRODUCT_SCOPE.md`
+- **제품 방향 SSOT:** [`AGENTS.md`](../../AGENTS.md)
 - **역할:** Ocean Rescue의 현재 build/runtime/rollback 기술 경계 참고
 
-Ocean Rescue feature 자체는 `ACTIVE_PRODUCT_SCOPE.md`에서 **active reward game**으로 분류된다. 이 문서가 stable reference라는 뜻은 Ocean Rescue가 동결되었다는 뜻이 아니다.
+Ocean Rescue feature 자체는 `AGENTS.md` 제품 판단 절에서 active reward game로 다뤄진다. 이 문서가 stable reference라는 뜻은 Ocean Rescue가 동결되었다는 뜻이 아니다.
 
 반대로 Ocean Rescue가 active라는 이유로 이 문서의 과거 migration 단계나 WP를 자동 재개하지 않는다. 현재 기본 제품 priority는 Math skill/mastery adaptive loop이며, Ocean Rescue 내부 작업은 사용자가 해당 feature/A·B track을 명시적으로 선택했거나 제품 dependency가 실제로 요구할 때 수행한다.
 
@@ -12,14 +12,14 @@ Ocean Rescue feature 자체는 `ACTIVE_PRODUCT_SCOPE.md`에서 **active reward g
 
 | 역할 | 경로 |
 |---|---|
-| authoring/runtime source | `domains/ocean-rescue/src/` |
-| 개발 entry | `domains/ocean-rescue/index.dev.html` |
-| production build 설정 | `domains/ocean-rescue/vite.production.config.ts` |
-| 개발 build 설정 | `domains/ocean-rescue/vite.config.ts` |
-| package/toolchain | `domains/ocean-rescue/package.json`, lockfile, `.node-version` |
-| production standalone artifact | `ocean-rescue/index.html` |
-| production bundle metadata | `domains/ocean-rescue/dist/production-bundle-metadata.json` |
-| legacy proof artifact | `domains/ocean-rescue/dist/legacy-rollback.html` |
+| authoring/runtime source | `games/ocean-rescue/source/src/` |
+| 개발 entry | `games/ocean-rescue/source/index.dev.html` |
+| production build 설정 | `games/ocean-rescue/source/vite.production.config.ts` |
+| 개발 build 설정 | `games/ocean-rescue/source/vite.config.ts` |
+| package/toolchain | `games/ocean-rescue/source/package.json`, lockfile, `.node-version` |
+| production standalone artifact | `games/ocean-rescue/index.html` |
+| production bundle metadata | `games/ocean-rescue/source/dist/production-bundle-metadata.json` |
+| legacy proof artifact | `games/ocean-rescue/source/dist/legacy-rollback.html` |
 
 실제 최신 파일, import graph, lockfile, build pipeline이 이 참고보다 우선한다.
 
@@ -67,7 +67,7 @@ Core Quiz skill goal 완료
 → Ocean Rescue 접근
 ```
 
-이 cross-feature 관계는 이 기술 참고가 아니라 `ACTIVE_PRODUCT_SCOPE.md`가 소유한다. Ocean Rescue PRD는 게임 내부 mission/interaction을 소유한다.
+이 cross-feature 관계는 이 기술 참고가 아니라 `AGENTS.md`가 소유한다. Ocean Rescue 게임 내부 mission/interaction 판단은 현재 코드·시험이 소유한다.
 
 ## 4. 작업 선택 규칙
 
@@ -104,5 +104,5 @@ just check-ocean-rescue-rollback
 
 - 이 문서에 WP 진행률이나 다음 작업을 누적하지 않는다.
 - 상태 전용 evidence를 만들지 않는다.
-- 제품 priority는 `ACTIVE_PRODUCT_SCOPE.md`를 따른다.
+- 제품 priority는 `AGENTS.md`를 따른다.
 - architecture/build/rollback 경계가 실제로 바뀐 경우에만 이 문서를 수정한다.

@@ -1,3 +1,5 @@
+> 2026 리셋 안내: 이 문서가 참조하는 `.agents/core/*` 정책 문서와 plan-preread 게이트는 폐기되었다. 현재 실행 규칙의 권위는 [`AGENTS.md`](../../AGENTS.md)다.
+
 ## 🧭 Context Pre-read Gate (실행 전 필수)
 
 <!-- plan-preread:v1 generated=2026-07-26T09:50:05Z paths=0 must_read_installed=0 -->

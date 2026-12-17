@@ -53,9 +53,6 @@ def pytest_collection_modifyitems(
             or "from playwright" in module_source
             or "import playwright" in module_source
         )
-        # Exception: test_playwright_git_workflow_consistency.py is a pure markdown doc link check
-        if "test_playwright_git_workflow_consistency.py" in file_path:
-            is_browser = False
 
         if is_browser:
             item.add_marker(pytest.mark.browser)

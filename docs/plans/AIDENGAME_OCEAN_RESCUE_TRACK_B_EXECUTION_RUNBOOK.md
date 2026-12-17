@@ -42,7 +42,7 @@ Use topic-specific owners rather than a single global document order:
 
 - A platform/session-assigned workspace, branch/ref, tool, or permission boundary overrides repository defaults.
 - The user's current request defines the objective and scope; `AGENTS.md` owns repository execution safety and owner routing.
-- `ACTIVE_PRODUCT_SCOPE.md` owns product direction and feature status; `PROJECT_RULES.md` owns architecture/quality boundaries; the nearest feature specification owns feature behavior.
+- `AGENTS.md` owns product direction, feature status, and repository execution rules; current code and tests own feature behavior.
 - Code/tests/configuration in the assigned workspace are implementation evidence. When they disagree with an active contract, investigate drift instead of silently rewriting either side.
 - This runbook is subordinate to those owners and is used only when Track B is explicitly selected.
 

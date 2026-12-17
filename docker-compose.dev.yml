@@ -1,3 +1,7 @@
+# Unused (2026-12-17 repository audit): no test, script, Justfile recipe, or doc
+# references this file. The only test database path is scripts/setup_test_db.sh
+# (container aiden-test-pg, port 54329). Kept only for manual local experiments;
+# do not wire tests or the product to this service.
 # Development Docker Compose configuration
 # Includes PostgreSQL for local testing of Supabase-like behavior
 

@@ -1,7 +1,7 @@
 # Space Explorer 기술 참고
 
 - **상태:** `PAUSED_REFERENCE_ONLY`
-- **제품 방향 SSOT:** `docs/specs/product/ACTIVE_PRODUCT_SCOPE.md`
+- **제품 방향 SSOT:** [`AGENTS.md`](../AGENTS.md)
 - **현재 다음 작업:** 없음
 - **재개 조건:** 사용자가 제품 방향에서 Space Explorer 재개를 명시적으로 결정한 경우
 
@@ -9,7 +9,7 @@
 
 이 문서는 Space Explorer의 기존 runtime 구조와 유지보수 경계를 보존하는 기술 참고다. 일정, 완료율, 자동 재개 조건을 소유하지 않는다.
 
-`ACTIVE_PRODUCT_SCOPE.md`에서 Space Explorer는 현재 동결 surface다. Core Quiz reliability 단계의 종료 여부와 무관하게, 명시적 제품 방향 변경 전에는 다음을 신규 개발하지 않는다.
+`AGENTS.md` 제품 판단 절에서 Space Explorer 재개는 검토 중이고, 결정 전까지 신규 개발을 하지 않는다. Core Quiz reliability 단계의 종료 여부와 무관하게, 명시적 제품 방향 변경 전에는 다음을 신규 개발하지 않는다.
 
 - 신규 행성·천체 콘텐츠
 - 2D/3D 렌더링 고도화

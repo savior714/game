@@ -65,7 +65,6 @@ def test_conftest_automatic_tagging_contract() -> None:
     assert "pytest_collection_modifyitems" in code
     assert "pytest.mark.browser" in code
     assert "pytest.mark.live" in code
-    assert "test_playwright_git_workflow_consistency.py" in code
 
 
 def test_pytest_timeout_kills_hanging_test() -> None:

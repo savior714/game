@@ -1350,12 +1350,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 3,
-   "current": "assets/words/twenty.svg",
+   "current": "assets/words/twenty.webp",
    "refs": [
-    "assets/words/twenty.svg"
+    "assets/words/twenty.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 열 묶음+십진 블록(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "fifty",
@@ -1363,12 +1363,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 3,
-   "current": "assets/words/fifty.svg",
+   "current": "assets/words/fifty.webp",
    "refs": [
-    "assets/words/fifty.svg"
+    "assets/words/fifty.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 열 묶음+십진 블록(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "thirty",
@@ -1376,12 +1376,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 4,
-   "current": "assets/words/thirty.svg",
+   "current": "assets/words/thirty.webp",
    "refs": [
-    "assets/words/thirty.svg"
+    "assets/words/thirty.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 열 묶음+십진 블록(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "hundred",
@@ -1389,12 +1389,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 4,
-   "current": "assets/words/hundred.svg",
+   "current": "assets/words/hundred.webp",
    "refs": [
-    "assets/words/hundred.svg"
+    "assets/words/hundred.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 열 묶음+십진 블록(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "forty",
@@ -1402,12 +1402,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 4,
-   "current": "assets/words/forty.svg",
+   "current": "assets/words/forty.webp",
    "refs": [
-    "assets/words/forty.svg"
+    "assets/words/forty.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 열 묶음+십진 블록(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "thousand",
@@ -1415,12 +1415,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 5,
-   "current": "assets/words/thousand.svg",
+   "current": "assets/words/thousand.webp",
    "refs": [
-    "assets/words/thousand.svg"
+    "assets/words/thousand.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 열 묶음+십진 블록(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "million",
@@ -1428,12 +1428,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 5,
-   "current": "assets/words/million.svg",
+   "current": "assets/words/million.webp",
    "refs": [
-    "assets/words/million.svg"
+    "assets/words/million.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 열 묶음+십진 블록(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "dozen",
@@ -1441,12 +1441,12 @@
    "category": "numbers",
    "category_label": "숫자",
    "grade": 5,
-   "current": "assets/words/dozen.svg",
+   "current": "assets/words/dozen.webp",
    "refs": [
-    "assets/words/dozen.svg"
+    "assets/words/dozen.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 열 묶음+십진 블록(numbers 예외 계약), 기존 svg 대체"
   },
   {
    "word": "eye",
@@ -12667,8 +12667,5 @@
    "state": "pending",
    "note": ""
   }
- ],
- "style_contract_exceptions": {
-  "numbers": "numbers 분류만 예외: 스타일 계약의 무-text 금지를 풀어, 동일한 클레이로 만든 큰 숫자 글자 하나와 같은 수의 작은 방울 배열만 허용한다(원장님 승인 2026-12-17). zero는 빈 받침으로 표현."
- }
+ ]
 }

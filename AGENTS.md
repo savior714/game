@@ -10,7 +10,7 @@ This file is the only governing document. Old harness documents were removed in 
 - 학습을 마치면 보석과 자유시간을 얻고 보상 게임을 즐깁니다. 보상 게임을 학습 완료와 분리할지는 아직 검토 중이며, 결정 전까지는 지금 관계를 전제로 합니다.
 - Space Explorer 재개도 검토 중입니다. 결정 전까지 신규 개발을 하지 않습니다.
 - 보호자는 간단한 preset 목표를 추가합니다. 같은 태블릿에서의 보호자 진입을 먼저 하고 스마트폰 접근은 뒤에 둡니다. cloud sync가 없어도 되는 export/import backup을 제공합니다. streak는 전부 잃지 않고 일부만 줄입니다.
-- 계정과 기기 간 동기화는 자체 서버(Node·TypeScript)가 맡습니다. 학습 판단은 기기 쪽에 둡니다.
+- 계정과 기기 간 동기화는 장기적으로 자체 서버(Node·TypeScript)가 맡는 것이 목표지만, 현재 런타임은 Supabase(Google OAuth 로그인 + Supabase 동기화)이고 `server/db/supabase`의 마이그레이션·RLS가 정본입니다. `server/src/`는 전환 목표용 골격이며 현재 제품 경로에 연결되지 않았습니다. 학습 판단은 기기 쪽에 둡니다.
 - 실행 중 AI는 금지입니다. AI가 문제를 만들거나 숙달·난이도·다음 문제를 정하지 않습니다. AI는 콘텐츠와 자산 제작 보조로만 씁니다.
 - 자산은 사람 제작 SVG·래스터와 AI 생성을 모두 허용합니다. AI 자산은 사람 승인을 받은 뒤에만 정본으로 등록하고, 사람 제작 자산은 검증만으로 등록합니다.
 - 유료 도구·서비스·자산은 쓰지 않습니다. 버전은 기본 도구와 런타임은 최신 호환 버전을 쓰되, 빌드 재현성이 필요한 Ocean Rescue 툴체인(pnpm·node·pixi.js·vite·typescript)과 Python 개발 의존성은 저장소의 pin 파일과 Justfile 레시피가 정한 고정 버전을 따릅니다. 생성 파일은 직접 고칠 수 있습니다.
@@ -28,6 +28,5 @@ This file is the only governing document. Old harness documents were removed in 
    - `uv run pytest tests/<focused> -q`
    - `uv run ruff check tests scripts/verify_korean_text.py tools/mcp_call_wrapper.py`
    - `uv run ruff format --check tests scripts/verify_korean_text.py tools/mcp_call_wrapper.py`
-   - `node server/src/index.ts`
 8. Static client and server deploy separately. The server owns accounts, sessions, and sync only; it does not own learning decisions, runtime AI, or content generation.
 9. Secrets stay out of the repository. Child-facing screens require a confirmed server session and fail closed when the session cannot be confirmed (client gate: `learning/auth/auth-gate.js`).

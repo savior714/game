@@ -1,3 +1,7 @@
+// 상태(2026-12): 자체 서버 전환 목표용 골격이다. 현재 제품의 로그인과
+// 동기화는 Supabase를 쓰고(learning/auth, learning/sync, server/db/supabase),
+// 이 서버는 클라이언트·시험·레시피 어디에도 연결되어 있지 않다.
+// 제품 경로로 옮기려면 AGENTS.md 제품 판단 절의 전환 문서를 먼저 확정한다.
 import { createServer as createHttpServer } from "node:http";
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { pathToFileURL } from "node:url";

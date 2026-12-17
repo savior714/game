@@ -121,6 +121,6 @@ bash ./verify.sh
 - `shared/`: 과목/제품 공용 domain·UI 로직
 - `learning/`: Core Quiz(국어·수학·영어·과학), auth, reward·guardian, sync 클라이언트
 - `games/`: 게임별 standalone artifact. `games/ocean-rescue/`만 `source/` 빌드 대상이고 electricity·magnet 같은 단순 게임은 source 없이 단일 아티팩트다. Space Explorer는 paused 상태이며, 디렉터리 전체가 동결된 것은 아니다.
-- `server/`: 계정·동기화 백엔드. 현재 런타임은 Supabase Google OAuth와 Supabase 동기화이고(`server/db/supabase`에 마이그레이션·RLS), `server/src/`는 참조되지 않는 잔여물이다
+- `server/`: 계정·동기화 백엔드. 현재 런타임은 Supabase Google OAuth와 Supabase 동기화이고(`server/db/supabase`에 마이그레이션·RLS), `server/src/`는 향후 자체 서버 전환 목표용 골격으로 현재 제품 경로에 연결되지 않았다
 - `docs/`: 문서 권위 색인, plan·runbook, evidence, 기술 참고
 - `tests/`: 제품·회귀 계약

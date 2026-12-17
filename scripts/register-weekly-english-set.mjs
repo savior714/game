@@ -14,6 +14,55 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+const WORDLIST_PATH = join(SCRIPT_DIR, 'weekly-english-wordlist', 'words_alpha.txt');
+
+let wordListCache = null;
+
+/**
+ * Load the bundled English word list (dwyl/english-words, words_alpha, MIT).
+ * Returns a Set of lowercase dictionary words. Cached per process.
+ */
+export function loadEnglishWordList() {
+  if (wordListCache === null) {
+    wordListCache = new Set(
+      readFileSync(WORDLIST_PATH, 'utf-8')
+        .split('\n')
+        .map(w => w.trim().toLowerCase())
+        .filter(Boolean)
+    );
+  }
+  return wordListCache;
+}
+
+/**
+ * Spelling gate: answers not found in the English dictionary are treated as
+ * potential OCR/ingestion typos (e.g. "teliport" for "teleport"). A misspelled
+ * answer would otherwise be taught as correct by fill-in-letter questions.
+ * Multi-word answers are checked per alphabetic token. Proper nouns and
+ * intentionally unusual words pass via an explicit human confirmation
+ * (--confirm-spelling / confirmSpelling=true), never silently.
+ */
+export function findSpellingSuspects(candidate, wordList = loadEnglishWordList()) {
+  const suspects = [];
+  const items = Array.isArray(candidate && candidate.items) ? candidate.items : [];
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i] || {};
+    const answer = normalizeText(item.answer || item.word);
+    if (!answer) continue;
+    const tokens = answer.split(/[^a-z']+/).flatMap(chunk =>
+      chunk.split("'").map(t => t.replace(/^'+|'+$/g, '')).filter(Boolean)
+    );
+    const unknown = tokens.filter(t => !wordList.has(t));
+    if (unknown.length > 0) {
+      suspects.push({ index: i, answer, unknownTokens: unknown });
+    }
+  }
+  return suspects;
+}
 
 export function normalizeText(str) {
   return String(str || '').trim().toLowerCase();
@@ -215,6 +264,7 @@ export async function executeIngestionFlow({
   supabaseUrl,
   anonKey,
   confirmation = null,
+  confirmSpelling = false,
   fetchFn = globalThis.fetch
 }) {
   if (!token || typeof token !== 'string' || !token.trim()) {
@@ -229,6 +279,17 @@ export async function executeIngestionFlow({
     return {
       status: 'REJECTED_INVALID',
       message: shapeCheck.error
+    };
+  }
+
+  // Spelling gate: dictionary-unknown answers need explicit human confirmation
+  // before they can be registered and taught as correct.
+  const spellingSuspects = findSpellingSuspects(candidate);
+  if (spellingSuspects.length > 0 && confirmSpelling !== true) {
+    return {
+      status: 'REJECTED_SPELLING_SUSPECTS',
+      message: `${spellingSuspects.length} answer(s) not found in the English word list; rerun with explicit human spelling confirmation`,
+      spellingSuspects
     };
   }
 
@@ -352,7 +413,8 @@ export async function executeIngestionFlow({
     contentFingerprint: regRes.contentFingerprint,
     updatedAt: regRes.updatedAt,
     readBackVerified: true,
-    sourceFidelityVerified: true
+    sourceFidelityVerified: true,
+    ...(spellingSuspects.length > 0 ? { spellingSuspectsConfirmed: spellingSuspects } : {})
   };
 }
 
@@ -364,6 +426,7 @@ async function main() {
   let supabaseUrl = process.env.SUPABASE_URL || null;
   let anonKey = process.env.SUPABASE_ANON_KEY || null;
   let confirmationPath = null;
+  let confirmSpelling = false;
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--candidate' && args[i + 1]) {
@@ -376,11 +439,13 @@ async function main() {
       anonKey = args[++i];
     } else if (args[i] === '--confirmation' && args[i + 1]) {
       confirmationPath = args[++i];
+    } else if (args[i] === '--confirm-spelling') {
+      confirmSpelling = true;
     }
   }
 
   if (!candidatePath) {
-    console.error('Usage: node scripts/register-weekly-english-set.mjs --candidate <file.json> [--token <tok>] [--url <url>] [--key <key>] [--confirmation <file.json>]');
+    console.error('Usage: node scripts/register-weekly-english-set.mjs --candidate <file.json> [--token <tok>] [--url <url>] [--key <key>] [--confirmation <file.json>] [--confirm-spelling]');
     process.exit(1);
   }
 
@@ -409,7 +474,8 @@ async function main() {
     token,
     supabaseUrl,
     anonKey,
-    confirmation
+    confirmation,
+    confirmSpelling
   });
 
   console.log(JSON.stringify(result, null, 2));

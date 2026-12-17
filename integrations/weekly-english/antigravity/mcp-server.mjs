@@ -63,6 +63,10 @@ const TOOLS = [
             expectedActiveRevision: { type: 'integer' }
           },
           required: ['reason', 'candidateFingerprint']
+        },
+        confirmSpelling: {
+          type: 'boolean',
+          description: 'Set true only after a human guardian explicitly reviewed and confirmed every dictionary-unknown answer listed in a prior REJECTED_SPELLING_SUSPECTS result. Never set on the agent\'s own judgment.'
         }
       },
       required: ['candidate']
@@ -144,6 +148,7 @@ export async function handleRpcMessage(message, env = process.env) {
     if (name === 'register_weekly_english_candidate') {
       const candidate = args?.candidate;
       const confirmation = args?.confirmation || null;
+      const confirmSpelling = args?.confirmSpelling === true;
 
       try {
         const result = await executeIngestionFlow({
@@ -151,7 +156,8 @@ export async function handleRpcMessage(message, env = process.env) {
           token,
           supabaseUrl,
           anonKey,
-          confirmation
+          confirmation,
+          confirmSpelling
         });
 
         // Ensure token is never included in the result
@@ -159,7 +165,7 @@ export async function handleRpcMessage(message, env = process.env) {
         delete sanitized.token;
         delete sanitized.p_agent_token;
 
-        const isErrorStatus = ['UNAUTHORIZED', 'REJECTED_INVALID', 'ERROR', 'NETWORK_ERROR', 'SOURCE_FIDELITY_VERIFICATION_FAILED', 'READ_BACK_VERIFICATION_FAILED', 'READ_BACK_FAILED'].includes(sanitized.status);
+        const isErrorStatus = ['UNAUTHORIZED', 'REJECTED_INVALID', 'REJECTED_SPELLING_SUSPECTS', 'ERROR', 'NETWORK_ERROR', 'SOURCE_FIDELITY_VERIFICATION_FAILED', 'READ_BACK_VERIFICATION_FAILED', 'READ_BACK_FAILED'].includes(sanitized.status);
 
         return {
           jsonrpc: '2.0',

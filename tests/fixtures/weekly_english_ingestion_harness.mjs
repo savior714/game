@@ -656,9 +656,10 @@ async function runLifecycle() {
 
   // Step 8: Suspicious conflict on same date (5 items replaced => NEEDS_CONFIRMATION)
   const setConflict_candidate = JSON.parse(JSON.stringify(setA2_candidate));
+  const conflictWords = ['volcano', 'jungle', 'meadow', 'thunder', 'rainbow'];
   for (let i = 0; i < 5; i++) {
     setConflict_candidate.items[i] = {
-      answer: `conflictword${i}`,
+      answer: conflictWords[i],
       prompt: `completely different definition ${i}`
     };
   }
@@ -700,7 +701,7 @@ async function runLifecycle() {
   // After step8b, current is conflict set (rev 3).
   // Make a small revision to change the active fingerprint/revision.
   const smallRevConflict = JSON.parse(JSON.stringify(setConflict_candidate));
-  smallRevConflict.items[9] = { answer: 'updatedword', prompt: 'updated definition for test' };
+  smallRevConflict.items[9] = { answer: 'sunlight', prompt: 'updated definition for test' };
   await transport.executeIngestionFlow({
     candidate: smallRevConflict,
     token: TOKEN_AIDEN,
@@ -711,9 +712,10 @@ async function runLifecycle() {
   // Current is now smallRevConflict (rev 4) with different fingerprint.
   // Create a DIFFERENT large-diff candidate that would need confirmation
   const staleCandidateItems = [];
+  const staleWords = ['anchor', 'beacon', 'canyon', 'dawn', 'ember', 'forest', 'garden', 'harbor', 'island', 'jungle'];
   for (let i = 0; i < 10; i++) {
     staleCandidateItems.push({
-      answer: `staleword${i}`,
+      answer: staleWords[i],
       prompt: `stale definition for word ${i}`
     });
   }
@@ -810,9 +812,9 @@ async function runLifecycle() {
 
   // 13 items → accepted directly (no ATYPICAL_ITEM_COUNT confirmation)
   const items13 = [...setB_candidate.items,
-    { answer: 'extra1', prompt: 'extra definition 1' },
-    { answer: 'extra2', prompt: 'extra definition 2' },
-    { answer: 'extra3', prompt: 'extra definition 3' }
+    { answer: 'wonder', prompt: 'extra definition 1' },
+    { answer: 'silent', prompt: 'extra definition 2' },
+    { answer: 'brave', prompt: 'extra definition 3' }
   ];
   const res13items = await transport.executeIngestionFlow({
     candidate: { testDate: '2026-10-16', items: items13 },
@@ -997,9 +999,10 @@ async function runLifecycle() {
     token: TOKEN_AIDEN, supabaseUrl: 'https://test.supabase.co', anonKey: 'anon-key', fetchFn: mockFetch
   });
   const set5modified = JSON.parse(JSON.stringify(resetSet));
+  const modifiedWords = ['planet', 'comet', 'meteor', 'galaxy', 'nebula'];
   for (let i = 0; i < 5; i++) {
     set5modified.items[i] = {
-      answer: `newword${i}`,
+      answer: modifiedWords[i],
       prompt: `new definition ${i}`
     };
   }

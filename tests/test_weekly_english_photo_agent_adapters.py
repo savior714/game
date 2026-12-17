@@ -50,18 +50,27 @@ def test_runner_comprehensive_suite() -> None:
     )
     report = json.loads(res.stdout)
 
-    # 1. Validation bounds
+    # 1. Shape contract (migration 006: no item-count assumptions)
     assert report["valid10"] is True
     assert report["valid8"] is True
     assert report["valid12"] is True
     assert report["valid13Atypical"] is True
-    assert report["reject7"] is True
-    assert report["reject16"] is True
+    assert report["accept7"] is True
+    assert report["accept16"] is True
+    assert report["accept26"] is True
     assert report["rejectInvalidDate"] is True
     assert report["rejectDuplicatePair"] is True
     assert report["rejectMissingAnswer"] is True
     assert report["rejectMissingPrompt"] is True
     assert report["rejectAmbiguities"] is True
+
+    # 1b. Spelling gate: OCR typos blocked until explicit human confirmation
+    assert report["cleanCandidateHasNoSuspects"] is True
+    assert report["typoDetected"] is True
+    assert report["spellingBlockedStatus"] == "REJECTED_SPELLING_SUSPECTS"
+    assert report["spellingBlockedCarriesSuspects"] is True
+    assert report["spellingConfirmedRegisters"] is True
+    assert report["spellingConfirmedListed"] is True
 
     # 2. Source fidelity: mismatch -> terminal failure
     assert report["fidelityMismatchStatus"] == "SOURCE_FIDELITY_VERIFICATION_FAILED"

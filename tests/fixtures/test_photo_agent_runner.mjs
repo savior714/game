@@ -4,13 +4,15 @@
  * Verifies:
  * 1. Reference transport fidelity bug fix & terminal status promotion.
  * 2. CLI exit code behavior on fidelity match vs mismatch.
- * 3. Validation bounds (8, 10, 12 normal; 7 reject; 13 atypical; 16 reject).
- * 4. Duplicate pair rejection & calendar date validation.
+ * 3. Shape validation contract (migration 006: no item-count assumptions; 7/16/26 all
+ *    accepted) plus calendar date, duplicate pair, missing field, ambiguity rejection.
+ * 4. Spelling gate: dictionary-unknown answers block registration until an explicit
+ *    human confirmation (--confirm-spelling / confirmSpelling=true) is provided.
  * 5. Antigravity MCP stdio JSON-RPC protocol (initialize, tools/list, tools/call).
  * 6. Secret isolation (no token reflected in results or error outputs).
  */
 
-import { executeIngestionFlow, fetchCurrentWeeklyEnglishSet, validateCandidateShape } from '../../scripts/register-weekly-english-set.mjs';
+import { executeIngestionFlow, fetchCurrentWeeklyEnglishSet, validateCandidateShape, findSpellingSuspects } from '../../scripts/register-weekly-english-set.mjs';
 import { handleRpcMessage } from '../../integrations/weekly-english/antigravity/mcp-server.mjs';
 
 const TOKEN_TEST = 'weit_test_secret_capability_token_999';
@@ -44,10 +46,14 @@ async function runAllTests() {
     testDate: '2026-10-02',
     items: [...make10Items(), { answer: 'e1', prompt: 'p1' }, { answer: 'e2', prompt: 'p2' }, { answer: 'e3', prompt: 'p3' }]
   }).valid;
-  report.reject7 = !validateCandidateShape({ testDate: '2026-10-02', items: make10Items().slice(0, 7) }).valid;
-  report.reject16 = !validateCandidateShape({
+  report.accept7 = validateCandidateShape({ testDate: '2026-10-02', items: make10Items().slice(0, 7) }).valid;
+  report.accept16 = validateCandidateShape({
     testDate: '2026-10-02',
     items: Array.from({ length: 16 }, (_, i) => ({ answer: `w${i}`, prompt: `p${i}` }))
+  }).valid;
+  report.accept26 = validateCandidateShape({
+    testDate: '2026-10-02',
+    items: Array.from({ length: 26 }, (_, i) => ({ answer: `w${i}`, prompt: `p${i}` }))
   }).valid;
   report.rejectInvalidDate = !validateCandidateShape({ testDate: '2026-99-99', items: make10Items() }).valid;
   report.rejectDuplicatePair = !validateCandidateShape({
@@ -67,6 +73,47 @@ async function runAllTests() {
     items: make10Items(),
     ambiguities: ['Uncertain about #7']
   }).valid;
+
+  // ── 1b. Spelling Gate (OCR typo such as "teliport" for "teleport") ──
+  report.cleanCandidateHasNoSuspects = findSpellingSuspects({
+    testDate: '2026-10-02', items: make10Items()
+  }).length === 0;
+  const typoItems = [...make10Items().slice(0, 9), { answer: 'teliport', prompt: 'to move instantly by magic' }];
+  const suspects = findSpellingSuspects({ testDate: '2026-10-02', items: typoItems });
+  report.typoDetected = suspects.length === 1 && suspects[0].answer === 'teliport'
+    && suspects[0].unknownTokens.includes('teliport');
+
+  const mockRegisterFetch = async (url) => {
+    if (url.includes('register_weekly_english_set')) {
+      return { ok: true, json: async () => ({
+        status: 'REGISTERED_NEW', setId: '2026-10-02', testDate: '2026-10-02',
+        revision: 1, itemCount: 10, contentFingerprint: 'mock_fp'
+      }) };
+    }
+    if (url.includes('get_current_weekly_english_set')) {
+      return { ok: true, json: async () => ({ status: 'OK', currentSet: { testDate: '2026-10-02', items: typoItems } }) };
+    }
+    return { ok: false };
+  };
+
+  const spellingBlocked = await executeIngestionFlow({
+    candidate: { testDate: '2026-10-02', items: typoItems },
+    token: TOKEN_TEST, supabaseUrl: 'https://test.supabase.co', anonKey: 'anon',
+    fetchFn: mockRegisterFetch
+  });
+  report.spellingBlockedStatus = spellingBlocked.status;
+  report.spellingBlockedCarriesSuspects = Array.isArray(spellingBlocked.spellingSuspects)
+    && spellingBlocked.spellingSuspects.some(s => s.answer === 'teliport');
+
+  const spellingConfirmed = await executeIngestionFlow({
+    candidate: { testDate: '2026-10-02', items: typoItems },
+    token: TOKEN_TEST, supabaseUrl: 'https://test.supabase.co', anonKey: 'anon',
+    confirmSpelling: true, fetchFn: mockRegisterFetch
+  });
+  report.spellingConfirmedRegisters = spellingConfirmed.status === 'REGISTERED_NEW'
+    && spellingConfirmed.sourceFidelityVerified === true;
+  report.spellingConfirmedListed = Array.isArray(spellingConfirmed.spellingSuspectsConfirmed)
+    && spellingConfirmed.spellingSuspectsConfirmed.some(s => s.answer === 'teliport');
 
   // ── 2. Reference Transport Fidelity Check ──
   const mockFidelityMismatchFetch = async (url) => {

@@ -2,7 +2,7 @@
 name = "game"
 version = "0.1.0"
 description = ""
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.15"  # 3.15.2는 cairosvg/cffi(libcairo)와 GIL 경합 SIGSEGV — tests/test_ocean_rescue_atlas_* 참고용
 dependencies = []
 
 [dependency-groups]

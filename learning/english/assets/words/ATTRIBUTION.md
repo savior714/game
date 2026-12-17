@@ -376,3 +376,4 @@
 - 2026-12-17: ear, eye, foot, hand, mouth, nose
 - 2026-12-17: chest, elbow, face, head, knee, leg
 - 2026-12-17: ankle, cheek, eyebrow, shoulder, skeleton
+- 2026-12-17: blood, bone, brain, finger, hair, heart, lip, muscle, throat, thumb, toe, tongue

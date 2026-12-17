@@ -1627,8 +1627,8 @@
    "refs": [
     "assets/words/finger.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "shoulder",
@@ -1692,8 +1692,8 @@
    "refs": [
     "assets/words/brain.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "blood",
@@ -1705,8 +1705,8 @@
    "refs": [
     "assets/words/blood.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "bone",
@@ -1714,12 +1714,12 @@
    "category": "body",
    "category_label": "신체",
    "grade": 7,
-   "current": "assets/words/bone.svg",
+   "current": "assets/words/bone.webp",
    "refs": [
-    "assets/words/bone.svg"
+    "assets/words/bone.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "hair",
@@ -1731,8 +1731,8 @@
    "refs": [
     "assets/words/hair.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "heart",
@@ -1744,8 +1744,8 @@
    "refs": [
     "assets/words/heart.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "lip",
@@ -1753,12 +1753,12 @@
    "category": "body",
    "category_label": "신체",
    "grade": 7,
-   "current": "assets/words/lip.svg",
+   "current": "assets/words/lip.webp",
    "refs": [
-    "assets/words/lip.svg"
+    "assets/words/lip.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "muscle",
@@ -1766,12 +1766,12 @@
    "category": "body",
    "category_label": "신체",
    "grade": 7,
-   "current": "assets/words/muscle.svg",
+   "current": "assets/words/muscle.webp",
    "refs": [
-    "assets/words/muscle.svg"
+    "assets/words/muscle.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "thumb",
@@ -1783,8 +1783,8 @@
    "refs": [
     "assets/words/thumb.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "toe",
@@ -1796,8 +1796,8 @@
    "refs": [
     "assets/words/toe.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "tongue",
@@ -1809,8 +1809,8 @@
    "refs": [
     "assets/words/tongue.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "throat",
@@ -1822,8 +1822,8 @@
    "refs": [
     "assets/words/throat.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "forehead",

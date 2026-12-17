@@ -95,9 +95,9 @@ const WORDS = {
     ['skin','피부','./assets/words/skin.webp',7], ['waist','허리','./assets/words/waist.webp',7],
   ]},
   actions: { label:'행동', icon:'🏃', words:[
-    ['eat','먹다','./assets/words/eat.svg',1], ['sleep','자다','./assets/words/sleep.svg',1],
-    ['run','달리다','./assets/words/run.svg',1], ['walk','걷다','./assets/words/walk.svg',1],
-    ['read','읽다','./assets/words/read.svg',1], ['write','쓰다','./assets/words/write.svg',1],
+    ['eat','먹다','./assets/words/eat.webp',1], ['sleep','자다','./assets/words/sleep.webp',1],
+    ['run','달리다','./assets/words/run.webp',1], ['walk','걷다','./assets/words/walk.webp',1],
+    ['read','읽다','./assets/words/read.webp',1], ['write','쓰다','./assets/words/write.svg',1],
     ['jump','뛰다','./assets/words/jump.svg',1], ['play','놀다','./assets/words/play.svg',1],
     ['see','보다','./assets/words/see.svg',2], ['hear','듣다','./assets/words/hear.svg',2],
     ['speak','말하다','./assets/words/speak.svg',2], ['sing','노래하다','./assets/words/sing.svg',2],

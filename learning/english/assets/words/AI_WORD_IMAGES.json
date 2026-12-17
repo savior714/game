@@ -1835,8 +1835,8 @@
    "refs": [
     "assets/words/forehead.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "wrist",
@@ -1848,8 +1848,8 @@
    "refs": [
     "assets/words/wrist.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "liver",
@@ -1861,8 +1861,8 @@
    "refs": [
     "assets/words/liver.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "hip",
@@ -1874,8 +1874,8 @@
    "refs": [
     "assets/words/hip.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "neck",
@@ -1887,8 +1887,8 @@
    "refs": [
     "assets/words/neck.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "skin",
@@ -1900,8 +1900,8 @@
    "refs": [
     "assets/words/skin.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "waist",
@@ -1913,8 +1913,8 @@
    "refs": [
     "assets/words/waist.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "eat",
@@ -1922,12 +1922,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 1,
-   "current": "assets/words/eat.svg",
+   "current": "assets/words/eat.webp",
    "refs": [
-    "assets/words/eat.svg"
+    "assets/words/eat.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "sleep",
@@ -1935,12 +1935,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 1,
-   "current": "assets/words/sleep.svg",
+   "current": "assets/words/sleep.webp",
    "refs": [
-    "assets/words/sleep.svg"
+    "assets/words/sleep.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "run",
@@ -1948,12 +1948,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 1,
-   "current": "assets/words/run.svg",
+   "current": "assets/words/run.webp",
    "refs": [
-    "assets/words/run.svg"
+    "assets/words/run.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "walk",
@@ -1961,12 +1961,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 1,
-   "current": "assets/words/walk.svg",
+   "current": "assets/words/walk.webp",
    "refs": [
-    "assets/words/walk.svg"
+    "assets/words/walk.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "read",
@@ -1974,12 +1974,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 1,
-   "current": "assets/words/read.svg",
+   "current": "assets/words/read.webp",
    "refs": [
-    "assets/words/read.svg"
+    "assets/words/read.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "write",

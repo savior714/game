@@ -375,3 +375,4 @@
 - 2026-12-17: dozen, fifty, forty, hundred, million, thirty, thousand, twenty
 - 2026-12-17: ear, eye, foot, hand, mouth, nose
 - 2026-12-17: chest, elbow, face, head, knee, leg
+- 2026-12-17: ankle, cheek, eyebrow, shoulder, skeleton

@@ -2,7 +2,7 @@
 name = "game"
 version = "0.1.0"
 description = ""
-requires-python = ">=3.10,<3.15"  # 3.15.2는 cairosvg/cffi(libcairo)와 GIL 경합 SIGSEGV — tests/test_ocean_rescue_atlas_* 참고용
+requires-python = ">=3.10"  # 2026-12-17 분석: 3.15 SIGSEGV는 3.15 자체가 아니라 cffi 2.1.0이 CPython 3.15의 비공개 스레드 상태 API를 쓴 탓이었고, cffi 2.1.1에서 해결되어 상한을 풀었다 — tests/test_ocean_rescue_atlas_pipeline.py 참고
 dependencies = []
 
 [dependency-groups]

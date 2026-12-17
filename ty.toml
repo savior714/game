@@ -1,8 +1,8 @@
 # ty.toml — ty type checker configuration
 
 [environment]
-# 저장소 핀(.python-version: 3.13)과 일치
-python-version = "3.13"
+# 저장소 핀(.python-version: 3.15)과 일치
+python-version = "3.15"
 
 [analysis]
 # typecheck 대상(Justfile `typecheck`의 5개 파일)은 표준 라이브러리만 쓴다.

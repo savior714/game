@@ -99,10 +99,6 @@ run_lint() {
 }
 
 CORE_POLICY_TESTS=(
-    "tests/test_active_product_scope_policy.py"
-    "tests/test_core_agent_contract_consistency.py"
-    "tests/test_auxiliary_core_contract_consistency.py"
-    "tests/test_document_authority_classification.py"
     "tests/test_git_workflow_guardrails.py"
     "tests/test_readme_identity.py"
     "tests/test_verification_pipeline_guardrails.py"
@@ -126,9 +122,11 @@ run_tests() {
 
     local target_tests=()
     for test_file in "${CORE_POLICY_TESTS[@]}"; do
-        if [[ -f "$test_file" ]]; then
-            target_tests+=("$test_file")
+        if [[ ! -f "$test_file" ]]; then
+            echo -e "\033[0;31m[ERROR] required policy test missing: $test_file\033[0m" >&2
+            return 1
         fi
+        target_tests+=("$test_file")
     done
 
     # Collect changed test files if TDD gate was skipped or did not set CHANGED_TEST_FILES

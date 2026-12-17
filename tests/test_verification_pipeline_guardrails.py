@@ -13,12 +13,14 @@ Verifies:
    - Proves hanging/infinite-waiting tests are terminated by pytest-timeout.
 4. verify.sh and Justfile pipeline invariants:
    - verify.sh runs targeted core policy tests instead of unbounded full suite.
+   - Every test listed in CORE_POLICY_TESTS exists on disk.
    - Justfile exposes tiered testing commands (test, test-browser, test-live, test-all).
 """
 
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -50,6 +52,9 @@ def test_pytest_ini_guardrails() -> None:
     assert "browser:" in content
     assert "live:" in content
     assert "ocean_rescue:" in content
+
+    # 4. TDD gate lives in verify.sh only (2026-12 단일화 결정)
+    assert "--tdd-gate" not in content
 
 
 def test_conftest_automatic_tagging_contract() -> None:
@@ -105,12 +110,22 @@ def test_verify_sh_pipeline_invariants() -> None:
 
     # 1. Core policy tests listed
     assert "CORE_POLICY_TESTS=(" in script
-    assert "tests/test_active_product_scope_policy.py" in script
-    assert "tests/test_core_agent_contract_consistency.py" in script
     assert "tests/test_git_workflow_guardrails.py" in script
+    assert "tests/test_readme_identity.py" in script
+    assert "tests/test_verification_pipeline_guardrails.py" in script
 
     # 2. Timeout protection in test execution
     assert "--timeout=" in script
+
+
+def test_verify_sh_policy_tests_exist_on_disk() -> None:
+    """203ec36 리셋처럼 목록만 남고 파일이 사라지는 drift를 여기서 막는다."""
+    script = VERIFY_SH.read_text(encoding="utf-8")
+    block = script.split("CORE_POLICY_TESTS=(", 1)[1].split(")", 1)[0]
+    listed = re.findall(r'"([^"]+)"', block)
+    assert listed, "CORE_POLICY_TESTS is empty"
+    missing = [rel for rel in listed if not (ROOT / rel).is_file()]
+    assert not missing, f"verify.sh lists nonexistent test files: {missing}"
 
 
 def test_justfile_tiered_test_recipes() -> None:

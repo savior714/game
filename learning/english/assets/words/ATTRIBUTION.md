@@ -378,3 +378,4 @@
 - 2026-12-17: ankle, cheek, eyebrow, shoulder, skeleton
 - 2026-12-17: blood, bone, brain, finger, hair, heart, lip, muscle, throat, thumb, toe, tongue
 - 2026-12-17: eat, forehead, hip, liver, neck, read, run, skin, sleep, waist, walk, wrist
+- 2026-12-17: climb, dance, fly, glide, hear, jump, play, see, sing, speak, swim, write

@@ -130,15 +130,6 @@
     return putRecord(key, { stage: Math.max(1, keep - 1), review: false, nextDir: rec.nextDir });
   }
 
-  function totalPoints() {
-    var points = 0;
-    Object.keys(data.words).forEach(function (key) {
-      var rec = data.words[key];
-      points += (rec.stage - 1) + (rec.review ? 1 : 0);
-    });
-    return points;
-  }
-
   function reload() {
     data = load();
     return data;
@@ -153,7 +144,6 @@
     toggleDirection: toggleDirection,
     applyFirstResult: applyFirstResult,
     applyRetryResult: applyRetryResult,
-    totalPoints: totalPoints,
     reload: reload,
     getData: function () { return data; },
   };

@@ -121,32 +121,61 @@ function spawnConfetti() {
 ═══════════════════════════════════ */
 const CHAR_STAGES = [
   {
-    points: 0, name: '알',
+    pct: 0, name: '알',
     img: './assets/characters/egg.webp',
   },
   {
-    points: 3, name: '아기 부엉이',
+    pct: 15, name: '아기 부엉이',
     img: './assets/characters/baby.webp',
   },
   {
-    points: 8, name: '어린 부엉이',
+    pct: 35, name: '어린 부엉이',
     img: './assets/characters/juvenile.webp',
   },
   {
-    points: 15, name: '어른 부엉이',
+    pct: 60, name: '어른 부엉이',
     img: './assets/characters/adult.webp',
   },
   {
-    points: 25, name: '부엉이 선생님',
+    pct: 90, name: '부엉이 선생님',
     img: './assets/characters/teacher.webp',
   },
 ];
 
-function charStageFor(points) {
+/**
+ * 이번 주 성장률(%): 지금 주간 세트의 단어만 셈한다.
+ * 단어당 단계 1이면 0점, 단계 3이면 만점이므로 새 주 단어로 바뀌면
+ * 자동으로 0%(알)부터 다시 자라기 시작한다. 주간 세트가 아직 없으면 0%.
+ */
+function weeklyGrowthPercent() {
+  const wvs = typeof WeeklyVocabularyStore !== 'undefined' ? WeeklyVocabularyStore : null;
+  const store = typeof EnglishStageStore !== 'undefined' ? EnglishStageStore : null;
+  if (!wvs || typeof wvs.getCurrentSet !== 'function') return 0;
+  if (!store || typeof store.getRecord !== 'function' || typeof store.keyFor !== 'function') return 0;
+  let set = null;
+  try { set = wvs.getCurrentSet(); } catch (e) { return 0; }
+  const items = set && Array.isArray(set.items) ? set.items : [];
+  const seen = new Set();
+  let earned = 0;
+  let slots = 0;
+  for (const it of items) {
+    const word = String((it && (it.word || it.answer)) || '').trim().toLowerCase();
+    if (!word || seen.has(word)) continue;
+    seen.add(word);
+    let stage = 1;
+    try { stage = store.getRecord(store.keyFor(word, true)).stage; } catch (e) { stage = 1; }
+    if (!(stage >= 1 && stage <= 3)) stage = 1;
+    earned += stage - 1;
+    slots += 2;
+  }
+  return slots > 0 ? Math.round((earned / slots) * 100) : 0;
+}
+
+function charStageFor(pct) {
   let stage = CHAR_STAGES[0];
   let next = null;
   for (let i = 0; i < CHAR_STAGES.length; i++) {
-    if (points >= CHAR_STAGES[i].points) {
+    if (pct >= CHAR_STAGES[i].pct) {
       stage = CHAR_STAGES[i];
       next = CHAR_STAGES[i + 1] || null;
     }
@@ -155,16 +184,15 @@ function charStageFor(points) {
 }
 
 function updateCharacter(bounce) {
-  const store = typeof EnglishStageStore !== 'undefined' ? EnglishStageStore : null;
-  const points = store && typeof store.totalPoints === 'function' ? store.totalPoints() : 0;
-  const { stage, next } = charStageFor(points);
+  const done = weeklyGrowthPercent();
+  const { stage, next } = charStageFor(done);
   if (DOM.charEmoji) DOM.charEmoji.innerHTML = `<img src="${stage.img}" alt="${stage.name}">`;
   if (DOM.charName) DOM.charName.textContent = stage.name;
   if (DOM.charBar) {
     let pct = 100;
     if (next) {
-      const span = next.points - stage.points;
-      pct = span > 0 ? Math.round(((points - stage.points) / span) * 100) : 100;
+      const span = next.pct - stage.pct;
+      pct = span > 0 ? Math.round(((done - stage.pct) / span) * 100) : 100;
     }
     DOM.charBar.style.width = Math.max(0, Math.min(100, pct)) + '%';
   }

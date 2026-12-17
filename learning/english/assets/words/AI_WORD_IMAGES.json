@@ -1025,12 +1025,12 @@
    "category": "colors",
    "category_label": "색깔",
    "grade": 1,
-   "current": "assets/words/red.svg",
+   "current": "assets/words/red.webp",
    "refs": [
-    "assets/words/red.svg"
+    "assets/words/red.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "blue",
@@ -1038,12 +1038,12 @@
    "category": "colors",
    "category_label": "색깔",
    "grade": 1,
-   "current": "assets/words/blue.svg",
+   "current": "assets/words/blue.webp",
    "refs": [
-    "assets/words/blue.svg"
+    "assets/words/blue.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "green",
@@ -1051,12 +1051,12 @@
    "category": "colors",
    "category_label": "색깔",
    "grade": 1,
-   "current": "assets/words/green.svg",
+   "current": "assets/words/green.webp",
    "refs": [
-    "assets/words/green.svg"
+    "assets/words/green.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "yellow",
@@ -1064,12 +1064,12 @@
    "category": "colors",
    "category_label": "색깔",
    "grade": 1,
-   "current": "assets/words/yellow.svg",
+   "current": "assets/words/yellow.webp",
    "refs": [
-    "assets/words/yellow.svg"
+    "assets/words/yellow.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "white",
@@ -1077,12 +1077,12 @@
    "category": "colors",
    "category_label": "색깔",
    "grade": 1,
-   "current": "assets/words/white.svg",
+   "current": "assets/words/white.webp",
    "refs": [
-    "assets/words/white.svg"
+    "assets/words/white.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "black",
@@ -1090,12 +1090,12 @@
    "category": "colors",
    "category_label": "색깔",
    "grade": 1,
-   "current": "assets/words/black.svg",
+   "current": "assets/words/black.webp",
    "refs": [
-    "assets/words/black.svg"
+    "assets/words/black.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "pink",
@@ -1103,12 +1103,12 @@
    "category": "colors",
    "category_label": "색깔",
    "grade": 2,
-   "current": "assets/words/pink.svg",
+   "current": "assets/words/pink.webp",
    "refs": [
-    "assets/words/pink.svg"
+    "assets/words/pink.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "brown",
@@ -1116,12 +1116,12 @@
    "category": "colors",
    "category_label": "색깔",
    "grade": 2,
-   "current": "assets/words/brown.svg",
+   "current": "assets/words/brown.webp",
    "refs": [
-    "assets/words/brown.svg"
+    "assets/words/brown.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "gray",
@@ -1129,12 +1129,12 @@
    "category": "colors",
    "category_label": "색깔",
    "grade": 2,
-   "current": "assets/words/gray.svg",
+   "current": "assets/words/gray.webp",
    "refs": [
-    "assets/words/gray.svg"
+    "assets/words/gray.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "purple",
@@ -1142,12 +1142,12 @@
    "category": "colors",
    "category_label": "색깔",
    "grade": 3,
-   "current": "assets/words/purple.svg",
+   "current": "assets/words/purple.webp",
    "refs": [
-    "assets/words/purple.svg"
+    "assets/words/purple.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "silver",
@@ -1155,12 +1155,12 @@
    "category": "colors",
    "category_label": "색깔",
    "grade": 3,
-   "current": "assets/words/silver.svg",
+   "current": "assets/words/silver.webp",
    "refs": [
-    "assets/words/silver.svg"
+    "assets/words/silver.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "gold",
@@ -1168,12 +1168,12 @@
    "category": "colors",
    "category_label": "색깔",
    "grade": 3,
-   "current": "assets/words/gold.svg",
+   "current": "assets/words/gold.webp",
    "refs": [
-    "assets/words/gold.svg"
+    "assets/words/gold.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-17, 기존 wikimedia 사진 대체"
   },
   {
    "word": "zero",

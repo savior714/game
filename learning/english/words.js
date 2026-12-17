@@ -53,12 +53,12 @@ const WORDS = {
     ['persimmon','감','./assets/words/persimmon.webp',6],
   ]},
   colors: { label:'색깔', icon:'🎨', words:[
-    ['red','빨간색','./assets/words/red.svg',1], ['blue','파란색','./assets/words/blue.svg',1],
-    ['green','초록색','./assets/words/green.svg',1], ['yellow','노란색','./assets/words/yellow.svg',1],
-    ['white','흰색','./assets/words/white.svg',1], ['black','검정색','./assets/words/black.svg',1],
-    ['pink','분홍색','./assets/words/pink.svg',2], ['brown','갈색','./assets/words/brown.svg',2],
-    ['gray','회색','./assets/words/gray.svg',2], ['purple','보라색','./assets/words/purple.svg',3],
-    ['silver','은색','./assets/words/silver.svg',3], ['gold','금색','./assets/words/gold.svg',3],
+    ['red','빨간색','./assets/words/red.webp',1], ['blue','파란색','./assets/words/blue.webp',1],
+    ['green','초록색','./assets/words/green.webp',1], ['yellow','노란색','./assets/words/yellow.webp',1],
+    ['white','흰색','./assets/words/white.webp',1], ['black','검정색','./assets/words/black.webp',1],
+    ['pink','분홍색','./assets/words/pink.webp',2], ['brown','갈색','./assets/words/brown.webp',2],
+    ['gray','회색','./assets/words/gray.webp',2], ['purple','보라색','./assets/words/purple.webp',3],
+    ['silver','은색','./assets/words/silver.webp',3], ['gold','금색','./assets/words/gold.webp',3],
   ]},
   numbers: { label:'숫자', icon:'🔢', words:[
     ['zero','영','./assets/words/zero.svg',1], ['one','일','./assets/words/one.svg',1],

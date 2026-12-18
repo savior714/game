@@ -3989,12 +3989,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/try.svg",
+   "current": "assets/words/try.webp",
    "refs": [
-    "assets/words/try.svg"
+    "assets/words/try.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "turn",
@@ -4002,12 +4002,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/turn.svg",
+   "current": "assets/words/turn.webp",
    "refs": [
-    "assets/words/turn.svg"
+    "assets/words/turn.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "visit",
@@ -4015,12 +4015,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/visit.svg",
+   "current": "assets/words/visit.webp",
    "refs": [
-    "assets/words/visit.svg"
+    "assets/words/visit.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "wait",
@@ -4028,12 +4028,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/wait.svg",
+   "current": "assets/words/wait.webp",
    "refs": [
-    "assets/words/wait.svg"
+    "assets/words/wait.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "wake",
@@ -4041,12 +4041,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/wake.svg",
+   "current": "assets/words/wake.webp",
    "refs": [
-    "assets/words/wake.svg"
+    "assets/words/wake.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "waste",
@@ -4054,12 +4054,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/waste.svg",
+   "current": "assets/words/waste.webp",
    "refs": [
-    "assets/words/waste.svg"
+    "assets/words/waste.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "wave",
@@ -4067,12 +4067,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/wave.svg",
+   "current": "assets/words/wave.webp",
    "refs": [
-    "assets/words/wave.svg"
+    "assets/words/wave.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "wear",
@@ -4080,12 +4080,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/wear.svg",
+   "current": "assets/words/wear.webp",
    "refs": [
-    "assets/words/wear.svg"
+    "assets/words/wear.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "wish",
@@ -4093,12 +4093,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/wish.svg",
+   "current": "assets/words/wish.webp",
    "refs": [
-    "assets/words/wish.svg"
+    "assets/words/wish.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "wonder",
@@ -4106,12 +4106,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/wonder.svg",
+   "current": "assets/words/wonder.webp",
    "refs": [
-    "assets/words/wonder.svg"
+    "assets/words/wonder.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "worry",
@@ -4119,12 +4119,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/worry.svg",
+   "current": "assets/words/worry.webp",
    "refs": [
-    "assets/words/worry.svg"
+    "assets/words/worry.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "die",
@@ -4132,12 +4132,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/die.svg",
+   "current": "assets/words/die.webp",
    "refs": [
-    "assets/words/die.svg"
+    "assets/words/die.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "good",

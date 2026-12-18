@@ -4635,7 +4635,7 @@
   },
   {
    "word": "loud",
-   "ko": "끄러운",
+   "ko": "시끄러운",
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 4,
@@ -4791,7 +4791,7 @@
   },
   {
    "word": "brother",
-   "ko": "남매",
+   "ko": "형제",
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
@@ -11876,7 +11876,7 @@
   },
   {
    "word": "village",
-   "ko": "촌",
+   "ko": "마을",
    "category": "places",
    "category_label": "장소",
    "grade": 7,
@@ -11927,14 +11927,14 @@
    "note": ""
   },
   {
-   "word": "forms",
+   "word": "form",
    "ko": "형태",
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 3,
-   "current": "assets/words/forms.svg",
+   "current": "assets/words/form.svg",
    "refs": [
-    "assets/words/forms.svg"
+    "assets/words/form.svg"
    ],
    "state": "pending",
    "note": ""

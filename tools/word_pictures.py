@@ -3135,7 +3135,7 @@ S("cinema", "stage", "special", "cinema")
 S("corner", "sky", "special", "corner")
 S("material", "stage", "special", "material")
 S("example", "stage", "special", "example")
-S("forms", "stage", "special", "forms")
+S("form", "stage", "special", "form")
 S("across", "sky", "special", "across")
 S("mystery", "stage", "special", "mystery")
 for _w in [
@@ -3850,7 +3850,7 @@ def special(word: str) -> str:
         return '<rect x="76" y="104" width="88" height="28" fill="#a9714b"/><rect x="84" y="78" width="72" height="26" fill="#c68b59"/><rect x="92" y="54" width="56" height="24" fill="#8a5a33"/><path d="M76 118 H164 M84 91 H156" stroke="#6e4525" stroke-width="3"/>'
     if word == "example":
         return '<path d="M88 84 L152 84 L152 132 L88 132 Z" fill="#ffffff" stroke="#d7dee8" stroke-width="3"/><path d="M100 100 H140 M100 114 H128" stroke="#9db4c0" stroke-width="4"/><circle cx="120" cy="72" r="12" fill="#ffd93d"/><text x="120" y="79" font-size="17" font-weight="bold" fill="#33415c" text-anchor="middle" font-family="Arial, sans-serif">!</text>'
-    if word == "forms":
+    if word == "form":
         return '<circle cx="92" cy="92" r="24" fill="#e63946"/><rect x="128" y="70" width="44" height="44" fill="#4a90d9"/><polygon points="120,128 142,128 131,104" fill="#58b368"/>'
     if word == "across":
         return '<path d="M0 130 Q120 108 240 130 L240 180 L0 180 Z" fill="#4a90d9"/><path d="M56 138 L184 96" stroke="#8a5a33" stroke-width="9"/><path d="M56 138 L184 96" stroke="#a9714b" stroke-width="4"/><path d="M84 150 Q120 140 156 150" stroke="#ffffff" stroke-width="4" fill="none"/>'

@@ -250,6 +250,29 @@ function makeWordChoices(word, field, excludeValues) {
     '주황색': ['주홍색'], '주홍색': ['주황색'],
     'orange': ['vermilion'], 'vermilion': ['orange'],
     '무지개': ['무지개색'], '무지개색': ['무지개'],
+    // 같은 뜻을 가진 단어가 보기에 함께 나오면 정답이 둘인데 하나만 정답 처리되어
+    // 아이가 틀린 영어로 공부하게 된다. 짝을 서로의 보기에서 뺀다.
+    'sheep': ['amount'], 'amount': ['sheep'],
+    'leg': ['bridge'], 'bridge': ['leg'],
+    'speak': ['tell'], 'tell': ['speak'],
+    'climb': ['rise'], 'rise': ['climb'],
+    'take': ['receive'], 'receive': ['take'],
+    'find': ['search'], 'search': ['find'],
+    'fast': ['rapid'], 'rapid': ['fast'],
+    'quiet': ['silent'], 'silent': ['quiet'],
+    'certain': ['sure'], 'sure': ['certain'],
+    'normal': ['usual'], 'usual': ['normal'],
+    'author': ['writer'], 'writer': ['author'],
+    'essay': ['writing'], 'writing': ['essay'],
+    'idea': ['thought'], 'thought': ['idea'],
+    'skill': ['technology'], 'technology': ['skill'],
+    'fridge': ['refrigerator'], 'refrigerator': ['fridge'],
+    'shoes': ['shoe'], 'shoe': ['shoes'],
+    'socks': ['sock'], 'sock': ['socks'],
+    'gloves': ['glove'], 'glove': ['gloves'],
+    'boots': ['boot'], 'boot': ['boots'],
+    'bike': ['bicycle'], 'bicycle': ['bike'],
+    'plane': ['airplane'], 'airplane': ['plane'],
   };
   const exclude = new Set(confusable[correctVal] || []);
   for (const v of excludeValues || []) exclude.add(String(v).toLowerCase());

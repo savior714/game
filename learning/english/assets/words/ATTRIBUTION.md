@@ -388,3 +388,4 @@
 - 2026-12-18: express, fall, fill, follow, forgive, guess, happen, hope, hurry, include, invite, join
 - 2026-12-18: keep, laugh, leave, lend, matter, mean, melt, miss, notice, obey, offer, pass
 - 2026-12-18: pay, pick, plan, plant, pour, practice, prefer, prepare, prevent, promise, protect, provide
+- 2026-12-18: pull, push, reach, realize, receive, recognize, refuse, relax, remain, remind, repair, reply

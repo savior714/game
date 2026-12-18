@@ -3521,12 +3521,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/pull.svg",
+   "current": "assets/words/pull.webp",
    "refs": [
-    "assets/words/pull.svg"
+    "assets/words/pull.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "push",
@@ -3534,12 +3534,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/push.svg",
+   "current": "assets/words/push.webp",
    "refs": [
-    "assets/words/push.svg"
+    "assets/words/push.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "reach",
@@ -3547,12 +3547,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/reach.svg",
+   "current": "assets/words/reach.webp",
    "refs": [
-    "assets/words/reach.svg"
+    "assets/words/reach.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "realize",
@@ -3560,12 +3560,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/realize.svg",
+   "current": "assets/words/realize.webp",
    "refs": [
-    "assets/words/realize.svg"
+    "assets/words/realize.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "receive",
@@ -3573,12 +3573,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/receive.svg",
+   "current": "assets/words/receive.webp",
    "refs": [
-    "assets/words/receive.svg"
+    "assets/words/receive.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "recognize",
@@ -3586,12 +3586,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/recognize.svg",
+   "current": "assets/words/recognize.webp",
    "refs": [
-    "assets/words/recognize.svg"
+    "assets/words/recognize.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "refuse",
@@ -3599,12 +3599,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/refuse.svg",
+   "current": "assets/words/refuse.webp",
    "refs": [
-    "assets/words/refuse.svg"
+    "assets/words/refuse.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "relax",
@@ -3612,12 +3612,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/relax.svg",
+   "current": "assets/words/relax.webp",
    "refs": [
-    "assets/words/relax.svg"
+    "assets/words/relax.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "remain",
@@ -3625,12 +3625,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/remain.svg",
+   "current": "assets/words/remain.webp",
    "refs": [
-    "assets/words/remain.svg"
+    "assets/words/remain.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "remind",
@@ -3638,12 +3638,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/remind.svg",
+   "current": "assets/words/remind.webp",
    "refs": [
-    "assets/words/remind.svg"
+    "assets/words/remind.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "repair",
@@ -3651,12 +3651,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/repair.svg",
+   "current": "assets/words/repair.webp",
    "refs": [
-    "assets/words/repair.svg"
+    "assets/words/repair.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "reply",
@@ -3664,12 +3664,12 @@
    "category": "actions",
    "category_label": "행동",
    "grade": 7,
-   "current": "assets/words/reply.svg",
+   "current": "assets/words/reply.webp",
    "refs": [
-    "assets/words/reply.svg"
+    "assets/words/reply.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "report",

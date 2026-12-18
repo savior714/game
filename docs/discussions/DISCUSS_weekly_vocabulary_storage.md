@@ -1,0 +1,84 @@
+# 주간 영어 단어장 저장 구조 개편안
+
+- 작성: 2026-12-18
+- 계기: 주간 단어 시험에 `intenational`·`internashal` 같은 잘못된 철자가 보였는데,
+  에이전트가 그 데이터를 조회하거나 고칠 수 있는 경로가 없었다.
+- 결론 요약: 저장 모델(서버 정본 + 기기 캐시)은 유지하되, **입구 검증·조회/수정 API·
+  백업 포함 범위**를 단계적으로 보강합니다. 자체 서버 이전 때 정규 테이블로 옮깁니다.
+
+## 1. 현재 구조
+
+데이터가 있는 곳:
+
+1. 기기 `localStorage`
+   - `aiden_canonical_weekly_vocabulary_v1` (정본 사본, JSON)
+   - `englishWeeklyWords` (옛 형식: `{en, ko, icon}` 목록, 정본에서 파생)
+2. Supabase `user_data`
+   - `data_key = 'aiden_canonical_weekly_vocabulary_v1'` 행 하나에 정본 전체가 JSONB로 들어 있음
+3. Supabase `weekly_vocabulary_history` (되돌리기용 이력)
+
+정본을 바꾸는 입구:
+
+| 입구 | 코드 | 검증 |
+| --- | --- | --- |
+| 보호자 화면 | `learning/reward/guardian/guardian.js` → RPC `register_weekly_english_set_as_guardian` | 형식(영문 소문자·하이픈)만. 철자 검사 없음 → **사전 차단 장치 추가함**(커밋 `1b1c6a8`) |
+| 에이전트 스크립트 | `scripts/register-weekly-english-set.mjs` → RPC `register_weekly_english_set` | 영어 사전(370,105개) 대조, 미확인 단어는 `--confirm-spelling` 필요 |
+| 서버 함수 | `server/db/supabase/migrations/005_...sql` | 철자 검증 없음 |
+
+## 2. 확인된 문제
+
+1. **입구마다 검증 수준이 다릅니다.** 에이전트 경로만 사전 검사를 하고, 보호자 화면과
+   서버 함수는 형식만 봅니다. 보호자 화면을 거치지 않는 직접 호출은 여전히 무검증입니다.
+2. **백업이 정본을 담지 않습니다.** `local-backup.js`는 옛 키 `englishWeeklyWords`만
+   내보냅니다. 학원 설명·itemId·개정 번호는 백업에 없습니다.
+3. **복원이 정본에 닿지 않습니다.** 복원은 로컬 키만 덮어쓰고, 정본은 서버 권위라 다음
+   동기화에서 서버 값이 다시 내려옵니다. 주간 단어는 백업으로 고칠 수 없습니다.
+4. **부분 수정·검색이 불가능합니다.** 정본이 JSONB 한 덩어리라 단어 하나를 고치려면
+   전체 payload를 교체해야 하고, "어떤 단어가 사전에 없는가" 같은 질문을 서버에서 할 수 없습니다.
+5. **에이전트 조회 경로가 토큰에 막혀 있습니다.** `get_current_weekly_english_set` RPC가
+   있지만 범위 토큰이 있어야 합니다.
+
+## 3. 개편안
+
+### A단계 - 지금 바로 가능한 작은 수정
+
+- [x] 보호자 화면 철자 차단 장치(사전 대조, 미확인 단어는 확인 필요) - `1b1c6a8`
+- [ ] 서버 함수 `_register_weekly_english_set_internal`에 같은 사전 검사 추가
+      (사전을 SQL 테이블로 적재하거나, 미확인 단어를 `NEEDS_SPELLING_CONFIRMATION`
+      상태로 돌려보내 보호자 확인을 거치게 합니다)
+- [ ] 백업 내보내기에 정본 전체(`aiden_canonical_weekly_vocabulary_v1`) 포함
+- [ ] 보호자 화면 단어 목록에 "사전에 없는 단어" 표시
+- [ ] 보호자 화면에서 항목별 뜻·철자 수정 기능(지금은 삭제 후 재등록만 가능)
+
+### B단계 - 중기: 정본을 다루기 쉬운 형태로
+
+- `user_data` JSONB는 그대로 두되, 관리용 RPC를 분리합니다:
+  `list_weekly_english_items`, `update_weekly_english_item`, `delete_weekly_english_item`
+  (각 변경은 기존 확인(confirmation) 절차와 이력 기록을 재사용)
+- 또는 정규화 테이블 `weekly_sets` + `weekly_items`로 옮기고 `user_data` 행은
+  호환용 사본으로 유지합니다. 장점: 단어 단위 검색·통계·부분 수정이 가능합니다.
+- 백업·복원은 정본까지 왕복하도록 서버 RPC 경유로 바꿉니다.
+
+### C단계 - 장기: 자체 서버
+
+- `server/src`가 완성되면 주간 단어장은 자체 서버의 정규 테이블과 관리 API로 옮깁니다.
+- 기기의 `localStorage`는 캐시일 뿐이며, 오프라인 쓰기는 대기열에 쌓였다가 서버 확인을
+  거칩니다(현재 동기화 엔진의 확인 규칙 유지).
+
+## 4. 원장님이 정해 주실 것
+
+1. B단계 시점: Supabase에 정규 테이블을 지금 만들지, 자체 서버 이전까지 미룰지.
+2. 서버 검증 방식: 4MB 사전을 SQL 테이블로 넣는 비용을 감수할지, 아니면 미확인 단어를
+   보호자 확인 상태로 넘기는 가벼운 방식으로 갈지.
+3. 이미 기기에 저장된 잘못된 단어의 정정 절차: 보호자 화면 수동 정정, 에이전트 토큰을
+   통한 일괄 정정, 또는 백업 JSON을 받아 일괄 수정 후 재등록 중 무엇으로 할지.
+
+## 5. 참고 파일
+
+- `learning/reward/guardian/guardian.js` (보호자 화면, 단어 등록)
+- `learning/reward/guardian/local-backup.js` (백업·복원)
+- `learning/english/weekly-vocabulary-store.js` (정본 저장소)
+- `learning/sync/sync-engine.js` (서버 동기화)
+- `scripts/register-weekly-english-set.mjs` (에이전트 등록, 사전 검사)
+- `scripts/weekly-english-wordlist/words_alpha.txt` (영어 사전 370,105개)
+- `server/db/supabase/migrations/003~006` (주간 단어 등록 서버 함수와 이력)

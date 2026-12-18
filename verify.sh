@@ -178,9 +178,20 @@ run_korean_check() {
     fi
 }
 
+run_subject_engine_checks() {
+    echo -e "\n\033[0;36m=== Subject Data Integrity Checks ===\033[0m"
+    if ! command -v node >/dev/null 2>&1; then
+        echo -e "\033[0;31m[ERROR] required runtime unavailable: install node\033[0m" >&2
+        return 1
+    fi
+    node learning/korean/verify_korean_engine.js
+    node learning/science/verify_science_engine.js
+}
+
 tdd_gate_check
 run_lint
 run_korean_check
+run_subject_engine_checks
 run_tests "${@:-}"
 
 echo -e "\n\033[0;32m✅ AidenGame verification complete.\033[0m"

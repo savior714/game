@@ -393,3 +393,4 @@
 - 2026-12-18: show, smile, solve, sound, spend, stay, suffer, suggest, surprise, tell, throw, travel
 - 2026-12-18: die, try, turn, visit, wait, wake, waste, wave, wear, wish, wonder, worry
 - 2026-12-18: bad, big, good, happy, sad
+- 2026-12-18: cold, hot, long, new, short, small, tall

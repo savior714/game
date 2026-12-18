@@ -390,3 +390,4 @@
 - 2026-12-18: pay, pick, plan, plant, pour, practice, prefer, prepare, prevent, promise, protect, provide
 - 2026-12-18: pull, push, reach, realize, receive, recognize, refuse, relax, remain, remind, repair, reply
 - 2026-12-18: report, rest, return, rise, save, search, send, serve, set, shake, share, shine
+- 2026-12-18: show, smile, solve, sound, spend, stay, suffer, suggest, surprise, tell, throw, travel

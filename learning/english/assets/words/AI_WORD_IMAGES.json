@@ -6801,8 +6801,8 @@
    "refs": [
     "assets/words/bacon.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "bean",
@@ -6810,12 +6810,12 @@
    "category": "food_drink",
    "category_label": "음식/음료",
    "grade": 7,
-   "current": "assets/words/bean.svg",
+   "current": "assets/words/bean.webp",
    "refs": [
-    "assets/words/bean.svg"
+    "assets/words/bean.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "beef",
@@ -6827,8 +6827,8 @@
    "refs": [
     "assets/words/beef.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "biscuit",
@@ -6840,8 +6840,8 @@
    "refs": [
     "assets/words/biscuit.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "candy",
@@ -6853,8 +6853,8 @@
    "refs": [
     "assets/words/candy.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "carrot",
@@ -6866,8 +6866,8 @@
    "refs": [
     "assets/words/carrot.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "chocolate",
@@ -6875,12 +6875,12 @@
    "category": "food_drink",
    "category_label": "음식/음료",
    "grade": 7,
-   "current": "assets/words/chocolate.svg",
+   "current": "assets/words/chocolate.webp",
    "refs": [
-    "assets/words/chocolate.svg"
+    "assets/words/chocolate.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "cookie",
@@ -6892,8 +6892,8 @@
    "refs": [
     "assets/words/cookie.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "corn",
@@ -6905,8 +6905,8 @@
    "refs": [
     "assets/words/corn.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "cucumber",
@@ -6918,8 +6918,8 @@
    "refs": [
     "assets/words/cucumber.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "curry",
@@ -6931,8 +6931,8 @@
    "refs": [
     "assets/words/curry.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "dessert",
@@ -6944,8 +6944,8 @@
    "refs": [
     "assets/words/dessert.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "flour",

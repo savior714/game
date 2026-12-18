@@ -411,3 +411,4 @@
 - 2026-12-19: however, instead, often, quietly, rarely, really, suddenly, together, ugly, usually, very
 - 2026-12-19: bread, coffee, egg, fish, juice, meat, milk, rice, salt, soup, tea, water
 - 2026-12-19: butter, cake, cheese, hamburger, honey, pasta, pizza, salad, sandwich, snack, soda, sugar
+- 2026-12-19: bacon, bean, beef, biscuit, candy, carrot, chocolate, cookie, corn, cucumber, curry, dessert

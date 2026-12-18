@@ -4145,12 +4145,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/good.svg",
+   "current": "assets/words/good.webp",
    "refs": [
-    "assets/words/good.svg"
+    "assets/words/good.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "bad",
@@ -4158,12 +4158,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/bad.svg",
+   "current": "assets/words/bad.webp",
    "refs": [
-    "assets/words/bad.svg"
+    "assets/words/bad.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "happy",
@@ -4171,12 +4171,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/happy.svg",
+   "current": "assets/words/happy.webp",
    "refs": [
-    "assets/words/happy.svg"
+    "assets/words/happy.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "sad",
@@ -4184,12 +4184,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/sad.svg",
+   "current": "assets/words/sad.webp",
    "refs": [
-    "assets/words/sad.svg"
+    "assets/words/sad.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "big",
@@ -4197,12 +4197,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/big.svg",
+   "current": "assets/words/big.webp",
    "refs": [
-    "assets/words/big.svg"
+    "assets/words/big.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "small",

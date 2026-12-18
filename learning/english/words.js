@@ -183,9 +183,9 @@ const WORDS = {
     ['die','죽다','./assets/words/die.webp',7],
   ]},
   descriptions: { label:'상태/묘사', icon:'✨', words:[
-    ['good','좋은','./assets/words/good.svg',1], ['bad','나쁜','./assets/words/bad.svg',1],
-    ['happy','행복한','./assets/words/happy.svg',1], ['sad','슬픈','./assets/words/sad.svg',1],
-    ['big','큰','./assets/words/big.svg',1], ['small','작은','./assets/words/small.svg',1],
+    ['good','좋은','./assets/words/good.webp',1], ['bad','나쁜','./assets/words/bad.webp',1],
+    ['happy','행복한','./assets/words/happy.webp',1], ['sad','슬픈','./assets/words/sad.webp',1],
+    ['big','큰','./assets/words/big.webp',1], ['small','작은','./assets/words/small.svg',1],
     ['hot','더운','./assets/words/hot.svg',1], ['cold','추운','./assets/words/cold.svg',1],
     ['tall','키 큰','./assets/words/tall.svg',2], ['short','짧은/키 작은','./assets/words/short.svg',2],
     ['long','긴','./assets/words/long.svg',2], ['new','새로운','./assets/words/new.svg',2],

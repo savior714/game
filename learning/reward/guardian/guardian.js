@@ -877,6 +877,35 @@ function renderWeeklyWords() {
   `).join('');
 }
 
+// 주간 단어 철자 검사: 저장소에 들어 있는 영어 사전(scripts/weekly-english-wordlist/words_alpha.txt)을
+// 필요할 때 한 번만 불러온다. 사전에 없는 단어는 사람 확인 없이 정본에 등록하지 않는다.
+var weeklySpellingDictPromise = null;
+function loadWeeklySpellingDict() {
+  if (!weeklySpellingDictPromise) {
+    weeklySpellingDictPromise = fetch('/scripts/weekly-english-wordlist/words_alpha.txt')
+      .then(function(res) { return res.ok ? res.text() : ''; })
+      .then(function(text) {
+        var dict = new Set();
+        text.split('\n').forEach(function(line) {
+          var w = line.trim().toLowerCase();
+          if (w) dict.add(w);
+        });
+        return dict.size ? dict : null;
+      })
+      .catch(function() { return null; });
+  }
+  return weeklySpellingDictPromise;
+}
+
+function unknownSpellingTokens(word, dict) {
+  if (!dict) return [];
+  var tokens = String(word || '').toLowerCase().split(/[^a-z']+/)
+    .flatMap(function(chunk) { return chunk.split("'"); })
+    .map(function(t) { return t.replace(/^'+|'+$/g, ''); })
+    .filter(Boolean);
+  return tokens.filter(function(t) { return !dict.has(t); });
+}
+
 function resolveWeeklyWord(rawInput, wordsCatalog) {
   if (typeof rawInput !== 'string') return null;
   var normalized = rawInput.trim().normalize('NFKC').toLowerCase();
@@ -904,6 +933,16 @@ async function addWeeklyWord() {
     return;
   }
   var normalized = resolved.en;
+  var spellingDict = await loadWeeklySpellingDict();
+  var unknownTokens = unknownSpellingTokens(normalized, spellingDict);
+  if (unknownTokens.length > 0) {
+    var proceed = confirm('사전에 없는 철자입니다: ' + unknownTokens.join(', ') +
+      '\n철자를 다시 확인해 주세요. 이대로 등록할까요?');
+    if (!proceed) {
+      if (inputEl) inputEl.focus();
+      return;
+    }
+  }
   var isDuplicate = guardianWeeklyWords.some(function(w) { return (w.word || w.en || w.answer) === normalized; });
   if (isDuplicate) {
     alert('이미 등록된 단어입니다.');

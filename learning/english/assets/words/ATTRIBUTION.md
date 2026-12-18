@@ -387,3 +387,4 @@
 - 2026-12-18: describe, destroy, develop, discover, discuss, dream, drop, dry, enjoy, enter, expect, explain
 - 2026-12-18: express, fall, fill, follow, forgive, guess, happen, hope, hurry, include, invite, join
 - 2026-12-18: keep, laugh, leave, lend, matter, mean, melt, miss, notice, obey, offer, pass
+- 2026-12-18: pay, pick, plan, plant, pour, practice, prefer, prepare, prevent, promise, protect, provide

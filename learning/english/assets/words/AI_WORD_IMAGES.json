@@ -4457,12 +4457,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 3,
-   "current": "assets/words/hard.svg",
+   "current": "assets/words/hard.webp",
    "refs": [
-    "assets/words/hard.svg"
+    "assets/words/hard.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "strong",
@@ -4470,12 +4470,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 3,
-   "current": "assets/words/strong.svg",
+   "current": "assets/words/strong.webp",
    "refs": [
-    "assets/words/strong.svg"
+    "assets/words/strong.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "weak",
@@ -4483,12 +4483,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 3,
-   "current": "assets/words/weak.svg",
+   "current": "assets/words/weak.webp",
    "refs": [
-    "assets/words/weak.svg"
+    "assets/words/weak.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "clean",
@@ -4496,12 +4496,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 3,
-   "current": "assets/words/clean.svg",
+   "current": "assets/words/clean.webp",
    "refs": [
-    "assets/words/clean.svg"
+    "assets/words/clean.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "dirty",
@@ -4509,12 +4509,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 3,
-   "current": "assets/words/dirty.svg",
+   "current": "assets/words/dirty.webp",
    "refs": [
-    "assets/words/dirty.svg"
+    "assets/words/dirty.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "beautiful",
@@ -4522,12 +4522,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 5,
-   "current": "assets/words/beautiful.svg",
+   "current": "assets/words/beautiful.webp",
    "refs": [
-    "assets/words/beautiful.svg"
+    "assets/words/beautiful.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "rich",
@@ -4535,12 +4535,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 3,
-   "current": "assets/words/rich.svg",
+   "current": "assets/words/rich.webp",
    "refs": [
-    "assets/words/rich.svg"
+    "assets/words/rich.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "poor",
@@ -4548,12 +4548,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 4,
-   "current": "assets/words/poor.svg",
+   "current": "assets/words/poor.webp",
    "refs": [
-    "assets/words/poor.svg"
+    "assets/words/poor.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "full",
@@ -4561,12 +4561,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 4,
-   "current": "assets/words/full.svg",
+   "current": "assets/words/full.webp",
    "refs": [
-    "assets/words/full.svg"
+    "assets/words/full.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "empty",
@@ -4574,12 +4574,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 4,
-   "current": "assets/words/empty.svg",
+   "current": "assets/words/empty.webp",
    "refs": [
-    "assets/words/empty.svg"
+    "assets/words/empty.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "heavy",
@@ -4587,12 +4587,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 4,
-   "current": "assets/words/heavy.svg",
+   "current": "assets/words/heavy.webp",
    "refs": [
-    "assets/words/heavy.svg"
+    "assets/words/heavy.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "light",
@@ -4600,12 +4600,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 4,
-   "current": "assets/words/light.svg",
+   "current": "assets/words/light.webp",
    "refs": [
-    "assets/words/light.svg"
+    "assets/words/light.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "bright",

@@ -285,17 +285,25 @@ function makeWordChoices(word, field, excludeValues) {
   return shuffle([correctVal, ...unique.slice(0, 3)]);
 }
 
+// 빈칸 글자와 헷갈리기 쉬운 이웃 글자. 무작위 자음(q, x, z 등)은 배울 것이 없어
+// 소리·모양이 비슷한 글자만 보기로 낸다.
+const SPELLING_NEIGHBORS = {
+  a: 'eoiu', e: 'aiou', i: 'eouy', o: 'aue', u: 'oea',
+  b: 'pvd', c: 'ksg', d: 'tbg', f: 'vph', g: 'kcj', h: 'bkn', j: 'gzy',
+  k: 'cgq', l: 'rmn', m: 'nwl', n: 'mrl', p: 'bd', q: 'cku', r: 'lmn',
+  s: 'czx', t: 'dgn', v: 'fwb', w: 'vmu', x: 'ksz', y: 'ie', z: 'sjx',
+};
+
 function makeSpellingChoices(correct) {
-  const vowels = 'aeiou', cons = 'bcdfghjklmnpqrstvwxyz', poolFor = c => vowels.includes(c.toLowerCase()) ? vowels : cons;
   const key = correct.toLowerCase();
-  const pool = poolFor(key);
-  const wrong = new Set();
+  const fallback = 'aeiou'.includes(key) ? 'aeiou' : 'bcdfghjklmnpqrstvwxyz';
+  const wrong = shuffle((SPELLING_NEIGHBORS[key] || fallback).split('').filter(c => c !== key)).slice(0, 3);
   let guard = 0;
-  while (wrong.size < 3 && guard++ < 100) {
-    const c = pool[Math.floor(Math.random() * pool.length)];
-    if (c !== key) wrong.add(c);
+  while (wrong.length < 3 && guard++ < 100) {
+    const c = fallback[Math.floor(Math.random() * fallback.length)];
+    if (c !== key && !wrong.includes(c)) wrong.push(c);
   }
-  return shuffle([key, ...[...wrong]]);
+  return shuffle([key, ...wrong]);
 }
 
 /* ═══════════════════════════════════

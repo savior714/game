@@ -4769,12 +4769,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/father.svg",
+   "current": "assets/words/father.webp",
    "refs": [
-    "assets/words/father.svg"
+    "assets/words/father.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "sister",
@@ -4782,12 +4782,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/sister.svg",
+   "current": "assets/words/sister.webp",
    "refs": [
-    "assets/words/sister.svg"
+    "assets/words/sister.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "brother",
@@ -4795,12 +4795,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/brother.svg",
+   "current": "assets/words/brother.webp",
    "refs": [
-    "assets/words/brother.svg"
+    "assets/words/brother.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "son",
@@ -4808,12 +4808,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/son.svg",
+   "current": "assets/words/son.webp",
    "refs": [
-    "assets/words/son.svg"
+    "assets/words/son.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "daughter",
@@ -4821,12 +4821,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 5,
-   "current": "assets/words/daughter.svg",
+   "current": "assets/words/daughter.webp",
    "refs": [
-    "assets/words/daughter.svg"
+    "assets/words/daughter.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "uncle",
@@ -4834,12 +4834,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 2,
-   "current": "assets/words/uncle.svg",
+   "current": "assets/words/uncle.webp",
    "refs": [
-    "assets/words/uncle.svg"
+    "assets/words/uncle.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "aunt",
@@ -4847,12 +4847,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 2,
-   "current": "assets/words/aunt.svg",
+   "current": "assets/words/aunt.webp",
    "refs": [
-    "assets/words/aunt.svg"
+    "assets/words/aunt.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "king",
@@ -4860,12 +4860,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 2,
-   "current": "assets/words/king.svg",
+   "current": "assets/words/king.webp",
    "refs": [
-    "assets/words/king.svg"
+    "assets/words/king.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "queen",
@@ -4873,12 +4873,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 2,
-   "current": "assets/words/queen.svg",
+   "current": "assets/words/queen.webp",
    "refs": [
-    "assets/words/queen.svg"
+    "assets/words/queen.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "boy",
@@ -4886,12 +4886,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/boy.svg",
+   "current": "assets/words/boy.webp",
    "refs": [
-    "assets/words/boy.svg"
+    "assets/words/boy.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "girl",
@@ -4899,12 +4899,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/girl.svg",
+   "current": "assets/words/girl.webp",
    "refs": [
-    "assets/words/girl.svg"
+    "assets/words/girl.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "man",
@@ -4912,12 +4912,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/man.svg",
+   "current": "assets/words/man.webp",
    "refs": [
-    "assets/words/man.svg"
+    "assets/words/man.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "woman",

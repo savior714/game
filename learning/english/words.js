@@ -308,8 +308,8 @@ const WORDS = {
     ['cream','크림','./assets/words/cream.webp',7],
   ]},
   school: { label:'학교/학습', icon:'🏫', words:[
-    ['book','책','./assets/words/book.svg',1], ['pencil','연필','./assets/words/pencil.svg',1],
-    ['student','학생','./assets/words/student.svg',2], ['class','수업','./assets/words/class.svg',2],
+    ['book','책','./assets/words/book.webp',1], ['pencil','연필','./assets/words/pencil.webp',1],
+    ['student','학생','./assets/words/student.webp',2], ['class','수업','./assets/words/class.webp',2],
     ['lesson','학습','./assets/words/lesson.svg',2], ['paper','종이','./assets/words/paper.svg',3],
     ['eraser','지우개','./assets/words/eraser.svg',3], ['ruler','자','./assets/words/ruler.svg',3],
     ['bag','가방','./assets/words/bag.svg',2], ['subject','과목','./assets/words/subject.svg',4],

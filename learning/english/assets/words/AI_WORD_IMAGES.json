@@ -7113,8 +7113,8 @@
    "refs": [
     "assets/words/potato.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "pumpkin",
@@ -7126,8 +7126,8 @@
    "refs": [
     "assets/words/pumpkin.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "sausage",
@@ -7139,8 +7139,8 @@
    "refs": [
     "assets/words/sausage.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "spaghetti",
@@ -7152,8 +7152,8 @@
    "refs": [
     "assets/words/spaghetti.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "tomato",
@@ -7165,8 +7165,8 @@
    "refs": [
     "assets/words/tomato.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "vegetable",
@@ -7178,8 +7178,8 @@
    "refs": [
     "assets/words/vegetable.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "vinegar",
@@ -7191,8 +7191,8 @@
    "refs": [
     "assets/words/vinegar.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "cream",
@@ -7204,8 +7204,8 @@
    "refs": [
     "assets/words/cream.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "book",
@@ -7213,12 +7213,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 1,
-   "current": "assets/words/book.svg",
+   "current": "assets/words/book.webp",
    "refs": [
-    "assets/words/book.svg"
+    "assets/words/book.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "pencil",
@@ -7226,12 +7226,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 1,
-   "current": "assets/words/pencil.svg",
+   "current": "assets/words/pencil.webp",
    "refs": [
-    "assets/words/pencil.svg"
+    "assets/words/pencil.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "student",
@@ -7239,12 +7239,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 2,
-   "current": "assets/words/student.svg",
+   "current": "assets/words/student.webp",
    "refs": [
-    "assets/words/student.svg"
+    "assets/words/student.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "class",
@@ -7252,12 +7252,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 2,
-   "current": "assets/words/class.svg",
+   "current": "assets/words/class.webp",
    "refs": [
-    "assets/words/class.svg"
+    "assets/words/class.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "lesson",

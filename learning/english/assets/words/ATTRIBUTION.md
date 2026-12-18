@@ -396,3 +396,4 @@
 - 2026-12-18: cold, hot, long, new, short, small, tall
 - 2026-12-18: calm, clear, easily, easy, fast, fuzzy, old, peaceful, relaxing, sleek, slow, tasty
 - 2026-12-18: beautiful, clean, dirty, empty, full, hard, heavy, light, poor, rich, strong, weak
+- 2026-12-18: bitter, bright, dark, loud, mother, quiet, salty, sour, spicy, sweet, thick, thin

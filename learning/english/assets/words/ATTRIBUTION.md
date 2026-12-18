@@ -385,3 +385,4 @@
 - 2026-12-18: agree, allow, appear, apply, arrive, believe, belong, borrow, build, call, carry, change
 - 2026-12-18: check, choose, collect, compare, complete, continue, count, cover, create, decide, deliver, depend
 - 2026-12-18: describe, destroy, develop, discover, discuss, dream, drop, dry, enjoy, enter, expect, explain
+- 2026-12-18: express, fall, fill, follow, forgive, guess, happen, hope, hurry, include, invite, join

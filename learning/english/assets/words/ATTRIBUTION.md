@@ -382,3 +382,4 @@
 - 2026-12-17: buy, drive, huddle, hunt, paint, ride, study, surround, survive, waddle, work
 - 2026-12-18: draw, explore, find, help, imagine, lose, start, stop, take, think, win
 - 2026-12-18: accept, achieve, add, admire, advise, forget, give, hate, know, love, remember, want
+- 2026-12-18: agree, allow, appear, apply, arrive, believe, belong, borrow, build, call, carry, change

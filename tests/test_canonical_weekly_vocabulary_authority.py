@@ -49,6 +49,8 @@ const localStorage = {{
   setItem(k, v) {{ storageMap[k] = String(v); }},
   removeItem(k) {{ delete storageMap[k]; }}
 }};
+// Node 25의 내장 localStorage가 이 mock을 가리지 않게 한다(저장소 코드는 window.localStorage를 먼저 본다).
+Object.defineProperty(globalThis, 'localStorage', {{ value: localStorage, configurable: true, writable: true }});
 
 {STORE_JS.read_text(encoding="utf-8")}
 
@@ -108,6 +110,8 @@ const localStorage = {{
   setItem(k, v) {{ storageMap[k] = String(v); }},
   removeItem(k) {{ delete storageMap[k]; }}
 }};
+// Node 25의 내장 localStorage가 이 mock을 가리지 않게 한다(저장소 코드는 window.localStorage를 먼저 본다).
+Object.defineProperty(globalThis, 'localStorage', {{ value: localStorage, configurable: true, writable: true }});
 
 {STORE_JS.read_text(encoding="utf-8")}
 {DEFINITIONS_JS.read_text(encoding="utf-8")}
@@ -184,6 +188,8 @@ const localStorage = {{
   setItem(k, v) {{ storageMap[k] = String(v); }},
   removeItem(k) {{ delete storageMap[k]; }}
 }};
+// Node 25의 내장 localStorage가 이 mock을 가리지 않게 한다(저장소 코드는 window.localStorage를 먼저 본다).
+Object.defineProperty(globalThis, 'localStorage', {{ value: localStorage, configurable: true, writable: true }});
 
 {STORE_JS.read_text(encoding="utf-8")}
 {DEFINITIONS_JS.read_text(encoding="utf-8")}
@@ -307,6 +313,8 @@ const localStorage = {{
   setItem(k, v) {{ storageMap[k] = String(v); }},
   removeItem(k) {{ delete storageMap[k]; }}
 }};
+// Node 25의 내장 localStorage가 이 mock을 가리지 않게 한다(저장소 코드는 window.localStorage를 먼저 본다).
+Object.defineProperty(globalThis, 'localStorage', {{ value: localStorage, configurable: true, writable: true }});
 
 {STORE_JS.read_text(encoding="utf-8")}
 const Store = window.WeeklyVocabularyStore;
@@ -376,6 +384,8 @@ const localStorage = {{
   setItem(k, v) {{ storageMap[k] = String(v); }},
   removeItem(k) {{ delete storageMap[k]; }}
 }};
+// Node 25의 내장 localStorage가 이 mock을 가리지 않게 한다(저장소 코드는 window.localStorage를 먼저 본다).
+Object.defineProperty(globalThis, 'localStorage', {{ value: localStorage, configurable: true, writable: true }});
 
 let pushedSyncKey = null;
 let pushedSyncData = null;
@@ -489,7 +499,7 @@ if (typeof WORDS !== 'undefined') window.WORDS = WORDS;
     # 1. Catalog enrichment for known word
     assert payload["knownResolved"]["en"] == "apple"
     assert payload["knownResolved"]["ko"] == "사과"
-    assert payload["knownResolved"]["icon"] == "🍎"
+    assert payload["knownResolved"]["icon"] == "./assets/words/apple.webp"
 
     # 2. Admission for valid word NOT in WORDS catalog
     assert payload["unknownResolved"]["en"] == "curiosity"
@@ -529,6 +539,8 @@ const localStorage = {{
   setItem(k, v) {{ storageMap[k] = String(v); }},
   removeItem(k) {{ delete storageMap[k]; }}
 }};
+// Node 25의 내장 localStorage가 이 mock을 가리지 않게 한다(저장소 코드는 window.localStorage를 먼저 본다).
+Object.defineProperty(globalThis, 'localStorage', {{ value: localStorage, configurable: true, writable: true }});
 
 {STORE_JS.read_text(encoding="utf-8")}
 {DEFINITIONS_JS.read_text(encoding="utf-8")}

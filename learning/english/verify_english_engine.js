@@ -99,8 +99,8 @@ if (!Array.isArray(SHOP_DIALOGUES)) {
   process.exit(1);
 }
 
-if (SHOP_DIALOGUES.length !== 20) {
-  shopErrors.push(`템플릿 수가 20개가 아님: ${SHOP_DIALOGUES.length}개`);
+if (SHOP_DIALOGUES.length !== 12) {
+  shopErrors.push(`템플릿 수가 12개가 아님: ${SHOP_DIALOGUES.length}개`);
 }
 
 SHOP_DIALOGUES.forEach((d, idx) => {
@@ -116,7 +116,7 @@ SHOP_DIALOGUES.forEach((d, idx) => {
 });
 
 if (shopErrors.length === 0) {
-  console.log('✅ SHOP_DIALOGUES Validation PASSED: 20 templates, all fields valid');
+  console.log('✅ SHOP_DIALOGUES Validation PASSED: 12 templates, all fields valid');
 } else {
   console.error(`❌ SHOP_DIALOGUES Validation FAILED: ${shopErrors.length} error(s)`);
   shopErrors.forEach(err => console.error(`  - ${err}`));

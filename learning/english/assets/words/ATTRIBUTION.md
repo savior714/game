@@ -409,3 +409,4 @@
 - 2026-12-19: simple, single, smooth, special, strange, sure, tiny, tired, true, useful, usual, valuable
 - 2026-12-19: active, alive, almost, already, finally, various, wide, wild, wise, wonderful, worried, wrong
 - 2026-12-19: however, instead, often, quietly, rarely, really, suddenly, together, ugly, usually, very
+- 2026-12-19: bread, coffee, egg, fish, juice, meat, milk, rice, salt, soup, tea, water

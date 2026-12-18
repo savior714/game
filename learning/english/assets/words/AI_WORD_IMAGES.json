@@ -6489,8 +6489,8 @@
    "refs": [
     "assets/words/water.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "milk",
@@ -6502,8 +6502,8 @@
    "refs": [
     "assets/words/milk.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "bread",
@@ -6515,8 +6515,8 @@
    "refs": [
     "assets/words/bread.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "egg",
@@ -6528,8 +6528,8 @@
    "refs": [
     "assets/words/egg.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "juice",
@@ -6541,8 +6541,8 @@
    "refs": [
     "assets/words/juice.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "tea",
@@ -6550,12 +6550,12 @@
    "category": "food_drink",
    "category_label": "음식/음료",
    "grade": 2,
-   "current": "assets/words/tea.svg",
+   "current": "assets/words/tea.webp",
    "refs": [
-    "assets/words/tea.svg"
+    "assets/words/tea.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "coffee",
@@ -6567,8 +6567,8 @@
    "refs": [
     "assets/words/coffee.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "rice",
@@ -6580,8 +6580,8 @@
    "refs": [
     "assets/words/rice.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "meat",
@@ -6593,8 +6593,8 @@
    "refs": [
     "assets/words/meat.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "fish",
@@ -6606,8 +6606,8 @@
    "refs": [
     "assets/words/fish.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "soup",
@@ -6619,8 +6619,8 @@
    "refs": [
     "assets/words/soup.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "salt",
@@ -6632,8 +6632,8 @@
    "refs": [
     "assets/words/salt.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "sugar",

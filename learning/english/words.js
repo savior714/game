@@ -279,7 +279,7 @@ const WORDS = {
   food_drink: { label:'음식/음료', icon:'🍔', words:[
     ['water','물','./assets/words/water.webp',1], ['milk','우유','./assets/words/milk.webp',1],
     ['bread','빵','./assets/words/bread.webp',1], ['egg','계란','./assets/words/egg.webp',1],
-    ['juice','주스','./assets/words/juice.webp',2], ['tea','차','./assets/words/tea.svg',2],
+    ['juice','주스','./assets/words/juice.webp',2], ['tea','차','./assets/words/tea.webp',2],
     ['coffee','커피','./assets/words/coffee.webp',2], ['rice','밥','./assets/words/rice.webp',2],
     ['meat','고기','./assets/words/meat.webp',3], ['fish','물고기','./assets/words/fish.webp',3],
     ['soup','수프','./assets/words/soup.webp',3], ['salt','소금','./assets/words/salt.webp',3],

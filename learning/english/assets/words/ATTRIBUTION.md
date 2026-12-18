@@ -406,3 +406,4 @@
 - 2026-12-19: friendly, gentle, glad, grateful, healthy, honest, important, junior, local, lonely, lucky, modern
 - 2026-12-19: natural, necessary, nervous, normal, ordinary, patient, perfect, pleasant, polite, popular, positive, powerful
 - 2026-12-19: pretty, private, proud, public, pure, rapid, ready, real, regular, serious, sharp, shy, silent
+- 2026-12-19: simple, single, smooth, special, strange, sure, tiny, tired, true, useful, usual, valuable

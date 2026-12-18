@@ -404,3 +404,4 @@
 - 2026-12-19: different, early, educational, enough, excited, famous, fantastic
 - 2026-12-19: exact, final, foreign, formal, frequent
 - 2026-12-19: friendly, gentle, glad, grateful, healthy, honest, important, junior, local, lonely, lucky, modern
+- 2026-12-19: natural, necessary, nervous, normal, ordinary, patient, perfect, pleasant, polite, popular, positive, powerful

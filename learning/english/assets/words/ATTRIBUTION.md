@@ -394,3 +394,4 @@
 - 2026-12-18: die, try, turn, visit, wait, wake, waste, wave, wear, wish, wonder, worry
 - 2026-12-18: bad, big, good, happy, sad
 - 2026-12-18: cold, hot, long, new, short, small, tall
+- 2026-12-18: calm, clear, easily, easy, fast, fuzzy, old, peaceful, relaxing, sleek, slow, tasty

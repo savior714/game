@@ -7265,12 +7265,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 2,
-   "current": "assets/words/lesson.svg",
+   "current": "assets/words/lesson.webp",
    "refs": [
-    "assets/words/lesson.svg"
+    "assets/words/lesson.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "paper",
@@ -7278,12 +7278,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 3,
-   "current": "assets/words/paper.svg",
+   "current": "assets/words/paper.webp",
    "refs": [
-    "assets/words/paper.svg"
+    "assets/words/paper.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "eraser",
@@ -7291,12 +7291,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 3,
-   "current": "assets/words/eraser.svg",
+   "current": "assets/words/eraser.webp",
    "refs": [
-    "assets/words/eraser.svg"
+    "assets/words/eraser.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "ruler",
@@ -7304,12 +7304,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 3,
-   "current": "assets/words/ruler.svg",
+   "current": "assets/words/ruler.webp",
    "refs": [
-    "assets/words/ruler.svg"
+    "assets/words/ruler.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "bag",
@@ -7317,12 +7317,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 2,
-   "current": "assets/words/bag.svg",
+   "current": "assets/words/bag.webp",
    "refs": [
-    "assets/words/bag.svg"
+    "assets/words/bag.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "subject",
@@ -7330,12 +7330,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 4,
-   "current": "assets/words/subject.svg",
+   "current": "assets/words/subject.webp",
    "refs": [
-    "assets/words/subject.svg"
+    "assets/words/subject.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "math",
@@ -7343,12 +7343,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 4,
-   "current": "assets/words/math.svg",
+   "current": "assets/words/math.webp",
    "refs": [
-    "assets/words/math.svg"
+    "assets/words/math.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "science",
@@ -7356,12 +7356,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 4,
-   "current": "assets/words/science.svg",
+   "current": "assets/words/science.webp",
    "refs": [
-    "assets/words/science.svg"
+    "assets/words/science.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "history",
@@ -7369,12 +7369,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 4,
-   "current": "assets/words/history.svg",
+   "current": "assets/words/history.webp",
    "refs": [
-    "assets/words/history.svg"
+    "assets/words/history.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "art",
@@ -7382,12 +7382,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 2,
-   "current": "assets/words/art.svg",
+   "current": "assets/words/art.webp",
    "refs": [
-    "assets/words/art.svg"
+    "assets/words/art.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "music",
@@ -7395,12 +7395,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 5,
-   "current": "assets/words/music.svg",
+   "current": "assets/words/music.webp",
    "refs": [
-    "assets/words/music.svg"
+    "assets/words/music.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "sport",
@@ -7408,12 +7408,12 @@
    "category": "school",
    "category_label": "학교/학습",
    "grade": 5,
-   "current": "assets/words/sport.svg",
+   "current": "assets/words/sport.webp",
    "refs": [
-    "assets/words/sport.svg"
+    "assets/words/sport.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "test",

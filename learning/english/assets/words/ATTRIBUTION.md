@@ -414,3 +414,4 @@
 - 2026-12-19: bacon, bean, beef, biscuit, candy, carrot, chocolate, cookie, corn, cucumber, curry, dessert
 - 2026-12-19: flour, jam, lettuce, noodle, oil, onion, pancake, peanut, pepper, pie, popcorn, pork
 - 2026-12-19: book, class, cream, pencil, potato, pumpkin, sausage, spaghetti, student, tomato, vegetable, vinegar
+- 2026-12-19: art, bag, eraser, history, lesson, math, music, paper, ruler, science, sport, subject

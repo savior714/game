@@ -402,3 +402,4 @@
 - 2026-12-19: able, afraid, alone, amazing, ancient, anxious, awake, awful, basic, brave, brief, map
 - 2026-12-19: careful, certain, clever, common, confident, convenient, correct, curious, dangerous, dead, dear, deep
 - 2026-12-19: different, early, educational, enough, excited, famous, fantastic
+- 2026-12-19: exact, final, foreign, formal, frequent

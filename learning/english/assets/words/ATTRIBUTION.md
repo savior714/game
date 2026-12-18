@@ -398,3 +398,4 @@
 - 2026-12-18: beautiful, clean, dirty, empty, full, hard, heavy, light, poor, rich, strong, weak
 - 2026-12-18: bitter, bright, dark, loud, mother, quiet, salty, sour, spicy, sweet, thick, thin
 - 2026-12-18: aunt, boy, brother, daughter, father, girl, king, man, queen, sister, son, uncle
+- 2026-12-18: adventure, baby, cousin, dragon, friend, magic, prince, princess, teacher, witch, wizard, woman

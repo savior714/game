@@ -4925,12 +4925,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/woman.svg",
+   "current": "assets/words/woman.webp",
    "refs": [
-    "assets/words/woman.svg"
+    "assets/words/woman.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "baby",
@@ -4938,12 +4938,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/baby.svg",
+   "current": "assets/words/baby.webp",
    "refs": [
-    "assets/words/baby.svg"
+    "assets/words/baby.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "friend",
@@ -4951,12 +4951,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 1,
-   "current": "assets/words/friend.svg",
+   "current": "assets/words/friend.webp",
    "refs": [
-    "assets/words/friend.svg"
+    "assets/words/friend.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "teacher",
@@ -4964,12 +4964,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 2,
-   "current": "assets/words/teacher.svg",
+   "current": "assets/words/teacher.webp",
    "refs": [
-    "assets/words/teacher.svg"
+    "assets/words/teacher.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "cousin",
@@ -4977,12 +4977,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 2,
-   "current": "assets/words/cousin.svg",
+   "current": "assets/words/cousin.webp",
    "refs": [
-    "assets/words/cousin.svg"
+    "assets/words/cousin.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "prince",
@@ -4990,12 +4990,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 2,
-   "current": "assets/words/prince.svg",
+   "current": "assets/words/prince.webp",
    "refs": [
-    "assets/words/prince.svg"
+    "assets/words/prince.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "princess",
@@ -5003,12 +5003,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 5,
-   "current": "assets/words/princess.svg",
+   "current": "assets/words/princess.webp",
    "refs": [
-    "assets/words/princess.svg"
+    "assets/words/princess.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "dragon",
@@ -5016,12 +5016,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 3,
-   "current": "assets/words/dragon.svg",
+   "current": "assets/words/dragon.webp",
    "refs": [
-    "assets/words/dragon.svg"
+    "assets/words/dragon.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "wizard",
@@ -5029,12 +5029,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 3,
-   "current": "assets/words/wizard.svg",
+   "current": "assets/words/wizard.webp",
    "refs": [
-    "assets/words/wizard.svg"
+    "assets/words/wizard.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "witch",
@@ -5042,12 +5042,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 3,
-   "current": "assets/words/witch.svg",
+   "current": "assets/words/witch.webp",
    "refs": [
-    "assets/words/witch.svg"
+    "assets/words/witch.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "magic",
@@ -5055,12 +5055,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 2,
-   "current": "assets/words/magic.svg",
+   "current": "assets/words/magic.webp",
    "refs": [
-    "assets/words/magic.svg"
+    "assets/words/magic.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "adventure",
@@ -5068,12 +5068,12 @@
    "category": "descriptions",
    "category_label": "상태/묘사",
    "grade": 5,
-   "current": "assets/words/adventure.svg",
+   "current": "assets/words/adventure.webp",
    "refs": [
-    "assets/words/adventure.svg"
+    "assets/words/adventure.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-18, 기존 wikimedia 사진 대체"
   },
   {
    "word": "map",

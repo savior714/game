@@ -401,3 +401,4 @@
 - 2026-12-18: adventure, baby, cousin, dragon, friend, magic, prince, princess, teacher, witch, wizard, woman
 - 2026-12-19: able, afraid, alone, amazing, ancient, anxious, awake, awful, basic, brave, brief, map
 - 2026-12-19: careful, certain, clever, common, confident, convenient, correct, curious, dangerous, dead, dear, deep
+- 2026-12-19: different, early, educational, enough, excited, famous, fantastic

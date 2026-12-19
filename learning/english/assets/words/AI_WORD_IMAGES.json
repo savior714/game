@@ -10818,8 +10818,8 @@
    "refs": [
     "assets/words/farmer.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "judge",
@@ -10827,12 +10827,12 @@
    "category": "jobs",
    "category_label": "직업",
    "grade": 4,
-   "current": "assets/words/judge.svg",
+   "current": "assets/words/judge.webp",
    "refs": [
-    "assets/words/judge.svg"
+    "assets/words/judge.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "scientist",
@@ -10844,8 +10844,8 @@
    "refs": [
     "assets/words/scientist.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "police",
@@ -10857,8 +10857,8 @@
    "refs": [
     "assets/words/police.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "dentist",
@@ -10870,8 +10870,8 @@
    "refs": [
     "assets/words/dentist.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "astronaut",
@@ -10883,8 +10883,8 @@
    "refs": [
     "assets/words/astronaut.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "athlete",
@@ -10896,8 +10896,8 @@
    "refs": [
     "assets/words/athlete.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "businessman",
@@ -10909,8 +10909,8 @@
    "refs": [
     "assets/words/businessman.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "captain",
@@ -10918,12 +10918,12 @@
    "category": "jobs",
    "category_label": "직업",
    "grade": 7,
-   "current": "assets/words/captain.svg",
+   "current": "assets/words/captain.webp",
    "refs": [
-    "assets/words/captain.svg"
+    "assets/words/captain.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "chemist",
@@ -10935,8 +10935,8 @@
    "refs": [
     "assets/words/chemist.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "designer",
@@ -10948,8 +10948,8 @@
    "refs": [
     "assets/words/designer.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "driver",
@@ -10961,8 +10961,8 @@
    "refs": [
     "assets/words/driver.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "engineer",

@@ -533,9 +533,9 @@ const WORDS = {
     ['sixth','여섯 번째','./assets/words/sixth.webp',7], ['seventh','일곱 번째','./assets/words/seventh.webp',7],
     ['eighth','여덟 번째','./assets/words/eighth.webp',7], ['ninth','아홉 번째','./assets/words/ninth.webp',7],
     ['tenth','열 번째','./assets/words/tenth.webp',7], ['once','한 번','./assets/words/once.webp',7],
-    ['twice','두 번','./assets/words/twice.svg',7], ['half','절반','./assets/words/half.svg',7],
-    ['quarter','4분의 1','./assets/words/quarter.svg',7], ['percent','퍼센트','./assets/words/percent.svg',7],
-    ['billion','10억','./assets/words/billion.svg',7], ['space','공간','./assets/words/space.svg',2],
+    ['twice','두 번','./assets/words/twice.webp',7], ['half','절반','./assets/words/half.webp',7],
+    ['quarter','4분의 1','./assets/words/quarter.webp',7], ['percent','퍼센트','./assets/words/percent.webp',7],
+    ['billion','10억','./assets/words/billion.webp',7], ['space','공간','./assets/words/space.webp',2],
   ]},
   space: { label:'우주', icon:'🌌', words:[
     ['sun','태양','./assets/words/sun.webp',1], ['moon','달','./assets/words/moon.webp',1],

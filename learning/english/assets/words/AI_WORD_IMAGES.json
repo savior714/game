@@ -12374,12 +12374,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 7,
-   "current": "assets/words/twice.svg",
+   "current": "assets/words/twice.webp",
    "refs": [
-    "assets/words/twice.svg"
+    "assets/words/twice.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "half",
@@ -12387,12 +12387,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 7,
-   "current": "assets/words/half.svg",
+   "current": "assets/words/half.webp",
    "refs": [
-    "assets/words/half.svg"
+    "assets/words/half.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "quarter",
@@ -12400,12 +12400,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 7,
-   "current": "assets/words/quarter.svg",
+   "current": "assets/words/quarter.webp",
    "refs": [
-    "assets/words/quarter.svg"
+    "assets/words/quarter.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "percent",
@@ -12413,12 +12413,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 7,
-   "current": "assets/words/percent.svg",
+   "current": "assets/words/percent.webp",
    "refs": [
-    "assets/words/percent.svg"
+    "assets/words/percent.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "billion",
@@ -12426,12 +12426,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 7,
-   "current": "assets/words/billion.svg",
+   "current": "assets/words/billion.webp",
    "refs": [
-    "assets/words/billion.svg"
+    "assets/words/billion.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "space",
@@ -12439,12 +12439,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 2,
-   "current": "assets/words/space.svg",
+   "current": "assets/words/space.webp",
    "refs": [
-    "assets/words/space.svg"
+    "assets/words/space.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "sun",
@@ -12456,8 +12456,8 @@
    "refs": [
     "assets/words/sun.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "moon",
@@ -12469,8 +12469,8 @@
    "refs": [
     "assets/words/moon.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "star",
@@ -12482,8 +12482,8 @@
    "refs": [
     "assets/words/star.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "earth",
@@ -12495,8 +12495,8 @@
    "refs": [
     "assets/words/earth.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "mars",
@@ -12508,8 +12508,8 @@
    "refs": [
     "assets/words/mars.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "venus",
@@ -12521,8 +12521,8 @@
    "refs": [
     "assets/words/venus.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "comet",

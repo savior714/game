@@ -449,3 +449,4 @@
 - 2026-12-20: across, afternoon, example, feather, form, material, morning, mystery, today, tomorrow, tonight, yesterday
 - 2026-12-20: always, evening, hour, minute, month, never, night, now, second, sometimes, soon, week
 - 2026-12-20: eighth, fifth, first, fourth, ninth, once, seventh, sixth, still, tenth, third, yet
+- 2026-12-20: billion, earth, half, mars, moon, percent, quarter, space, star, sun, twice, venus

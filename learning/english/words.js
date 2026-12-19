@@ -507,7 +507,7 @@ const WORDS = {
     ['castle','성','./assets/words/castle.webp',7], ['cinema','영화관','./assets/words/cinema.webp',7],
     ['clinic','의원','./assets/words/clinic.webp',7], ['company','회사','./assets/words/company.webp',7],
     ['corner','모퉁이','./assets/words/corner.webp',7], ['court','법원','./assets/words/court.webp',7],
-    ['district','구역','./assets/words/district.svg',7], ['downtown','시내','./assets/words/downtown.webp',7],
+    ['district','구역','./assets/words/district.webp',7], ['downtown','시내','./assets/words/downtown.webp',7],
     ['factory','공장','./assets/words/factory.webp',7], ['field','들판','./assets/words/field.webp',7],
     ['gate','대문','./assets/words/gate.webp',7], ['harbor','항구','./assets/words/harbor.webp',7],
     ['mall','쇼핑몰','./assets/words/mall.webp',7], ['temple','절','./assets/words/temple.webp',7],

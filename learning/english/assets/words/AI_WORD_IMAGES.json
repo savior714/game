@@ -11754,8 +11754,8 @@
    "refs": [
     "assets/words/court.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "district",
@@ -11763,12 +11763,12 @@
    "category": "places",
    "category_label": "장소",
    "grade": 7,
-   "current": "assets/words/district.svg",
+   "current": "assets/words/district.webp",
    "refs": [
-    "assets/words/district.svg"
+    "assets/words/district.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "downtown",
@@ -11780,8 +11780,8 @@
    "refs": [
     "assets/words/downtown.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "factory",
@@ -11793,8 +11793,8 @@
    "refs": [
     "assets/words/factory.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "field",
@@ -11806,8 +11806,8 @@
    "refs": [
     "assets/words/field.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "gate",
@@ -11819,8 +11819,8 @@
    "refs": [
     "assets/words/gate.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "harbor",
@@ -11832,8 +11832,8 @@
    "refs": [
     "assets/words/harbor.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "mall",
@@ -11845,8 +11845,8 @@
    "refs": [
     "assets/words/mall.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "temple",
@@ -11858,8 +11858,8 @@
    "refs": [
     "assets/words/temple.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "town",
@@ -11871,8 +11871,8 @@
    "refs": [
     "assets/words/town.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "village",
@@ -11884,8 +11884,8 @@
    "refs": [
     "assets/words/village.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "station",
@@ -11897,8 +11897,8 @@
    "refs": [
     "assets/words/station.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "material",

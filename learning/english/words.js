@@ -403,7 +403,7 @@ const WORDS = {
   ]},
   house: { label:'집/생활', icon:'🏠', words:[
     ['home','집','./assets/words/home.webp',1], ['door','문','./assets/words/door.webp',1],
-    ['bed','침대','./assets/words/bed.svg',1], ['window','창문','./assets/words/window.webp',2],
+    ['bed','침대','./assets/words/bed.webp',1], ['window','창문','./assets/words/window.webp',2],
     ['wall','벽','./assets/words/wall.webp',2], ['floor','바닥','./assets/words/floor.webp',2],
     ['kitchen','주방','./assets/words/kitchen.webp',3], ['bathroom','욕실','./assets/words/bathroom.webp',5],
     ['closet','옷장','./assets/words/closet.webp',3], ['mirror','거울','./assets/words/mirror.webp',3],

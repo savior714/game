@@ -9414,8 +9414,8 @@
    "refs": [
     "assets/words/home.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "door",
@@ -9427,8 +9427,8 @@
    "refs": [
     "assets/words/door.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "bed",
@@ -9436,12 +9436,12 @@
    "category": "house",
    "category_label": "집/생활",
    "grade": 1,
-   "current": "assets/words/bed.svg",
+   "current": "assets/words/bed.webp",
    "refs": [
-    "assets/words/bed.svg"
+    "assets/words/bed.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "window",
@@ -9453,8 +9453,8 @@
    "refs": [
     "assets/words/window.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "wall",
@@ -9466,8 +9466,8 @@
    "refs": [
     "assets/words/wall.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "floor",
@@ -9479,8 +9479,8 @@
    "refs": [
     "assets/words/floor.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "kitchen",
@@ -9492,8 +9492,8 @@
    "refs": [
     "assets/words/kitchen.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "bathroom",
@@ -9505,8 +9505,8 @@
    "refs": [
     "assets/words/bathroom.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "closet",
@@ -9518,8 +9518,8 @@
    "refs": [
     "assets/words/closet.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "mirror",
@@ -9531,8 +9531,8 @@
    "refs": [
     "assets/words/mirror.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "clock",
@@ -9544,8 +9544,8 @@
    "refs": [
     "assets/words/clock.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "lamp",
@@ -9557,8 +9557,8 @@
    "refs": [
     "assets/words/lamp.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "chair",

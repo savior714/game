@@ -444,3 +444,4 @@
 - 2026-12-19: ambulance, bike, boat, canoe, ferry, plane, rocket, subway, taxi, train, truck, yacht
 - 2026-12-19: airplane, bicycle, crane, helicopter, jeep, motorcycle, ship, store, tire, tram, van, wheel
 - 2026-12-20: airport, bank, beach, church, city, hospital, hotel, market, park, school, stadium, tower
+- 2026-12-20: bakery, bridge, building, castle, cinema, clinic, company, corner, library, museum, theater, zoo

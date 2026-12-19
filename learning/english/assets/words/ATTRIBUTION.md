@@ -417,3 +417,4 @@
 - 2026-12-19: art, bag, eraser, history, lesson, math, music, paper, ruler, science, sport, subject
 - 2026-12-19: ability, accident, advice, amount, argument, article, assignment, attention, audience, author, average, test
 - 2026-12-19: background, beginner, behavior, belief, benefit, calculator, calendar, career, challenge, chance, chapter, character
+- 2026-12-19: competition, condition, confidence, culture, custom, danger, data, date, decision, definition, degree, detail

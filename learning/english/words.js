@@ -416,7 +416,7 @@ const WORDS = {
     ['drawer','서랍','./assets/words/drawer.webp',7], ['pillow','베개','./assets/words/pillow.webp',7],
     ['plate','접시','./assets/words/plate.webp',7], ['pot','냄비','./assets/words/pot.webp',7],
     ['roof','지붕','./assets/words/roof.webp',7], ['rug','러그','./assets/words/rug.webp',7],
-    ['shower','샤워','./assets/words/shower.svg',7], ['spoon','숟가락','./assets/words/spoon.webp',7],
+    ['shower','샤워','./assets/words/shower.webp',7], ['spoon','숟가락','./assets/words/spoon.webp',7],
     ['stairs','계단','./assets/words/stairs.webp',7], ['toilet','화장실','./assets/words/toilet.webp',7],
     ['towel','수건','./assets/words/towel.webp',7], ['table','테이블','./assets/words/table.webp',1],
     ['room','방','./assets/words/room.webp',2], ['refrigerator','냉장고','./assets/words/refrigerator.webp',7],

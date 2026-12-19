@@ -431,3 +431,4 @@
 - 2026-12-19: desk, truth, type, unit, university, vacation, version, view, voice, volunteer, writing, youth
 - 2026-12-19: bathroom, bed, clock, closet, door, floor, home, kitchen, lamp, mirror, wall, window
 - 2026-12-19: apartment, bedroom, blanket, chair, curtain, drawer, fan, fridge, oven, pillow, sofa, tv
+- 2026-12-19: plate, pot, refrigerator, roof, room, rug, shower, spoon, stairs, table, toilet, towel

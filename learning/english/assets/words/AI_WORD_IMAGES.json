@@ -10389,8 +10389,8 @@
    "refs": [
     "assets/words/stone.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "storm",
@@ -10402,8 +10402,8 @@
    "refs": [
     "assets/words/storm.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "thunder",
@@ -10411,12 +10411,12 @@
    "category": "nature",
    "category_label": "자연",
    "grade": 4,
-   "current": "assets/words/thunder.svg",
+   "current": "assets/words/thunder.webp",
    "refs": [
-    "assets/words/thunder.svg"
+    "assets/words/thunder.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "lightning",
@@ -10428,8 +10428,8 @@
    "refs": [
     "assets/words/lightning.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "rainbow",
@@ -10441,8 +10441,8 @@
    "refs": [
     "assets/words/rainbow.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "volcano",
@@ -10454,8 +10454,8 @@
    "refs": [
     "assets/words/volcano.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "hurricane",
@@ -10467,8 +10467,8 @@
    "refs": [
     "assets/words/hurricane.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "desert",
@@ -10480,8 +10480,8 @@
    "refs": [
     "assets/words/desert.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "coast",
@@ -10493,8 +10493,8 @@
    "refs": [
     "assets/words/coast.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "glacier",

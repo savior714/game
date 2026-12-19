@@ -445,7 +445,7 @@ const WORDS = {
     ['sea','바다','./assets/words/sea.webp',2], ['mountain','산','./assets/words/mountain.webp',5],
     ['forest','숲','./assets/words/forest.webp',3], ['grass','풀','./assets/words/grass.webp',3],
     ['stone','돌','./assets/words/stone.webp',3], ['storm','폭풍','./assets/words/storm.webp',4],
-    ['thunder','천둥','./assets/words/thunder.svg',4], ['lightning','번개','./assets/words/lightning.webp',6],
+    ['thunder','천둥','./assets/words/thunder.webp',4], ['lightning','번개','./assets/words/lightning.webp',6],
     ['rainbow','무지개','./assets/words/rainbow.webp',4], ['volcano','화산','./assets/words/volcano.webp',5],
     ['hurricane','허리케인','./assets/words/hurricane.webp',6], ['desert','사막','./assets/words/desert.webp',5],
     ['coast','해안','./assets/words/coast.webp',7], ['glacier','빙하','./assets/words/glacier.webp',7],

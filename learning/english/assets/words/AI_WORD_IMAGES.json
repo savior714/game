@@ -10506,8 +10506,8 @@
    "refs": [
     "assets/words/glacier.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "island",
@@ -10519,8 +10519,8 @@
    "refs": [
     "assets/words/island.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "lake",
@@ -10532,8 +10532,8 @@
    "refs": [
     "assets/words/lake.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "leaf",
@@ -10545,8 +10545,8 @@
    "refs": [
     "assets/words/leaf.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "nut",
@@ -10558,8 +10558,8 @@
    "refs": [
     "assets/words/nut.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "peak",
@@ -10571,8 +10571,8 @@
    "refs": [
     "assets/words/peak.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "rock",
@@ -10584,8 +10584,8 @@
    "refs": [
     "assets/words/rock.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "sand",
@@ -10597,8 +10597,8 @@
    "refs": [
     "assets/words/sand.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "satellite",
@@ -10606,12 +10606,12 @@
    "category": "nature",
    "category_label": "자연",
    "grade": 7,
-   "current": "assets/words/satellite.svg",
+   "current": "assets/words/satellite.webp",
    "refs": [
-    "assets/words/satellite.svg"
+    "assets/words/satellite.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "shore",
@@ -10623,8 +10623,8 @@
    "refs": [
     "assets/words/shore.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "stream",
@@ -10636,8 +10636,8 @@
    "refs": [
     "assets/words/stream.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "telescope",
@@ -10649,8 +10649,8 @@
    "refs": [
     "assets/words/telescope.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "valley",

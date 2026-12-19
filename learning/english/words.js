@@ -452,7 +452,7 @@ const WORDS = {
     ['island','섬','./assets/words/island.webp',7], ['lake','호수','./assets/words/lake.webp',7],
     ['leaf','잎','./assets/words/leaf.webp',7], ['nut','견과','./assets/words/nut.webp',7],
     ['peak','정상','./assets/words/peak.webp',7], ['rock','바위','./assets/words/rock.webp',7],
-    ['sand','모래','./assets/words/sand.webp',7], ['satellite','인공위성','./assets/words/satellite.svg',7],
+    ['sand','모래','./assets/words/sand.webp',7], ['satellite','인공위성','./assets/words/satellite.webp',7],
     ['shore','물가','./assets/words/shore.webp',7], ['stream','개울','./assets/words/stream.webp',7],
     ['telescope','망원경','./assets/words/telescope.webp',7], ['valley','계곡','./assets/words/valley.webp',7],
     ['waterfall','폭포','./assets/words/waterfall.webp',7],

@@ -437,3 +437,4 @@
 - 2026-12-19: belt, boot, cloud, flower, glove, rain, river, sea, shoe, sock, tree, wind
 - 2026-12-19: forest, grass, mountain
 - 2026-12-19: coast, desert, hurricane, lightning, rainbow, stone, storm, thunder, volcano
+- 2026-12-19: glacier, island, lake, leaf, nut, peak, rock, sand, satellite, shore, stream, telescope

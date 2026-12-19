@@ -423,7 +423,7 @@ const WORDS = {
   ]},
   clothing: { label:'의류/패션', icon:'👕', words:[
     ['shirt','셔츠','./assets/words/shirt.webp',1], ['pants','바지','./assets/words/pants.webp',1],
-    ['shoes','신발','./assets/words/shoes.webp',1], ['hat','모자','./assets/words/hat.svg',1],
+    ['shoes','신발','./assets/words/shoes.webp',1], ['hat','모자','./assets/words/hat.webp',1],
     ['socks','양말','./assets/words/socks.webp',2], ['skirt','치마','./assets/words/skirt.webp',2],
     ['dress','드레스','./assets/words/dress.webp',2], ['coat','코트','./assets/words/coat.webp',2],
     ['jacket','재킷','./assets/words/jacket.webp',3], ['sweater','스웨터','./assets/words/sweater.webp',3],

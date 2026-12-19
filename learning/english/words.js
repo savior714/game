@@ -541,11 +541,11 @@ const WORDS = {
     ['sun','태양','./assets/words/sun.webp',1], ['moon','달','./assets/words/moon.webp',1],
     ['star','별','./assets/words/star.webp',1], ['earth','지구','./assets/words/earth.webp',1],
     ['mars','화성','./assets/words/mars.webp',2], ['venus','금성','./assets/words/venus.webp',2],
-    ['comet','혜성','./assets/words/comet.webp',2], ['planet','행성','./assets/words/planet.svg',2],
+    ['comet','혜성','./assets/words/comet.webp',2], ['planet','행성','./assets/words/planet.webp',2],
     ['saturn','토성','./assets/words/saturn.webp',3], ['jupiter','목성','./assets/words/jupiter.webp',3],
     ['neptune','해왕성','./assets/words/neptune.webp',3], ['asteroid','소행성','./assets/words/asteroid.webp',5],
     ['galaxy','은하','./assets/words/galaxy.webp',4], ['universe','우주','./assets/words/universe.webp',5],
-    ['meteor','유성','./assets/words/meteor.svg',5], ['orbit','궤도','./assets/words/orbit.webp',5],
+    ['meteor','유성','./assets/words/meteor.webp',5], ['orbit','궤도','./assets/words/orbit.webp',5],
     ['mercury','수성','./assets/words/mercury.webp',4],
   ]},
 };

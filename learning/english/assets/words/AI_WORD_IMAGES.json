@@ -12534,8 +12534,8 @@
    "refs": [
     "assets/words/comet.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "planet",
@@ -12543,12 +12543,12 @@
    "category": "space",
    "category_label": "우주",
    "grade": 2,
-   "current": "assets/words/planet.svg",
+   "current": "assets/words/planet.webp",
    "refs": [
-    "assets/words/planet.svg"
+    "assets/words/planet.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "saturn",
@@ -12560,8 +12560,8 @@
    "refs": [
     "assets/words/saturn.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "jupiter",
@@ -12573,8 +12573,8 @@
    "refs": [
     "assets/words/jupiter.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "neptune",
@@ -12586,8 +12586,8 @@
    "refs": [
     "assets/words/neptune.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "asteroid",
@@ -12599,8 +12599,8 @@
    "refs": [
     "assets/words/asteroid.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "galaxy",
@@ -12612,8 +12612,8 @@
    "refs": [
     "assets/words/galaxy.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "universe",
@@ -12625,8 +12625,8 @@
    "refs": [
     "assets/words/universe.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "meteor",
@@ -12634,12 +12634,12 @@
    "category": "space",
    "category_label": "우주",
    "grade": 5,
-   "current": "assets/words/meteor.svg",
+   "current": "assets/words/meteor.webp",
    "refs": [
-    "assets/words/meteor.svg"
+    "assets/words/meteor.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "orbit",
@@ -12651,8 +12651,8 @@
    "refs": [
     "assets/words/orbit.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "mercury",
@@ -12664,8 +12664,8 @@
    "refs": [
     "assets/words/mercury.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   }
  ]
 }

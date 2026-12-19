@@ -11906,12 +11906,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 5,
-   "current": "assets/words/material.svg",
+   "current": "assets/words/material.webp",
    "refs": [
-    "assets/words/material.svg"
+    "assets/words/material.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "example",
@@ -11919,12 +11919,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 3,
-   "current": "assets/words/example.svg",
+   "current": "assets/words/example.webp",
    "refs": [
-    "assets/words/example.svg"
+    "assets/words/example.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "form",
@@ -11932,12 +11932,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 3,
-   "current": "assets/words/form.svg",
+   "current": "assets/words/form.webp",
    "refs": [
-    "assets/words/form.svg"
+    "assets/words/form.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "feather",
@@ -11945,12 +11945,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 2,
-   "current": "assets/words/feather.svg",
+   "current": "assets/words/feather.webp",
    "refs": [
-    "assets/words/feather.svg"
+    "assets/words/feather.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "across",
@@ -11958,12 +11958,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 2,
-   "current": "assets/words/across.svg",
+   "current": "assets/words/across.webp",
    "refs": [
-    "assets/words/across.svg"
+    "assets/words/across.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "mystery",
@@ -11971,12 +11971,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 3,
-   "current": "assets/words/mystery.svg",
+   "current": "assets/words/mystery.webp",
    "refs": [
-    "assets/words/mystery.svg"
+    "assets/words/mystery.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "today",
@@ -11984,12 +11984,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 7,
-   "current": "assets/words/today.svg",
+   "current": "assets/words/today.webp",
    "refs": [
-    "assets/words/today.svg"
+    "assets/words/today.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "tomorrow",
@@ -11997,12 +11997,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 7,
-   "current": "assets/words/tomorrow.svg",
+   "current": "assets/words/tomorrow.webp",
    "refs": [
-    "assets/words/tomorrow.svg"
+    "assets/words/tomorrow.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "yesterday",
@@ -12010,12 +12010,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 7,
-   "current": "assets/words/yesterday.svg",
+   "current": "assets/words/yesterday.webp",
    "refs": [
-    "assets/words/yesterday.svg"
+    "assets/words/yesterday.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "tonight",
@@ -12023,12 +12023,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 7,
-   "current": "assets/words/tonight.svg",
+   "current": "assets/words/tonight.webp",
    "refs": [
-    "assets/words/tonight.svg"
+    "assets/words/tonight.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "morning",
@@ -12036,12 +12036,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 7,
-   "current": "assets/words/morning.svg",
+   "current": "assets/words/morning.webp",
    "refs": [
-    "assets/words/morning.svg"
+    "assets/words/morning.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "afternoon",
@@ -12049,12 +12049,12 @@
    "category": "concepts",
    "category_label": "개념/표현",
    "grade": 7,
-   "current": "assets/words/afternoon.svg",
+   "current": "assets/words/afternoon.webp",
    "refs": [
-    "assets/words/afternoon.svg"
+    "assets/words/afternoon.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-20, 기존 wikimedia 사진 대체"
   },
   {
    "word": "evening",

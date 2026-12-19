@@ -419,3 +419,5 @@
 - 2026-12-19: background, beginner, behavior, belief, benefit, calculator, calendar, career, challenge, chance, chapter, character
 - 2026-12-19: competition, condition, confidence, culture, custom, danger, data, date, decision, definition, degree, detail
 - 2026-12-19: dictionary, difference, difficulty, direction, discussion, education, effort, entrance, environment, equipment, eruption, essay
+- 2026-12-19: event, experience
+- 2026-12-19: experiment, fact, feeling, festival, freedom, future, grade, grammar, habit

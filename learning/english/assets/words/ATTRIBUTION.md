@@ -442,3 +442,4 @@
 - 2026-12-19: astronaut, athlete, businessman, captain, chemist, dentist, designer, driver, farmer, judge, police, scientist
 - 2026-12-19: bus, car, engineer, firefighter, guard, lawyer, manager, officer, painter, professor, reporter, writer
 - 2026-12-19: ambulance, bike, boat, canoe, ferry, plane, rocket, subway, taxi, train, truck, yacht
+- 2026-12-19: airplane, bicycle, crane, helicopter, jeep, motorcycle, ship, store, tire, tram, van, wheel

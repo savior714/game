@@ -425,3 +425,4 @@
 - 2026-12-19: magazine, manner, meaning, medicine, message, method, mistake, model, moment, mood, nation, news
 - 2026-12-19: opinion, organization, passage, pattern, payment, permission, person, photograph, pollution, population, position
 - 2026-12-19: pressure, problem, process, product, program, progress, project, question, reason, record, region
+- 2026-12-19: page, relation, research, result, review, role, rule, sample, scene, schedule, score, season

@@ -447,3 +447,4 @@
 - 2026-12-20: bakery, bridge, building, castle, cinema, clinic, company, corner, library, museum, theater, zoo
 - 2026-12-20: court, district, downtown, factory, field, gate, harbor, mall, station, temple, town, village
 - 2026-12-20: across, afternoon, example, feather, form, material, morning, mystery, today, tomorrow, tonight, yesterday
+- 2026-12-20: always, evening, hour, minute, month, never, night, now, second, sometimes, soon, week

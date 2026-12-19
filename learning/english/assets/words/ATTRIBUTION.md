@@ -421,3 +421,4 @@
 - 2026-12-19: dictionary, difference, difficulty, direction, discussion, education, effort, entrance, environment, equipment, eruption, essay
 - 2026-12-19: event, experience
 - 2026-12-19: experiment, fact, feeling, festival, freedom, future, grade, grammar, habit
+- 2026-12-19: homework, idea, importance, information, instrument, interview, journey, knowledge, language, level, list, literature

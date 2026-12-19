@@ -43,10 +43,15 @@
 ### A단계 - 지금 바로 가능한 작은 수정
 
 - [x] 보호자 화면 철자 차단 장치(사전 대조, 미확인 단어는 확인 필요) - `1b1c6a8`
+- [x] 에이전트 조회·전수 조사 도구: `node scripts/register-weekly-english-set.mjs --audit`
+      (현재 세트 조회) / `--audit-file <백업·세트 JSON>` (파일 조사).
+      토큰은 `WEEKLY_AGENT_TOKEN` 또는 `~/.config/aiden/weekly-agent-token` 파일에서 읽고
+      저장소에는 두지 않습니다. `just audit-weekly-words`, `just audit-weekly-words-file <file>`.
 - [ ] 서버 함수 `_register_weekly_english_set_internal`에 같은 사전 검사 추가
       (사전을 SQL 테이블로 적재하거나, 미확인 단어를 `NEEDS_SPELLING_CONFIRMATION`
       상태로 돌려보내 보호자 확인을 거치게 합니다)
-- [ ] 백업 내보내기에 정본 전체(`aiden_canonical_weekly_vocabulary_v1`) 포함
+- [x] 백업 내보내기에 정본 전체(`aiden_canonical_weekly_vocabulary_v1`) 포함
+      (내보내기 전용 - 복원은 하지 않음)
 - [ ] 보호자 화면 단어 목록에 "사전에 없는 단어" 표시
 - [ ] 보호자 화면에서 항목별 뜻·철자 수정 기능(지금은 삭제 후 재등록만 가능)
 

@@ -14,11 +14,19 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const WORDLIST_PATH = join(SCRIPT_DIR, 'weekly-english-wordlist', 'words_alpha.txt');
+
+// 공개 클라이언트 설정(비밀 아님). 토큰만 있으면 --audit가 바로 동작하게 한다.
+const DEFAULT_SUPABASE_URL = 'https://rxjefpmvlygunrukccgg.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_86T5zbV_IUXZDvQig6mofg_tlHYeHVx';
+
+// 에이전트 토큰은 저장소 밖 표준 위치에 둔다. 저장소에 비밀을 커밋하지 않는다.
+export const DEFAULT_TOKEN_FILE = join(homedir(), '.config', 'aiden', 'weekly-agent-token');
 
 let wordListCache = null;
 
@@ -39,6 +47,19 @@ export function loadEnglishWordList() {
 }
 
 /**
+ * One answer's alphabetic tokens that the dictionary does not know.
+ * Multi-word answers are checked per token; apostrophes stay inside a token.
+ */
+export function unknownTokensForAnswer(answer, wordList = loadEnglishWordList()) {
+  const normalized = normalizeText(answer);
+  if (!normalized) return [];
+  const tokens = normalized.split(/[^a-z']+/).flatMap(chunk =>
+    chunk.split("'").map(t => t.replace(/^'+|'+$/g, '')).filter(Boolean)
+  );
+  return tokens.filter(t => !wordList.has(t));
+}
+
+/**
  * Spelling gate: answers not found in the English dictionary are treated as
  * potential OCR/ingestion typos (e.g. "teliport" for "teleport"). A misspelled
  * answer would otherwise be taught as correct by fill-in-letter questions.
@@ -53,10 +74,7 @@ export function findSpellingSuspects(candidate, wordList = loadEnglishWordList()
     const item = items[i] || {};
     const answer = normalizeText(item.answer || item.word);
     if (!answer) continue;
-    const tokens = answer.split(/[^a-z']+/).flatMap(chunk =>
-      chunk.split("'").map(t => t.replace(/^'+|'+$/g, '')).filter(Boolean)
-    );
-    const unknown = tokens.filter(t => !wordList.has(t));
+    const unknown = unknownTokensForAnswer(answer, wordList);
     if (unknown.length > 0) {
       suspects.push({ index: i, answer, unknownTokens: unknown });
     }
@@ -66,6 +84,128 @@ export function findSpellingSuspects(candidate, wordList = loadEnglishWordList()
 
 export function normalizeText(str) {
   return String(str || '').trim().toLowerCase();
+}
+
+/**
+ * Resolve the agent token without ever writing it into the repository:
+ * explicit argument > WEEKLY_AGENT_TOKEN > token file
+ * (WEEKLY_AGENT_TOKEN_FILE, default ~/.config/aiden/weekly-agent-token).
+ */
+export function resolveAgentToken(options = {}) {
+  const explicit = String(options.token || '').trim();
+  if (explicit) return explicit;
+  const env = options.env || process.env;
+  const fromEnv = String(env.WEEKLY_AGENT_TOKEN || '').trim();
+  if (fromEnv) return fromEnv;
+  const tokenFile = String(env.WEEKLY_AGENT_TOKEN_FILE || DEFAULT_TOKEN_FILE);
+  try {
+    const fromFile = readFileSync(tokenFile, 'utf-8').trim();
+    if (fromFile) return fromFile;
+  } catch (e) {
+    // 토큰 파일이 없으면 그냥 토큰 없음으로 본다.
+  }
+  return null;
+}
+
+/**
+ * Pull weekly vocabulary items out of any payload shape a survey may receive:
+ * canonical set, legacy array, guardian backup snapshot, or read-back response.
+ */
+export function extractWeeklyItems(payload) {
+  if (payload == null) return null;
+  if (Array.isArray(payload)) {
+    return {
+      source: 'legacy-array',
+      items: payload.map(it => (typeof it === 'string' ? { answer: it } : it))
+    };
+  }
+  if (typeof payload !== 'object') return null;
+
+  const readBack = payload.currentSet || payload.set;
+  if (readBack && typeof readBack === 'object' && Array.isArray(readBack.items)) {
+    return {
+      source: 'read-back',
+      setId: readBack.setId || readBack.testDate,
+      revision: readBack.revision,
+      items: readBack.items
+    };
+  }
+
+  if (Array.isArray(payload.items)) {
+    return {
+      source: 'canonical',
+      setId: payload.setId || payload.testDate,
+      revision: payload.revision,
+      items: payload.items
+    };
+  }
+
+  const datasets = payload.datasets;
+  if (datasets && typeof datasets === 'object') {
+    const canonical = datasets.canonicalWeeklyVocabulary && datasets.canonicalWeeklyVocabulary.data;
+    if (canonical && Array.isArray(canonical.items)) {
+      return {
+        source: 'backup-canonical',
+        setId: canonical.setId || canonical.testDate,
+        revision: canonical.revision,
+        items: canonical.items
+      };
+    }
+    const legacy = datasets.guardianWeeklyWords && datasets.guardianWeeklyWords.data;
+    if (Array.isArray(legacy)) {
+      return { source: 'backup-legacy', items: legacy };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Full survey of one weekly vocabulary payload against the bundled dictionary.
+ * Returns every item plus the ones whose answer contains unknown tokens, so a
+ * report shows both the suspects and the complete set they came from.
+ */
+export function auditWeeklyPayload(payload, wordList = loadEnglishWordList()) {
+  const extracted = extractWeeklyItems(payload);
+  if (!extracted) {
+    return {
+      status: 'AUDIT_UNAVAILABLE',
+      message: 'Payload contains no weekly vocabulary items (expected items array, legacy array, backup snapshot, or read-back set)'
+    };
+  }
+
+  const items = extracted.items.map((raw, index) => {
+    const it = raw && typeof raw === 'object' ? raw : {};
+    return {
+      index,
+      answer: normalizeText(it.answer || it.word || it.en),
+      prompt: String(it.prompt || it.academyDescription || it.desc || ''),
+      ko: String(it.ko || '')
+    };
+  });
+
+  const suspects = [];
+  for (const item of items) {
+    if (!item.answer) {
+      suspects.push({ index: item.index, answer: '', unknownTokens: [], reason: 'MISSING_ANSWER' });
+      continue;
+    }
+    const unknownTokens = unknownTokensForAnswer(item.answer, wordList);
+    if (unknownTokens.length > 0) {
+      suspects.push({ index: item.index, answer: item.answer, unknownTokens });
+    }
+  }
+
+  return {
+    status: suspects.length > 0 ? 'AUDIT_SUSPECTS' : 'AUDIT_CLEAN',
+    source: extracted.source,
+    setId: extracted.setId || null,
+    revision: Number.isInteger(extracted.revision) ? extracted.revision : null,
+    itemCount: items.length,
+    suspectCount: suspects.length,
+    suspects,
+    items
+  };
 }
 
 /**
@@ -422,11 +562,13 @@ export async function executeIngestionFlow({
 async function main() {
   const args = process.argv.slice(2);
   let candidatePath = null;
-  let token = process.env.WEEKLY_AGENT_TOKEN || null;
+  let token = null;
   let supabaseUrl = process.env.SUPABASE_URL || null;
   let anonKey = process.env.SUPABASE_ANON_KEY || null;
   let confirmationPath = null;
   let confirmSpelling = false;
+  let audit = false;
+  let auditFilePath = null;
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--candidate' && args[i + 1]) {
@@ -441,11 +583,54 @@ async function main() {
       confirmationPath = args[++i];
     } else if (args[i] === '--confirm-spelling') {
       confirmSpelling = true;
+    } else if (args[i] === '--audit') {
+      audit = true;
+    } else if (args[i] === '--audit-file' && args[i + 1]) {
+      auditFilePath = args[++i];
     }
+  }
+
+  token = resolveAgentToken({ token });
+
+  // ── Survey mode: list every dictionary-unknown word, change nothing ──
+  if (audit || auditFilePath) {
+    let payload;
+    let origin;
+    if (auditFilePath) {
+      try {
+        payload = JSON.parse(readFileSync(auditFilePath, 'utf-8'));
+      } catch (err) {
+        console.error(`Failed to read audit JSON from ${auditFilePath}:`, err.message);
+        process.exit(1);
+      }
+      origin = auditFilePath;
+    } else {
+      if (!token) {
+        console.error(`--audit needs an agent token: pass --token, set WEEKLY_AGENT_TOKEN, or write it to ${DEFAULT_TOKEN_FILE}`);
+        process.exit(1);
+      }
+      const remote = await fetchCurrentWeeklyEnglishSet({
+        token,
+        supabaseUrl: supabaseUrl || DEFAULT_SUPABASE_URL,
+        anonKey: anonKey || DEFAULT_SUPABASE_ANON_KEY
+      });
+      if (remote.status !== 'OK' || !remote.currentSet) {
+        console.log(JSON.stringify(remote, null, 2));
+        process.exit(1);
+      }
+      payload = remote.currentSet;
+      origin = 'remote';
+    }
+
+    const report = auditWeeklyPayload(payload);
+    console.log(JSON.stringify({ ...report, origin }, null, 2));
+    process.exit(report.status === 'AUDIT_CLEAN' ? 0 : 3);
   }
 
   if (!candidatePath) {
     console.error('Usage: node scripts/register-weekly-english-set.mjs --candidate <file.json> [--token <tok>] [--url <url>] [--key <key>] [--confirmation <file.json>] [--confirm-spelling]');
+    console.error('       node scripts/register-weekly-english-set.mjs --audit [--token <tok>] [--url <url>] [--key <key>]');
+    console.error('       node scripts/register-weekly-english-set.mjs --audit-file <backup-or-set.json>');
     process.exit(1);
   }
 

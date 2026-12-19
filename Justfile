@@ -68,6 +68,14 @@ test-pg-setup:
 test-real-db:
     WEEKLY_INGESTION_REAL_DB_REQUIRED=1 uv run pytest tests/test_weekly_english_ingestion_real_db.py -v
 
+# Survey the current weekly English vocabulary set (token: WEEKLY_AGENT_TOKEN or ~/.config/aiden/weekly-agent-token)
+audit-weekly-words:
+    node scripts/register-weekly-english-set.mjs --audit
+
+# Survey a saved weekly payload or guardian backup file without a token
+audit-weekly-words-file file:
+    node scripts/register-weekly-english-set.mjs --audit-file {{file}}
+
 # Rebuild the canonical Ocean Rescue standalone artifact (Vite production bundle)
 build-ocean-rescue:
     @just check-ocean-rescue-node-version

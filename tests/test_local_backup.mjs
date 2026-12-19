@@ -91,6 +91,19 @@ test('A. LocalBackupCore generates valid schemaVersion 1 snapshot from canonical
   const receiptKey = 'aiden_receipt_receipt-math-goal-2026-08-16-math.add.within_10-v1';
   storage.setItem(receiptKey, JSON.stringify({ receiptId: 'receipt-math-goal-2026-08-16-math.add.within_10-v1', gems: 2 }));
 
+  // 4. Canonical weekly vocabulary (export-only, server-authoritative)
+  const canonicalWeekly = {
+    schemaVersion: 1,
+    setId: '2026-08-16',
+    testDate: '2026-08-16',
+    revision: 2,
+    items: [
+      { itemId: 'w-1', word: 'courage', academyDescription: 'bravery', ko: '용기' },
+      { itemId: 'w-2', word: 'intetnasial', academyDescription: 'made-up', ko: '' },
+    ],
+  };
+  storage.setItem(LocalBackupCore.STORAGE_KEYS.CANONICAL_WEEKLY_WORDS, JSON.stringify(canonicalWeekly));
+
   const snapshot = LocalBackupCore.createBackupSnapshot({ storage, now });
 
   assert.equal(snapshot.format, 'aidengame-local-backup');
@@ -109,6 +122,11 @@ test('A. LocalBackupCore generates valid schemaVersion 1 snapshot from canonical
 
   assert.equal(snapshot.datasets.mathReceipts.present, true);
   assert.ok(snapshot.datasets.mathReceipts.data[receiptKey]);
+
+  // canonical weekly set is exported (for inspection) but marked export-only
+  assert.equal(snapshot.datasets.canonicalWeeklyVocabulary.present, true);
+  assert.equal(snapshot.datasets.canonicalWeeklyVocabulary.exportOnly, true);
+  assert.equal(snapshot.datasets.canonicalWeeklyVocabulary.data.items.length, 2);
 });
 
 test('B. Export and restore round-trip preserves exact durable datasets', () => {
@@ -168,6 +186,9 @@ test('B. Export and restore round-trip preserves exact durable datasets', () => 
   assert.deepEqual(JSON.parse(targetStorage.getItem(LocalBackupCore.STORAGE_KEYS.WEEKLY_WORDS)), weeklyWords);
   assert.deepEqual(JSON.parse(targetStorage.getItem(LocalBackupCore.STORAGE_KEYS.SUBJECT_STATS_MATH)), statsMath);
   assert.deepEqual(JSON.parse(targetStorage.getItem(LocalBackupCore.STORAGE_KEYS.SESSION_LOG)), sessionLog);
+
+  // The canonical weekly set is server-authoritative: a backup restore never writes it back.
+  assert.equal(targetStorage.getItem(LocalBackupCore.STORAGE_KEYS.CANONICAL_WEEKLY_WORDS), null);
 });
 
 test('C. Unrelated localStorage keys are preserved after restore', () => {

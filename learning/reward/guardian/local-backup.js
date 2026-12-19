@@ -28,6 +28,7 @@
     REWARD_LEDGER_JOURNAL: 'study_rewards_ledger_v1',
     RECEIPT_PREFIX: 'aiden_receipt_',
     WEEKLY_WORDS: 'englishWeeklyWords',
+    CANONICAL_WEEKLY_WORDS: 'aiden_canonical_weekly_vocabulary_v1',
     SUBJECT_STATS_MATH: 'aiden_math_stats',
     SUBJECT_STATS_ENGLISH: 'aiden_english_stats',
     SUBJECT_STATS_KOREAN: 'aiden_korean_stats',
@@ -226,6 +227,18 @@
       };
     }
 
+    // 5b. Canonical Weekly Vocabulary (export-only: it is server-authoritative,
+    // so a restore never writes it back; the export exists so the full set,
+    // with descriptions and item ids, can be handed to an inspection tool).
+    const rawCanonical = storage.getItem(STORAGE_KEYS.CANONICAL_WEEKLY_WORDS);
+    const parsedCanonical = rawCanonical ? _safeJsonParse(rawCanonical) : null;
+    snapshot.datasets.canonicalWeeklyVocabulary = {
+      storageKey: STORAGE_KEYS.CANONICAL_WEEKLY_WORDS,
+      present: Boolean(parsedCanonical),
+      data: parsedCanonical,
+      exportOnly: true,
+    };
+
     // 6. Guardian Subject Stats
     const statsData = {};
     let hasStats = false;
@@ -286,6 +299,7 @@
       rewardItemsCount: 0,
       receiptsCount: 0,
       weeklyWordsCount: 0,
+      canonicalWeeklyItemsCount: 0,
       hasSubjectStats: false,
       hasSessionLog: false,
     };
@@ -412,6 +426,18 @@
           errors.push('영어 주간 단어 데이터(guardianWeeklyWords)가 배열 형식이 아닙니다.');
         } else {
           summary.weeklyWordsCount = data.length;
+        }
+      }
+    }
+
+    // 5b. Canonical Weekly Vocabulary 검증 (내보내기 전용, 복원하지 않음)
+    if (datasets.canonicalWeeklyVocabulary) {
+      if (datasets.canonicalWeeklyVocabulary.present) {
+        const data = datasets.canonicalWeeklyVocabulary.data;
+        if (!data || typeof data !== 'object' || !Array.isArray(data.items)) {
+          errors.push('영어 주간 단어 정본(canonicalWeeklyVocabulary)의 구조가 올바르지 않습니다.');
+        } else {
+          summary.canonicalWeeklyItemsCount = data.items.length;
         }
       }
     }
@@ -684,6 +710,10 @@
           storage.removeItem(k);
         }
       }
+
+      // 5b. Canonical Weekly Vocabulary는 복원하지 않는다.
+      // 서버 권위 데이터라 백업으로 덮어써도 다음 동기화에서 서버 값이 다시 내려온다.
+      // 이 데이터셋은 조사 도구에 넘기기 위한 내보내기 전용이다.
 
       // 6. Guardian Subject Stats
       if (datasets.guardianSubjectStats) {

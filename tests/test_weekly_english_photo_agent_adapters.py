@@ -72,6 +72,16 @@ def test_runner_comprehensive_suite() -> None:
     assert report["spellingConfirmedRegisters"] is True
     assert report["spellingConfirmedListed"] is True
 
+    # 1c. Survey/audit: every payload shape is inspected and non-words are listed
+    assert report["auditCleanCanonical"] is True
+    assert report["auditCatchesNonWord"] is True
+    assert report["auditLegacyArray"] is True
+    assert report["auditBackupSnapshot"] is True
+    assert report["auditReadBack"] is True
+    assert report["auditUnavailable"] is True
+    assert report["extractCanonical"] is True
+    assert report["tokenResolvesFromEnv"] is True
+
     # 2. Source fidelity: mismatch -> terminal failure
     assert report["fidelityMismatchStatus"] == "SOURCE_FIDELITY_VERIFICATION_FAILED"
     assert report["fidelityMismatchVerifiedFalse"] is True
@@ -290,6 +300,57 @@ def test_canonical_integration_topology_regression_guard() -> None:
     assert "functions/v1/weekly-english-agent" not in mcp_code, (
         "MCP must not call Edge Function"
     )
+
+
+def test_weekly_word_audit_cli(tmp_path: Path) -> None:
+    """The survey CLI reads a set file, lists every non-word, and changes nothing."""
+    node = _node()
+    clean_file = tmp_path / "clean_set.json"
+    clean_file.write_text(
+        json.dumps(
+            {
+                "testDate": "2026-10-02",
+                "items": [{"answer": "courage", "prompt": "bravery"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    suspect_file = tmp_path / "suspect_set.json"
+    suspect_file.write_text(
+        json.dumps(
+            {
+                "testDate": "2026-10-02",
+                "items": [
+                    {"answer": "courage", "prompt": "bravery"},
+                    {"answer": "intetnasial", "prompt": "made-up word"},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    clean = subprocess.run(
+        [node, str(CLI_SCRIPT), "--audit-file", str(clean_file)],
+        capture_output=True,
+        text=True,
+    )
+    assert clean.returncode == 0, clean.stderr
+    clean_report = json.loads(clean.stdout)
+    assert clean_report["status"] == "AUDIT_CLEAN"
+    assert clean_report["itemCount"] == 1
+
+    suspect = subprocess.run(
+        [node, str(CLI_SCRIPT), "--audit-file", str(suspect_file)],
+        capture_output=True,
+        text=True,
+    )
+    assert suspect.returncode == 3, suspect.stderr
+    suspect_report = json.loads(suspect.stdout)
+    assert suspect_report["status"] == "AUDIT_SUSPECTS"
+    assert suspect_report["itemCount"] == 2
+    assert suspect_report["suspects"] == [
+        {"index": 1, "answer": "intetnasial", "unknownTokens": ["intetnasial"]}
+    ]
 
 
 def test_live_supabase_rpc_invalid_token_rejection() -> None:

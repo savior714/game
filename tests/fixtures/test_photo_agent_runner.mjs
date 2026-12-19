@@ -12,7 +12,7 @@
  * 6. Secret isolation (no token reflected in results or error outputs).
  */
 
-import { executeIngestionFlow, fetchCurrentWeeklyEnglishSet, validateCandidateShape, findSpellingSuspects } from '../../scripts/register-weekly-english-set.mjs';
+import { executeIngestionFlow, fetchCurrentWeeklyEnglishSet, validateCandidateShape, findSpellingSuspects, auditWeeklyPayload, extractWeeklyItems, resolveAgentToken } from '../../scripts/register-weekly-english-set.mjs';
 import { handleRpcMessage } from '../../integrations/weekly-english/antigravity/mcp-server.mjs';
 
 const TOKEN_TEST = 'weit_test_secret_capability_token_999';
@@ -114,6 +114,29 @@ async function runAllTests() {
     && spellingConfirmed.sourceFidelityVerified === true;
   report.spellingConfirmedListed = Array.isArray(spellingConfirmed.spellingSuspectsConfirmed)
     && spellingConfirmed.spellingSuspectsConfirmed.some(s => s.answer === 'teliport');
+
+  // ── 1c. Weekly vocabulary survey (audit) ──
+  const auditClean = auditWeeklyPayload({ testDate: '2026-10-02', items: make10Items() });
+  report.auditCleanCanonical = auditClean.status === 'AUDIT_CLEAN' && auditClean.itemCount === 10 && auditClean.source === 'canonical';
+  const auditBad = auditWeeklyPayload({
+    testDate: '2026-10-02',
+    items: [...make10Items().slice(0, 9), { answer: 'intetnasial', prompt: 'made-up word' }]
+  });
+  report.auditCatchesNonWord = auditBad.status === 'AUDIT_SUSPECTS'
+    && auditBad.suspects.length === 1
+    && auditBad.suspects[0].answer === 'intetnasial'
+    && auditBad.suspects[0].unknownTokens.includes('intetnasial');
+  report.auditLegacyArray = auditWeeklyPayload([{ en: 'courage' }, { en: 'teliport' }]).suspects.length === 1;
+  report.auditBackupSnapshot = auditWeeklyPayload({
+    format: 'aidengame-local-backup',
+    datasets: { guardianWeeklyWords: { data: [{ en: 'courage' }, { en: 'teliport' }] } }
+  }).suspects.length === 1;
+  report.auditReadBack = auditWeeklyPayload({
+    status: 'OK', currentSet: { testDate: '2026-10-02', items: [{ answer: 'courage', prompt: 'p' }] }
+  }).status === 'AUDIT_CLEAN';
+  report.auditUnavailable = auditWeeklyPayload({ foo: 'bar' }).status === 'AUDIT_UNAVAILABLE';
+  report.extractCanonical = extractWeeklyItems({ items: [{ answer: 'courage' }] }).source === 'canonical';
+  report.tokenResolvesFromEnv = resolveAgentToken({ env: { WEEKLY_AGENT_TOKEN: 'weit_env_token' } }) === 'weit_env_token';
 
   // ── 2. Reference Transport Fidelity Check ──
   const mockFidelityMismatchFetch = async (url) => {

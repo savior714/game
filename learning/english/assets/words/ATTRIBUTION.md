@@ -440,3 +440,4 @@
 - 2026-12-19: glacier, island, lake, leaf, nut, peak, rock, sand, satellite, shore, stream, telescope
 - 2026-12-19: actor, artist, baker, cook, dancer, doctor, nurse, pilot, singer, soldier, valley, waterfall
 - 2026-12-19: astronaut, athlete, businessman, captain, chemist, dentist, designer, driver, farmer, judge, police, scientist
+- 2026-12-19: bus, car, engineer, firefighter, guard, lawyer, manager, officer, painter, professor, reporter, writer

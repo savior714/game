@@ -475,7 +475,7 @@ const WORDS = {
     ['firefighter','소방관','./assets/words/firefighter.webp',7], ['guard','경비원','./assets/words/guard.webp',7],
     ['lawyer','변호사','./assets/words/lawyer.webp',7], ['manager','관리자','./assets/words/manager.webp',7],
     ['officer','경찰관','./assets/words/officer.webp',7], ['painter','화가','./assets/words/painter.webp',7],
-    ['professor','교수','./assets/words/professor.webp',7], ['reporter','기자','./assets/words/reporter.svg',7],
+    ['professor','교수','./assets/words/professor.webp',7], ['reporter','기자','./assets/words/reporter.webp',7],
     ['writer','작가','./assets/words/writer.webp',7],
   ]},
   transport: { label:'교통', icon:'🚗', words:[

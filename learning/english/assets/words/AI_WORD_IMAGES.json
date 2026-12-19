@@ -10974,8 +10974,8 @@
    "refs": [
     "assets/words/engineer.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "firefighter",
@@ -10987,8 +10987,8 @@
    "refs": [
     "assets/words/firefighter.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "guard",
@@ -11000,8 +11000,8 @@
    "refs": [
     "assets/words/guard.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "lawyer",
@@ -11013,8 +11013,8 @@
    "refs": [
     "assets/words/lawyer.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "manager",
@@ -11026,8 +11026,8 @@
    "refs": [
     "assets/words/manager.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "officer",
@@ -11039,8 +11039,8 @@
    "refs": [
     "assets/words/officer.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "painter",
@@ -11052,8 +11052,8 @@
    "refs": [
     "assets/words/painter.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "professor",
@@ -11065,8 +11065,8 @@
    "refs": [
     "assets/words/professor.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "reporter",
@@ -11074,12 +11074,12 @@
    "category": "jobs",
    "category_label": "직업",
    "grade": 7,
-   "current": "assets/words/reporter.svg",
+   "current": "assets/words/reporter.webp",
    "refs": [
-    "assets/words/reporter.svg"
+    "assets/words/reporter.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "writer",
@@ -11091,8 +11091,8 @@
    "refs": [
     "assets/words/writer.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "car",
@@ -11104,8 +11104,8 @@
    "refs": [
     "assets/words/car.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "bus",
@@ -11117,8 +11117,8 @@
    "refs": [
     "assets/words/bus.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "taxi",

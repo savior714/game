@@ -10038,8 +10038,8 @@
    "refs": [
     "assets/words/boots.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "sneakers",
@@ -10051,8 +10051,8 @@
    "refs": [
     "assets/words/sneakers.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "tie",
@@ -10064,8 +10064,8 @@
    "refs": [
     "assets/words/tie.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "glasses",
@@ -10077,8 +10077,8 @@
    "refs": [
     "assets/words/glasses.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "umbrella",
@@ -10090,8 +10090,8 @@
    "refs": [
     "assets/words/umbrella.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "ring",
@@ -10103,8 +10103,8 @@
    "refs": [
     "assets/words/ring.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "blouse",
@@ -10112,12 +10112,12 @@
    "category": "clothing",
    "category_label": "의류/패션",
    "grade": 7,
-   "current": "assets/words/blouse.svg",
+   "current": "assets/words/blouse.webp",
    "refs": [
-    "assets/words/blouse.svg"
+    "assets/words/blouse.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "jeans",
@@ -10129,8 +10129,8 @@
    "refs": [
     "assets/words/jeans.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "ribbon",
@@ -10142,8 +10142,8 @@
    "refs": [
     "assets/words/ribbon.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "suit",
@@ -10155,8 +10155,8 @@
    "refs": [
     "assets/words/suit.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "uniform",
@@ -10168,8 +10168,8 @@
    "refs": [
     "assets/words/uniform.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "vest",
@@ -10181,8 +10181,8 @@
    "refs": [
     "assets/words/vest.webp"
    ],
-   "state": "pending",
-   "note": ""
+   "state": "replaced",
+   "note": "nano banana clay render, 사람 승인 2026-12-19, 기존 wikimedia 사진 대체"
   },
   {
    "word": "belt",

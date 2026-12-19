@@ -431,7 +431,7 @@ const WORDS = {
     ['boots','부츠','./assets/words/boots.webp',4], ['sneakers','운동화','./assets/words/sneakers.webp',5],
     ['tie','넥타이','./assets/words/tie.webp',2], ['glasses','안경','./assets/words/glasses.webp',5],
     ['umbrella','우산','./assets/words/umbrella.webp',5], ['ring','반지','./assets/words/ring.webp',5],
-    ['blouse','블라우스','./assets/words/blouse.svg',7], ['jeans','청바지','./assets/words/jeans.webp',7],
+    ['blouse','블라우스','./assets/words/blouse.webp',7], ['jeans','청바지','./assets/words/jeans.webp',7],
     ['ribbon','리본','./assets/words/ribbon.webp',7], ['suit','양복','./assets/words/suit.webp',7],
     ['uniform','제복','./assets/words/uniform.webp',7], ['vest','조끼','./assets/words/vest.webp',7],
     ['belt','벨트','./assets/words/belt.webp',4], ['boot','부츠','./assets/words/boot.webp',7],

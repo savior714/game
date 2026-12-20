@@ -65,6 +65,7 @@ function refreshGuardianFromSync() {
 window.addEventListener('DOMContentLoaded', () => {
   setSubject('math');
   loadRewards();
+  renderPlayLimit();
 });
 
 window.addEventListener('cloud-sync-complete', refreshGuardianFromSync);
@@ -211,6 +212,12 @@ document.addEventListener('click', (e) => {
     case 'set-math-preset':
       if (window.onSelectMathPreset) {
         window.onSelectMathPreset(target.dataset.preset);
+      }
+      e.stopPropagation();
+      break;
+    case 'set-play-limit':
+      if (window.setPlayLimit) {
+        window.setPlayLimit(Number(target.dataset.minutes));
       }
       e.stopPropagation();
       break;
@@ -2049,6 +2056,33 @@ function onSelectMathPreset(presetId) {
   renderMathGoalPresets();
 }
 
+// ──────────────────────────────────────────
+// 놀이 시간 하루 상한 (공용)
+// ──────────────────────────────────────────
+const PLAY_LIMIT_ACTIVE_CLASSES = ['border-[#d7ff00]', 'bg-[#d7ff00]/10'];
+const PLAY_LIMIT_INACTIVE_CLASSES = ['border-white/10'];
+
+function renderPlayLimit() {
+  if (typeof PlayAllowance === 'undefined') return;
+  const minutes = PlayAllowance.getLimitMinutes();
+  const label = document.getElementById('play-limit-current');
+  if (label) label.textContent = `${minutes}분`;
+  for (const option of PlayAllowance.ALLOWED_LIMITS) {
+    const btn = document.getElementById(`play-limit-${option}`);
+    if (!btn) continue;
+    const active = option === minutes;
+    btn.classList.remove(...PLAY_LIMIT_ACTIVE_CLASSES, ...PLAY_LIMIT_INACTIVE_CLASSES);
+    btn.classList.add(...(active ? PLAY_LIMIT_ACTIVE_CLASSES : PLAY_LIMIT_INACTIVE_CLASSES));
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+}
+
+function setPlayLimit(minutes) {
+  if (typeof PlayAllowance === 'undefined') return;
+  PlayAllowance.saveLimitMinutes(minutes);
+  renderPlayLimit();
+}
+
 // 전역 window 노출
 window.exportBackup = exportBackup;
 window.importBackupTrigger = importBackupTrigger;
@@ -2057,3 +2091,5 @@ window.confirmRestore = confirmRestore;
 window.cancelRestore = cancelRestore;
 window.renderMathGoalPresets = renderMathGoalPresets;
 window.onSelectMathPreset = onSelectMathPreset;
+window.renderPlayLimit = renderPlayLimit;
+window.setPlayLimit = setPlayLimit;

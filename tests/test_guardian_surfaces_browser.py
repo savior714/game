@@ -1,4 +1,4 @@
-"""보호자 화면의 주간 시험 기록 표시를 브라우저로 검증한다."""
+"""보호자 화면의 주간 시험 기록과 놀이 시간 설정을 브라우저로 검증한다."""
 
 from __future__ import annotations
 
@@ -86,6 +86,37 @@ def test_guardian_shows_recent_weekly_test_results(static_server: str) -> None:
         expect(results).to_contain_text("틀린 단어 없음")
         expect(results).to_contain_text("2026-01-01 · 3/5")
         expect(results).to_contain_text("틀린 단어: apple")
+
+        assert page_errors == []
+
+        context.close()
+        browser.close()
+
+
+@pytest.mark.browser
+def test_guardian_can_change_the_daily_play_limit(static_server: str) -> None:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        context = browser.new_context(
+            viewport={"width": 1280, "height": 800},
+            locale="ko-KR",
+            timezone_id="Asia/Seoul",
+        )
+        page = context.new_page()
+        page_errors: list[str] = []
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+
+        page.goto(f"{static_server}/learning/reward/guardian/index.html")
+        page.wait_for_selector("#play-limit-60", state="visible", timeout=5000)
+        page.locator("#play-limit-60").click()
+
+        saved = page.evaluate(
+            "() => JSON.parse(localStorage.getItem('aiden_play_time_limit_v1'))"
+        )
+        assert saved["minutes"] == 60
+        expect(page.locator("#play-limit-current")).to_have_text("60분")
+        expect(page.locator("#play-limit-60")).to_have_attribute("aria-pressed", "true")
+        expect(page.locator("#play-limit-30")).to_have_attribute("aria-pressed", "false")
 
         assert page_errors == []
 

@@ -7,6 +7,47 @@
   // Not tied to gem rewards: quiz gems come only from the 20-streak rocket launch.
   const REQUIRED = 5;
   const DURATION = 5 * 60 * 1000;
+
+  // 놀이 시간 허용량(보호자 설정). 모듈이 없는 화면에서는 기존처럼 입장 시간만 쓴다.
+  const allowance = () => (global.PlayAllowance ? global.PlayAllowance : null);
+
+  function remainingPlayMs() {
+    const A = allowance();
+    if (!A) return Infinity;
+    return A.remainingMs(A.loadUsage(), A.getLimitMinutes());
+  }
+
+  function remainingMinutesText() {
+    const remaining = remainingPlayMs();
+    if (!Number.isFinite(remaining)) return '';
+    return `오늘 놀이 시간 ${Math.max(0, Math.ceil(remaining / 60000))}분 남음`;
+  }
+
+  let playTickAt = 0;
+  let playPendingMs = 0;
+  let playFlushAt = 0;
+
+  /** 노는 동안 실제 시간을 모아 두었다가 가끔 저장한다. */
+  function trackPlayUsage() {
+    if (!allowance()) return;
+    const now = Date.now();
+    if (!playTickAt) { playTickAt = now; return; }
+    const delta = now - playTickAt;
+    playTickAt = now;
+    // 배경 탭에서 돌아온 큰 공백은 노는 시간으로 세지 않는다.
+    if (delta > 0 && delta <= 5000) playPendingMs += delta;
+    if (playPendingMs > 0 && now - playFlushAt >= 2000) flushPlayUsage(now);
+  }
+
+  function flushPlayUsage(now) {
+    const A = allowance();
+    const at = typeof now === 'number' ? now : Date.now();
+    if (!A || playPendingMs <= 0) return;
+    A.addUsageMs(playPendingMs, at);
+    playPendingMs = 0;
+    playFlushAt = at;
+  }
+
   const games = {
     electricity: ['games/electricity/index.html', '⚡ 발전소'],
     dino: ['games/space-explorer/dino-escape.html', '🦖 공룡 게임'],
@@ -46,6 +87,7 @@
   }
   function clear() { try { sessionStorage.removeItem(KEY); } catch (_) { /* Stay locked. */ } }
   function home() {
+    flushPlayUsage();
     clear();
     document.documentElement.dataset.studyGameLocked = 'true';
     global.location.replace(new URL('index.html', root).href);
@@ -69,8 +111,25 @@
     dialog.setAttribute('aria-labelledby', 'study-game-title');
     const title = element('h2', '어떤 과목을 풀고 싶어?');
     title.id = 'study-game-title';
+
+    if (remainingPlayMs() <= 0) {
+      title.textContent = '오늘은 다 놀았어요!';
+      dialog.append(
+        title,
+        element('p', '오늘은 놀이 시간을 다 썼어요.'),
+        element('p', '내일 또 만나요! 공부를 더 하고 싶다면 홈에서 이어서 할 수 있어요.'),
+        button(currentGame ? '홈으로 돌아가기' : '닫기', () => {
+          if (currentGame) home(); else dialog.close();
+        })
+      );
+      document.body.append(dialog);
+      dialog.showModal();
+      return;
+    }
+
+    const remainingText = remainingMinutesText();
     dialog.append(title, element('p', `${games[game][1]} 입장 전에 정답 ${REQUIRED}개에 도전해요!`),
-      element('p', '보석 1개를 얻을 만큼 공부하면 5분 동안 놀 수 있어요. 보석은 쓰지 않아요.'));
+      element('p', `보석 1개를 얻을 만큼 공부하면 5분 동안 놀 수 있어요. 보석은 쓰지 않아요.${remainingText ? ` (${remainingText})` : ''}`));
     const choices = element('div');
     choices.className = 'study-game-subjects';
     Object.entries(subjects).forEach(([id, name]) => choices.append(button(name, () => {
@@ -123,13 +182,20 @@
       return;
     }
     delete document.documentElement.dataset.studyGameLocked;
+    trackPlayUsage();
+    if (remainingPlayMs() <= 0) {
+      flushPlayUsage();
+      home();
+      return;
+    }
     if (!banner) {
       banner = element('aside');
       banner.className = 'study-game-clock';
       document.body.append(banner);
     }
     const seconds = Math.ceil((s.deadline - Date.now()) / 1000);
-    banner.textContent = `⏱ ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} 남음 · 5분 뒤 홈으로 돌아가요`;
+    const remainingText = remainingMinutesText();
+    banner.textContent = `⏱ ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} 남음 · 5분 뒤 홈으로 돌아가요${remainingText ? ` · ${remainingText}` : ''}`;
   }
   global.StudyGameAdmission = { request, recordAnswer, isPlaying };
   const style = element('style');
@@ -146,6 +212,10 @@
   `;
   document.head.append(style);
   if (currentGame) document.documentElement.dataset.studyGameLocked = 'true';
+  global.addEventListener('pagehide', () => flushPlayUsage());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushPlayUsage();
+  });
   function init() {
     if (currentGame) {
       checkGame();

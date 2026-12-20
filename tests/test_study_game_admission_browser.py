@@ -53,6 +53,11 @@ def page(server):
             options["executable_path"] = os.environ["PLAYWRIGHT_CHROMIUM_EXECUTABLE"]
         browser = p.chromium.launch(**options)
         page = browser.new_page(viewport={"width": 1280, "height": 800})
+        # 첫 실행 진단이 수학 흐름을 가리지 않도록, 이미 진단을 마친 사용자로 시작한다.
+        page.add_init_script(
+            "localStorage.setItem('aiden_math_placement_v1', JSON.stringify("
+            "{schemaVersion: 1, skipped: true, startSkillId: null, questionsAsked: 0, correct: 0, completedAt: 1}));"
+        )
         # Fonts/analytics aren't part of this local interaction proof.
         page.route(
             "**/*",
@@ -288,3 +293,48 @@ def test_learning_directory_alias_preserves_progress(page, server):
     expect(page.locator(".study-game-progress")).to_contain_text("정답 0 / 5")
     answer_question(page, "math")
     assert state(page)["correct"] == 1
+
+
+def seed_allowance(page, limit_minutes: int, used_minutes: int) -> None:
+    """오늘의 놀이 시간 허용량을 심는다 (로컬 날짜 기준)."""
+    page.add_init_script(
+        "(() => {"
+        f"localStorage.setItem('aiden_play_time_limit_v1', JSON.stringify({{schemaVersion:1, minutes:{limit_minutes}}}));"
+        "const d = new Date();"
+        "const date = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;"
+        f"localStorage.setItem('aiden_play_time_usage_v1', JSON.stringify({{schemaVersion:1, date, usedMs:{used_minutes}*60000}}));"
+        "})();"
+    )
+
+
+def test_daily_play_limit_blocks_entry_when_used_up(page, server):
+    seed_allowance(page, 15, 15)
+    page.goto(f"{server}/index.html", wait_until="domcontentloaded")
+    page.locator("a[href='./games/electricity/index.html']").click()
+
+    dialog = page.get_by_role("dialog")
+    expect(dialog.get_by_role("heading")).to_have_text("오늘은 다 놀았어요!")
+    expect(dialog).to_contain_text("오늘은 놀이 시간을 다 썼어요.")
+    expect(dialog.get_by_role("button", name="🔢 수학", exact=True)).to_have_count(0)
+
+
+def test_daily_play_limit_ends_a_running_session(page, server):
+    seed_allowance(page, 15, 15)
+    page.add_init_script(
+        "sessionStorage.setItem('aiden_study_game_admission_v1', JSON.stringify({"
+        "version:1, phase:'playing', game:'electricity', subject:'math', correct:5,"
+        "startedAt: Date.now(), deadline: Date.now()+300000}));"
+    )
+
+    page.goto(f"{server}/games/electricity/index.html", wait_until="domcontentloaded")
+    page.wait_for_url(f"{server}/index.html")
+
+
+def test_daily_play_limit_shows_remaining_minutes_at_entry(page, server):
+    seed_allowance(page, 15, 5)
+    page.goto(f"{server}/index.html", wait_until="domcontentloaded")
+    page.locator("a[href='./games/electricity/index.html']").click()
+
+    dialog = page.get_by_role("dialog")
+    expect(dialog.get_by_role("heading")).to_have_text("어떤 과목을 풀고 싶어?")
+    expect(dialog).to_contain_text("오늘 놀이 시간 10분 남음")

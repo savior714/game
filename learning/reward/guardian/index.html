@@ -174,6 +174,43 @@
       </div>
     </div>
 
+    <!-- 놀이 시간 하루 상한 (공용) -->
+    <div id="play-limit-section" class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10 mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+            <span>⏱</span>
+            <span>놀이 시간 하루 상한</span>
+          </h3>
+          <p class="text-xs text-slate-400 mt-1">보상 게임에 쓸 수 있는 하루 시간입니다. 실제로 논 시간만큼 줄어듭니다.</p>
+        </div>
+        <span id="play-limit-current" class="text-xs px-2.5 py-1 rounded-full bg-[#d7ff00]/10 text-[#d7ff00] font-bold border border-[#d7ff00]/20">30분</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="group" aria-label="놀이 시간 하루 상한">
+        <button type="button" data-action="set-play-limit" data-minutes="15" id="play-limit-15" class="preset-btn p-4 rounded-xl border text-left transition-all bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 cursor-pointer" aria-pressed="false">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-black text-sm text-white">짧게</span>
+            <span class="text-xs font-mono font-bold text-[#d7ff00]">15분</span>
+          </div>
+          <div class="text-[11px] text-slate-400">하루 놀이 15분</div>
+        </button>
+        <button type="button" data-action="set-play-limit" data-minutes="30" id="play-limit-30" class="preset-btn p-4 rounded-xl border text-left transition-all bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 cursor-pointer" aria-pressed="false">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-black text-sm text-white">기본</span>
+            <span class="text-xs font-mono font-bold text-[#d7ff00]">30분</span>
+          </div>
+          <div class="text-[11px] text-slate-400">하루 놀이 30분</div>
+        </button>
+        <button type="button" data-action="set-play-limit" data-minutes="60" id="play-limit-60" class="preset-btn p-4 rounded-xl border text-left transition-all bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 cursor-pointer" aria-pressed="false">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-black text-sm text-white">넉넉히</span>
+            <span class="text-xs font-mono font-bold text-[#d7ff00]">60분</span>
+          </div>
+          <div class="text-[11px] text-slate-400">하루 놀이 60분</div>
+        </button>
+      </div>
+    </div>
+
     <!-- Difficulty Control Panel -->
     <div id="difficulty-control-panel" class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10 mb-6">
       <div class="flex items-end justify-between mb-4">
@@ -469,6 +506,7 @@
   </main>
 
   <script src="../../../shared/domain/progress-engine.js"></script>
+  <script src="../../../shared/domain/play-allowance.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../../../learning/auth/auth.js"></script>
   <!-- 보상 원장: 획득/사용 델타 병합으로 소비가 되살아나지 않게 한다. -->

@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const MathChoices = require('./choices.js');
 
 const enginePath = path.join(__dirname, 'engine.js');
 const content = fs.readFileSync(enginePath, 'utf8');
@@ -57,20 +58,6 @@ function generateByOpLevel(op, level) {
     return { a, b, op, result, tag };
 }
 
-function makeChoices(correct, op, level) {
-    const spread = op === '×' ? 18 + level * 10 : [5, 8, 13, 20, 30, 40, 50][level];
-    const set = new Set([correct]);
-    let tries = 0;
-    while (set.size < 4 && tries < 300) {
-      tries++;
-      const v = correct + Math.floor(Math.random() * (spread * 2 + 1)) - spread;
-      if (v !== correct && v >= 0) set.add(v);
-    }
-    let fb = 1;
-    while (set.size < 4) { if (fb !== correct) set.add(fb); fb++; }
-    return [...set];
-}
-
 console.log('🚀 Starting Math Engine Algorithm Simulation & Pattern Verification...\n');
 
 // 단위 테스트: extractPatternTag
@@ -125,9 +112,24 @@ let errors = [];
         }
 
         // 4. 보기 생성 무결성
-        const choices = makeChoices(q.result, op, level);
+        const choices = MathChoices.makeChoices(q.result, op, level, q.a, q.b);
         if (choices.length !== 4) {
             errors.push(`[${op}][Lv ${level}] 선택지가 4개가 아님: ${choices.length}`);
+        }
+        if (!choices.includes(q.result)) {
+            errors.push(`[${op}][Lv ${level}] 선택지에 정답이 없음: ${q.a} ${op} ${q.b} = ${q.result} / ${choices.join(',')}`);
+        }
+        if (new Set(choices).size !== choices.length) {
+            errors.push(`[${op}][Lv ${level}] 선택지 중복: ${choices.join(',')}`);
+        }
+        if (choices.some(v => v < 0)) {
+            errors.push(`[${op}][Lv ${level}] 음수 선택지: ${choices.join(',')}`);
+        }
+        if (op === '+' && (q.a % 10) + (q.b % 10) >= 10 && !choices.includes(q.result - 10)) {
+            errors.push(`[${op}][Lv ${level}] 받아올림 누락 보기가 없음: ${q.a} + ${q.b} = ${q.result} / ${choices.join(',')}`);
+        }
+        if (op === '-' && (q.a % 10) < (q.b % 10) && !choices.includes(q.result + 10)) {
+            errors.push(`[${op}][Lv ${level}] 받아내림 누락 보기가 없음: ${q.a} - ${q.b} = ${q.result} / ${choices.join(',')}`);
         }
     }
   }

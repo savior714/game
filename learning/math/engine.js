@@ -298,21 +298,8 @@ function _generateCandidate() {
 }
 
 /* ═══════════════════════════════════
-   보기 생성 및 표시
+   보기 표시
 ═══════════════════════════════════ */
-function makeChoices(correct, op, level) {
-  const spread = op === '×' ? 18 + level * 10 : [5, 8, 13, 20, 30, 40, 50][level];
-  const set = new Set([correct]);
-  let tries = 0;
-  while (set.size < 4 && tries < 300) {
-    tries++;
-    const v = correct + Math.floor(Math.random() * (spread * 2 + 1)) - spread;
-    if (v !== correct && v >= 0) set.add(v);
-  }
-  let fb = 1;
-  while (set.size < 4) { if (fb !== correct) set.add(fb); fb++; }
-  return [...set].sort(() => Math.random() - 0.5);
-}
 
 function askQuestion() {
   try {
@@ -344,7 +331,7 @@ function askQuestion() {
     document.getElementById('feedback').className   = q.isWeakness ? 'weakness-highlight' : '';
     document.getElementById('next-btn').style.display = 'none';
 
-    const choices   = makeChoices(q.result, q.op, q.level);
+    const choices   = MathChoices.makeChoices(q.result, q.op, q.level, q.a, q.b);
     const container = document.getElementById('answer-buttons');
     container.innerHTML = '';
     choices.forEach(val => {

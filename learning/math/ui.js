@@ -17,7 +17,7 @@ const answerFlowCore = QuizUICore.createAnswerFlowCore({
   getTimeLimit: () => TIME_LIMIT,
   getTimeLeft: () => timeLeft,
   stopTimer: () => stopTimer(),
-  recordResult: (ok, elapsed) => recordResult(ok, elapsed),
+  recordResult: (ok, elapsed, meta) => recordResult(ok, elapsed, meta),
   getAnswer: () => answer,
   markCorrectChoices: () => {
     document.querySelectorAll('.answer-btn').forEach(b => {
@@ -63,7 +63,7 @@ function updateTimerUI() {
 function timeOut() {
   if (answered) return;
   answered = true;
-  recordResult(false, TIME_LIMIT);
+  recordResult(false, TIME_LIMIT, { timedOut: true });
   playTimeout();
   document.querySelectorAll('.answer-btn').forEach(b => {
     if (parseInt(b.textContent) === answer) b.classList.add('correct');

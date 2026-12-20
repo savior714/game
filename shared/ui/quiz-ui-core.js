@@ -271,10 +271,10 @@
       var answer = options.getAnswer();
       var context = { value: value, answer: answer, elapsed: elapsed, button: button };
       if (value === answer) {
-        options.recordResult(true, elapsed);
+        options.recordResult(true, elapsed, { given: value });
         options.onCorrect(context);
       } else {
-        options.recordResult(false, elapsed);
+        options.recordResult(false, elapsed, { given: value });
         options.onWrong(context);
       }
       options.showNextButton();

@@ -75,3 +75,35 @@ test('computeAllSkillsMastery computes results deterministically for all request
   assert.equal(results['math.add.within_10'].totalAttempts, 1);
   assert.equal(results['math.multiply.basic_facts'].status, 'NOT_STARTED');
 });
+
+test('MathMasteryEngine ignores timed-out attempts for accuracy and streaks', () => {
+  const now = 1000000;
+  const evidences = [
+    { skillId: 'math.add.within_10', correct: true, timestamp: now - 3000 },
+    { skillId: 'math.add.within_10', correct: false, timedOut: true, timestamp: now - 2000 },
+    { skillId: 'math.add.within_10', correct: true, timestamp: now - 1000 },
+    { skillId: 'math.add.within_10', correct: true, timestamp: now },
+  ];
+
+  const result = MathMasteryEngine.computeSkillMastery('math.add.within_10', evidences, now);
+  assert.equal(result.recentAccuracy, 1.0);
+  assert.equal(result.consecutiveCorrect, 3);
+  assert.equal(result.timedOutAttempts, 1);
+  assert.equal(result.scoredAttempts, 3);
+  assert.equal(result.totalAttempts, 4);
+});
+
+test('MathMasteryEngine does not mark a skill mastered on timeouts alone', () => {
+  const now = 1000000;
+  const evidences = [
+    { skillId: 'math.add.within_20.carry', correct: false, timedOut: true, timestamp: now - 2000 },
+    { skillId: 'math.add.within_20.carry', correct: false, timedOut: true, timestamp: now - 1000 },
+    { skillId: 'math.add.within_20.carry', correct: false, timedOut: true, timestamp: now },
+  ];
+
+  const result = MathMasteryEngine.computeSkillMastery('math.add.within_20.carry', evidences, now);
+  assert.equal(result.isMastered, false);
+  assert.equal(result.status, 'PRACTICING');
+  assert.equal(result.scoredAttempts, 0);
+  assert.equal(result.timedOutAttempts, 3);
+});

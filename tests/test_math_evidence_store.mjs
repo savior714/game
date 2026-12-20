@@ -101,3 +101,43 @@ test('MathEvidenceStore recovers gracefully from corrupted or malformed localSto
   assert.equal(list.length, 1);
   assert.equal(list[0].a, 1);
 });
+
+test('MathEvidenceStore keeps the chosen answer, timeout and hint fields', () => {
+  const storage = new MockStorage();
+  const item = MathEvidenceStore.appendEvidence({
+    skillId: 'math.add.within_20.carry',
+    a: 8,
+    b: 7,
+    result: 15,
+    given: 13,
+    correct: false,
+    timedOut: false,
+    hintUsed: true,
+  }, { storage });
+
+  assert.equal(item.given, 13);
+  assert.equal(item.timedOut, false);
+  assert.equal(item.hintUsed, true);
+});
+
+test('MathEvidenceStore fills 2세대 fields with defaults when reading 1세대 items', () => {
+  const storage = new MockStorage();
+  storage.setItem(MathEvidenceStore.STORAGE_KEY, JSON.stringify({
+    schemaVersion: 1,
+    items: [{ skillId: 'math.add.within_10', a: 1, b: 2, result: 3, correct: true }],
+  }));
+
+  const [item] = MathEvidenceStore.getEvidenceList({ storage });
+  assert.equal(item.given, null);
+  assert.equal(item.timedOut, false);
+  assert.equal(item.hintUsed, false);
+});
+
+test('MathEvidenceStore saves the item field generation marker without changing the envelope version', () => {
+  const storage = new MockStorage();
+  MathEvidenceStore.appendEvidence({ skillId: 'math.add.within_10', correct: true }, { storage });
+
+  const saved = JSON.parse(storage.getItem(MathEvidenceStore.STORAGE_KEY));
+  assert.equal(saved.schemaVersion, 1);
+  assert.equal(saved.fieldsVersion, MathEvidenceStore.ITEM_FIELDS_VERSION);
+});

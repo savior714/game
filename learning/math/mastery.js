@@ -55,6 +55,8 @@
         status: STATUS.NOT_STARTED,
         score: 0.0,
         totalAttempts: 0,
+        scoredAttempts: 0,
+        timedOutAttempts: 0,
         totalCorrect: 0,
         recentAccuracy: 0.0,
         consecutiveCorrect: 0,
@@ -65,13 +67,20 @@
       };
     }
 
+    // 시간 초과는 "모름"이 아니라 "느림"이다. 정답률·연속 정답·숙달 판정에서는
+    // 빼고, 마지막 학습 시각과 보고용 개수에만 남긴다.
+    const timedOutAttempts = skillEvidences.filter(e => e.timedOut === true).length;
+    const scoredEvidences = skillEvidences.filter(e => e.timedOut !== true);
+    const scoredAttempts = scoredEvidences.length;
+
     let totalCorrect = 0;
     let consecutiveCorrect = 0;
     let streakCounted = false;
 
     // 역순(최신순) 순회로 연속 정답 및 최근 윈도우 집계
-    const reversed = [...skillEvidences].reverse();
-    const lastPracticedAt = reversed[0].timestamp || currentTime;
+    const allReversed = [...skillEvidences].reverse();
+    const reversed = [...scoredEvidences].reverse();
+    const lastPracticedAt = allReversed[0].timestamp || currentTime;
 
     for (let i = 0; i < reversed.length; i++) {
       const e = reversed[i];
@@ -88,7 +97,7 @@
     const recentAccuracy = recentItems.length > 0 ? recentCorrect / recentItems.length : 0.0;
 
     // 숙달 판정 조건
-    const hasEnoughAttempts = totalAttempts >= config.minAttemptsForMastery;
+    const hasEnoughAttempts = scoredAttempts >= config.minAttemptsForMastery;
     const meetsAccuracy = recentAccuracy >= config.masteryAccuracyThreshold;
     const meetsStreak = consecutiveCorrect >= config.consecutiveSuccessMastery;
     const isMasteryLevel = (hasEnoughAttempts && meetsAccuracy) || meetsStreak;
@@ -118,7 +127,7 @@
     // 결정론적 연속 점수 계산 (0.0 ~ 1.0)
     // 기본 점수: recentAccuracy (최대 0.7) + attempts 기여 (최대 0.15) + streak 보너스 (최대 0.15)
     let score = (recentAccuracy * 0.7) +
-      (Math.min(totalAttempts, config.minAttemptsForMastery) / config.minAttemptsForMastery * 0.15) +
+      (Math.min(scoredAttempts, config.minAttemptsForMastery) / config.minAttemptsForMastery * 0.15) +
       (Math.min(consecutiveCorrect, config.consecutiveSuccessMastery) / config.consecutiveSuccessMastery * 0.15);
 
     if (status === STATUS.NEEDS_REVIEW) {
@@ -132,6 +141,8 @@
       status: status,
       score: score,
       totalAttempts: totalAttempts,
+      scoredAttempts: scoredAttempts,
+      timedOutAttempts: timedOutAttempts,
       totalCorrect: totalCorrect,
       recentAccuracy: Math.round(recentAccuracy * 100) / 100,
       consecutiveCorrect: consecutiveCorrect,

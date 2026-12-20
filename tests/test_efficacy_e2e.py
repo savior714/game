@@ -29,60 +29,39 @@ def _read(path: str) -> str:
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-def test_all_4_engines_integrate_milestone_tracker() -> None:
-    """4개 과목 engine.js가 MilestoneTracker.record()를 호출해야 함."""
-    subjects = [
-        "math",
-        "korean",
-        "science",
-    ]  # English deferred reward wiring in the redesign.
-    for subject in subjects:
+def test_engines_delegate_reward_recording_to_shared_module() -> None:
+    """수학·국어·과학 engine.js가 공용 보상 기록 모듈을 통해 기록해야 함."""
+    for subject in ["math", "korean", "science"]:
         engine = _read(f"learning/{subject}/engine.js")
-        assert "MilestoneTracker.record(correct)" in engine, (
-            f"{subject}/engine.js에 MilestoneTracker.record(correct) 연동이 없습니다."
+        assert "LearningReward.recordAnswer(" in engine, (
+            f"{subject}/engine.js가 LearningReward.recordAnswer()를 호출하지 않습니다."
+        )
+        assert "subject: SUBJECT_NAME" in engine, (
+            f"{subject}/engine.js가 과목 이름을 넘기지 않습니다."
+        )
+        assert "MilestoneTracker.record(" not in engine, (
+            f"{subject}/engine.js가 보상 시스템을 직접 호출합니다. 공용 모듈을 쓰세요."
         )
 
 
-def test_all_4_engines_integrate_daily_streak() -> None:
-    """4개 과목 engine.js가 DailyStreak.recordAnswer()를 호출해야 함."""
-    subjects = [
-        "math",
-        "korean",
-        "science",
-    ]  # English deferred reward wiring in the redesign.
-    for subject in subjects:
-        engine = _read(f"learning/{subject}/engine.js")
-        assert "DailyStreak.recordAnswer(SUBJECT_NAME)" in engine, (
-            f"{subject}/engine.js에 DailyStreak.recordAnswer(SUBJECT_NAME) 연동이 없습니다."
-        )
-
-
-def test_all_4_engines_integrate_diversity_reward() -> None:
-    """4개 과목 engine.js가 DiversityReward.recordCorrect()를 호출해야 함."""
-    subjects = [
-        "math",
-        "korean",
-        "science",
-    ]  # English deferred reward wiring in the redesign.
-    for subject in subjects:
-        engine = _read(f"learning/{subject}/engine.js")
-        assert "DiversityReward.recordCorrect(SUBJECT_NAME)" in engine, (
-            f"{subject}/engine.js에 DiversityReward.recordCorrect(SUBJECT_NAME) 연동이 없습니다."
-        )
-
-
-def test_all_4_engines_integrate_growth_visualizer() -> None:
-    """4개 과목 engine.js가 GrowthVisualizer.checkLevelUp()를 호출해야 함."""
-    subjects = [
-        "math",
-        "korean",
-        "science",
-    ]  # English deferred reward wiring in the redesign.
-    for subject in subjects:
-        engine = _read(f"learning/{subject}/engine.js")
-        assert "GrowthVisualizer.checkLevelUp(SUBJECT_NAME" in engine, (
-            f"{subject}/engine.js에 GrowthVisualizer.checkLevelUp() 연동이 없습니다."
-        )
+def test_shared_reward_module_integrates_all_reward_systems() -> None:
+    """공용 보상 모듈이 마일스톤·출석·다과목·성장 시스템을 모두 연결해야 함."""
+    reward = _read("shared/learning/reward-record.js")
+    assert "MilestoneTracker.record(correct)" in reward, (
+        "reward-record.js에 MilestoneTracker.record(correct) 연동이 없습니다."
+    )
+    assert "DailyStreak.recordAnswer(subject)" in reward, (
+        "reward-record.js에 DailyStreak.recordAnswer(subject) 연동이 없습니다."
+    )
+    assert "DiversityReward.recordCorrect(subject)" in reward, (
+        "reward-record.js에 DiversityReward.recordCorrect(subject) 연동이 없습니다."
+    )
+    assert "GrowthVisualizer.checkLevelUp(subject" in reward, (
+        "reward-record.js에 GrowthVisualizer.checkLevelUp() 연동이 없습니다."
+    )
+    assert "StudyGameAdmission.recordAnswer" in reward, (
+        "reward-record.js에 StudyGameAdmission.recordAnswer 연동이 없습니다."
+    )
 
 
 def test_all_4_engines_have_subject_name() -> None:
@@ -111,6 +90,9 @@ def test_script_load_order_math() -> None:
         "milestone-tracker.js가 engine.js 이후에 로드됩니다. "
         "새 모듈은 기존 엔진 전에 로드되어야 합니다."
     )
+    assert html.index("reward-record.js") < engine_idx, (
+        "reward-record.js가 engine.js 이후에 로드됩니다."
+    )
 
 
 def test_english_does_not_load_reward_wiring_scripts() -> None:
@@ -130,6 +112,9 @@ def test_script_load_order_korean() -> None:
     assert milestone_idx < engine_idx, (
         "milestone-tracker.js가 engine.js 이후에 로드됩니다."
     )
+    assert html.index("reward-record.js") < engine_idx, (
+        "reward-record.js가 engine.js 이후에 로드됩니다."
+    )
 
 
 def test_script_load_order_science() -> None:
@@ -139,6 +124,9 @@ def test_script_load_order_science() -> None:
     engine_idx = html.index('src="engine.js"')
     assert milestone_idx < engine_idx, (
         "milestone-tracker.js가 engine.js 이후에 로드됩니다."
+    )
+    assert html.index("reward-record.js") < engine_idx, (
+        "reward-record.js가 engine.js 이후에 로드됩니다."
     )
 
 

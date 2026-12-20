@@ -4,6 +4,12 @@
  *
  * 문제 풀이 시점의 원시 학습 증거를 버전 관리 스키마로 로컬 저장소에 안전하게 보존.
  * fail-soft 복구 및 롤링 윈도우(최대 500건) 기반 바운디드 스토리지 보장.
+ *
+ * 항목 필드는 2세대(ITEM_FIELDS_VERSION = 2)로 확장되었다: 아이가 고른 답(given),
+ * 시간 초과 여부(timedOut), 힌트 사용 여부(hintUsed). 저장 봉투의 schemaVersion은
+ * 1 그대로 둔다. 이미 배포된 옛 화면은 봉투 버전이 다르면 저장소를 "손상됨"으로 보고
+ * 빈 상태에서 다시 쓰기 때문에, 버전을 올리면 동기화된 증거가 통째로 사라질 수 있다.
+ * 새 필드는 덧붙이는 방식이라 옛 화면은 모르는 필드만 무시한다.
  */
 
 (function (root, factory) {
@@ -17,6 +23,8 @@
 
   const STORAGE_KEY = 'aiden_math_learning_evidence_v1';
   const SCHEMA_VERSION = 1;
+  /** 항목 필드 세대. 1세대 항목은 읽을 때 기본값으로 채운다. */
+  const ITEM_FIELDS_VERSION = 2;
   const DEFAULT_MAX_ITEMS = 500;
 
   function _getStorage(customStorage) {
@@ -59,6 +67,10 @@
     const elapsedSeconds = typeof raw.elapsedSeconds === 'number' && Number.isFinite(raw.elapsedSeconds) ? raw.elapsedSeconds : 0;
     const isWeakness = Boolean(raw.isWeakness);
     const isReinforcement = Boolean(raw.isReinforcement);
+    // 2세대 필드: 없으면(1세대 항목) 기본값으로 채운다.
+    const given = raw.given === undefined || raw.given === null ? null : raw.given;
+    const timedOut = raw.timedOut === true;
+    const hintUsed = raw.hintUsed === true;
 
     return {
       id: id,
@@ -69,7 +81,10 @@
       a: a,
       b: b,
       result: result,
+      given: given,
       correct: correct,
+      timedOut: timedOut,
+      hintUsed: hintUsed,
       firstAttempt: firstAttempt,
       attempts: attempts,
       elapsedSeconds: elapsedSeconds,
@@ -131,6 +146,7 @@
     try {
       const payload = {
         schemaVersion: SCHEMA_VERSION,
+        fieldsVersion: ITEM_FIELDS_VERSION,
         lastUpdated: new Date().toISOString(),
         items: Array.isArray(state.items) ? state.items : [],
       };
@@ -209,6 +225,7 @@
   return Object.freeze({
     STORAGE_KEY: STORAGE_KEY,
     SCHEMA_VERSION: SCHEMA_VERSION,
+    ITEM_FIELDS_VERSION: ITEM_FIELDS_VERSION,
     DEFAULT_MAX_ITEMS: DEFAULT_MAX_ITEMS,
     createDefaultEvidenceState: createDefaultEvidenceState,
     loadEvidence: loadEvidence,

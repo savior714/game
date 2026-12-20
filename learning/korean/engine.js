@@ -246,24 +246,16 @@ function recordResult(correct, elapsed) {
 
   saveStats();
   updateStreak(correct);
-  if (window.StudyGameAdmission) window.StudyGameAdmission.recordAnswer('korean', correct);
 
-  // 효능감 시스템 — 마일스톤/출석/다양성
-  if (typeof MilestoneTracker !== 'undefined') {
-    MilestoneTracker.record(correct);
-  }
-  if (correct && typeof DailyStreak !== 'undefined') {
-    DailyStreak.recordAnswer(SUBJECT_NAME);
-  }
-  if (correct && typeof DiversityReward !== 'undefined') {
-    DiversityReward.recordCorrect(SUBJECT_NAME);
-  }
-
-  // 난이도 상승 감지
+  // 보상·성장 기록은 공용 모듈 하나로 모은다 (과목마다 규칙이 어긋나지 않게).
   const newLevel = getDifficultyLevel(currentCat);
-  if (newLevel > oldLevel && typeof GrowthVisualizer !== 'undefined') {
-    GrowthVisualizer.checkLevelUp(SUBJECT_NAME, oldLevel, newLevel);
-  }
+  LearningReward.recordAnswer({
+    subject: SUBJECT_NAME,
+    correct: correct,
+    firstAttempt: true,
+    oldLevel: oldLevel,
+    newLevel: newLevel,
+  });
 
   // 그물망 시스템
   if (correct) {

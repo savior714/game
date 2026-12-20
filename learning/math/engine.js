@@ -368,7 +368,8 @@ function askQuestion() {
 /* ═══════════════════════════════════
    결과 기록
 ═══════════════════════════════════ */
-function recordResult(correct, elapsed) {
+function recordResult(correct, elapsed, meta) {
+  const options = meta || {};
   const oldLevel = getDifficultyLevel(currentOp);
 
   // 1. 공통 레거시 결과 기록 (ProgressEngine)
@@ -388,7 +389,10 @@ function recordResult(correct, elapsed) {
         a: currentQData.a,
         b: currentQData.b,
         result: answer,
+        given: options.given === undefined || options.given === null ? null : options.given,
         correct: correct,
+        timedOut: options.timedOut === true,
+        hintUsed: options.hintUsed === true,
         firstAttempt: true,
         attempts: 1,
         elapsedSeconds: elapsed,
@@ -450,24 +454,16 @@ function recordResult(correct, elapsed) {
 
   saveStats();
   updateStreak(correct);
-  if (window.StudyGameAdmission) window.StudyGameAdmission.recordAnswer('math', correct);
 
-  // 효능감 시스템 — 마일스톤/출석/다양성
-  if (typeof MilestoneTracker !== 'undefined') {
-    MilestoneTracker.record(correct);
-  }
-  if (correct && typeof DailyStreak !== 'undefined') {
-    DailyStreak.recordAnswer(SUBJECT_NAME);
-  }
-  if (correct && typeof DiversityReward !== 'undefined') {
-    DiversityReward.recordCorrect(SUBJECT_NAME);
-  }
-
-  // 난이도 상승 감지
+  // 보상·성장 기록은 공용 모듈 하나로 모은다 (과목마다 규칙이 어긋나지 않게).
   const newLevel = getDifficultyLevel(currentOp);
-  if (newLevel > oldLevel && typeof GrowthVisualizer !== 'undefined') {
-    GrowthVisualizer.checkLevelUp(SUBJECT_NAME, oldLevel, newLevel);
-  }
+  LearningReward.recordAnswer({
+    subject: SUBJECT_NAME,
+    correct: correct,
+    firstAttempt: true,
+    oldLevel: oldLevel,
+    newLevel: newLevel,
+  });
 
   // 그물망 시스템
   if (correct) {

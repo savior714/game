@@ -117,7 +117,7 @@ function showResult() {
     MilestoneTracker.endSession();
     MilestoneTracker.onSubjectComplete(SUBJECT_NAME);
     if (typeof GrowthVisualizer !== 'undefined') {
-      GrowthVisualizer.recordSessionEnd(SUBJECT_NAME, stats, DOMAIN_KEYS);
+      GrowthVisualizer.recordSessionEnd(SUBJECT_NAME, stats, domainKeys());
     }
   }
 
@@ -265,5 +265,6 @@ window.onload = async () => {
   bindRestartControl();
   initRocketPanel();
   if (typeof AidenReadAloud !== 'undefined') AidenReadAloud.bindQuestionReader();
+  refreshDomainStats();
   startGame();
 };

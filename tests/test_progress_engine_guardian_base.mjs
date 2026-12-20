@@ -89,3 +89,32 @@ test('D. Saving a guardian base level never touches the subject stats storage', 
   assert.equal(payload.schemaVersion, 1);
   assert.equal(payload.level, 5);
 });
+
+test('E. loadStats preserves records for domains that are not in the current list', () => {
+  const ProgressEngine = loadProgressEngine();
+  const storage = new MockStorage();
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: storage,
+    configurable: true,
+    writable: true,
+  });
+  try {
+    storage.setItem('aiden_test_stats', JSON.stringify({
+      spelling: { levels: { 0: { attempts: 3, correct: 2, totalTime: 9 } }, weaknesses: { basic: { attempts: 3, correct: 2 } } },
+      retired_topic: { levels: { 0: { attempts: 5, correct: 4, totalTime: 20 } }, weaknesses: { old: { attempts: 5, correct: 4 } } },
+      _updated_at: 123,
+    }));
+
+    const loaded = ProgressEngine.loadStats('aiden_test_stats', ['spelling', 'new_topic']);
+    assert.equal(loaded.spelling.levels[0].attempts, 3);
+    assert.equal(loaded.new_topic.levels[0].attempts, 0);
+    // 목록에서 빠진 주제도 지워지지 않는다.
+    assert.equal(loaded.retired_topic.levels[0].attempts, 5);
+    assert.equal(loaded.retired_topic.weaknesses.old.correct, 4);
+    assert.equal(loaded._updated_at, undefined);
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original);
+    else delete globalThis.localStorage;
+  }
+});

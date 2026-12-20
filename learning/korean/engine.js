@@ -42,7 +42,13 @@ const ROCKET_MAX_BOTTOM  = 330;
 const DIFF_LABELS = ['입문', '기초', '중급', '숙련', '마스터', '초월', '전설'];
 const DIFF_COLORS = ['#aed581', '#66bb6a', '#4fc3f7', '#29b6f6', '#ffca28', '#ab47bc', '#ef5350'];
 const SUBJECT_NAME = 'korean';
-const DOMAIN_KEYS = ['spelling', 'antonym', 'honorific'];
+// 주제 목록은 데이터 파일(words.json)이 소유한다. 데이터가 아직 없을 때만 기존 목록을 쓴다.
+const LEGACY_DOMAIN_KEYS = ['spelling', 'antonym', 'honorific'];
+function domainKeys() {
+  const db = getDB();
+  const keys = db && typeof db === 'object' ? Object.keys(db) : [];
+  return keys.length > 0 ? keys : LEGACY_DOMAIN_KEYS;
+}
 
 let currentQ      = 0;
 let score         = 0;
@@ -68,13 +74,21 @@ let recentQuestions = []; // 최근 10문제 (중복 방지용 키)
    통계 (localStorage)
 ══════════════════════════════════ */
 function emptyStats() {
-  return ProgressEngine.emptyStats(DOMAIN_KEYS);
+  return ProgressEngine.emptyStats(domainKeys());
 }
 
 let stats = loadStats();
 
 function loadStats() {
-  return ProgressEngine.loadStats(STATS_KEY, DOMAIN_KEYS);
+  return ProgressEngine.loadStats(STATS_KEY, domainKeys());
+}
+
+/** 데이터 로드 뒤 주제 목록과 통계를 다시 맞춘다. 기존 주제의 기록은 보존된다. */
+function refreshDomainStats() {
+  stats = loadStats();
+  if (typeof GrowthVisualizer !== 'undefined' && typeof GrowthVisualizer.registerDomainKeys === 'function') {
+    GrowthVisualizer.registerDomainKeys(SUBJECT_NAME, domainKeys());
+  }
 }
 
 function saveStats() {
@@ -154,7 +168,8 @@ function _generateCandidate() {
   // 1. 태그 기반 약점 강화 (30% 확률로 가장 낮은 정답률 태그에서 추출)
   if (Math.random() < 0.3) {
     let worstTag = null, minAcc = 2;
-    ['spelling', 'antonym', 'honorific'].forEach(c => {
+    domainKeys().forEach(c => {
+      if (!stats[c]) return;
       for (const [tag, s] of Object.entries(stats[c].weaknesses)) {
         const acc = s.attempts > 0 ? s.correct / s.attempts : 1;
         if (s.attempts >= 2 && acc < 0.7 && acc < minAcc) {
@@ -243,7 +258,8 @@ function recordResult(correct, elapsed) {
   });
 
   // 과목별 고유 로직: 약점 극복 피드백
-  const wStats = stats[currentCat].weaknesses[currentQData.tag];
+  const domainStats = stats[currentCat];
+  const wStats = domainStats ? domainStats.weaknesses[currentQData.tag] : null;
   if (correct && currentQData.isWeakness && wStats.attempts >= 3 && wStats.correct / wStats.attempts >= 0.8) {
     showWeaknessClear(); // 약점 극복 시각적 피드백
   }

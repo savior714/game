@@ -60,6 +60,11 @@
             if (parsed[key].weaknesses) Object.assign(base[key].weaknesses, parsed[key].weaknesses);
           }
         }
+        // 목록에 없는 주제의 기록도 버리지 않는다. 주제 체계가 바뀌어도 지난 기록이 남는다.
+        for (const [key, value] of Object.entries(parsed)) {
+          if (key === '_updated_at' || Object.prototype.hasOwnProperty.call(base, key)) continue;
+          if (value && typeof value === 'object') base[key] = value;
+        }
         return base;
       }
     } catch (e) {}

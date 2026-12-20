@@ -46,7 +46,7 @@ const AMBIGUITY_BLACKLIST = {
   '미시': ['미세'],
 };
 
-['spelling', 'antonym', 'honorific'].forEach(cat => {
+Object.keys(DB).forEach(cat => {
   const data = DB[cat];
   console.log(`Checking Category: [${cat}] (${data.length} questions)`);
 

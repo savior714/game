@@ -172,12 +172,13 @@ function onModalBackdrop(e) {
 }
 
 function renderStatsTable() {
-  const CAT_LABELS = { spelling: '받침/맞춤법', antonym: '반대말', honorific: '높임말' };
+  const CAT_LABELS = { spelling: '받침/맞춤법', antonym: '반대말', honorific: '높임말', reading: '문장 이해' };
   const tbody = DOM.statsTbody || document.getElementById('stats-tbody');
   tbody.innerHTML = '';
 
-  for (const cat of ['spelling', 'antonym', 'honorific']) {
+  for (const cat of domainKeys()) {
     const s = stats[cat];
+    if (!s) continue;
     let totalAttempts = 0, totalCorrect = 0, totalTime = 0;
     Object.values(s.levels).forEach(lv => {
       totalAttempts += lv.attempts;
@@ -195,7 +196,7 @@ function renderStatsTable() {
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td>${CAT_LABELS[cat]}</td>
+      <td>${CAT_LABELS[cat] || cat}</td>
       <td>${totalAttempts}</td>
       <td>${acc}</td>
       <td>${avgT}</td>

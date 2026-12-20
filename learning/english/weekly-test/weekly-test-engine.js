@@ -246,24 +246,37 @@
     };
   }
 
+  function loadResults() {
+    try {
+      var raw = localStorage.getItem(RESULTS_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      // 예전에는 배열을 그대로 저장했다. 읽기는 두 형식을 모두 지원한다.
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && Array.isArray(parsed.results)) return parsed.results;
+    } catch (e) {}
+    return [];
+  }
+
   function saveResult(result) {
     try {
-      var existing = [];
-      var raw = localStorage.getItem(RESULTS_KEY);
-      if (raw) existing = JSON.parse(raw);
+      var existing = loadResults();
       existing.push(result);
-      localStorage.setItem(RESULTS_KEY, JSON.stringify(existing));
+      existing = existing.slice(-50);
+      var payload = {
+        schemaVersion: 1,
+        results: existing,
+        _updated_at: Date.now()
+      };
+      localStorage.setItem(RESULTS_KEY, JSON.stringify(payload));
+      if (root.SyncEngine && typeof root.SyncEngine.pushStats === 'function') {
+        root.SyncEngine.pushStats(RESULTS_KEY, payload);
+      }
     } catch (e) {}
   }
 
   function getResults() {
-    try {
-      var raw = localStorage.getItem(RESULTS_KEY);
-      if (!raw) return [];
-      return JSON.parse(raw);
-    } catch (e) {
-      return [];
-    }
+    return loadResults();
   }
 
   root.WeeklyTestEngine = Object.freeze({

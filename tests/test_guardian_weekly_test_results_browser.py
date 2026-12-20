@@ -1,0 +1,93 @@
+"""보호자 화면의 주간 시험 기록 표시를 브라우저로 검증한다."""
+
+from __future__ import annotations
+
+import http.server
+import json
+import threading
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import expect, sync_playwright
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+RESULTS = {
+    "schemaVersion": 1,
+    "results": [
+        {
+            "setId": "2026-01-01",
+            "total": 5,
+            "correct": 3,
+            "submittedAt": "2026-01-01T09:00:00.000Z",
+            "results": [
+                {"answer": "apple", "correct": False},
+                {"answer": "grape", "correct": True},
+            ],
+        },
+        {
+            "setId": "2026-01-08",
+            "total": 5,
+            "correct": 5,
+            "submittedAt": "2026-01-08T09:00:00.000Z",
+            "results": [{"answer": "grape", "correct": True}],
+        },
+    ],
+    "_updated_at": 100,
+}
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(REPO_ROOT), **kwargs)
+
+    def log_message(self, format, *args):  # noqa: A002
+        pass
+
+
+@pytest.fixture(scope="module")
+def static_server():
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    yield f"http://127.0.0.1:{server.server_port}"
+
+    server.shutdown()
+    server.server_close()
+    thread.join(timeout=2)
+
+
+@pytest.mark.browser
+def test_guardian_shows_recent_weekly_test_results(static_server: str) -> None:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        context = browser.new_context(
+            viewport={"width": 1280, "height": 800},
+            locale="ko-KR",
+            timezone_id="Asia/Seoul",
+        )
+        page = context.new_page()
+        page_errors: list[str] = []
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+
+        seed = json.dumps(RESULTS, ensure_ascii=False)
+        page.add_init_script(
+            f"localStorage.setItem('englishWeeklyTestResultsV1', {json.dumps(seed)});"
+        )
+
+        page.goto(f"{static_server}/learning/reward/guardian/index.html")
+        page.wait_for_selector("#tab-english", state="visible", timeout=5000)
+        page.locator("#tab-english").click()
+        page.wait_for_selector("#ww-results-list", state="attached", timeout=5000)
+
+        results = page.locator("#ww-results-list")
+        expect(results).to_contain_text("2026-01-08 · 5/5")
+        expect(results).to_contain_text("틀린 단어 없음")
+        expect(results).to_contain_text("2026-01-01 · 3/5")
+        expect(results).to_contain_text("틀린 단어: apple")
+
+        assert page_errors == []
+
+        context.close()
+        browser.close()

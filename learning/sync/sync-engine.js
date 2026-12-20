@@ -42,6 +42,7 @@
     ...CANONICAL_STATS_KEYS,
     ...Object.keys(LEGACY_STATS_KEY_MAP),
     'aiden_english_word_stages_v1',
+    'englishWeeklyTestResultsV1',
   ];
 
   // 예전 주간 단어장 키: 더 이상 당기지 않는다(기존 저장분 무시).
@@ -70,6 +71,8 @@
     ...CANONICAL_STATS_KEYS,
     ...Object.keys(LEGACY_STATS_KEY_MAP),
     'aiden_english_word_stages_v1',
+    // 주간 시험 결과도 계정마다 따로다.
+    'englishWeeklyTestResultsV1',
     // 주간 단어장 캐시는 계정마다 따로다. 다른 계정으로 바뀌면 이전 계정 단어를 지운다.
     'aiden_weekly_vocabulary_v2',
     ...RETIRED_WEEKLY_KEYS,
@@ -624,6 +627,43 @@
     };
   }
 
+  /**
+   * 주간 시험 결과 병합: 세트와 제출 시각이 같은 결과는 하나만 남기고,
+   * 최신 50개까지만 보관한다. 로컬 기기에서 방금 본 결과를 우선한다.
+   */
+  function mergeEnglishWeeklyTestResults(local, remote) {
+    const resultsOf = (payload) => {
+      if (Array.isArray(payload)) return payload;
+      if (isPlainObject(payload) && Array.isArray(payload.results)) return payload.results;
+      return [];
+    };
+    const keyOf = (item) => [
+      item.setId || '',
+      item.submittedAt || '',
+      item.total === undefined ? '' : item.total,
+      item.correct === undefined ? '' : item.correct,
+    ].join('|');
+
+    const merged = new Map();
+    for (const item of [...resultsOf(local), ...resultsOf(remote)]) {
+      if (!isPlainObject(item)) continue;
+      const key = keyOf(item);
+      if (!merged.has(key)) merged.set(key, item);
+    }
+
+    const results = [...merged.values()]
+      .sort((a, b) => String(a.submittedAt || '').localeCompare(String(b.submittedAt || '')))
+      .slice(-50);
+
+    const localTime = Number(local && local._updated_at) || 0;
+    const remoteTime = Number(remote && remote._updated_at) || 0;
+    return {
+      schemaVersion: 1,
+      results,
+      _updated_at: Math.max(localTime, remoteTime),
+    };
+  }
+
   const DOMAIN_MERGERS = {
     study_rewards: mergeStudyRewardsPayload,
     study_youtube_free_time_session_v1: mergeFreeTimeSessionPayload,
@@ -636,6 +676,7 @@
     aiden_diversity: mergeDiversityPayload,
     aiden_milestones: mergeMilestonesPayload,
     aiden_english_word_stages_v1: mergeEnglishStagePayload,
+    englishWeeklyTestResultsV1: mergeEnglishWeeklyTestResults,
   };
 
   /** 병합된 보상 상태가 클라우드 행과 다른 사실(새 epoch·이벤트·영수증·치유된 잔액·메타)을 담고 있는지 확인한다. */
@@ -1230,6 +1271,7 @@
     syncNow,
     mergeStudyRewardsPayload,
     mergeEnglishStagePayload,
+    mergeEnglishWeeklyTestResults,
     getLastSyncAt: () => _lastSyncAt,
     isSyncInProgress: () => _syncInProgress,
   };

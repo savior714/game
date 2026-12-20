@@ -866,6 +866,7 @@ async function mutateWeeklyWordsAsGuardian(itemsModifierFn) {
 }
 
 function renderWeeklyWords() {
+  renderWeeklyTestResults();
   const container = document.getElementById('ww-list');
   if (!container) return;
   if (guardianWeeklyWords.length === 0) {
@@ -887,6 +888,66 @@ function renderWeeklyWords() {
       </button>
     </div>
   `).join('');
+}
+
+/**
+ * 최근 주간 시험 기록을 보여 준다. 단어장 화면과 같은 구역에 두어,
+ * 보호자가 단어를 관리하면서 결과까지 한 번에 본다.
+ */
+function renderWeeklyTestResults() {
+  const container = document.getElementById('ww-results-list');
+  if (!container) return;
+
+  let results = [];
+  try {
+    const raw = localStorage.getItem('englishWeeklyTestResultsV1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) results = parsed;
+      else if (parsed && Array.isArray(parsed.results)) results = parsed.results;
+    }
+  } catch (e) {
+    results = [];
+  }
+
+  container.innerHTML = '';
+  if (results.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'text-center py-2 text-[11px] text-slate-500 italic';
+    empty.textContent = '아직 시험 기록이 없습니다.';
+    container.appendChild(empty);
+    return;
+  }
+
+  results.slice(-5).reverse().forEach((r) => {
+    const row = document.createElement('div');
+    row.className = 'flex items-center justify-between gap-3 bg-white/5 p-3 rounded-xl border border-white/10';
+
+    const left = document.createElement('div');
+    left.className = 'min-w-0';
+
+    const title = document.createElement('div');
+    title.className = 'font-bold text-slate-200';
+    title.textContent = `${r.setId || '주간 시험'} · ${Number(r.correct) || 0}/${Number(r.total) || 0}`;
+    left.appendChild(title);
+
+    const wrong = (Array.isArray(r.results) ? r.results : [])
+      .filter((x) => x && !x.correct)
+      .map((x) => x.answer)
+      .filter(Boolean);
+    const detail = document.createElement('div');
+    detail.className = 'text-[11px] text-slate-400 truncate mt-0.5';
+    detail.textContent = wrong.length ? `틀린 단어: ${wrong.join(', ')}` : '틀린 단어 없음';
+    left.appendChild(detail);
+
+    const date = document.createElement('div');
+    date.className = 'text-[11px] text-slate-500 shrink-0';
+    date.textContent = r.submittedAt ? String(r.submittedAt).slice(0, 10) : '';
+
+    row.appendChild(left);
+    row.appendChild(date);
+    container.appendChild(row);
+  });
 }
 
 // 주간 단어 철자 검사: 저장소에 들어 있는 영어 사전(scripts/weekly-english-wordlist/words_alpha.txt)을

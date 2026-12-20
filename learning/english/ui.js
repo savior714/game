@@ -369,6 +369,11 @@ function askQuestion() {
     renderChoiceBtns(q.choices);
   }
 
+  // 읽어 주기는 문제 본문만 읽는다(정답·보기 제외).
+  const readText = [q.hint, q.main, q.koHint, q.sentenceLine, q.line].filter(Boolean).join(' ');
+  if (readText) qEl.dataset.readText = readText;
+  else delete qEl.dataset.readText;
+
   startTimer();
 }
 
@@ -570,5 +575,6 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
     updateCharacter(false);
   });
 }
+if (typeof AidenReadAloud !== 'undefined') AidenReadAloud.bindQuestionReader();
 startGame();
 

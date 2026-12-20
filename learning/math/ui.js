@@ -307,4 +307,5 @@ function bindStaticControls() {
 bindProgressionControl();
 bindStaticControls();
 initRocketPanel();
+if (typeof AidenReadAloud !== 'undefined') AidenReadAloud.bindQuestionReader();
 startGame();

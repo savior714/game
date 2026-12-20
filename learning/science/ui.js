@@ -234,5 +234,6 @@ window.onload = async () => {
   initDOMCache();
   bindRestartControl();
   initRocketPanel();
+  if (typeof AidenReadAloud !== 'undefined') AidenReadAloud.bindQuestionReader();
   startGame();
 };

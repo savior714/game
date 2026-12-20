@@ -1,0 +1,33 @@
+/* 문제 읽어 주기 버튼 (shared/ui/read-aloud.js) */
+.read-question-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 16px;
+  margin: 0 auto 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.read-question-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.read-question-btn:focus-visible {
+  outline: 3px solid #d7ff00;
+  outline-offset: 3px;
+}
+
+.read-question-btn[hidden] {
+  display: none;
+}

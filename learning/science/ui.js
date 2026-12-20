@@ -155,11 +155,12 @@ function closeStats() { statsModalCore.closeStats(); }
 function onModalBackdrop(e) { statsModalCore.onModalBackdrop(e); }
 
 function renderStatsTable() {
-  const CAT_LABELS = { biology: '생물', earth: '지구과학', physics: '물리/기초' };
+  const CAT_LABELS = { biology: '생물', earth: '지구과학', physics: '물리/기초', matter: '물질' };
   const tbody = DOM.statsTbody || document.getElementById('stats-tbody');
   tbody.innerHTML = '';
-  for (const cat of ['biology', 'earth', 'physics']) {
+  for (const cat of domainKeys()) {
     const s = stats[cat];
+    if (!s) continue;
     let totalAttempts = 0, totalCorrect = 0, totalTime = 0;
     Object.values(s.levels).forEach(lv => {
       totalAttempts += lv.attempts;
@@ -175,7 +176,7 @@ function renderStatsTable() {
       ? `<span class="diff-badge" style="background:${DIFF_COLORS[level]}">${DIFF_LABELS[level]}</span>`
       : `<span class="diff-badge" style="background:#ccc">데이터 부족</span>`;
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${CAT_LABELS[cat]}</td><td>${totalAttempts}</td><td>${acc}</td><td>${avgT}</td><td>${badge}</td>`;
+    tr.innerHTML = `<td>${CAT_LABELS[cat] || cat}</td><td>${totalAttempts}</td><td>${acc}</td><td>${avgT}</td><td>${badge}</td>`;
     tbody.appendChild(tr);
   }
 }

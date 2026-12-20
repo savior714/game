@@ -32,7 +32,7 @@ console.log('🚀 Starting Science Engine Data Integrity Check...\n');
 let totalChecks = 0;
 let errors = [];
 
-['biology', 'earth', 'physics'].forEach(cat => {
+Object.keys(DB).forEach(cat => {
   const data = DB[cat];
   console.log(`Checking Category: [${cat}] (${data.length} questions)`);
 

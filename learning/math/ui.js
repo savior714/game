@@ -21,7 +21,7 @@ const answerFlowCore = QuizUICore.createAnswerFlowCore({
   getAnswer: () => answer,
   markCorrectChoices: () => {
     document.querySelectorAll('.answer-btn').forEach(b => {
-      if (parseInt(b.textContent) === answer) b.classList.add('correct');
+      if (b.textContent === String(answer)) b.classList.add('correct');
     });
   },
   onCorrect: () => {
@@ -66,7 +66,7 @@ function timeOut() {
   recordResult(false, TIME_LIMIT, { timedOut: true });
   playTimeout();
   document.querySelectorAll('.answer-btn').forEach(b => {
-    if (parseInt(b.textContent) === answer) b.classList.add('correct');
+    if (b.textContent === String(answer)) b.classList.add('correct');
   });
   const fb = document.getElementById('feedback');
   fb.textContent = `⏰ 시간 초과! 정답은 ${answer}이에요!`;

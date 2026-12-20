@@ -127,6 +127,17 @@
       gradeBand: '3-4',
       description: '두 자리 수 이상의 곱셈',
     }),
+    // 수와 연산 밖의 스킬: 숙달 모델이 연산에 묶여 있지 않은지 확인하는 첫 사례.
+    // 성취기준 코드는 실제 도형 영역 기준을 확인한 뒤 채운다(추측 금지).
+    'math.geometry.shape_recognition': Object.freeze({
+      id: 'math.geometry.shape_recognition',
+      operation: 'shape',
+      name: '도형 알아보기',
+      shortName: '도형',
+      curriculumRef: '',
+      gradeBand: '1-2',
+      description: '삼각형·사각형·원·별을 보고 이름 고르기',
+    }),
   });
 
   /**
@@ -145,6 +156,7 @@
     'math.multiply.multi_digit',
     'math.add.multi_digit',
     'math.subtract.multi_digit',
+    'math.geometry.shape_recognition',
   ]);
 
   /**
@@ -239,6 +251,36 @@
     let result = 2;
 
     switch (skillId) {
+      case 'math.geometry.shape_recognition': {
+        // 비연산 스킬: 답이 숫자가 아니므로 a·b·result 재구성 대신
+        // stem·choices를 문항 자체가 들고 다닌다.
+        const shapes = [
+          { symbol: '▲', name: '삼각형' },
+          { symbol: '■', name: '사각형' },
+          { symbol: '●', name: '원' },
+          { symbol: '★', name: '별' },
+        ];
+        const target = shapes[Math.floor(rng() * shapes.length) % shapes.length];
+        const choices = shapes.map(s => s.name);
+        for (let i = choices.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = choices[i];
+          choices[i] = choices[j];
+          choices[j] = tmp;
+        }
+        return {
+          a: 0,
+          b: 0,
+          op: 'shape',
+          result: target.name,
+          skillId: 'math.geometry.shape_recognition',
+          tag: 'geometry_shape',
+          stem: `${target.symbol} 이 도형의 이름은 무엇일까요?`,
+          choices: choices,
+          curriculumRef: MATH_SKILLS['math.geometry.shape_recognition'].curriculumRef,
+        };
+      }
+
       case 'math.add.within_10': {
         op = '+';
         a = Math.floor(rng() * 8) + 1; // 1 ~ 8

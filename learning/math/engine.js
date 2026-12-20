@@ -200,6 +200,9 @@ function generateByOpLevel(op, level) {
 }
 
 function _questionKey(candidate) {
+  if (candidate && typeof candidate.problemKey === 'string' && candidate.problemKey) {
+    return candidate.problemKey;
+  }
   return [candidate.a, candidate.b].sort((a, b) => a - b).join(',') + candidate.op;
 }
 
@@ -309,6 +312,7 @@ function askQuestion() {
     answer    = q.result;
     currentOp = q.op;
     const skillId = q.skillId || (typeof MathSkills !== 'undefined' ? MathSkills.classifyMathSkill(q.a, q.b, q.op) : 'math.add.within_10');
+    const qKey = _questionKey(q);
     currentQData = {
       op: q.op,
       level: q.level,
@@ -319,20 +323,24 @@ function askQuestion() {
       skillId: skillId,
       curriculumRef: q.curriculumRef || '',
       isReinforcement: Boolean(q.isReinforcement),
+      stem: q.stem || '',
+      choices: Array.isArray(q.choices) ? q.choices.slice() : null,
+      problemKey: qKey,
     };
 
     // 중복 방지 큐에 추가
-    const qKey = [q.a, q.b].sort((a, b) => a - b).join(',') + q.op;
     _lastQuestionKey = qKey;
     recentQuestions.push(qKey);
     if (recentQuestions.length > RECENT_LIMIT) recentQuestions.shift();
 
-    document.getElementById('question').textContent = `${q.a}  ${q.op}  ${q.b}  =  ?`;
+    document.getElementById('question').textContent = q.stem ? q.stem : `${q.a}  ${q.op}  ${q.b}  =  ?`;
     document.getElementById('feedback').textContent = q.isWeakness ? '🔥 약점 연산 도전!' : '';
     document.getElementById('feedback').className   = q.isWeakness ? 'weakness-highlight' : '';
     document.getElementById('next-btn').style.display = 'none';
 
-    const choices   = MathChoices.makeChoices(q.result, q.op, q.level, q.a, q.b);
+    const choices   = Array.isArray(q.choices) && q.choices.length > 0
+      ? q.choices
+      : MathChoices.makeChoices(q.result, q.op, q.level, q.a, q.b);
     const container = document.getElementById('answer-buttons');
     container.innerHTML = '';
     choices.forEach(val => {
@@ -377,7 +385,9 @@ function recordResult(correct, elapsed, meta) {
         a: currentQData.a,
         b: currentQData.b,
         result: answer,
+        answerText: typeof answer === 'string' ? answer : '',
         given: options.given === undefined || options.given === null ? null : options.given,
+        givenText: typeof options.given === 'string' ? options.given : '',
         correct: correct,
         timedOut: options.timedOut === true,
         hintUsed: options.hintUsed === true,
@@ -435,7 +445,8 @@ function recordResult(correct, elapsed, meta) {
   }
 
   // 과목별 고유 로직: 약점 극복 피드백
-  const wStats = stats[currentOp].weaknesses[currentQData.tag];
+  const domainStats = stats[currentOp];
+  const wStats = domainStats ? domainStats.weaknesses[currentQData.tag] : null;
   if (correct && currentQData.isWeakness && wStats && wStats.attempts >= 3 && wStats.correct / wStats.attempts >= 0.8) {
     showWeaknessClear();
   }
@@ -472,10 +483,14 @@ function recordResult(correct, elapsed, meta) {
       b: currentQData.b,
       tag: currentQData.tag,
       skillId: currentQData.skillId,
+      answerText: typeof answer === 'string' ? answer : '',
+      stem: currentQData.stem,
+      choices: currentQData.choices,
+      problemKey: currentQData.problemKey,
     });
     if (wrongPatterns.length > MAX_WRONG_PATTERNS) wrongPatterns.pop();
   } else {
-    const idx = wrongPatterns.findIndex(p => p.op === currentOp && p.a === currentQData.a && p.b === currentQData.b);
+    const idx = wrongPatterns.findIndex(p => p.problemKey === currentQData.problemKey);
     if (idx !== -1) wrongPatterns.splice(idx, 1);
   }
   recentHistory.push(correct);

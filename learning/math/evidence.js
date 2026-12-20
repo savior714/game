@@ -69,6 +69,8 @@
     const isReinforcement = Boolean(raw.isReinforcement);
     // 2세대 필드: 없으면(1세대 항목) 기본값으로 채운다.
     const given = raw.given === undefined || raw.given === null ? null : raw.given;
+    const givenText = typeof raw.givenText === 'string' ? raw.givenText : '';
+    const answerText = typeof raw.answerText === 'string' ? raw.answerText : '';
     const timedOut = raw.timedOut === true;
     const hintUsed = raw.hintUsed === true;
 
@@ -81,7 +83,9 @@
       a: a,
       b: b,
       result: result,
+      answerText: answerText,
       given: given,
+      givenText: givenText,
       correct: correct,
       timedOut: timedOut,
       hintUsed: hintUsed,

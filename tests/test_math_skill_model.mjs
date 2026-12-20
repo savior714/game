@@ -2,18 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import MathSkills from '../learning/math/skills.js';
 
-test('MathSkills taxonomy has 12 valid skills with 2022 curriculum references', () => {
+test('MathSkills taxonomy has 13 valid skills with curriculum references', () => {
   const skills = MathSkills.MATH_SKILLS;
-  assert.equal(Object.keys(skills).length, 12);
+  assert.equal(Object.keys(skills).length, 13);
 
   for (const [id, meta] of Object.entries(skills)) {
     assert.equal(meta.id, id);
     assert.ok(meta.name.length > 0);
-    assert.ok(meta.curriculumRef.startsWith('2022-'));
-    assert.ok(['+', '-', '×'].includes(meta.operation));
+    assert.ok(['+', '-', '×', 'shape'].includes(meta.operation));
+    if (meta.operation === 'shape') {
+      // 도형 성취기준 코드는 실제 기준을 확인한 뒤 채운다(추측 금지).
+      assert.equal(meta.curriculumRef, '');
+    } else {
+      assert.ok(meta.curriculumRef.startsWith('2022-'));
+    }
   }
 
-  assert.equal(MathSkills.MATH_SKILL_ORDER.length, 12);
+  assert.equal(MathSkills.MATH_SKILL_ORDER.length, 13);
 });
 
 test('classifyMathSkill accurately classifies addition boundary cases', () => {
@@ -78,8 +83,17 @@ test('generateQuestionForSkill produces valid questions matching the skill for a
     for (let trial = 0; trial < 20; trial++) {
       const q = MathSkills.generateQuestionForSkill(skillId);
       assert.equal(q.skillId, skillId, `Generated question ${q.a} ${q.op} ${q.b} does not match ${skillId}`);
-      assert.ok(typeof q.result === 'number');
       assert.ok(q.tag.length > 0);
+
+      if (skillId === 'math.geometry.shape_recognition') {
+        // 비연산 스킬: 답이 문자열이고 보기·본문을 문항이 직접 들고 있다.
+        assert.equal(typeof q.result, 'string');
+        assert.ok(q.stem.length > 0);
+        assert.ok(q.choices.includes(q.result));
+        continue;
+      }
+
+      assert.ok(typeof q.result === 'number');
       assert.ok(q.curriculumRef.startsWith('2022-'));
 
       if (q.op === '+') assert.equal(q.a + q.b, q.result);

@@ -67,6 +67,40 @@ test('MathAdaptiveSelector reinforces wrong patterns when wrong patterns are sup
   assert.ok(reinforcedCount > 10, `Reinforcement occurred only ${reinforcedCount} times`);
 });
 
+test('MathAdaptiveSelector keeps text answers when reinforcing a non-arithmetic wrong pattern', () => {
+  const wrongPatterns = [
+    {
+      a: 0,
+      b: 0,
+      op: 'shape',
+      tag: 'geometry_shape',
+      skillId: 'math.geometry.shape_recognition',
+      answerText: '삼각형',
+      stem: '▲ 이 도형의 이름은 무엇일까요?',
+      choices: ['삼각형', '사각형', '원', '별'],
+      problemKey: 'shape:triangle',
+    },
+  ];
+
+  for (let i = 0; i < 30; i++) {
+    const q = MathAdaptiveSelector.selectNextQuestion({
+      dailyGoalSkillId: 'math.add.within_10',
+      MathSkills: MathSkills,
+      wrongPatterns: wrongPatterns,
+      reinforceProb: 0.9,
+    });
+    if (q.isReinforcement) {
+      assert.equal(q.result, '삼각형');
+      assert.equal(q.stem, '▲ 이 도형의 이름은 무엇일까요?');
+      assert.deepEqual(q.choices, ['삼각형', '사각형', '원', '별']);
+      assert.equal(q.problemKey, 'shape:triangle');
+      return;
+    }
+  }
+
+  assert.fail('reinforcement did not occur');
+});
+
 test('MathAdaptiveSelector guarantees 100% target skill supply when dailyGoalCompleted is false even with weak/review skills', () => {
   const masteryMap = {
     'math.add.within_10': { status: 'MASTERED', isWeak: false },

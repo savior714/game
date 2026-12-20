@@ -141,3 +141,23 @@ test('MathEvidenceStore saves the item field generation marker without changing 
   assert.equal(saved.schemaVersion, 1);
   assert.equal(saved.fieldsVersion, MathEvidenceStore.ITEM_FIELDS_VERSION);
 });
+
+test('MathEvidenceStore round-trips text answers for non-arithmetic skills', () => {
+  const storage = new MockStorage();
+  MathEvidenceStore.appendEvidence({
+    skillId: 'math.geometry.shape_recognition',
+    problemKey: 'shape:triangle',
+    op: 'shape',
+    result: 0,
+    answerText: '삼각형',
+    given: '사각형',
+    givenText: '사각형',
+    correct: false,
+  }, { storage });
+
+  const [item] = MathEvidenceStore.getEvidenceList({ storage });
+  assert.equal(item.skillId, 'math.geometry.shape_recognition');
+  assert.equal(item.answerText, '삼각형');
+  assert.equal(item.givenText, '사각형');
+  assert.equal(item.correct, false);
+});

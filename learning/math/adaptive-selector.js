@@ -20,6 +20,9 @@
   'use strict';
 
   function _questionKey(candidate) {
+    if (candidate && typeof candidate.problemKey === 'string' && candidate.problemKey) {
+      return candidate.problemKey;
+    }
     const a = candidate.a;
     const b = candidate.b;
     const sorted = [a, b].sort((x, y) => x - y);
@@ -151,7 +154,10 @@
 
       if (eligiblePatterns.length > 0) {
         const wrong = eligiblePatterns[Math.floor(rng() * eligiblePatterns.length)];
-        const result = wrong.op === '+' ? wrong.a + wrong.b : (wrong.op === '-' ? wrong.a - wrong.b : wrong.a * wrong.b);
+        const hasText = typeof wrong.answerText === 'string' && wrong.answerText !== '';
+        const result = hasText
+          ? wrong.answerText
+          : (wrong.op === '+' ? wrong.a + wrong.b : (wrong.op === '-' ? wrong.a - wrong.b : wrong.a * wrong.b));
         const skillId = wrong.skillId || MathSkills.classifyMathSkill(wrong.a, wrong.b, wrong.op);
         const candidate = {
           a: wrong.a,
@@ -161,6 +167,9 @@
           skillId: skillId,
           tag: wrong.tag || MathSkills.extractLegacyTag(wrong.a, wrong.b, wrong.op),
           curriculumRef: (MathSkills.MATH_SKILLS[skillId] && MathSkills.MATH_SKILLS[skillId].curriculumRef) || '',
+          stem: typeof wrong.stem === 'string' ? wrong.stem : '',
+          choices: Array.isArray(wrong.choices) ? wrong.choices.slice() : null,
+          problemKey: typeof wrong.problemKey === 'string' ? wrong.problemKey : '',
           isWeakness: true,
           isReinforcement: true,
         };

@@ -180,6 +180,8 @@
     const DOWN_THRESHOLD = opts.downThreshold !== undefined ? opts.downThreshold : 0.8;
 
     const domainStats = stats[domainKey];
+    // 새 스킬 영역(예: 도형)은 아직 통계 칸이 없을 수 있다. 없으면 0단계로 본다.
+    if (!domainStats || !domainStats.levels) return 0;
     let baseLevel = 0;
 
     for (let i = 0; i < 6; i++) {

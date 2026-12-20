@@ -35,12 +35,23 @@
     'aiden_milestones',
   ];
 
+  // 게임 진행 저장. 퀴즈 통계와 같이 계정을 따라가고 백업에도 포함한다.
+  const GAME_PROGRESS_KEYS = [
+    'aidengame.oceanRescue.progression',
+    'aidengame.oceanRescue.profile',
+    'aiden_electricity_lab_v1',
+    'aiden_magnet_lab_v1',
+    'astrovoxel.save.v1',
+    'bubble_best',
+  ];
+
   // 페이지 진입·초기 로그인·포커스 복귀·주기 동기화에서 함께 당길 표준 키 목록.
   const DEFAULT_PULL_KEYS = [
     'study_rewards',
     ...COMPANION_REWARD_KEYS,
     ...CANONICAL_STATS_KEYS,
     ...Object.keys(LEGACY_STATS_KEY_MAP),
+    ...GAME_PROGRESS_KEYS,
     'aiden_english_word_stages_v1',
     'englishWeeklyTestResultsV1',
   ];
@@ -58,7 +69,7 @@
 
   const DEFAULT_STUDY_SHOP_ITEMS = [
     { id: 'youtube', icon: '📺', label: '유튜브 10분', desc: '좋아하는 영상 시청', price: 1 },
-    { id: 'snack', icon: '🍪', label: '간식 1개', desc: '맛있는 간식 시간', price: 1 },
+    // 간식·커스텀 상품은 기본으로 보이지 않는다. 보호자가 상점 관리에서 켤 때만 추가한다.
     { id: 'marble', icon: '🎮', label: '마블 게임', desc: '마블 한 판 더!', price: 1 },
     { id: 'bubble', icon: '🫧', label: '비눗방울 게임', desc: '버블팡 한 판 더!', price: 1 },
   ];
@@ -70,6 +81,7 @@
     ...COMPANION_REWARD_KEYS,
     ...CANONICAL_STATS_KEYS,
     ...Object.keys(LEGACY_STATS_KEY_MAP),
+    ...GAME_PROGRESS_KEYS,
     'aiden_english_word_stages_v1',
     // 주간 시험 결과도 계정마다 따로다.
     'englishWeeklyTestResultsV1',
@@ -664,6 +676,31 @@
     };
   }
 
+  /**
+   * Ocean Rescue 진행 병합: 완료한 미션과 새 미션 배지는 합집합으로 합친다.
+   * 완료 목록은 절대 줄어들면 안 되고, 합집합은 어느 기기에서 이어 놀아도 진행을 잃지 않는다.
+   * (새 미션 배지가 다시 보일 수는 있지만, 지우는 것보다 낫다.)
+   */
+  function mergeOceanRescueProgression(local, remote) {
+    const setsOf = (payload) => {
+      const p = isPlainObject(payload) ? payload : {};
+      const list = (value) => (Array.isArray(value) ? value.filter(v => typeof v === 'string') : []);
+      return {
+        schemaVersion: Math.max(1, Number(p.schemaVersion) || 1),
+        completed: list(p.completedMissionIds),
+        fresh: list(p.newMissionIds),
+      };
+    };
+    const l = setsOf(local);
+    const r = setsOf(remote);
+    const union = (x, y) => [...new Set([...x, ...y])];
+    return {
+      schemaVersion: Math.max(l.schemaVersion, r.schemaVersion),
+      completedMissionIds: union(l.completed, r.completed),
+      newMissionIds: union(l.fresh, r.fresh),
+    };
+  }
+
   const DOMAIN_MERGERS = {
     study_rewards: mergeStudyRewardsPayload,
     study_youtube_free_time_session_v1: mergeFreeTimeSessionPayload,
@@ -677,6 +714,7 @@
     aiden_milestones: mergeMilestonesPayload,
     aiden_english_word_stages_v1: mergeEnglishStagePayload,
     englishWeeklyTestResultsV1: mergeEnglishWeeklyTestResults,
+    'aidengame.oceanRescue.progression': mergeOceanRescueProgression,
   };
 
   /** 병합된 보상 상태가 클라우드 행과 다른 사실(새 epoch·이벤트·영수증·치유된 잔액·메타)을 담고 있는지 확인한다. */
@@ -1272,6 +1310,7 @@
     mergeStudyRewardsPayload,
     mergeEnglishStagePayload,
     mergeEnglishWeeklyTestResults,
+    mergeOceanRescueProgression,
     getLastSyncAt: () => _lastSyncAt,
     isSyncInProgress: () => _syncInProgress,
   };

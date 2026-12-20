@@ -37,6 +37,16 @@
     SYNC_QUEUE: 'sync_queue',
   });
 
+  // 게임 진행 저장: 계정 동기화와 백업에 함께 포함한다.
+  const GAME_PROGRESS_KEYS = Object.freeze([
+    'aidengame.oceanRescue.progression',
+    'aidengame.oceanRescue.profile',
+    'aiden_electricity_lab_v1',
+    'aiden_magnet_lab_v1',
+    'astrovoxel.save.v1',
+    'bubble_best',
+  ]);
+
   const SUBJECT_STAT_KEYS = Object.freeze([
     STORAGE_KEYS.SUBJECT_STATS_MATH,
     STORAGE_KEYS.SUBJECT_STATS_ENGLISH,
@@ -274,6 +284,22 @@
       };
     }
 
+    // 8. Game Progress
+    const gameProgressData = {};
+    let hasGameProgress = false;
+    for (const gameKey of GAME_PROGRESS_KEYS) {
+      const rawGame = storage.getItem(gameKey);
+      if (!rawGame) continue;
+      const parsedGame = _safeJsonParse(rawGame);
+      if (parsedGame === null) continue;
+      gameProgressData[gameKey] = parsedGame;
+      hasGameProgress = true;
+    }
+    snapshot.datasets.gameProgress = {
+      present: hasGameProgress,
+      data: gameProgressData,
+    };
+
     return snapshot;
   }
 
@@ -466,6 +492,23 @@
       }
     }
 
+    // 8. Game Progress 검증
+    if (datasets.gameProgress && datasets.gameProgress.present) {
+      const data = datasets.gameProgress.data;
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        errors.push('게임 진행 데이터(gameProgress)의 구조가 올바르지 않습니다.');
+      } else {
+        for (const [gameKey, value] of Object.entries(data)) {
+          if (!GAME_PROGRESS_KEYS.includes(gameKey)) {
+            errors.push(`알 수 없는 게임 진행 키(gameProgress): ${gameKey}`);
+          } else if (value === null || (typeof value !== 'object' && typeof value !== 'number' && typeof value !== 'string')) {
+            errors.push(`게임 진행 값(gameProgress)이 올바르지 않습니다: ${gameKey}`);
+          }
+        }
+        summary.gameProgressKeysCount = Object.keys(data).length;
+      }
+    }
+
     return {
       valid: errors.length === 0,
       errors: errors,
@@ -510,6 +553,7 @@
       STORAGE_KEYS.WEEKLY_WORDS,
       STORAGE_KEYS.SESSION_LOG,
       ...SUBJECT_STAT_KEYS,
+      ...GAME_PROGRESS_KEYS,
       ...existingReceiptKeys,
     ];
 
@@ -735,6 +779,15 @@
           restoredKeys.push(k);
         } else {
           storage.removeItem(k);
+        }
+      }
+
+      // 8. Game Progress (백업에 없는 키는 로컬 값을 지우지 않는다)
+      if (datasets.gameProgress && datasets.gameProgress.data) {
+        for (const [gameKey, value] of Object.entries(datasets.gameProgress.data)) {
+          if (!GAME_PROGRESS_KEYS.includes(gameKey)) continue;
+          storage.setItem(gameKey, JSON.stringify(value));
+          restoredKeys.push(gameKey);
         }
       }
 

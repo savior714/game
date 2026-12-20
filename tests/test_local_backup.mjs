@@ -595,3 +595,61 @@ test('N. Legacy schema v1 backup without mathStreak keeps existing local streak 
   assert.equal(streak.currentStreak, 5);
   assert.equal(streak.lastCompletedDate, '2026-08-16');
 });
+
+test('O. Game progress keys round-trip through backup and restore', () => {
+  const storage = createMockStorage();
+  storage.setItem('aidengame.oceanRescue.progression', JSON.stringify({
+    schemaVersion: 1,
+    completedMissionIds: ['sea-turtle'],
+    newMissionIds: [],
+  }));
+  storage.setItem('astrovoxel.save.v1', JSON.stringify({
+    v: 1, unlocked: 2, cleared: ['luna-base'], sound: true, mulRange: '2-5',
+  }));
+  storage.setItem('bubble_best', '12');
+  storage.setItem('unrelated_key', 'keep-me');
+
+  const snapshot = LocalBackupCore.createBackupSnapshot({ storage });
+  assert.equal(snapshot.datasets.gameProgress.present, true);
+  assert.equal(snapshot.datasets.gameProgress.data['astrovoxel.save.v1'].unlocked, 2);
+
+  const validated = LocalBackupCore.validateBackup(snapshot);
+  assert.equal(validated.valid, true, JSON.stringify(validated.errors));
+  assert.equal(validated.summary.gameProgressKeysCount, 3);
+
+  storage.removeItem('aidengame.oceanRescue.progression');
+  storage.removeItem('astrovoxel.save.v1');
+  storage.removeItem('bubble_best');
+
+  const res = LocalBackupCore.restoreBackup(snapshot, { storage });
+  assert.equal(res.success, true);
+  assert.equal(
+    JSON.parse(storage.getItem('aidengame.oceanRescue.progression')).completedMissionIds[0],
+    'sea-turtle'
+  );
+  assert.equal(JSON.parse(storage.getItem('astrovoxel.save.v1')).unlocked, 2);
+  assert.equal(storage.getItem('bubble_best'), '12');
+  assert.equal(storage.getItem('unrelated_key'), 'keep-me');
+});
+
+test('P. A backup without game progress leaves local game progress untouched', () => {
+  const storage = createMockStorage({
+    'bubble_best': '99',
+  });
+  const legacyBackup = {
+    format: 'aidengame-local-backup',
+    schemaVersion: 1,
+    exportedAt: '2026-08-15T10:00:00.000Z',
+    datasets: {
+      studyRewards: {
+        storageKey: LocalBackupCore.STORAGE_KEYS.STUDY_REWARDS,
+        present: true,
+        data: { gems: 1 },
+      },
+    },
+  };
+
+  const res = LocalBackupCore.restoreBackup(legacyBackup, { storage });
+  assert.equal(res.success, true);
+  assert.equal(storage.getItem('bubble_best'), '99');
+});

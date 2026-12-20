@@ -81,8 +81,9 @@ def test_main_hub_full_reward_surface_browser(server: str) -> None:
         assert page.locator("#reward-inventory [data-type='youtube']").count() >= 1, (
             "YouTube reward slot must exist in full surface"
         )
-        assert page.locator("#reward-inventory [data-type='snack']").count() >= 1, (
-            "Snack reward slot must exist in full surface"
+        # 간식·커스텀 상품은 기본으로 보이지 않는다. 보호자가 상점에서 켤 때만 나온다.
+        assert page.locator("#reward-inventory [data-type='snack']").count() == 0, (
+            "Snack reward slot must be hidden by default"
         )
 
         browser.close()

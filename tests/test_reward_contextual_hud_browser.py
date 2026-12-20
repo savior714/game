@@ -105,6 +105,12 @@ def test_learning_screens_compact_hud_browser(
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": 1024, "height": 768})
+        if path.startswith("learning/math/"):
+            # 첫 실행 진단이 게임 흐름을 가리지 않도록, 이미 진단을 마친 사용자로 시작한다.
+            page.add_init_script(
+                "localStorage.setItem('aiden_math_placement_v1', JSON.stringify("
+                "{schemaVersion: 1, skipped: true, startSkillId: null, questionsAsked: 0, correct: 0, completedAt: 1}));"
+            )
         page.goto(f"{server}/{path}", wait_until="networkidle")
 
         hud = page.locator("header.study-compact-hud")
@@ -207,6 +213,11 @@ def test_compact_hud_responsive_single_line_browser(
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": width, "height": height})
+        # 첫 실행 진단이 게임 흐름을 가리지 않도록, 이미 진단을 마친 사용자로 시작한다.
+        page.add_init_script(
+            "localStorage.setItem('aiden_math_placement_v1', JSON.stringify("
+            "{schemaVersion: 1, skipped: true, startSkillId: null, questionsAsked: 0, correct: 0, completedAt: 1}));"
+        )
         page.goto(f"{server}/learning/math/index.html", wait_until="networkidle")
 
         hud = page.locator("header.study-compact-hud")

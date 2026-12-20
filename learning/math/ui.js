@@ -114,6 +114,8 @@ function showResult() {
 }
 
 function startGame() {
+  // 첫 실행이면 짧은 진단을 먼저 보여 준다. 끝나면 이 함수를 다시 부른다.
+  if (typeof AidenMathPlacementUI !== 'undefined' && AidenMathPlacementUI.maybeStart()) return;
   stopTimer();
   currentQ = 0;
   score    = 0;

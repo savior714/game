@@ -357,10 +357,25 @@
     const skillCatalog = opts.skillCatalog || {};
     const skillOrder = opts.skillOrder || Object.keys(skillCatalog);
 
+    // 첫 실행 진단에서 정한 시작 지점이 있으면, 아직 아무 기록도 없을 때만 거기서부터 훑는다.
+    // 숙달도는 바꾸지 않는다: 진단은 시작점만 정한다.
+    let scanOrder = skillOrder;
+    const preferredStart = typeof opts.preferredStartSkillId === 'string' ? opts.preferredStartSkillId : null;
+    if (preferredStart && skillOrder.includes(preferredStart)) {
+      const allFresh = skillOrder.every(sId => {
+        const m = masteryMap[sId];
+        return !m || m.status === 'NOT_STARTED';
+      });
+      if (allFresh) {
+        const start = skillOrder.indexOf(preferredStart);
+        scanOrder = skillOrder.slice(start).concat(skillOrder.slice(0, start));
+      }
+    }
+
     let targetSkillId = null;
 
     // 1. 복습 필요 스킬 우선
-    for (const sId of skillOrder) {
+    for (const sId of scanOrder) {
       const m = masteryMap[sId];
       if (m && (m.status === 'NEEDS_REVIEW' || m.isDueForReview)) {
         targetSkillId = sId;
@@ -370,7 +385,7 @@
 
     // 2. 취약/부진 스킬 다음
     if (!targetSkillId) {
-      for (const sId of skillOrder) {
+      for (const sId of scanOrder) {
         const m = masteryMap[sId];
         if (m && (m.status === 'STRUGGLING' || m.isWeak)) {
           targetSkillId = sId;
@@ -381,7 +396,7 @@
 
     // 3. 미숙달 스킬
     if (!targetSkillId) {
-      for (const sId of skillOrder) {
+      for (const sId of scanOrder) {
         const m = masteryMap[sId];
         if (!m || m.status === 'NOT_STARTED' || m.status === 'PRACTICING') {
           targetSkillId = sId;

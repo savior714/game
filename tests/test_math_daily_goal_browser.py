@@ -48,6 +48,11 @@ def tablet_math_page(static_server: str):
             timezone_id="Asia/Seoul",
         )
         page = context.new_page()
+        # 첫 실행 진단이 게임 흐름을 가리지 않도록, 이미 진단을 마친 사용자로 시작한다.
+        page.add_init_script(
+            "localStorage.setItem('aiden_math_placement_v1', JSON.stringify("
+            "{schemaVersion: 1, skipped: true, startSkillId: null, questionsAsked: 0, correct: 0, completedAt: 1}));"
+        )
         page_errors: list[str] = []
         console_errors: list[str] = []
 

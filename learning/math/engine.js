@@ -71,6 +71,7 @@ function initMathLearningLoop() {
           masteryMap: mathMasteryMap,
           skillCatalog: MathSkills.MATH_SKILLS,
           skillOrder: MathSkills.MATH_SKILL_ORDER,
+          preferredStartSkillId: typeof MathPlacement !== 'undefined' ? MathPlacement.getStartSkillId() : null,
         });
       }
       if (typeof MathDailyGoalEngine.initOrGetStreak === 'function') {

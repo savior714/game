@@ -699,3 +699,29 @@ test('MathDailyGoalEngine loadTodayGoal excludes other calendar days without del
     assert.deepEqual([...storage.map], before);
   }
 });
+
+test('MathDailyGoalEngine starts from the placement skill only when there is no mastery data', () => {
+  const now = Date.parse('2026-08-16T09:00:00.000Z');
+  const preferredStartSkillId = 'math.multiply.basic_facts';
+
+  const firstRunGoal = MathDailyGoalEngine.initOrGetDailyGoal({
+    storage: new MockStorage(),
+    now,
+    skillCatalog: MathSkills.MATH_SKILLS,
+    skillOrder: MathSkills.MATH_SKILL_ORDER,
+    masteryMap: {},
+    preferredStartSkillId,
+  });
+  assert.equal(firstRunGoal.skillId, preferredStartSkillId);
+
+  // 실제 증거가 있으면 진단 시작점은 무시하고 원래 순서를 따른다.
+  const practicedGoal = MathDailyGoalEngine.initOrGetDailyGoal({
+    storage: new MockStorage(),
+    now,
+    skillCatalog: MathSkills.MATH_SKILLS,
+    skillOrder: MathSkills.MATH_SKILL_ORDER,
+    masteryMap: { 'math.add.within_10': { status: 'PRACTICING', totalAttempts: 2 } },
+    preferredStartSkillId,
+  });
+  assert.equal(practicedGoal.skillId, 'math.add.within_10');
+});

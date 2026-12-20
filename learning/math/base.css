@@ -802,3 +802,90 @@ h1 {
   padding-left: 6px;
 }
 
+/* ── 첫 실행 진단 ─────────────────────────────────────────── */
+#placement-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(5, 8, 14, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+#placement-screen[hidden] { display: none; }
+
+#placement-box {
+  width: min(92vw, 460px);
+  max-height: 90dvh;
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 24px;
+  padding: clamp(20px, 4vw, 32px);
+  text-align: center;
+  box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.6);
+}
+
+#placement-step {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+#placement-title {
+  font-size: clamp(1.3rem, 3.5vw, 1.7rem);
+  font-weight: 900;
+  margin-bottom: 0.5rem;
+}
+
+#placement-desc {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-bottom: 1.1rem;
+}
+
+#placement-question {
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin-bottom: 1rem;
+}
+
+#placement-choices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 0.9rem;
+}
+
+#placement-choices .answer-btn {
+  font-size: 1.4rem;
+  padding: 12px 0;
+}
+
+#placement-feedback {
+  min-height: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+}
+
+#placement-skip {
+  background: none;
+  border: none;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-family: var(--font-heading);
+}
+
+#placement-skip:focus-visible {
+  outline: 3px solid var(--neon-volt);
+  outline-offset: 3px;
+}
+

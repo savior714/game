@@ -47,6 +47,11 @@ def test_child_math_streak_display_and_reload_persistence(static_server: str) ->
             timezone_id="Asia/Seoul",
         )
         page = context.new_page()
+        # 첫 실행 진단이 게임 흐름을 가리지 않도록, 이미 진단을 마친 사용자로 시작한다.
+        page.add_init_script(
+            "localStorage.setItem('aiden_math_placement_v1', JSON.stringify("
+            "{schemaVersion: 1, skipped: true, startSkillId: null, questionsAsked: 0, correct: 0, completedAt: 1}));"
+        )
 
         # Seed existing 3-day streak into localStorage before load
         page.goto(f"{static_server}/index.html")
@@ -94,6 +99,11 @@ def test_real_daily_goal_completion_increments_streak_and_idempotency(
             timezone_id="Asia/Seoul",
         )
         page = context.new_page()
+        # 첫 실행 진단이 게임 흐름을 가리지 않도록, 이미 진단을 마친 사용자로 시작한다.
+        page.add_init_script(
+            "localStorage.setItem('aiden_math_placement_v1', JSON.stringify("
+            "{schemaVersion: 1, skipped: true, startSkillId: null, questionsAsked: 0, correct: 0, completedAt: 1}));"
+        )
 
         # Fresh state
         page.goto(f"{static_server}/index.html")
@@ -298,6 +308,11 @@ def test_child_math_streak_indicator_narrow_viewport_layout(
             timezone_id="Asia/Seoul",
         )
         page = context.new_page()
+        # 첫 실행 진단이 게임 흐름을 가리지 않도록, 이미 진단을 마친 사용자로 시작한다.
+        page.add_init_script(
+            "localStorage.setItem('aiden_math_placement_v1', JSON.stringify("
+            "{schemaVersion: 1, skipped: true, startSkillId: null, questionsAsked: 0, correct: 0, completedAt: 1}));"
+        )
 
         page.goto(f"{static_server}/learning/math/index.html")
         page.wait_for_selector("#question", state="visible", timeout=5000)

@@ -58,6 +58,11 @@ def test_e2e_hub_subject_five_answers_to_five_minute_ocean_rescue(
         browser = p.chromium.launch(headless=True)
         context = browser.new_context()
         page = context.new_page()
+        # 첫 실행 진단이 게임 흐름을 가리지 않도록, 이미 진단을 마친 사용자로 시작한다.
+        page.add_init_script(
+            "localStorage.setItem('aiden_math_placement_v1', JSON.stringify("
+            "{schemaVersion: 1, skipped: true, startSkillId: null, questionsAsked: 0, correct: 0, completedAt: 1}));"
+        )
 
         page.goto(f"{static_server}/index.html", wait_until="domcontentloaded")
         page.locator("#ocean-rescue-card").click()

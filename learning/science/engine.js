@@ -179,15 +179,20 @@ function _generateCandidate() {
   if (wrongPatterns.length > 0 && Math.random() < REINFORCE_PROB) {
     const p = wrongPatterns[Math.floor(Math.random() * wrongPatterns.length)];
     const pool = db[p.cat].filter(item => item[3] === p.level);
-    const q = pool[Math.floor(Math.random() * pool.length)];
-    return { cat: p.cat, level: p.level, data: q };
+    const q = pool.length > 0
+      ? pool[Math.floor(Math.random() * pool.length)]
+      : (QuestionPool.pickClosestLevelItem(db[p.cat], p.level) || db[p.cat][0]);
+    return { cat: p.cat, level: q[3], data: q };
   }
 
+  // 3. 일반 적응형 출제: 요청 단계에 문항이 없으면 실제로 고른 문항의 단계를 기록한다.
   const cat = pickCategory();
-  const level = getDifficultyLevel(cat);
-  const pool = db[cat].filter(item => item[3] === level);
-  const q = (pool.length > 0) ? pool[Math.floor(Math.random() * pool.length)] : db[cat][0];
-  return { cat, level, data: q };
+  const requestedLevel = getDifficultyLevel(cat);
+  const pool = db[cat].filter(item => item[3] === requestedLevel);
+  const q = pool.length > 0
+    ? pool[Math.floor(Math.random() * pool.length)]
+    : (QuestionPool.pickClosestLevelItem(db[cat], requestedLevel) || db[cat][0]);
+  return { cat, level: q[3], data: q };
 }
 
 function askQuestion() {

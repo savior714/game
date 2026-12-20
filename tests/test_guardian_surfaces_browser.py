@@ -169,3 +169,43 @@ def test_guardian_pin_locks_the_page_after_setup(static_server: str) -> None:
 
         context.close()
         browser.close()
+
+
+@pytest.mark.browser
+def test_guardian_subject_summary_shows_topic_accuracy(static_server: str) -> None:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        context = browser.new_context(
+            viewport={"width": 1280, "height": 800},
+            locale="ko-KR",
+            timezone_id="Asia/Seoul",
+        )
+        page = context.new_page()
+        page_errors: list[str] = []
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+
+        stats = json.dumps({
+            "spelling": {"levels": {"0": {"attempts": 4, "correct": 3, "totalTime": 10}}, "weaknesses": {}},
+            "reading": {"levels": {"0": {"attempts": 2, "correct": 2, "totalTime": 4}}, "weaknesses": {}},
+            "_updated_at": 1,
+        }, ensure_ascii=False)
+        page.add_init_script(f"localStorage.setItem('aiden_korean_stats', {json.dumps(stats)});")
+
+        page.goto(f"{static_server}/learning/reward/guardian/index.html")
+        page.wait_for_selector("#tab-korean", state="visible", timeout=5000)
+        page.locator("#tab-korean").click()
+
+        expect(page.locator("#subject-summary-section")).to_be_visible()
+        content = page.locator("#subject-summary-content")
+        expect(content).to_contain_text("받침/맞춤법")
+        expect(content).to_contain_text("75% · 4번")
+        expect(content).to_contain_text("가장 도움이 필요한 주제: 받침/맞춤법")
+
+        # 수학 탭으로 돌아가면 수학 스냅샷만 보이고 요약 카드는 숨는다.
+        page.locator("#tab-math").click()
+        expect(page.locator("#subject-summary-section")).to_be_hidden()
+
+        assert page_errors == []
+
+        context.close()
+        browser.close()

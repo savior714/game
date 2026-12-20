@@ -59,6 +59,9 @@ function refreshGuardianFromSync() {
   } else if (currentSubject !== 'english') {
     syncDifficultySlider(currentSubject);
   }
+
+  // 수학 외 과목은 통계·단어 기록을 간단한 요약 카드로 보여 준다.
+  renderSubjectSummary();
 }
 
 // 초기화
@@ -93,6 +96,9 @@ function setSubject(sub) {
     renderMathGoalPresets();
     renderMathProgressSnapshot();
   }
+
+  // 수학 외 과목은 통계·단어 기록을 간단한 요약 카드로 보여 준다.
+  renderSubjectSummary();
 
   // 레거시 난이도 조절 패널 및 미리보기 (수학에서는 숨김, 영어 재설계 이후 영어에서도 숨김:
   // 영어는 단어별 단계 기록을 써서 과목 기준 레벨 설정이 없습니다)
@@ -1555,6 +1561,94 @@ function renderMathSkillGroups(snapshot) {
       <div class="space-y-6">${groupsHtml}</div>
     </section>
   `;
+}
+
+function readJsonStorage(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function summaryRow(label, value) {
+  const row = document.createElement('div');
+  row.className = 'flex items-center justify-between gap-3 bg-white/5 px-3 py-2 rounded-lg border border-white/10';
+  const name = document.createElement('span');
+  name.className = 'text-slate-300';
+  name.textContent = label;
+  const val = document.createElement('span');
+  val.className = 'font-mono font-bold text-[#d7ff00]';
+  val.textContent = value;
+  row.append(name, val);
+  return row;
+}
+
+/**
+ * 수학 외 과목의 요약 카드. 국어·과학은 주제별 정답률, 영어는 단어 단계 분포를 보여 준다.
+ * 값은 textContent로만 그려서 저장된 글이 화면 마크업을 바꾸지 못하게 한다.
+ */
+function renderSubjectSummary() {
+  const section = document.getElementById('subject-summary-section');
+  const container = document.getElementById('subject-summary-content');
+  if (!section || !container) return;
+
+  if (currentSubject === 'math') {
+    section.style.display = 'none';
+    return;
+  }
+  section.style.display = 'block';
+
+  let weeklySet = null;
+  if (typeof WeeklyVocabularyStore !== 'undefined' && typeof WeeklyVocabularyStore.getCurrentSet === 'function') {
+    try { weeklySet = WeeklyVocabularyStore.getCurrentSet(); } catch (e) { weeklySet = null; }
+  }
+  const summary = GuardianSubjectSummary.buildSummary({
+    subject: currentSubject,
+    stats: readJsonStorage(`aiden_${currentSubject}_stats`),
+    englishStages: readJsonStorage('aiden_english_word_stages_v1'),
+    weeklySet: weeklySet,
+  });
+
+  container.replaceChildren();
+
+  if (summary.kind === 'english') {
+    container.append(
+      summaryRow('기록한 단어', `${summary.totalWords}개`),
+      summaryRow('1단계 · 고르기', `${summary.stage1}개`),
+      summaryRow('2단계 · 빈칸', `${summary.stage2}개`),
+      summaryRow('3단계 · 직접 입력', `${summary.stage3}개`),
+      summaryRow('복습 대기', `${summary.needsReview}개`),
+      summaryRow('이번 주 단어', `${summary.weeklyTotal}개 중 복습 ${summary.weeklyNeedsReview}개`)
+    );
+    return;
+  }
+
+  if (summary.kind === 'stats') {
+    if (summary.topics.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'text-xs text-slate-500 italic text-center py-2';
+      empty.textContent = '아직 기록이 없습니다.';
+      container.appendChild(empty);
+      return;
+    }
+    for (const topic of summary.topics) {
+      container.appendChild(summaryRow(topic.label, `${Math.round(topic.accuracy * 100)}% · ${topic.attempts}번`));
+    }
+    if (summary.weakest) {
+      const weak = document.createElement('div');
+      weak.className = 'text-xs text-amber-300 pt-1';
+      weak.textContent = `가장 도움이 필요한 주제: ${summary.weakest.label}`;
+      container.appendChild(weak);
+    }
+    return;
+  }
+
+  const none = document.createElement('div');
+  none.className = 'text-xs text-slate-500 italic text-center py-2';
+  none.textContent = '요약할 기록이 없습니다.';
+  container.appendChild(none);
 }
 
 function renderMathProgressSnapshot() {

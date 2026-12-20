@@ -63,9 +63,9 @@ export function unknownTokensForAnswer(answer, wordList = loadEnglishWordList())
  * Spelling gate: answers not found in the English dictionary are treated as
  * potential OCR/ingestion typos (e.g. "teliport" for "teleport"). A misspelled
  * answer would otherwise be taught as correct by fill-in-letter questions.
- * Multi-word answers are checked per alphabetic token. Proper nouns and
- * intentionally unusual words pass via an explicit human confirmation
- * (--confirm-spelling / confirmSpelling=true), never silently.
+ * Multi-word answers are checked per alphabetic token. The agent path cannot
+ * override this: a human fixes or confirms the word in the guardian screen,
+ * where the server records the exception.
  */
 export function findSpellingSuspects(candidate, wordList = loadEnglishWordList()) {
   const suspects = [];
@@ -404,7 +404,6 @@ export async function executeIngestionFlow({
   supabaseUrl,
   anonKey,
   confirmation = null,
-  confirmSpelling = false,
   fetchFn = globalThis.fetch
 }) {
   if (!token || typeof token !== 'string' || !token.trim()) {
@@ -422,13 +421,13 @@ export async function executeIngestionFlow({
     };
   }
 
-  // Spelling gate: dictionary-unknown answers need explicit human confirmation
-  // before they can be registered and taught as correct.
+  // Spelling gate: dictionary-unknown answers are never registered by the agent.
+  // The server rejects them too; a human handles them in the guardian screen.
   const spellingSuspects = findSpellingSuspects(candidate);
-  if (spellingSuspects.length > 0 && confirmSpelling !== true) {
+  if (spellingSuspects.length > 0) {
     return {
       status: 'REJECTED_SPELLING_SUSPECTS',
-      message: `${spellingSuspects.length} answer(s) not found in the English word list; rerun with explicit human spelling confirmation`,
+      message: `${spellingSuspects.length} answer(s) not found in the English word list; fix or confirm them in the guardian screen`,
       spellingSuspects
     };
   }
@@ -553,8 +552,7 @@ export async function executeIngestionFlow({
     contentFingerprint: regRes.contentFingerprint,
     updatedAt: regRes.updatedAt,
     readBackVerified: true,
-    sourceFidelityVerified: true,
-    ...(spellingSuspects.length > 0 ? { spellingSuspectsConfirmed: spellingSuspects } : {})
+    sourceFidelityVerified: true
   };
 }
 
@@ -566,7 +564,6 @@ async function main() {
   let supabaseUrl = process.env.SUPABASE_URL || null;
   let anonKey = process.env.SUPABASE_ANON_KEY || null;
   let confirmationPath = null;
-  let confirmSpelling = false;
   let audit = false;
   let auditFilePath = null;
 
@@ -581,8 +578,6 @@ async function main() {
       anonKey = args[++i];
     } else if (args[i] === '--confirmation' && args[i + 1]) {
       confirmationPath = args[++i];
-    } else if (args[i] === '--confirm-spelling') {
-      confirmSpelling = true;
     } else if (args[i] === '--audit') {
       audit = true;
     } else if (args[i] === '--audit-file' && args[i + 1]) {
@@ -628,7 +623,7 @@ async function main() {
   }
 
   if (!candidatePath) {
-    console.error('Usage: node scripts/register-weekly-english-set.mjs --candidate <file.json> [--token <tok>] [--url <url>] [--key <key>] [--confirmation <file.json>] [--confirm-spelling]');
+    console.error('Usage: node scripts/register-weekly-english-set.mjs --candidate <file.json> [--token <tok>] [--url <url>] [--key <key>] [--confirmation <file.json>]');
     console.error('       node scripts/register-weekly-english-set.mjs --audit [--token <tok>] [--url <url>] [--key <key>]');
     console.error('       node scripts/register-weekly-english-set.mjs --audit-file <backup-or-set.json>');
     process.exit(1);
@@ -659,8 +654,7 @@ async function main() {
     token,
     supabaseUrl,
     anonKey,
-    confirmation,
-    confirmSpelling
+    confirmation
   });
 
   console.log(JSON.stringify(result, null, 2));

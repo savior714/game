@@ -114,3 +114,69 @@ def test_client_uses_new_rpcs_and_ignores_old_weekly_keys() -> None:
     transport = TRANSPORT_MJS.read_text(encoding="utf-8")
     assert "register_weekly_vocabulary_agent" in transport
     assert "get_weekly_vocabulary_agent" in transport
+
+
+# ── Migration 008: server-side spelling gate ─────────────────
+
+MIGRATION_008 = (
+    ROOT / "server/db/supabase/migrations/008_weekly_spelling_dictionary_gate.sql"
+)
+SEED_SCRIPT = ROOT / "scripts/seed_english_dictionary.sh"
+MCP_SERVER = ROOT / "integrations/weekly-english/antigravity/mcp-server.mjs"
+INSTRUCTIONS = ROOT / "integrations/weekly-english/antigravity/instructions.md"
+
+
+def _sql8() -> str:
+    return MIGRATION_008.read_text(encoding="utf-8")
+
+
+def test_dictionary_table_is_server_only() -> None:
+    sql = _sql8()
+    assert "CREATE TABLE IF NOT EXISTS public.english_dictionary" in sql
+    assert "ALTER TABLE public.english_dictionary ENABLE ROW LEVEL SECURITY" in sql
+    assert (
+        "REVOKE ALL ON TABLE public.english_dictionary FROM anon, authenticated" in sql
+    )
+    # no policy may expose the dictionary to clients
+    assert "ON public.english_dictionary\n    FOR SELECT" not in sql
+
+
+def test_spelling_gate_blocks_unknown_tokens() -> None:
+    sql = _sql8()
+    assert "public._weekly_spelling_suspects" in sql
+    assert "public._weekly_spelling_gate" in sql
+    assert "'NEEDS_SPELLING_CONFIRMATION'" in sql
+    assert "'SPELLING_DICTIONARY_NOT_READY'" in sql
+    # the agent path never forwards a confirmation into the gate
+    agent_block = sql.split("FUNCTION public.register_weekly_vocabulary_agent", 1)[1]
+    assert "public._weekly_spelling_gate(p_candidate, NULL)" in agent_block
+    assert "'REJECTED_SPELLING_SUSPECTS'" in agent_block
+    # the guardian path can record an explicit human exception
+    guardian_block = sql.split("FUNCTION public.register_weekly_vocabulary_set(", 1)[
+        1
+    ].split("FUNCTION public.register_weekly_vocabulary_agent", 1)[0]
+    assert "public._weekly_spelling_gate(p_candidate, p_confirmation)" in guardian_block
+
+
+def test_dictionary_seed_path_is_documented_and_wired() -> None:
+    seed = SEED_SCRIPT.read_text(encoding="utf-8")
+    assert "words_alpha.txt" in seed
+    assert "COPY" in seed.upper()
+    assert "english_dictionary" in seed
+    justfile = (ROOT / "Justfile").read_text(encoding="utf-8")
+    assert "seed-english-dictionary" in justfile
+    setup = SETUP_DB.read_text(encoding="utf-8")
+    assert "008_weekly_spelling_dictionary_gate.sql" in setup
+
+
+def test_agent_cannot_override_spelling_and_guardian_can_confirm() -> None:
+    transport = TRANSPORT_MJS.read_text(encoding="utf-8")
+    assert "--confirm-spelling" not in transport
+    assert "if (spellingSuspects.length > 0)" in transport
+    mcp = MCP_SERVER.read_text(encoding="utf-8")
+    assert "confirmSpelling" not in mcp
+    instructions = INSTRUCTIONS.read_text(encoding="utf-8")
+    assert "REJECTED_SPELLING_SUSPECTS" in instructions
+    guardian = GUARDIAN_JS.read_text(encoding="utf-8")
+    assert "NEEDS_SPELLING_CONFIRMATION" in guardian
+    assert "SPELLING_SUSPECTS" in guardian

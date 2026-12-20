@@ -798,36 +798,45 @@ async function mutateWeeklyWordsAsGuardian(itemsModifierFn) {
   };
 
   try {
-    let { data, error } = await window.supabaseClient.rpc('register_weekly_vocabulary_set', {
-      p_candidate: candidate
-    });
+    const callRegister = (confirmation) => {
+      const params = { p_candidate: candidate };
+      if (confirmation) params.p_confirmation = confirmation;
+      return window.supabaseClient.rpc('register_weekly_vocabulary_set', params);
+    };
+
+    let { data, error } = await callRegister(null);
 
     if (error) {
       alert('단어 수정 실패: ' + (error.message || '서버 오류'));
       return false;
     }
 
-    if (data && data.status === 'NEEDS_CONFIRMATION') {
-      const ok = confirm((data.message || '단어 수 또는 내용 변경 확인이 필요합니다.') + '\n\n변경을 승인하고 계속할까요?');
-      if (!ok) return false;
-
-      const confirmationPayload = {
-        reason: data.reason,
-        candidateFingerprint: data.candidateFingerprint,
-        expectedActiveFingerprint: data.activeFingerprint,
-        expectedActiveRevision: data.activeRevision
-      };
-
-      const res2 = await window.supabaseClient.rpc('register_weekly_vocabulary_set', {
-        p_candidate: candidate,
-        p_confirmation: confirmationPayload
-      });
-
-      if (res2.error) {
-        alert('확인 승인 실패: ' + res2.error.message);
+    // 확인이 필요한 응답은 사람이 승인했을 때만 확인값을 붙여 다시 부른다.
+    for (let attempt = 0; attempt < 2 && data; attempt++) {
+      if (data.status === 'NEEDS_SPELLING_CONFIRMATION') {
+        const list = (data.spellingSuspects || []).join(', ');
+        const ok = confirm('사전에 없는 철자입니다: ' + list + '\n이대로 등록할까요?');
+        if (!ok) return false;
+        ({ data, error } = await callRegister({
+          reason: 'SPELLING_SUSPECTS',
+          suspects: data.spellingSuspects
+        }));
+      } else if (data.status === 'NEEDS_CONFIRMATION') {
+        const ok = confirm((data.message || '단어 수 또는 내용 변경 확인이 필요합니다.') + '\n\n변경을 승인하고 계속할까요?');
+        if (!ok) return false;
+        ({ data, error } = await callRegister({
+          reason: data.reason,
+          candidateFingerprint: data.candidateFingerprint,
+          expectedActiveFingerprint: data.activeFingerprint,
+          expectedActiveRevision: data.activeRevision
+        }));
+      } else {
+        break;
+      }
+      if (error) {
+        alert('확인 승인 실패: ' + (error.message || '서버 오류'));
         return false;
       }
-      data = res2.data;
     }
 
     const acceptedStatuses = ['REGISTERED_NEW', 'REGISTERED_REVISION', 'REGISTERED_CONFIRMED_REVISION', 'NO_OP'];
@@ -939,12 +948,10 @@ async function addWeeklyWord() {
   var spellingDict = await loadWeeklySpellingDict();
   var unknownTokens = unknownSpellingTokens(normalized, spellingDict);
   if (unknownTokens.length > 0) {
-    var proceed = confirm('사전에 없는 철자입니다: ' + unknownTokens.join(', ') +
-      '\n철자를 다시 확인해 주세요. 이대로 등록할까요?');
-    if (!proceed) {
-      if (inputEl) inputEl.focus();
-      return;
-    }
+    alert('사전에 없는 철자입니다: ' + unknownTokens.join(', ') +
+      '\n철자를 다시 확인해 주세요.');
+    if (inputEl) inputEl.focus();
+    return;
   }
   var isDuplicate = guardianWeeklyWords.some(function(w) { return (w.word || w.en || w.answer) === normalized; });
   if (isDuplicate) {

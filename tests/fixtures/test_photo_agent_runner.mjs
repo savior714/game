@@ -6,8 +6,8 @@
  * 2. CLI exit code behavior on fidelity match vs mismatch.
  * 3. Shape validation contract (migration 006: no item-count assumptions; 7/16/26 all
  *    accepted) plus calendar date, duplicate pair, missing field, ambiguity rejection.
- * 4. Spelling gate: dictionary-unknown answers block registration until an explicit
- *    human confirmation (--confirm-spelling / confirmSpelling=true) is provided.
+ * 4. Spelling gate: dictionary-unknown answers block agent registration;
+ *    the old confirmSpelling flag no longer overrides it (guardian screen does).
  * 5. Antigravity MCP stdio JSON-RPC protocol (initialize, tools/list, tools/call).
  * 6. Secret isolation (no token reflected in results or error outputs).
  */
@@ -105,15 +105,15 @@ async function runAllTests() {
   report.spellingBlockedCarriesSuspects = Array.isArray(spellingBlocked.spellingSuspects)
     && spellingBlocked.spellingSuspects.some(s => s.answer === 'teliport');
 
-  const spellingConfirmed = await executeIngestionFlow({
+  const spellingRetry = await executeIngestionFlow({
     candidate: { testDate: '2026-10-02', items: typoItems },
     token: TOKEN_TEST, supabaseUrl: 'https://test.supabase.co', anonKey: 'anon',
+    // 예전 확인 플래그를 보내도 에이전트 경로는 통과하지 않는다.
     confirmSpelling: true, fetchFn: mockRegisterFetch
   });
-  report.spellingConfirmedRegisters = spellingConfirmed.status === 'REGISTERED_NEW'
-    && spellingConfirmed.sourceFidelityVerified === true;
-  report.spellingConfirmedListed = Array.isArray(spellingConfirmed.spellingSuspectsConfirmed)
-    && spellingConfirmed.spellingSuspectsConfirmed.some(s => s.answer === 'teliport');
+  report.spellingOverrideIgnored = spellingRetry.status === 'REJECTED_SPELLING_SUSPECTS'
+    && Array.isArray(spellingRetry.spellingSuspects)
+    && spellingRetry.spellingSuspects.some(s => s.answer === 'teliport');
 
   // ── 1c. Weekly vocabulary survey (audit) ──
   const auditClean = auditWeeklyPayload({ testDate: '2026-10-02', items: make10Items() });

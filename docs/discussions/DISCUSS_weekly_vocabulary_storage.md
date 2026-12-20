@@ -24,8 +24,8 @@
 | 입구 | 코드 | 검증 |
 | --- | --- | --- |
 | 보호자 화면 | `learning/reward/guardian/guardian.js` → RPC `register_weekly_vocabulary_set` | 형식(영문 소문자·하이픈)만. 철자 검사는 화면의 사전 대조 장치(`1b1c6a8`) |
-| 에이전트 스크립트 | `scripts/register-weekly-english-set.mjs` → RPC `register_weekly_vocabulary_agent` | 영어 사전(370,105개) 대조, 미확인 단어는 `--confirm-spelling` 필요 |
-| 서버 함수 | `server/db/supabase/migrations/007_...sql` | 철자 검증 없음(사전은 아직 서버에 없음) |
+| 에이전트 스크립트 | `scripts/register-weekly-english-set.mjs` → RPC `register_weekly_vocabulary_agent` | 영어 사전(370,105개) 대조. 미확인 단어는 거부(예외 없음) |
+| 서버 함수 | `server/db/supabase/migrations/007...008...sql` | `english_dictionary` 대조. 에이전트는 거부, 보호자는 확인 시 예외 기록 |
 
 ## 2. 확인된 문제
 
@@ -47,9 +47,8 @@
       (현재 세트 조회) / `--audit-file <백업·세트 JSON>` (파일 조사).
       토큰은 `WEEKLY_AGENT_TOKEN` 또는 `~/.config/aiden/weekly-agent-token` 파일에서 읽고
       저장소에는 두지 않습니다. `just audit-weekly-words`, `just audit-weekly-words-file <file>`.
-- [ ] 서버 함수 `_register_weekly_english_set_internal`에 같은 사전 검사 추가
-      (사전을 SQL 테이블로 적재하거나, 미확인 단어를 `NEEDS_SPELLING_CONFIRMATION`
-      상태로 돌려보내 보호자 확인을 거치게 합니다)
+- [x] 서버 함수에 같은 사전 검사 추가 - `008_weekly_spelling_dictionary_gate.sql`
+      (`english_dictionary` 테이블 + gate. 에이전트는 거부, 보호자는 확인 시 예외 기록)
 - [x] 백업 내보내기에 정본 전체(`aiden_canonical_weekly_vocabulary_v1`) 포함
       (내보내기 전용 - 복원은 하지 않음)
 - [ ] 보호자 화면 단어 목록에 "사전에 없는 단어" 표시
@@ -73,8 +72,8 @@
 ## 4. 원장님이 정해 주실 것
 
 1. ~~B단계 시점~~ 정규 테이블로 개편했습니다(007).
-2. 서버 검증 방식: 4MB 사전을 SQL 테이블로 넣는 비용을 감수할지, 아니면 미확인 단어를
-   보호자 확인 상태로 넘기는 가벼운 방식으로 갈지.
+2. ~~서버 검증 방식~~ 사전을 SQL 테이블(`english_dictionary`)로 적재하고 서버 gate로 막습니다(008).
+   적재 명령: `DATABASE_URL='postgresql://...' just seed-english-dictionary`
 3. ~~이미 기기에 저장된 잘못된 단어의 정정 절차~~ 기존 저장분은 읽지 않고 버립니다.
    새 세트는 `just audit-weekly-words`로 조사한 뒤 RPC로 다시 등록합니다.
 

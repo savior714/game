@@ -69,8 +69,7 @@ def test_runner_comprehensive_suite() -> None:
     assert report["typoDetected"] is True
     assert report["spellingBlockedStatus"] == "REJECTED_SPELLING_SUSPECTS"
     assert report["spellingBlockedCarriesSuspects"] is True
-    assert report["spellingConfirmedRegisters"] is True
-    assert report["spellingConfirmedListed"] is True
+    assert report["spellingOverrideIgnored"] is True
 
     # 1c. Survey/audit: every payload shape is inspected and non-words are listed
     assert report["auditCleanCanonical"] is True

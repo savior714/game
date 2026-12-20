@@ -63,10 +63,6 @@ const TOOLS = [
             expectedActiveRevision: { type: 'integer' }
           },
           required: ['reason', 'candidateFingerprint']
-        },
-        confirmSpelling: {
-          type: 'boolean',
-          description: 'Set true only after a human guardian explicitly reviewed and confirmed every dictionary-unknown answer listed in a prior REJECTED_SPELLING_SUSPECTS result. Never set on the agent\'s own judgment.'
         }
       },
       required: ['candidate']
@@ -148,7 +144,6 @@ export async function handleRpcMessage(message, env = process.env) {
     if (name === 'register_weekly_english_candidate') {
       const candidate = args?.candidate;
       const confirmation = args?.confirmation || null;
-      const confirmSpelling = args?.confirmSpelling === true;
 
       try {
         const result = await executeIngestionFlow({
@@ -156,8 +151,7 @@ export async function handleRpcMessage(message, env = process.env) {
           token,
           supabaseUrl,
           anonKey,
-          confirmation,
-          confirmSpelling
+          confirmation
         });
 
         // Ensure token is never included in the result

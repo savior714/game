@@ -76,6 +76,10 @@ audit-weekly-words:
 audit-weekly-words-file file:
     node scripts/register-weekly-english-set.mjs --audit-file {{file}}
 
+# Load the bundled English dictionary into the server spelling table (reads DATABASE_URL)
+seed-english-dictionary:
+    bash scripts/seed_english_dictionary.sh
+
 # Rebuild the canonical Ocean Rescue standalone artifact (Vite production bundle)
 build-ocean-rescue:
     @just check-ocean-rescue-node-version

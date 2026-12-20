@@ -87,6 +87,24 @@ HARNESS = r"""
     c: merged.words['g:c'],
   };
 
+  // 7) 주간 시험 복습 표시: 단계는 유지되고, 단계 갱신 후에도 남으며, 소비하면 지워집니다.
+  fresh();
+  S.putRecord('w:comet', { stage: 2, review: false, nextDir: 'ko2en' });
+  S.markNeedsReview('w:comet');
+  out.marked = S.getRecord('w:comet').needsReview;
+  const afterStage = S.applyFirstResult('w:comet', true, false);
+  out.reviewKeptAcrossStage = afterStage.needsReview;
+  out.reviewStageAfter = afterStage.stage;
+  S.consumeNeedsReview('w:comet');
+  out.reviewConsumed = S.getRecord('w:comet').needsReview;
+
+  // 8) 동기화 병합도 복습 표시를 보존합니다.
+  const mergedReview = SyncEngine.mergeEnglishStagePayload(
+    { schemaVersion: 1, words: { 'w:x': { stage: 1, review: false, needsReview: true, nextDir: 'ko2en', updatedAt: 30 } }, _updated_at: 30 },
+    { schemaVersion: 1, words: { 'w:x': { stage: 1, review: false, nextDir: 'ko2en', updatedAt: 10 } }, _updated_at: 10 }
+  );
+  out.mergeKeepsReview = mergedReview.words['w:x'].needsReview;
+
   console.log(JSON.stringify(out));
 })();
 """
@@ -154,3 +172,11 @@ def test_stage_sync_merge_unions_and_prefers_newer(report: dict) -> None:
     assert report["merge"]["a"]["review"] is True
     assert report["merge"]["b"]["stage"] == 2
     assert report["merge"]["c"]["stage"] == 1
+
+
+def test_weekly_test_review_mark_keeps_stage_and_survives_merge(report: dict) -> None:
+    assert report["marked"] is True
+    assert report["reviewKeptAcrossStage"] is True
+    assert report["reviewStageAfter"] == 3
+    assert report["reviewConsumed"] is False
+    assert report["mergeKeepsReview"] is True

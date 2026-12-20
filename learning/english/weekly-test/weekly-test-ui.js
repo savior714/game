@@ -192,6 +192,17 @@
       DiversityReward.recordCorrect('english');
     }
 
+    // 시험 결과를 연습으로 되먹인다: 틀린 단어는 복습 대상, 맞힌 단어는 표시 해제.
+    // 단계(stage)는 건드리지 않는다.
+    if (typeof EnglishStageStore !== 'undefined' && typeof EnglishStageStore.keyFor === 'function') {
+      var weeklyKey = EnglishStageStore.keyFor(item.answer, true);
+      if (isCorrect) {
+        if (typeof EnglishStageStore.consumeNeedsReview === 'function') EnglishStageStore.consumeNeedsReview(weeklyKey);
+      } else if (typeof EnglishStageStore.markNeedsReview === 'function') {
+        EnglishStageStore.markNeedsReview(weeklyKey);
+      }
+    }
+
     if (isCorrect) {
       // 정답 피드백: 0.7초 후 자동 다음 문제
       $('feedback-box').style.display = 'block';

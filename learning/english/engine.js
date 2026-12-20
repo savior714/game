@@ -112,8 +112,14 @@ function withRecord(entry) {
   entry.key = key;
   entry.stage = rec.stage;
   entry.review = rec.review === true;
+  entry.needsReview = rec.needsReview === true;
   entry.nextDir = rec.nextDir === 'en2ko' ? 'en2ko' : 'ko2en';
   return entry;
+}
+
+/** 주간 시험에서 틀린 단어(needsReview)를 먼저 꺼내도록 가중치를 준다. */
+function entryWeight(e) {
+  return e.needsReview ? 20 : (4 - e.stage);
 }
 
 const GENERAL_ENTRIES = [];
@@ -213,7 +219,7 @@ function buildRoundQueue() {
   const used = new Set();
   const weekly = weeklyEntries();
   const weeklyTarget = weekly.length ? Math.min(weekly.length, Math.round(TOTAL * WEEKLY_RATIO)) : 0;
-  const pickedWeekly = pickWeightedDistinct(weekly, weeklyTarget, used, e => (4 - e.stage));
+  const pickedWeekly = pickWeightedDistinct(weekly, weeklyTarget, used, entryWeight);
   const generalSlots = TOTAL - pickedWeekly.length;
   const reviewPool = GENERAL_ENTRIES.filter(e => recordFor(stageKeyFor(e.en, false)).review);
   const pickedGeneral = [];
@@ -222,7 +228,7 @@ function buildRoundQueue() {
       const one = pickWeightedDistinct(reviewPool, 1, used, () => 1);
       if (one.length) { pickedGeneral.push(one[0]); continue; }
     }
-    const one = pickWeightedDistinct(GENERAL_ENTRIES, 1, used, e => (4 - e.stage));
+    const one = pickWeightedDistinct(GENERAL_ENTRIES, 1, used, entryWeight);
     if (one.length) pickedGeneral.push(one[0]);
   }
   return shuffle([...pickedWeekly, ...pickedGeneral].map(e => withRecord(e)));
@@ -501,6 +507,12 @@ function recordResult(correct, elapsed) {
         weeklyItemId: currentEntry.weeklyItemId || null,
       });
       while (wrongPatterns.length > 20) wrongPatterns.pop();
+    }
+  }
+  if (currentAttempt === 'first' && currentEntry.needsReview) {
+    const store = stageStore();
+    if (store && typeof store.consumeNeedsReview === 'function') {
+      store.consumeNeedsReview(currentEntry.key);
     }
   }
   return outcome;

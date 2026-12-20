@@ -596,6 +596,8 @@
         out[key] = {
           stage,
           review: stage === 3 && raw.review === true,
+          // 주간 시험 복습 표시도 병합에서 살아남아야 한다.
+          needsReview: raw.needsReview === true,
           nextDir: raw.nextDir === 'en2ko' ? 'en2ko' : 'ko2en',
           updatedAt: Math.max(0, Number(raw.updatedAt) || 0),
         };
@@ -609,7 +611,8 @@
       if (localRec.updatedAt > remoteRec.updatedAt) { words[key] = localRec; continue; }
       if (localRec.updatedAt === remoteRec.updatedAt) {
         if (localRec.stage > remoteRec.stage
-          || (localRec.stage === remoteRec.stage && localRec.review && !remoteRec.review)) {
+          || (localRec.stage === remoteRec.stage && localRec.review && !remoteRec.review)
+          || (localRec.stage === remoteRec.stage && localRec.needsReview && !remoteRec.needsReview)) {
           words[key] = localRec;
         }
       }

@@ -26,6 +26,8 @@
     return {
       stage: stage,
       review: stage === 3 && rec.review === true,
+      // 주간 시험에서 틀린 단어 표시. 단계(stage)와는 별개로 유지된다.
+      needsReview: rec.needsReview === true,
       nextDir: rec.nextDir === 'en2ko' ? 'en2ko' : 'ko2en',
       updatedAt: Math.max(0, Number(rec.updatedAt) || 0),
     };
@@ -80,11 +82,40 @@
   }
 
   function putRecord(key, rec) {
-    var next = normalizeRecord(rec);
+    var prev = data.words[key] || null;
+    var merged = Object.assign({}, rec);
+    // 복습 표시는 소비할 때만 지운다. 단계 갱신 때문에 사라지면 안 된다.
+    if (merged.needsReview === undefined && prev) {
+      merged.needsReview = prev.needsReview === true;
+    }
+    var next = normalizeRecord(merged);
     next.updatedAt = Date.now();
     data.words[key] = next;
     save();
     return normalizeRecord(next);
+  }
+
+  /** 주간 시험 등 외부 확인에서 틀린 단어를 복습 대상으로 표시한다. 단계는 건드리지 않는다. */
+  function markNeedsReview(key) {
+    var rec = getRecord(key);
+    return putRecord(key, {
+      stage: rec.stage,
+      review: rec.review,
+      nextDir: rec.nextDir,
+      needsReview: true,
+    });
+  }
+
+  /** 복습을 한 번 하고 나면 표시를 지운다. */
+  function consumeNeedsReview(key) {
+    var rec = getRecord(key);
+    if (!rec.needsReview) return rec;
+    return putRecord(key, {
+      stage: rec.stage,
+      review: rec.review,
+      nextDir: rec.nextDir,
+      needsReview: false,
+    });
   }
 
   function toggleDirection(key) {
@@ -144,6 +175,8 @@
     toggleDirection: toggleDirection,
     applyFirstResult: applyFirstResult,
     applyRetryResult: applyRetryResult,
+    markNeedsReview: markNeedsReview,
+    consumeNeedsReview: consumeNeedsReview,
     reload: reload,
     getData: function () { return data; },
   };

@@ -138,13 +138,13 @@ import {{ readFileSync }} from 'node:fs';
 
 const candidate = JSON.parse(readFileSync('{candidate_file.as_posix()}', 'utf-8'));
 const mockFetch = async (url) => {{
-  if (url.includes('register_weekly_english_set')) {{
+  if (url.includes('register_weekly_vocabulary_agent')) {{
     return {{
       ok: true,
       json: async () => ({{ status: 'REGISTERED_NEW', setId: '2026-10-02', revision: 1, itemCount: 10 }})
     }};
   }}
-  if (url.includes('get_current_weekly_english_set')) {{
+  if (url.includes('get_weekly_vocabulary_agent')) {{
     const altered = JSON.parse(JSON.stringify(candidate));
     altered.items[0].prompt = altered.items[0].prompt.toUpperCase();
     return {{

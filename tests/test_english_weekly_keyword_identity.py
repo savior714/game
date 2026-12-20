@@ -26,6 +26,7 @@ PRODUCTION_FILES = [
     "shared/domain/progress-engine.js",
     "learning/english/words.js",
     "learning/english/advanced-questions.js",
+    "learning/english/weekly-vocabulary-store.js",
     "learning/english/stage-store.js",
     "learning/english/engine.js",
 ]
@@ -53,6 +54,8 @@ const localStorage = {
   clear() { this._store = {}; },
 };
 const document = { getElementById: () => null };
+// Node 25의 내장 localStorage가 이 mock을 가리지 않게 한다.
+Object.defineProperty(globalThis, 'localStorage', { value: localStorage, configurable: true, writable: true });
 """
 
 # production JS를 실제로 호출하고 결과를 JSON으로 출력하는 harness
@@ -89,7 +92,18 @@ HARNESS = r"""
   }
 
   function setWeekly(words) {
-    localStorage.setItem('englishWeeklyWords', JSON.stringify(words));
+    if (!words.length) {
+      WeeklyVocabularyStore.clear();
+    } else {
+      WeeklyVocabularyStore.hydrateFromRemote({
+        setId: '2026-10-02',
+        testDate: '2026-10-02',
+        title: 'test set',
+        items: words.map(function (w) {
+          return { answer: w.en, prompt: w.en, ko: w.ko || '', icon: w.icon || '' };
+        })
+      });
+    }
     loadWeeklyWords();
   }
 

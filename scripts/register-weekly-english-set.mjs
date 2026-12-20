@@ -5,9 +5,9 @@
  * Contract:
  * - Pure transport-neutral reference client.
  * - Accepts candidate JSON + scoped capability token.
- * - Invokes Supabase RPC register_weekly_english_set.
+ * - Invokes Supabase RPC register_weekly_vocabulary_agent.
  * - Supports confirmed override flow (p_confirmation parameter).
- * - Executes read-back via get_current_weekly_english_set.
+ * - Executes read-back via get_weekly_vocabulary_agent.
  * - Verifies both fingerprint/idempotency AND source-fidelity.
  * - Rejects completion if read-back verification fails.
  * - Emits machine-readable JSON completion payload.
@@ -364,7 +364,7 @@ export async function fetchCurrentWeeklyEnglishSet({
   }
 
   const cleanUrl = String(supabaseUrl || '').replace(/\/$/, '');
-  const rpcReadBackUrl = `${cleanUrl}/rest/v1/rpc/get_current_weekly_english_set`;
+  const rpcReadBackUrl = `${cleanUrl}/rest/v1/rpc/get_weekly_vocabulary_agent`;
 
   const headers = {
     'apikey': anonKey,
@@ -434,7 +434,7 @@ export async function executeIngestionFlow({
   }
 
   const cleanUrl = String(supabaseUrl || '').replace(/\/$/, '');
-  const rpcRegisterUrl = `${cleanUrl}/rest/v1/rpc/register_weekly_english_set`;
+  const rpcRegisterUrl = `${cleanUrl}/rest/v1/rpc/register_weekly_vocabulary_agent`;
 
   const headers = {
     'apikey': anonKey,

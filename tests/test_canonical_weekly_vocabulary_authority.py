@@ -40,7 +40,71 @@ def _node() -> str:
     return node
 
 
-def test_canonical_store_bootstrap_and_idempotence() -> None:
+# 테스트용 주간 단어 세트(예전 시드와 같은 10개). 제품은 더 이상 시드를 지어내지 않으므로
+# 시드가 필요했던 시나리오는 이 세트를 명시적으로 hydrate한다.
+SEED_SET = {
+    "schemaVersion": 1,
+    "setId": "2026-09-18",
+    "testDate": "2026-09-18",
+    "title": "2026-09-18 주간 영단어",
+    "revision": 1,
+    "items": [
+        {
+            "answer": "across",
+            "prompt": "from one side to the other side",
+            "ko": "가로질러",
+            "icon": "↔️",
+        },
+        {
+            "answer": "surround",
+            "prompt": "to be on all sides",
+            "ko": "둘러싸다",
+            "icon": "🔄",
+        },
+        {
+            "answer": "relaxing",
+            "prompt": "helping you to rest",
+            "ko": "편안한",
+            "icon": "🛋️",
+        },
+        {
+            "answer": "peaceful",
+            "prompt": "calm and not violent",
+            "ko": "평화로운",
+            "icon": "🕊️",
+        },
+        {
+            "answer": "mystery",
+            "prompt": "a puzzle or secret",
+            "ko": "수수께끼",
+            "icon": "🧩",
+        },
+        {"answer": "clear", "prompt": "see-through", "ko": "투명한", "icon": "🪟"},
+        {
+            "answer": "bottom",
+            "prompt": "the lowest part of something",
+            "ko": "바닥",
+            "icon": "⬇️",
+        },
+        {
+            "answer": "explore",
+            "prompt": "to look around and discover",
+            "ko": "탐험하다",
+            "icon": "🧭",
+        },
+        {"answer": "calm", "prompt": "not moving much", "ko": "고요한", "icon": "🧘"},
+        {
+            "answer": "imagine",
+            "prompt": "to picture in your mind",
+            "ko": "상상하다",
+            "icon": "💭",
+        },
+    ],
+}
+SEED_SET_JS = json.dumps(SEED_SET, ensure_ascii=False)
+
+
+def test_canonical_store_starts_empty_and_hydrates_remote() -> None:
     harness = f"""
 const window = globalThis;
 const storageMap = {{}};
@@ -55,6 +119,31 @@ Object.defineProperty(globalThis, 'localStorage', {{ value: localStorage, config
 {STORE_JS.read_text(encoding="utf-8")}
 
 const Store = window.WeeklyVocabularyStore;
+
+// 1. A fresh device has no weekly words: no shipped seed is invented.
+const emptySet = Store.getCurrentSet();
+const emptyCount = emptySet.items.length;
+
+// 2. Old saved weekly words are ignored, not migrated.
+storageMap['englishWeeklyWords'] = JSON.stringify([{{ en: 'oldword', ko: '옛', icon: '' }}]);
+storageMap['aiden_canonical_weekly_vocabulary_v1'] = JSON.stringify({{
+  setId: '2026-09-18', items: [{{ word: 'across', prompt: 'from one side to the other side' }}]
+}});
+const legacyIgnoredCount = Store.getCurrentSet().items.length;
+
+// 3. The server payload hydrates the new cache.
+const remote = {{
+  schemaVersion: 1,
+  setId: '2026-10-02',
+  testDate: '2026-10-02',
+  title: '2026-10-02 주간 영단어',
+  revision: 1,
+  items: [
+    {{ answer: 'courage', prompt: 'the ability to do something frightening', ko: '용기' }},
+    {{ answer: 'horizon', prompt: 'the line at which earth and sky meet', ko: '지평선' }}
+  ]
+}};
+const hydrated = Store.hydrateFromRemote(remote);
 const set1 = Store.getCurrentSet();
 const count1 = set1.items.length;
 const ids1 = set1.items.map(it => it.itemId);
@@ -65,6 +154,9 @@ const count2 = set2.items.length;
 const ids2 = set2.items.map(it => it.itemId);
 
 console.log(JSON.stringify({{
+  emptyCount,
+  legacyIgnoredCount,
+  hydrated,
   schemaVersion: set1.schemaVersion,
   setId: set1.setId,
   count1,
@@ -72,7 +164,7 @@ console.log(JSON.stringify({{
   ids1,
   ids2,
   legacyStorage: JSON.parse(storageMap['englishWeeklyWords'] || 'null'),
-  canonicalStorage: JSON.parse(storageMap['aiden_canonical_weekly_vocabulary_v1'] || 'null')
+  canonicalStorage: JSON.parse(storageMap['aiden_weekly_vocabulary_v2'] || 'null')
 }}));
 """
     result = subprocess.run(
@@ -84,21 +176,23 @@ console.log(JSON.stringify({{
     )
     payload = json.loads(result.stdout)
 
+    # Fresh state is empty and old keys are ignored.
+    assert payload["emptyCount"] == 0
+    assert payload["legacyIgnoredCount"] == 0
+
+    # Remote hydration works and is idempotent.
+    assert payload["hydrated"] is True
     assert payload["schemaVersion"] == 1
-    assert payload["setId"] == "2026-09-18"
-    assert payload["count1"] == 10
-    assert payload["count2"] == 10
+    assert payload["setId"] == "2026-10-02"
+    assert payload["count1"] == 2
+    assert payload["count2"] == 2
     assert payload["ids1"] == payload["ids2"]
-    assert len(set(payload["ids1"])) == 10  # all unique
+    assert len(set(payload["ids1"])) == 2  # all unique
 
-    # Legacy projection synchronized
-    assert isinstance(payload["legacyStorage"], list)
-    assert len(payload["legacyStorage"]) == 10
-    assert payload["legacyStorage"][0]["en"] == "across"
-
-    # Canonical storage persisted
-    assert payload["canonicalStorage"]["setId"] == "2026-09-18"
-    assert len(payload["canonicalStorage"]["items"]) == 10
+    # The legacy projection is no longer written: the old key keeps exactly what it had.
+    assert payload["legacyStorage"] == [{"en": "oldword", "ko": "옛", "icon": ""}]
+    assert payload["canonicalStorage"]["setId"] == "2026-10-02"
+    assert len(payload["canonicalStorage"]["items"]) == 2
 
 
 def test_single_authority_weekly_test_and_general_english() -> None:
@@ -120,6 +214,8 @@ Object.defineProperty(globalThis, 'localStorage', {{ value: localStorage, config
 {WORDS_JS.read_text(encoding="utf-8")}
 {ADVANCED_JS.read_text(encoding="utf-8")}
 {ENGINE_JS.read_text(encoding="utf-8")}
+
+window.WeeklyVocabularyStore.hydrateFromRemote({SEED_SET_JS});
 
 // 1. Weekly test items
 const testSet = window.WeeklyTestEngine.buildTestSet();
@@ -319,21 +415,22 @@ Object.defineProperty(globalThis, 'localStorage', {{ value: localStorage, config
 {STORE_JS.read_text(encoding="utf-8")}
 const Store = window.WeeklyVocabularyStore;
 
-// 1. Malformed legacy data does not crash app
+// 1. Malformed legacy data does not crash app and is ignored.
 storageMap['englishWeeklyWords'] = '{{broken json';
 const setAfterBrokenLegacy = Store.getCurrentSet();
-const brokenLegacySafe = setAfterBrokenLegacy.items.length === 10;
+const brokenLegacySafe = setAfterBrokenLegacy.items.length === 0;
 
-// 2. Once canonical set exists, modifying legacy key must NOT silently overwrite canonical store
+// 2. A canonical set exists: modifying the legacy key must NOT overwrite it.
+Store.hydrateFromRemote({SEED_SET_JS});
 storageMap['englishWeeklyWords'] = JSON.stringify([{{ en: 'staleWord', ko: '오래된', icon: '' }}]);
 const setAfterStaleLegacy = Store.getCurrentSet();
 const stillCanonical = setAfterStaleLegacy.items.some(it => it.word === 'across');
 const notStale = !setAfterStaleLegacy.items.some(it => it.word === 'staleWord');
 
-// 3. Malformed canonical storage fails soft to default set
-storageMap['aiden_canonical_weekly_vocabulary_v1'] = 'not-json';
+// 3. Malformed canonical cache fails soft to an empty set (nothing is resurrected).
+storageMap['aiden_weekly_vocabulary_v2'] = 'not-json';
 const setAfterBrokenCanonical = Store.getCurrentSet();
-const brokenCanonicalSafe = setAfterBrokenCanonical.items.length === 10;
+const brokenCanonicalSafe = setAfterBrokenCanonical.items.length === 0;
 
 console.log(JSON.stringify({{
   brokenLegacySafe,
@@ -400,7 +497,7 @@ let rpcCalledWith = null;
 let serverPayload = null;
 window.supabaseClient = {{
   async rpc(fn, args) {{
-    if (fn === 'register_weekly_english_set_as_guardian') {{
+    if (fn === 'register_weekly_vocabulary_set') {{
       rpcCalledWith = args;
       const current = window.WeeklyVocabularyStore.getCurrentSet();
       serverPayload = {{
@@ -419,6 +516,9 @@ window.supabaseClient = {{
         }}))
       }};
       return {{ data: {{ status: 'REGISTERED_REVISION' }}, error: null }};
+    }}
+    if (fn === 'get_my_weekly_vocabulary') {{
+      return {{ data: {{ status: 'OK', currentSet: serverPayload }}, error: null }};
     }}
     return {{ data: null, error: new Error('Unknown RPC') }};
   }},
@@ -459,6 +559,8 @@ window.document = {{
 {WORDS_JS.read_text(encoding="utf-8")}
 if (typeof WORDS !== 'undefined') window.WORDS = WORDS;
 {GUARDIAN_JS.read_text(encoding="utf-8")}
+
+window.WeeklyVocabularyStore.hydrateFromRemote({SEED_SET_JS});
 
 (async () => {{
   // 1. resolveWeeklyWord resolution tests

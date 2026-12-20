@@ -28,7 +28,7 @@
     REWARD_LEDGER_JOURNAL: 'study_rewards_ledger_v1',
     RECEIPT_PREFIX: 'aiden_receipt_',
     WEEKLY_WORDS: 'englishWeeklyWords',
-    CANONICAL_WEEKLY_WORDS: 'aiden_canonical_weekly_vocabulary_v1',
+    CANONICAL_WEEKLY_WORDS: 'aiden_weekly_vocabulary_v2',
     SUBJECT_STATS_MATH: 'aiden_math_stats',
     SUBJECT_STATS_ENGLISH: 'aiden_english_stats',
     SUBJECT_STATS_KOREAN: 'aiden_korean_stats',

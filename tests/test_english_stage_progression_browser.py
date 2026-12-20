@@ -126,10 +126,44 @@ def test_stage_time_limits_and_round_composition(page: Page) -> None:
     )
     assert limits == {"choice": 20, "spelling": 30, "typing": 60}
 
+    # 1. A fresh account has no weekly set: the round is all general words.
     queue = page.evaluate(
         "() => EnglishEngine.buildRoundQueue().map(e => ({ en: e.en, isWeekly: e.isWeekly }))"
     )
     assert len(queue) == 10
-    weekly_count = sum(1 for item in queue if item["isWeekly"])
-    assert weekly_count == 6  # 60% weekly priority in a 10-question round
+    assert sum(1 for item in queue if item["isWeekly"]) == 0
     assert len({item["en"].lower() for item in queue}) == 10
+
+    # 2. With a registered weekly set, weekly words keep their 60% priority.
+    page.evaluate(
+        "(seed) => { window.WeeklyVocabularyStore.hydrateFromRemote(seed); loadWeeklyWords(); }",
+        {
+            "schemaVersion": 1,
+            "setId": "2026-10-02",
+            "testDate": "2026-10-02",
+            "title": "2026-10-02 주간 영단어",
+            "revision": 1,
+            "items": [
+                {"answer": w, "prompt": w, "ko": "", "icon": ""}
+                for w in [
+                    "across",
+                    "surround",
+                    "relaxing",
+                    "peaceful",
+                    "mystery",
+                    "clear",
+                    "bottom",
+                    "explore",
+                    "calm",
+                    "imagine",
+                ]
+            ],
+        },
+    )
+    weekly_queue = page.evaluate(
+        "() => EnglishEngine.buildRoundQueue().map(e => ({ en: e.en, isWeekly: e.isWeekly }))"
+    )
+    assert len(weekly_queue) == 10
+    assert (
+        sum(1 for item in weekly_queue if item["isWeekly"]) == 6
+    )  # 60% weekly priority

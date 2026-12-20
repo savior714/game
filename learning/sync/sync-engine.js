@@ -41,13 +41,18 @@
     ...COMPANION_REWARD_KEYS,
     ...CANONICAL_STATS_KEYS,
     ...Object.keys(LEGACY_STATS_KEY_MAP),
-    'aiden_canonical_weekly_vocabulary_v1',
     'aiden_english_word_stages_v1',
   ];
 
-  const SERVER_AUTHORITATIVE_KEYS = new Set([
+  // 예전 주간 단어장 키: 더 이상 당기지 않는다(기존 저장분 무시).
+  // 큐에 남은 값이 서버로 다시 올라가지 않도록 push 차단 목록에는 남긴다.
+  const RETIRED_WEEKLY_KEYS = [
     'aiden_canonical_weekly_vocabulary_v1',
     'englishWeeklyWords',
+  ];
+
+  const SERVER_AUTHORITATIVE_KEYS = new Set([
+    ...RETIRED_WEEKLY_KEYS,
   ]);
 
   const DEFAULT_STUDY_SHOP_ITEMS = [
@@ -65,6 +70,9 @@
     ...CANONICAL_STATS_KEYS,
     ...Object.keys(LEGACY_STATS_KEY_MAP),
     'aiden_english_word_stages_v1',
+    // 주간 단어장 캐시는 계정마다 따로다. 다른 계정으로 바뀌면 이전 계정 단어를 지운다.
+    'aiden_weekly_vocabulary_v2',
+    ...RETIRED_WEEKLY_KEYS,
   ];
 
   function isOnline() {
@@ -756,6 +764,36 @@
 
   // ── 2. Supabase Push / Queue / Pull ─────────────────────────
 
+  /**
+   * 주간 단어장은 계정별 정규 테이블이 정본이다. 로그인 세션으로 자기 세트만 읽어
+   * 로컬 캐시에 채운다. 세트가 없으면(NOT_FOUND) 예전 단어를 남기지 않고 캐시를 비운다.
+   */
+  async function pullWeeklyVocabulary() {
+    const user = window.Auth?.getUser();
+    if (!user || !window.supabaseClient || !isOnline()) return false;
+    const store = window.WeeklyVocabularyStore;
+    if (!store || typeof store.hydrateFromRemote !== 'function') return false;
+    try {
+      const { data, error } = await window.supabaseClient.rpc('get_my_weekly_vocabulary');
+      if (error) return false;
+      if (data && data.status === 'OK' && data.currentSet) {
+        store.hydrateFromRemote(data.currentSet);
+      } else if (data && data.status === 'NOT_FOUND') {
+        if (typeof store.clear === 'function') store.clear();
+      } else {
+        return false;
+      }
+      window.dispatchEvent(createDomEvent('weekly-vocabulary-synced', {
+        source: 'cloud-pull',
+        payload: (data && data.currentSet) || null,
+      }));
+      return true;
+    } catch (e) {
+      console.warn('[SyncEngine] Weekly vocabulary pull skipped:', e);
+      return false;
+    }
+  }
+
   async function pushToSupabase(key, payload, options) {
     const opts = isPlainObject(options) ? options : {};
     const user = window.Auth?.getUser();
@@ -850,6 +888,9 @@
 
     const switchedAccount = ensureAccountStorageScope(user.id);
 
+    // 주간 단어장 정본(계정별 정규 테이블)도 같은 계정 범위에서 당긴다.
+    await pullWeeklyVocabulary();
+
     try {
       const { data, error } = await window.supabaseClient
         .from('user_data')
@@ -879,38 +920,15 @@
       for (const row of rows) {
         if (!row || !row.data_key) continue;
 
-        // Server-authoritative keys: always overwrite local without timestamp contest
+        // Server-authoritative keys: never contest with local values and never push back.
+        // Retired weekly vocabulary keys land here too: the old payload is ignored,
+        // so an account starts from the server's new per-account structure.
         if (SERVER_AUTHORITATIVE_KEYS.has(row.data_key)) {
           handledTargetKeys.add(row.data_key);
-          if (row.data_key === 'aiden_canonical_weekly_vocabulary_v1') {
-            const prevStr = localStorage.getItem(row.data_key);
-            const nextStr = JSON.stringify(row.payload);
-            if (prevStr !== nextStr) {
-              localStorage.setItem(row.data_key, nextStr);
-              updatedAny = true;
-            }
-            if (window.WeeklyVocabularyStore && typeof window.WeeklyVocabularyStore.toLegacyProjection === 'function') {
-              try {
-                const legacyProj = window.WeeklyVocabularyStore.toLegacyProjection(row.payload);
-                localStorage.setItem('englishWeeklyWords', JSON.stringify(legacyProj));
-              } catch (e) {}
-            } else if (row.payload && Array.isArray(row.payload.items)) {
-              try {
-                const legacyProj = row.payload.items.map((it) => ({
-                  en: it.word || it.answer,
-                  ko: it.ko || '',
-                  icon: it.icon || '',
-                }));
-                localStorage.setItem('englishWeeklyWords', JSON.stringify(legacyProj));
-              } catch (e) {}
-            }
-            window.dispatchEvent(createDomEvent('weekly-vocabulary-synced', { source: 'cloud-pull', payload: row.payload }));
-          }
           if (Object.prototype.hasOwnProperty.call(q, row.data_key)) {
             delete q[row.data_key];
             queueMutated = true;
           }
-          // Never push server-authoritative keys back to cloud via LWW
           continue;
         }
 

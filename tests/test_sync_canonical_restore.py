@@ -211,8 +211,9 @@ def test_auth_bootstrap_pulls_current_canonical_and_legacy_fallback_keys(
         "aiden_english_stats",
         "aiden_korean_stats",
         "aiden_science_stats",
-        "aiden_canonical_weekly_vocabulary_v1",
     } <= keys
+    # 예전 주간 단어장(JSONB)은 더 이상 당기지 않는다.
+    assert "aiden_canonical_weekly_vocabulary_v1" not in keys
     assert {
         "mathGameStats",
         "englishGameStats",

@@ -355,6 +355,41 @@ function rpc_get_current_weekly_english_set(agent_token) {
 // Mock fetch function simulating HTTPS RPC calls to Supabase
 async function mockFetch(url, options) {
   const body = options.body ? JSON.parse(options.body) : {};
+  if (url.endsWith('register_weekly_vocabulary_agent')) {
+    const res = rpc_register_weekly_english_set(body.p_agent_token, body.p_candidate, body.p_confirmation || null);
+    return {
+      ok: true,
+      status: 200,
+      json: async () => res
+    };
+  }
+  if (url.endsWith('register_weekly_vocabulary_set')) {
+    // Uses current authenticated user (default USER_AIDEN)
+    const userId = body.p_user_id || USER_AIDEN;
+    const res = _register_weekly_english_set_internal(userId, body.p_candidate, body.p_confirmation || null);
+    return {
+      ok: true,
+      status: 200,
+      json: async () => res
+    };
+  }
+  if (url.endsWith('get_weekly_vocabulary_agent')) {
+    const res = rpc_get_current_weekly_english_set(body.p_agent_token);
+    return {
+      ok: true,
+      status: 200,
+      json: async () => res
+    };
+  }
+  if (url.endsWith('get_my_weekly_vocabulary')) {
+    const row = db.userData.get(`${USER_AIDEN}::aiden_canonical_weekly_vocabulary_v1`);
+    const res = row ? { status: 'OK', currentSet: row.payload } : { status: 'NOT_FOUND' };
+    return {
+      ok: true,
+      status: 200,
+      json: async () => res
+    };
+  }
   if (url.endsWith('register_weekly_english_set')) {
     const res = rpc_register_weekly_english_set(body.p_agent_token, body.p_candidate, body.p_confirmation || null);
     return {
@@ -602,8 +637,8 @@ async function runLifecycle() {
 
   // Step 3 & 4: Stale client syncs from remote canonical store
   const remoteRow = db.userData.get(`${USER_AIDEN}::aiden_canonical_weekly_vocabulary_v1`);
-  const localRaw = localStorage.getItem('aiden_canonical_weekly_vocabulary_v1');
-  const localParsed = JSON.parse(localRaw);
+  const localRaw = localStorage.getItem('aiden_weekly_vocabulary_v2');
+  const localParsed = localRaw ? JSON.parse(localRaw) : {};
   const localTime = localParsed._updated_at || 0;
   const dbTime = remoteRow.payload._updated_at;
 
@@ -937,7 +972,7 @@ async function runLifecycle() {
   // Verify executeIngestionFlow promotes fidelity failure to terminal failure
   const fidelityFlowCandidate = JSON.parse(JSON.stringify(setA_candidate));
   const mockFidelityFetch = async (url) => {
-    if (url.includes('register_weekly_english_set')) {
+    if (url.includes('register_weekly_vocabulary_agent')) {
       return {
         ok: true,
         json: async () => ({
@@ -949,7 +984,7 @@ async function runLifecycle() {
         })
       };
     }
-    if (url.includes('get_current_weekly_english_set')) {
+    if (url.includes('get_weekly_vocabulary_agent')) {
       const alteredSet = JSON.parse(JSON.stringify(fidelityFlowCandidate));
       alteredSet.items[0].prompt = alteredSet.items[0].prompt.toUpperCase();
       return {
@@ -1097,9 +1132,13 @@ async function runLifecycle() {
   };
   window.supabaseClient = {
     rpc: async (funcName, args) => {
-      if (funcName === 'register_weekly_english_set_as_guardian') {
+      if (funcName === 'register_weekly_vocabulary_set') {
         const res = _register_weekly_english_set_internal(USER_AIDEN, args.p_candidate, args.p_confirmation || null);
         return { data: res, error: null };
+      }
+      if (funcName === 'get_my_weekly_vocabulary') {
+        const row = db.userData.get(`${USER_AIDEN}::aiden_canonical_weekly_vocabulary_v1`);
+        return { data: row ? { status: 'OK', currentSet: row.payload } : { status: 'NOT_FOUND' }, error: null };
       }
       if (funcName === 'create_weekly_english_agent_token') {
         const res = await mockFetch('https://test.supabase.co/rest/v1/rpc/create_weekly_english_agent_token', {

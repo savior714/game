@@ -84,13 +84,13 @@ async function runAllTests() {
     && suspects[0].unknownTokens.includes('teliport');
 
   const mockRegisterFetch = async (url) => {
-    if (url.includes('register_weekly_english_set')) {
+    if (url.includes('register_weekly_vocabulary_agent')) {
       return { ok: true, json: async () => ({
         status: 'REGISTERED_NEW', setId: '2026-10-02', testDate: '2026-10-02',
         revision: 1, itemCount: 10, contentFingerprint: 'mock_fp'
       }) };
     }
-    if (url.includes('get_current_weekly_english_set')) {
+    if (url.includes('get_weekly_vocabulary_agent')) {
       return { ok: true, json: async () => ({ status: 'OK', currentSet: { testDate: '2026-10-02', items: typoItems } }) };
     }
     return { ok: false };
@@ -140,7 +140,7 @@ async function runAllTests() {
 
   // ── 2. Reference Transport Fidelity Check ──
   const mockFidelityMismatchFetch = async (url) => {
-    if (url.includes('register_weekly_english_set')) {
+    if (url.includes('register_weekly_vocabulary_agent')) {
       return {
         ok: true,
         json: async () => ({
@@ -153,7 +153,7 @@ async function runAllTests() {
         })
       };
     }
-    if (url.includes('get_current_weekly_english_set')) {
+    if (url.includes('get_weekly_vocabulary_agent')) {
       // Remote set has prompt in ALL CAPS
       const items = make10Items().map((it, idx) => idx === 0 ? { ...it, prompt: it.prompt.toUpperCase() } : it);
       return {
@@ -178,7 +178,7 @@ async function runAllTests() {
 
   // ── 3. Reference Transport Fidelity Match ──
   const mockFidelityMatchFetch = async (url) => {
-    if (url.includes('register_weekly_english_set')) {
+    if (url.includes('register_weekly_vocabulary_agent')) {
       return {
         ok: true,
         json: async () => ({
@@ -191,7 +191,7 @@ async function runAllTests() {
         })
       };
     }
-    if (url.includes('get_current_weekly_english_set')) {
+    if (url.includes('get_weekly_vocabulary_agent')) {
       return {
         ok: true,
         json: async () => ({ status: 'OK', currentSet: { testDate: '2026-10-02', items: make10Items() } })

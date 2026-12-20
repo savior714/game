@@ -68,6 +68,9 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 window.addEventListener('cloud-sync-complete', refreshGuardianFromSync);
+window.addEventListener('weekly-vocabulary-synced', () => {
+  loadGuardianWeeklyWords();
+});
 window.addEventListener('storage', (event) => {
   if (event && event.key === 'aiden_sync_trigger') return;
   refreshGuardianFromSync();
@@ -753,15 +756,15 @@ function loadGuardianWeeklyWords() {
     }
     guardianWeeklyWords = (current && Array.isArray(current.items)) ? current.items : [];
   } else {
-    const saved = localStorage.getItem('englishWeeklyWords');
-    guardianWeeklyWords = saved ? JSON.parse(saved) : [];
+    // 예전 'englishWeeklyWords' 저장값은 읽지 않는다(기존 주간 단어장 무시).
+    guardianWeeklyWords = [];
   }
   renderWeeklyWords();
 }
 
 /**
  * Guardian manual modification path:
- * Must mutate via server RPC (register_weekly_english_set_as_guardian),
+ * Must mutate via server RPC (register_weekly_vocabulary_set),
  * read-back from cloud, and hydrateFromRemote into local store.
  * Fails clearly when offline or not authenticated rather than queueing canonical mutations.
  */
@@ -782,8 +785,10 @@ async function mutateWeeklyWordsAsGuardian(itemsModifierFn) {
   const modifiedItems = itemsModifierFn(itemsCopy);
   if (!modifiedItems) return false;
 
+  // 아직 세트가 없는 계정이면 오늘 날짜로 첫 세트를 만든다(빈 testDate는 서버가 거부).
+  const activeSetId = current.testDate || current.setId || new Date().toISOString().slice(0, 10);
   const candidate = {
-    testDate: current.testDate || current.setId,
+    testDate: activeSetId,
     items: modifiedItems.map(it => ({
       word: it.word || it.answer || it.en,
       academyDescription: it.academyDescription || it.prompt || it.word || it.answer || it.en,
@@ -793,7 +798,7 @@ async function mutateWeeklyWordsAsGuardian(itemsModifierFn) {
   };
 
   try {
-    let { data, error } = await window.supabaseClient.rpc('register_weekly_english_set_as_guardian', {
+    let { data, error } = await window.supabaseClient.rpc('register_weekly_vocabulary_set', {
       p_candidate: candidate
     });
 
@@ -813,7 +818,7 @@ async function mutateWeeklyWordsAsGuardian(itemsModifierFn) {
         expectedActiveRevision: data.activeRevision
       };
 
-      const res2 = await window.supabaseClient.rpc('register_weekly_english_set_as_guardian', {
+      const res2 = await window.supabaseClient.rpc('register_weekly_vocabulary_set', {
         p_candidate: candidate,
         p_confirmation: confirmationPayload
       });
@@ -831,16 +836,14 @@ async function mutateWeeklyWordsAsGuardian(itemsModifierFn) {
       return false;
     }
 
-    // Read-back from user_data and hydrate
-    const { data: rowData, error: readErr } = await window.supabaseClient
-      .from('user_data')
-      .select('payload')
-      .eq('user_id', user.id)
-      .eq('data_key', 'aiden_canonical_weekly_vocabulary_v1')
-      .single();
-
-    if (rowData && rowData.payload) {
-      WeeklyVocabularyStore.hydrateFromRemote(rowData.payload);
+    // 등록 응답이 새 정본을 담고 있다. 없으면 계정 세트를 다시 읽어 채운다.
+    if (data && data.currentSet) {
+      WeeklyVocabularyStore.hydrateFromRemote(data.currentSet);
+    } else {
+      const { data: readData, error: readErr } = await window.supabaseClient.rpc('get_my_weekly_vocabulary');
+      if (!readErr && readData && readData.currentSet) {
+        WeeklyVocabularyStore.hydrateFromRemote(readData.currentSet);
+      }
     }
 
     loadGuardianWeeklyWords();
@@ -951,7 +954,8 @@ async function addWeeklyWord() {
 
   const success = await mutateWeeklyWordsAsGuardian(function(items) {
     const current = WeeklyVocabularyStore.getCurrentSet();
-    const newItem = WeeklyVocabularyStore.createItem(current.setId, {
+    const setId = current.setId || new Date().toISOString().slice(0, 10);
+    const newItem = WeeklyVocabularyStore.createItem(setId, {
       word: resolved.en,
       academyDescription: resolved.en,
       ko: resolved.ko,

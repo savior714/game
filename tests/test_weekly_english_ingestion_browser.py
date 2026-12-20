@@ -113,19 +113,16 @@ def _setup_supabase_routes(page: Page) -> None:
 
     def handle_supabase_rest(route: Route):
         url = route.request.url
-        if "user_data" in url and route.request.method == "GET":
-            # Return new weekly canonical payload
+        if "/rest/v1/rpc/get_my_weekly_vocabulary" in url:
             route.fulfill(
                 status=200,
                 content_type="application/json",
                 body=json.dumps(
-                    [
-                        {
-                            "data_key": "aiden_canonical_weekly_vocabulary_v1",
-                            "payload": NEW_WEEKLY_SET,
-                            "updated_at": "2026-09-25T00:00:00.000Z",
-                        }
-                    ]
+                    {
+                        "status": "OK",
+                        "currentSet": NEW_WEEKLY_SET,
+                        "set": NEW_WEEKLY_SET,
+                    }
                 ),
             )
         else:
@@ -168,6 +165,7 @@ def test_browser_direct_entry_english_pulls_new_set(
     page.goto(f"{static_server}/index.html")
     page.evaluate(
         f"""() => {{
+            localStorage.setItem('aiden_weekly_vocabulary_v2', JSON.stringify({json.dumps(old_set)}));
             localStorage.setItem('aiden_canonical_weekly_vocabulary_v1', JSON.stringify({json.dumps(old_set)}));
             localStorage.setItem('englishWeeklyWords', JSON.stringify([{{ en: 'across', ko: '가로질러', icon: '' }}]));
             window.__MOCK_AUTH_USER__ = {json.dumps(mock_auth_user)};
@@ -186,15 +184,15 @@ def test_browser_direct_entry_english_pulls_new_set(
                 window.dispatchEvent(new CustomEvent('auth-changed', {{ detail: {{ user }} }}));
             }}
             if (window.SyncEngine) {{
-                await window.SyncEngine.pullAndMerge(['aiden_canonical_weekly_vocabulary_v1']);
+                await window.SyncEngine.pullAndMerge();
             }}
         }}"""
     )
 
-    # Wait for sync event or localStorage update
+    # Wait for the account-scoped cache to hold the server set
     page.wait_for_function(
         """() => {
-            const raw = localStorage.getItem('aiden_canonical_weekly_vocabulary_v1');
+            const raw = localStorage.getItem('aiden_weekly_vocabulary_v2');
             if (!raw) return false;
             try {
                 const parsed = JSON.parse(raw);
@@ -208,7 +206,7 @@ def test_browser_direct_entry_english_pulls_new_set(
     state = page.evaluate(
         """() => {
             const words = window.getWeeklyWords ? window.getWeeklyWords() : [];
-            const raw = localStorage.getItem('aiden_canonical_weekly_vocabulary_v1');
+            const raw = localStorage.getItem('aiden_weekly_vocabulary_v2');
             return {
                 words: words.map(w => w.word),
                 setId: JSON.parse(raw).setId
@@ -258,7 +256,7 @@ def test_browser_direct_entry_weekly_test_pulls_new_set(
     page.goto(f"{static_server}/index.html")
     page.evaluate(
         f"""() => {{
-            localStorage.setItem('aiden_canonical_weekly_vocabulary_v1', JSON.stringify({json.dumps(old_set)}));
+            localStorage.setItem('aiden_weekly_vocabulary_v2', JSON.stringify({json.dumps(old_set)}));
             localStorage.removeItem('weekly_test_session');
             window.__MOCK_AUTH_USER__ = {json.dumps(mock_auth_user)};
         }}"""
@@ -276,7 +274,7 @@ def test_browser_direct_entry_weekly_test_pulls_new_set(
                 window.dispatchEvent(new CustomEvent('auth-changed', {{ detail: {{ user }} }}));
             }}
             if (window.SyncEngine) {{
-                await window.SyncEngine.pullAndMerge(['aiden_canonical_weekly_vocabulary_v1']);
+                await window.SyncEngine.pullAndMerge();
             }}
         }}"""
     )

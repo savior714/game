@@ -72,23 +72,10 @@ function loadWeeklyWords() {
         });
         return;
       }
-    } catch (e) { /* 아래 옛 저장 방식으로 넘어갑니다. */ }
+    } catch (e) { /* 저장소를 읽지 못하면 주간 단어 없이 진행합니다. */ }
   }
-  try {
-    const store = typeof localStorage !== 'undefined' ? localStorage : null;
-    const saved = store ? store.getItem('englishWeeklyWords') : null;
-    const parsed = saved ? JSON.parse(saved) : [];
-    weeklyWords = (Array.isArray(parsed) ? parsed : []).map(w => ({
-      weeklyItemId: w.weeklyItemId || w.itemId || w.id || null,
-      word: w.word || w.answer || w.en || '',
-      academyDescription: w.academyDescription !== undefined ? w.academyDescription : (w.prompt || null),
-      en: w.word || w.answer || w.en || '',
-      ko: w.ko || '',
-      icon: w.icon || '',
-    }));
-  } catch (e) {
-    weeklyWords = [];
-  }
+  // 예전 'englishWeeklyWords' 저장값은 읽지 않습니다(기존 주간 단어장 무시).
+  weeklyWords = [];
 }
 loadWeeklyWords();
 

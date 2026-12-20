@@ -360,7 +360,7 @@ def test_guardian_ui_and_token_onboarding_elements() -> None:
 
     # JS bindings
     assert "mutateWeeklyWordsAsGuardian" in guardian_js
-    assert "register_weekly_english_set_as_guardian" in guardian_js
+    assert "register_weekly_vocabulary_set" in guardian_js
     assert "loadAgentTokens" in guardian_js
     assert "mintAgentToken" in guardian_js
     assert "revokeAgentToken" in guardian_js

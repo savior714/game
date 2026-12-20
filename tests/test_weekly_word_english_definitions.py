@@ -31,6 +31,22 @@ EXPECTED_DEFINITIONS = {
     "imagine": "to picture in your mind",
 }
 
+# 제품은 더 이상 기본 세트를 지어내지 않는다. 시드가 필요했던 시나리오는 명시적으로 hydrate한다.
+SEED_SET_JS = json.dumps(
+    {
+        "schemaVersion": 1,
+        "setId": "2026-09-18",
+        "testDate": "2026-09-18",
+        "title": "2026-09-18 주간 영단어",
+        "revision": 1,
+        "items": [
+            {"answer": word, "prompt": definition, "ko": "", "icon": ""}
+            for word, definition in EXPECTED_DEFINITIONS.items()
+        ],
+    },
+    ensure_ascii=False,
+)
+
 
 def _node() -> str:
     node = shutil.which("node")
@@ -42,7 +58,15 @@ def _node() -> str:
 def test_definition_catalog_and_question_enrichment_are_exact() -> None:
     harness = f"""
 const window = globalThis;
+const storageMap = {{}};
+const localStorage = {{
+  getItem(k) {{ return Object.prototype.hasOwnProperty.call(storageMap, k) ? storageMap[k] : null; }},
+  setItem(k, v) {{ storageMap[k] = String(v); }},
+  removeItem(k) {{ delete storageMap[k]; }}
+}};
+Object.defineProperty(globalThis, 'localStorage', {{ value: localStorage, configurable: true, writable: true }});
 {STORE_JS.read_text(encoding="utf-8")}
+window.WeeklyVocabularyStore.hydrateFromRemote({SEED_SET_JS});
 function buildQuestion(type, word) {{
   if (type === 'spelling') return {{ type, hint: word[1], word: word[0] }};
   if (type === 'sentence') return {{ type, koHint: word[1], word: word[0] }};
@@ -100,11 +124,13 @@ const localStorage = {{
   removeItem(k) {{ delete this._store[k]; }},
   clear() {{ this._store = {{}}; }},
 }};
+Object.defineProperty(globalThis, 'localStorage', {{ value: localStorage, configurable: true, writable: true }});
 const document = {{ getElementById: () => null }};
 {PROGRESS_JS.read_text(encoding="utf-8")}
 {WORDS_JS.read_text(encoding="utf-8")}
 {ADVANCED_JS.read_text(encoding="utf-8")}
 {STORE_JS.read_text(encoding="utf-8")}
+globalThis.WeeklyVocabularyStore.hydrateFromRemote({SEED_SET_JS});
 {ENGINE_JS.read_text(encoding="utf-8")}
 {DEFINITIONS_JS.read_text(encoding="utf-8")}
 const definition = {json.dumps(definition)};

@@ -95,13 +95,25 @@ def test_script_load_order_math() -> None:
     )
 
 
-def test_english_does_not_load_reward_wiring_scripts() -> None:
-    """영어 재설계에서는 보상 연결을 보류하므로 효능감·로켓 스크립트를 싣지 않는다."""
+def test_english_loads_reward_wiring_but_not_rocket() -> None:
+    """영어도 같은 보상 기록을 쓰되, 로켓은 아직 싣지 않는다 (결정 2-A)."""
     html = _read("learning/english/index.html")
-    assert "milestone-tracker.js" not in html
+    assert "milestone-tracker.js" in html
+    assert "daily-streak.js" in html
+    assert "diversity-reward.js" in html
+    assert "reward-record.js" in html
     assert "rocket.js" not in html
-    assert "daily-streak.js" not in html
-    assert "diversity-reward.js" not in html
+
+
+def test_english_reward_recording_is_first_attempt_only() -> None:
+    """영어는 재출제가 있으므로 첫 시도에서만 보상을 기록한다 (결정 13-B)."""
+    engine = _read("learning/english/engine.js")
+    assert "LearningReward.recordAnswer(" in engine
+    first_branch = engine.index("if (currentAttempt === 'first')")
+    reward_call = engine.index("LearningReward.recordAnswer(")
+    assert first_branch < reward_call, (
+        "영어 보상 기록이 첫 시도 분기 안에 있어야 합니다."
+    )
 
 
 def test_script_load_order_korean() -> None:

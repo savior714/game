@@ -507,6 +507,11 @@ function showResult() {
   (DOM.resultTitle || document.getElementById('result-title')).textContent = title;
   (DOM.resultMsg || document.getElementById('result-msg')).textContent = msg;
   updateCharacter(true);
+
+  if (typeof MilestoneTracker !== 'undefined') {
+    MilestoneTracker.endSession();
+    MilestoneTracker.onSubjectComplete('english');
+  }
 }
 
 function startGame() {
@@ -519,6 +524,10 @@ function startGame() {
   seqBlanks = null;
   queueIndex = 0;
   roundQueue = buildRoundQueue();
+  if (typeof MilestoneTracker !== 'undefined') {
+    MilestoneTracker.initSession('english');
+    MilestoneTracker.resetSessionData();
+  }
   (DOM.qScore || document.getElementById('q-score')).textContent = 0;
   (DOM.qCount || document.getElementById('q-count')).textContent = 1;
   (DOM.resultScreen || document.getElementById('result-screen')).style.display = 'none';

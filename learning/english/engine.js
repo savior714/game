@@ -490,8 +490,9 @@ function recordResult(correct, elapsed) {
   });
   if (currentAttempt === 'first') {
     const ok = correct === true && !currentTimedOut;
-    if (typeof window !== 'undefined' && window.StudyGameAdmission && typeof window.StudyGameAdmission.recordAnswer === 'function') {
-      window.StudyGameAdmission.recordAnswer('english', ok);
+    // 보상·성장 기록은 공용 모듈 하나로 모은다. 재출제는 집계하지 않는다.
+    if (typeof LearningReward !== 'undefined') {
+      LearningReward.recordAnswer({ subject: 'english', correct: ok, firstAttempt: true });
     }
     if (!ok) {
       wrongPatterns.unshift({

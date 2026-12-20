@@ -79,7 +79,10 @@
 
   <script src="../../shared/event-bus.js"></script>
   <!-- 인증은 auth-gate.js가 선로드하고, 동기화는 완료 뒤 연결됩니다. -->
-  <!-- 보상 화면 연결은 보류하지만 동기화 병합용 보상 원장 코드는 유지합니다. -->
+  <script src="../../shared/domain/milestone-tracker.js"></script>
+  <script src="../../shared/domain/daily-streak.js"></script>
+  <script src="../../shared/domain/diversity-reward.js"></script>
+  <script src="../../shared/learning/reward-record.js"></script>
   <script src="../../shared/domain/reward-ledger.js"></script>
   <script src="../../learning/sync/sync-engine.js"></script>
 
@@ -93,6 +96,14 @@
   <script src="../../shared/ui/quiz-ui-core.js"></script>
   <script src="ui.js"></script>
   <script src="../../shared/ui/quiz-progression-control.js"></script>
+
+  <!-- 보상 화면(보석 HUD·상점)과 자유시간 연결 -->
+  <script src="../../shared/domain/free-time-allowance.js"></script>
+  <script src="../../shared/domain/free-time-session.js"></script>
+  <script src="../../shared/domain/external-tab-launcher.js"></script>
+  <script src="../../learning/reward/free-time-session-start-transaction.js"></script>
+  <script src="../../learning/reward/reward_ui.js"></script>
+  <script src="../../learning/reward/reward.js"></script>
 
   <!-- 태블릿 전체 화면 토글 (같은 버튼으로 되돌아오기) -->
   <script src="../../shared/ui/fullscreen-toggle.js"></script>

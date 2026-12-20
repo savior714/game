@@ -16,6 +16,10 @@
   <link rel="stylesheet" href="../../../shared/ui/home-button.css">
   <style>
     body { font-family: 'Outfit', 'Pretendard', -apple-system, sans-serif; word-break: keep-all; }
+
+    /* 보호자 PIN 잠금은 is-open 일 때만 화면을 덮는다. */
+    #guardian-lock { display: none; }
+    #guardian-lock.is-open { display: flex; }
     
     /* Range Slider Styling */
     input[type=range] {
@@ -80,6 +84,33 @@
 </head>
 <body class="bg-[#07090e] min-h-screen text-slate-100 pb-16 relative selection:bg-[#d7ff00]/30 selection:text-[#d7ff00]">
 
+  <!-- 보호자 PIN: 설정하면 보호자 화면에 들어올 때 확인한다. -->
+  <div id="guardian-lock" class="fixed inset-0 z-[200] items-center justify-center p-4 bg-[#07090e]/95">
+    <div id="guardian-lock-box" role="dialog" aria-modal="true" aria-labelledby="guardian-lock-title" class="bg-[#0e1422] border border-white/15 rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+      <h2 id="guardian-lock-title" class="text-lg font-black text-white">보호자 확인</h2>
+      <p id="guardian-lock-desc" class="text-xs text-slate-400">보호자만 볼 수 있는 화면이에요.</p>
+
+      <div id="guardian-lock-setup" class="space-y-3 hidden">
+        <input id="guardian-pin-new" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="새 PIN (숫자 4~6자리)" class="w-full px-3 py-2.5 bg-black/40 border border-white/15 rounded-lg text-sm text-white focus:outline-none focus:border-[#d7ff00]">
+        <input id="guardian-pin-confirm" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="한 번 더 입력" class="w-full px-3 py-2.5 bg-black/40 border border-white/15 rounded-lg text-sm text-white focus:outline-none focus:border-[#d7ff00]">
+        <button id="guardian-pin-save" type="button" class="w-full bg-[#d7ff00] text-black px-4 py-2.5 rounded-lg font-black text-sm hover:bg-[#c7ee00]">PIN 정하기</button>
+      </div>
+
+      <div id="guardian-lock-enter" class="space-y-3 hidden">
+        <input id="guardian-pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="PIN" class="w-full px-3 py-2.5 bg-black/40 border border-white/15 rounded-lg text-sm text-white focus:outline-none focus:border-[#d7ff00]">
+        <button id="guardian-pin-submit" type="button" class="w-full bg-[#d7ff00] text-black px-4 py-2.5 rounded-lg font-black text-sm hover:bg-[#c7ee00]">들어가기</button>
+        <button id="guardian-pin-forgot" type="button" class="w-full text-xs text-slate-400 underline">PIN을 잊었어요</button>
+      </div>
+
+      <div id="guardian-lock-recover" class="space-y-3 hidden">
+        <input id="guardian-recovery-input" type="text" autocomplete="off" placeholder="복구 코드" class="w-full px-3 py-2.5 bg-black/40 border border-white/15 rounded-lg text-sm text-white uppercase focus:outline-none focus:border-[#d7ff00]">
+        <button id="guardian-recovery-submit" type="button" class="w-full bg-white/10 text-white border border-white/15 px-4 py-2.5 rounded-lg font-bold text-sm hover:bg-white/20">복구 코드 확인</button>
+      </div>
+
+      <p id="guardian-lock-msg" class="text-xs text-rose-300 min-h-[1rem]" aria-live="polite"></p>
+    </div>
+  </div>
+
   <!-- 로그인 gate: 세션이 확인되기 전에는 보호자 기능 surface를 fail-closed로 차단한다. -->
   <script src="../../../learning/auth/auth-gate.js"></script>
 
@@ -116,6 +147,7 @@
       <button data-action="set-subject" data-subject="science" id="tab-science" class="tab-btn px-5 py-2.5 rounded-full text-sm shrink-0 transition-all inactive-tab">🔬 과학</button>
       <button data-action="show-growth" id="tab-growth" class="tab-btn px-5 py-2.5 rounded-full text-sm shrink-0 transition-all inactive-tab">📊 성장</button>
       <button data-action="show-audit" id="tab-audit" class="tab-btn px-5 py-2.5 rounded-full text-sm shrink-0 transition-all inactive-tab">🧾 보상 감사</button>
+      <button id="guardian-pin-open" type="button" class="tab-btn px-5 py-2.5 rounded-full text-sm shrink-0 transition-all inactive-tab hidden">🔒 PIN 설정</button>
     </div>
 
     <!-- Math Learning Progress Snapshot Section (Math Only) -->
@@ -521,6 +553,8 @@
   <script src="../../../learning/math/daily-goal.js"></script>
   <script src="../../../learning/math/guardian-summary.js"></script>
   <script src="local-backup.js"></script>
+  <script src="guardian-pin.js"></script>
+  <script src="guardian-pin-ui.js"></script>
   <script src="guardian.js"></script>
   <script src="guardian-audit.js"></script>
   <script src="guardian-events.js"></script>

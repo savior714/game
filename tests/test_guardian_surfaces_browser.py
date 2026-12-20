@@ -122,3 +122,50 @@ def test_guardian_can_change_the_daily_play_limit(static_server: str) -> None:
 
         context.close()
         browser.close()
+
+
+@pytest.mark.browser
+def test_guardian_pin_locks_the_page_after_setup(static_server: str) -> None:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        context = browser.new_context(
+            viewport={"width": 1280, "height": 800},
+            locale="ko-KR",
+            timezone_id="Asia/Seoul",
+        )
+        page = context.new_page()
+        page_errors: list[str] = []
+        alerts: list[str] = []
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+        page.on("dialog", lambda dialog: (alerts.append(dialog.message), dialog.accept()))
+
+        page.goto(f"{static_server}/learning/reward/guardian/index.html")
+
+        # 처음에는 잠금이 없고 설정 버튼만 보인다.
+        expect(page.locator("#guardian-lock")).to_be_hidden()
+        expect(page.locator("#guardian-pin-open")).to_be_visible()
+
+        page.locator("#guardian-pin-open").click()
+        expect(page.locator("#guardian-lock")).to_be_visible()
+        page.locator("#guardian-pin-new").fill("1234")
+        page.locator("#guardian-pin-confirm").fill("1234")
+        page.locator("#guardian-pin-save").click()
+
+        expect(page.locator("#guardian-lock")).to_be_hidden()
+        assert alerts and alerts[0].startswith("복구 코드:")
+
+        # 다시 열면 PIN을 묻는다.
+        page.reload()
+        expect(page.locator("#guardian-lock")).to_be_visible()
+        page.locator("#guardian-pin-input").fill("9999")
+        page.locator("#guardian-pin-submit").click()
+        expect(page.locator("#guardian-lock-msg")).to_contain_text("PIN이 맞지 않아요")
+
+        page.locator("#guardian-pin-input").fill("1234")
+        page.locator("#guardian-pin-submit").click()
+        expect(page.locator("#guardian-lock")).to_be_hidden()
+
+        assert page_errors == []
+
+        context.close()
+        browser.close()

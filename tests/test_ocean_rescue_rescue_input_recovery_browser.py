@@ -95,6 +95,22 @@ def _advance_travel_to_arrival(page: Page) -> None:
           return calls;
         }"""
     )
+    # 거북이 발견 단계는 아이가 스캔 버튼을 눌러야 끝난다. 도착 인계도 그 뒤에 일어난다.
+    # 거북이 미션이 아니면 발견 단계 자체가 없다.
+    page.wait_for_function(
+        "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot();"
+        " return !d || !d.active || d.scanEligible === true; }",
+        timeout=15000,
+    )
+    discovery_active = page.evaluate(
+        "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot(); return !!d && d.active; }"
+    )
+    if discovery_active:
+        page.evaluate("() => document.getElementById('ocean-rescue-travel-scan').click()")
+        page.wait_for_function(
+            "() => OceanRescue.SeaTurtleDiscovery.getSnapshot().readyForRescue === true",
+            timeout=15000,
+        )
 
 
 def _wait_for_phase(page: Page, phase: str, timeout: int = 8000) -> None:
@@ -552,10 +568,9 @@ def test_replay_after_success_reenables_rope_input(server: str) -> None:
             is False
         ), "replay must clear the previous rescue sequence marker"
         _advance_travel_to_arrival(page)
-        # On replay the travel loop waits for the net inspection before the
-        # rescue starts. The player presses the button once it appears.
-        page.wait_for_selector("#ocean-rescue-travel-scan:not([hidden])", timeout=20000)
-        page.click("#ocean-rescue-travel-scan")
+        # 스캔은 _advance_travel_to_arrival이 이미 끝냈다. 버튼이 남아 있으면 한 번 더 누른다.
+        if page.locator("#ocean-rescue-travel-scan").is_visible():
+            page.click("#ocean-rescue-travel-scan")
         _wait_for_phase(page, "RESCUE_TUTORIAL", timeout=40000)
         rect = _canvas_rect(page)
         cx, cy = _to_client(rect, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2)

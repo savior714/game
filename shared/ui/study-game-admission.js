@@ -163,9 +163,10 @@
     }));
     banner.append(button('그만하기', () => { clear(); banner.remove(); banner = null; }));
   }
-  function recordAnswer(answerSubject, correct) {
+  function recordAnswer(answerSubject, correct, options) {
+    const firstAttempt = !options || options.firstAttempt !== false;
     const s = read();
-    if (global.AidenAuthGate?.isLocked() || !correct || !s || s.phase !== 'learning' || s.subject !== answerSubject || subject !== answerSubject || s.correct >= REQUIRED) return;
+    if (global.AidenAuthGate?.isLocked() || !correct || !firstAttempt || !s || s.phase !== 'learning' || s.subject !== answerSubject || subject !== answerSubject || s.correct >= REQUIRED) return;
     if (save({ ...s, correct: s.correct + 1 })) renderLearning();
   }
   function isPlaying(game) {

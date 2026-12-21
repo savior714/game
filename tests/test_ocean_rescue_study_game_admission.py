@@ -286,6 +286,8 @@ def test_shared_admission_hub_to_subject_to_ocean_rescue_flow_in_node_vm() -> No
         const study = createHarness("/learning/science/index.html", hub.store, nowRef);
         study.window.StudyGameAdmission.recordAnswer("math", true);
         study.window.StudyGameAdmission.recordAnswer("science", false);
+        // 재출제(재시도) 정답은 입장 확인에 세지 않는다 (결정 13-B).
+        study.window.StudyGameAdmission.recordAnswer("science", true, { firstAttempt: false });
         assert.strictEqual(JSON.parse(study.store[KEY]).correct, 0);
 
         for (let i = 0; i < 6; i += 1) {

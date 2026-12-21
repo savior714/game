@@ -69,6 +69,16 @@ def test_magnet_lab_files_exist() -> None:
         assert path.is_file(), f"자석 실험실 파일이 없습니다: {path.relative_to(ROOT)}"
 
 
+def test_magnet_lab_loads_shared_study_admission_after_auth_gate() -> None:
+    html = _html()
+    auth = html.index("../../learning/auth/auth-gate.js")
+    allowance = html.index("../../shared/domain/play-allowance.js")
+    admission = html.index("../../shared/ui/study-game-admission.js")
+    assert auth < allowance < admission, (
+        "공용 입장 확인은 auth-gate 뒤, 허용량 모듈 뒤에 실려야 한다"
+    )
+
+
 def test_magnet_lab_has_no_external_runtime_dependency() -> None:
     for path in (MAGNET_HTML, MAGNET_JS, MAGNET_PHYSICS, MAGNET_CSS):
         text = path.read_text(encoding="utf-8")

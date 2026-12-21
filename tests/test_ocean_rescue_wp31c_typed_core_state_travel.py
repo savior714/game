@@ -1508,8 +1508,10 @@ def test_browser_state_travel_flow() -> None:
                       const T = OceanRescue.Travel;
                       const current = T.getSnapshot();
                       T.tapTo(current.y);
-                      for (let i = 0; i < 1000; i += 1) {
+                      let calls = 0;
+                      while (T.getSnapshot().distance < OceanRescue.Rescue.ArrivalDistance && calls < 3000) {
                         T.step(50);
+                        calls += 1;
                       }
                       return { distance: T.getSnapshot().distance };
                     }"""

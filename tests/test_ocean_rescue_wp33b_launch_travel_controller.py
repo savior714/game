@@ -181,11 +181,29 @@ def test_typed_launch_travel_controller_owns_skip_travel_and_arrival_flow() -> N
 
             page.evaluate(
                 """() => {
-                  for (let i = 0; i < 1100; i += 1) {
-                    OceanRescue.Travel.step(50);
+                  const T = OceanRescue.Travel;
+                  let calls = 0;
+                  while (T.getSnapshot().distance < OceanRescue.Rescue.ArrivalDistance && calls < 3000) {
+                    if (!T.step(50, 1)) throw new Error('public Travel.step rejected step');
+                    calls += 1;
                   }
+                  return calls;
                 }"""
             )
+            # 거북이 발견 단계는 스캔 버튼을 눌러야 끝난다. 도착 인계도 그 뒤에 일어난다.
+            page.wait_for_function(
+                "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot();"
+                " return !d || !d.active || d.scanEligible === true; }",
+                timeout=15000,
+            )
+            if page.evaluate(
+                "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot(); return !!d && d.active; }"
+            ):
+                page.evaluate("() => document.getElementById('ocean-rescue-travel-scan').click()")
+                page.wait_for_function(
+                    "() => OceanRescue.SeaTurtleDiscovery.getSnapshot().readyForRescue === true",
+                    timeout=15000,
+                )
             page.wait_for_function(
                 "OceanRescue.State.getSnapshot().phase === 'RESCUE_SITE_TRANSITION'",
                 timeout=5000,

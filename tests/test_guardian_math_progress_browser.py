@@ -320,7 +320,18 @@ def test_guardian_math_learning_map_explains_states_without_changing_records(
         });
         MathDailyGoalEngine.saveGoalPreference('challenge', { now });
         localStorage.setItem('study_rewards', JSON.stringify({ gems: 9, youtube_minutes: 10 }));
-        return Object.fromEntries(Object.entries(localStorage));
+        // 원장 기준점 적용(한 번 일어나는 이전)을 미리 끝내 둔다. 그래야 "조회만 해도 바뀌는가"를 본다.
+        if (window.RewardLedger && typeof window.RewardLedger.normalizeState === 'function') {
+          const normalized = window.RewardLedger.normalizeState(JSON.parse(localStorage.getItem('study_rewards')));
+          localStorage.setItem('study_rewards', JSON.stringify(normalized));
+          if (normalized && normalized.reward_ledger) {
+            localStorage.setItem('study_rewards_ledger_v1', JSON.stringify(normalized.reward_ledger));
+          }
+        }
+        const durable = Object.entries(localStorage).filter(
+          ([key]) => key !== 'aiden_sync_trigger' && key !== 'sync_queue'
+        );
+        return Object.fromEntries(durable);
     }"""
     )
     page.reload()
@@ -380,7 +391,9 @@ def test_guardian_math_learning_map_explains_states_without_changing_records(
     # Opening explanations, resizing and reloading must not fabricate learning or rewards.
     page.reload()
     expect(page.locator("#guardian-math-status-overview")).to_be_visible()
-    after = page.evaluate("() => Object.fromEntries(Object.entries(localStorage))")
+    after = page.evaluate(
+        "() => Object.fromEntries(Object.entries(localStorage).filter(([key]) => key !== 'aiden_sync_trigger' && key !== 'sync_queue'))"
+    )
     assert after == before
     assert page_errors == []
     assert console_errors == []

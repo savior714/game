@@ -11,7 +11,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const enginePath = resolve(__dirname, '..', 'domains', 'math', 'engine.js');
+const enginePath = resolve(__dirname, '..', 'learning', 'math', 'engine.js');
 const engineSource = readFileSync(enginePath, 'utf8');
 
 function createDomainStats() {

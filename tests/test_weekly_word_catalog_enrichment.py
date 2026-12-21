@@ -57,6 +57,16 @@ HARNESS = r"""
   results.caseA_spaces = resolveWeeklyWord(' apple ', WORDS);
   results.caseA_mixed = resolveWeeklyWord('Apple', WORDS);
 
+  // 비교 기준은 카탈로그의 실제 값이다(그림 자산이 바뀌어도 시험이 따라간다).
+  var catalogApple = null;
+  Object.keys(WORDS).some(function (c) {
+    return WORDS[c].words.some(function (w) {
+      if (w[0] === 'apple') { catalogApple = { en: w[0], ko: w[1], icon: w[2] }; return true; }
+      return false;
+    });
+  });
+  results.catalogApple = catalogApple;
+
   weeklyWords = [{ en: 'apple', ko: '사과', icon: '🍎' }];
   var beforeLen = weeklyWords.length;
   var resolvedDup = resolveWeeklyWord('APPLE', WORDS);
@@ -133,23 +143,20 @@ def results() -> dict:
 
 
 def test_caseA_apple_resolves(results: dict) -> None:
-    assert results["caseA"] == {"en": "apple", "ko": "사과", "icon": "\U0001f34e"}
+    assert results["catalogApple"]["en"] == "apple"
+    assert results["caseA"] == results["catalogApple"]
 
 
 def test_caseA_uppercase(results: dict) -> None:
-    assert results["caseA_upper"] == {"en": "apple", "ko": "사과", "icon": "\U0001f34e"}
+    assert results["caseA_upper"] == results["catalogApple"]
 
 
 def test_caseA_spaces(results: dict) -> None:
-    assert results["caseA_spaces"] == {
-        "en": "apple",
-        "ko": "사과",
-        "icon": "\U0001f34e",
-    }
+    assert results["caseA_spaces"] == results["catalogApple"]
 
 
 def test_caseA_mixed(results: dict) -> None:
-    assert results["caseA_mixed"] == {"en": "apple", "ko": "사과", "icon": "\U0001f34e"}
+    assert results["caseA_mixed"] == results["catalogApple"]
 
 
 def test_caseB_duplicate_detected(results: dict) -> None:
@@ -193,8 +200,10 @@ def test_guardian_uses_catalog_lookup() -> None:
     assert match, "addWeeklyWord not found"
     body = match.group(1)
     assert "resolveWeeklyWord" in body
-    assert "WORDS" in body
-    assert "weeklyWords.some" in body
+    assert "window.WORDS" in body
+    assert "guardianWeeklyWords.some" in body
+    # 등록은 서버 정본 경로로만 한다(로컬 배열을 직접 고치지 않는다).
+    assert "mutateWeeklyWordsAsGuardian" in body
 
 
 def test_guardian_has_resolver() -> None:

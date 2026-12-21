@@ -251,11 +251,11 @@ def test_guardian_subject_tabs_legacy_isolation(
     expect(preview_section).to_be_hidden()
 
     # 2. Switch to English tab:
-    # Presets section is hidden, difficulty panel & preview are visible
+    # Presets section is hidden. 영어는 단어별 단계 기록을 쓰므로 난이도 패널과 미리보기도 숨긴다.
     page.click("#tab-english")
     expect(presets_section).to_be_hidden()
-    expect(diff_panel).to_be_visible()
-    expect(preview_section).to_be_visible()
+    expect(diff_panel).to_be_hidden()
+    expect(preview_section).to_be_hidden()
 
     # 3. Switch to Korean tab:
     page.click("#tab-korean")

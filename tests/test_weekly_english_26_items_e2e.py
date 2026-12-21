@@ -397,7 +397,7 @@ def test_weekly_test_browser_26_items_full_flow(static_server: str, page: Page) 
     set_json = json.dumps(CANONICAL_26_SET)
     page.evaluate(f"""() => {{
         localStorage.clear();
-        localStorage.setItem('aiden_canonical_weekly_vocabulary_v1', '{set_json}');
+        localStorage.setItem('aiden_weekly_vocabulary_v2', '{set_json}');
     }}""")
 
     # 2. Open weekly-test page directly

@@ -51,6 +51,23 @@ def page(static_server: str):
             timezone_id="Asia/Seoul",
         )
         browser_page = context.new_page()
+        # 성장률은 '이번 주 세트' 기준이라, 주간 단어 세트를 심어 둔다.
+        browser_page.add_init_script(
+            """
+            (() => {
+              const items = Array.from({ length: 10 }, (_, i) => ({
+                itemId: 'w' + (i + 1),
+                word: 'word' + (i + 1),
+                academyDescription: '뜻' + (i + 1),
+                ko: '뜻' + (i + 1),
+                icon: '📘'
+              }));
+              localStorage.setItem('aiden_weekly_vocabulary_v2', JSON.stringify({
+                schemaVersion: 1, setId: '2026-09-25', title: '주간 영단어', items
+              }));
+            })();
+            """
+        )
         errors: list[str] = []
         browser_page.on("pageerror", lambda error: errors.append(str(error)))
         browser_page.goto(f"{static_server}{ENGLISH_URL}")

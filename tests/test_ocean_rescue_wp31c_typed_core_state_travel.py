@@ -1311,7 +1311,7 @@ def test_browser_state_travel_flow() -> None:
                     lambda r: requests.append({"url": r.url, "type": r.resource_type}),
                 )
 
-                page.goto(f"{base_url}/ocean-rescue/index.html")
+                page.goto(f"{base_url}/games/ocean-rescue/index.html")
                 page.wait_for_selector(
                     "#ocean-rescue-root[data-ocean-rescue-ready=true]", timeout=30000
                 )
@@ -1516,6 +1516,20 @@ def test_browser_state_travel_flow() -> None:
                 )
                 assert arrival["distance"] >= 6000, arrival
                 _run_raf_frames(page, 4, 50)
+                # 거북이 발견 단계는 스캔 버튼을 눌러야 끝난다. 도착 인계도 그 뒤에 일어난다.
+                page.wait_for_function(
+                    "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot();"
+                    " return !d || !d.active || d.scanEligible === true; }",
+                    timeout=15000,
+                )
+                if page.evaluate(
+                    "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot(); return !!d && d.active; }"
+                ):
+                    page.evaluate("() => document.getElementById('ocean-rescue-travel-scan').click()")
+                    page.wait_for_function(
+                        "() => OceanRescue.SeaTurtleDiscovery.getSnapshot().readyForRescue === true",
+                        timeout=15000,
+                    )
                 page.wait_for_function(
                     """() => {
                       const s = OceanRescue.State.getSnapshot();

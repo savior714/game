@@ -726,7 +726,7 @@ def test_production_artifact_browser_parity() -> None:
                             "engine": "Playwright Chromium",
                             "version": browser.version,
                         },
-                        entry_path="/ocean-rescue/index.html",
+                        entry_path="/games/ocean-rescue/index.html",
                     )
                     doc = _production_document_evidence(page)
                 finally:

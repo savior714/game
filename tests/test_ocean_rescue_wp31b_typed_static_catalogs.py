@@ -1184,7 +1184,7 @@ def test_browser_static_catalog_flow() -> None:
                     lambda r: requests.append({"url": r.url, "type": r.resource_type}),
                 )
 
-                page.goto(f"{base_url}/ocean-rescue/index.html")
+                page.goto(f"{base_url}/games/ocean-rescue/index.html")
                 page.wait_for_selector(
                     "#ocean-rescue-root[data-ocean-rescue-ready=true]", timeout=30000
                 )

@@ -811,7 +811,7 @@ def test_pointer_contract_stays_out_of_production_bundle(tmp_path: Path) -> None
 def _rescue_active_after_launch(
     page: Page, base_url: str, mission_id: str, gup_id: str
 ) -> None:
-    page.goto(f"{base_url}/ocean-rescue/index.html")
+    page.goto(f"{base_url}/games/ocean-rescue/index.html")
     page.wait_for_selector(
         "#ocean-rescue-root[data-ocean-rescue-ready=true]", timeout=30000
     )
@@ -935,7 +935,7 @@ def test_pointer_boundary_browser_flow() -> None:
                 page.on("request", on_request)
 
                 # ---- Travel: tap and drag reflected in Y ----
-                page.goto(f"{base_url}/ocean-rescue/index.html")
+                page.goto(f"{base_url}/games/ocean-rescue/index.html")
                 page.wait_for_selector(
                     "#ocean-rescue-root[data-ocean-rescue-ready=true]", timeout=30000
                 )

@@ -614,7 +614,7 @@ def test_profile_browser_flow() -> None:
                     lambda r: requests.append({"url": r.url, "type": r.resource_type}),
                 )
 
-                page.goto(f"{base_url}/ocean-rescue/index.html")
+                page.goto(f"{base_url}/games/ocean-rescue/index.html")
                 page.wait_for_selector(
                     "#ocean-rescue-root[data-ocean-rescue-ready=true]", timeout=30000
                 )
@@ -696,7 +696,7 @@ def test_profile_browser_flow() -> None:
                     "request",
                     lambda r: requests.append({"url": r.url, "type": r.resource_type}),
                 )
-                page2.goto(f"{base_url}/ocean-rescue/index.html")
+                page2.goto(f"{base_url}/games/ocean-rescue/index.html")
                 page2.wait_for_selector(
                     "#ocean-rescue-root[data-ocean-rescue-ready=true]", timeout=30000
                 )

@@ -123,7 +123,7 @@ def test_youtube_expired_session_restored_on_bootstrap() -> None:
                 const now = Date.now();
                 const seededRewards = RewardLedger.applyDeltas(
                     {},
-                    [{ key: 'gems', delta: 5 }, { key: 'youtube_minutes', delta: 15 }],
+                    [{ key: 'gems', delta: 5 }, { key: 'youtube_minutes', delta: 20 }],
                     { at: now - 2000000, type: 'grant', reason: 'test_seed' }
                 ).state;
                 localStorage.setItem('study_rewards', JSON.stringify(seededRewards));
@@ -182,8 +182,8 @@ def test_youtube_expired_session_restored_on_bootstrap() -> None:
                 const raw = localStorage.getItem('study_rewards');
                 return raw ? JSON.parse(raw) : null;
             }""")
-            assert rewards["youtube_minutes"] == 15, (
-                f"Inventory should remain 15, got {rewards.get('youtube_minutes')}"
+            assert rewards["youtube_minutes"] == 20, (
+                f"Inventory should remain 20, got {rewards.get('youtube_minutes')}"
             )
 
             # 5. Check no running timer bar or PiP was started
@@ -237,7 +237,7 @@ def test_youtube_acknowledged_session_restored_on_bootstrap() -> None:
                 const now = Date.now();
                 const seededRewards = RewardLedger.applyDeltas(
                     {},
-                    [{ key: 'gems', delta: 5 }, { key: 'youtube_minutes', delta: 15 }],
+                    [{ key: 'gems', delta: 5 }, { key: 'youtube_minutes', delta: 20 }],
                     { at: now - 2000000, type: 'grant', reason: 'test_seed' }
                 ).state;
                 localStorage.setItem('study_rewards', JSON.stringify(seededRewards));
@@ -297,8 +297,8 @@ def test_youtube_acknowledged_session_restored_on_bootstrap() -> None:
                 const raw = localStorage.getItem('study_rewards');
                 return raw ? JSON.parse(raw) : null;
             }""")
-            assert rewards["youtube_minutes"] == 15, (
-                f"Inventory should remain 15, got {rewards.get('youtube_minutes')}"
+            assert rewards["youtube_minutes"] == 20, (
+                f"Inventory should remain 20, got {rewards.get('youtube_minutes')}"
             )
 
             # 5. Check no running timer bar or PiP was started

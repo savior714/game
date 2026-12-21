@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import MathSkills from '../learning/math/skills.js';
 
-test('MathSkills taxonomy has 14 valid skills with curriculum references', () => {
+test('MathSkills taxonomy has 15 valid skills with curriculum references', () => {
   const skills = MathSkills.MATH_SKILLS;
-  assert.equal(Object.keys(skills).length, 14);
+  assert.equal(Object.keys(skills).length, 15);
   // 성취기준 코드는 공식 자료로 확인한 뒤 채운다(추측 금지).
   const allowedEmptyCurriculumRef = new Set([
     'math.geometry.shape_recognition',
     'math.divide.basic_facts',
+    'math.divide.multi_digit',
   ]);
 
   for (const [id, meta] of Object.entries(skills)) {
@@ -22,7 +23,7 @@ test('MathSkills taxonomy has 14 valid skills with curriculum references', () =>
     }
   }
 
-  assert.equal(MathSkills.MATH_SKILL_ORDER.length, 14);
+  assert.equal(MathSkills.MATH_SKILL_ORDER.length, 15);
 });
 
 test('classifyMathSkill accurately classifies addition boundary cases', () => {
@@ -86,6 +87,8 @@ test('classifyMathSkill accurately classifies division', () => {
   assert.equal(MathSkills.classifyMathSkill(12, 3, '÷'), 'math.divide.basic_facts');
   assert.equal(MathSkills.classifyMathSkill(81, 9, '÷'), 'math.divide.basic_facts');
   assert.equal(MathSkills.classifyMathSkill(7, 7, '÷'), 'math.divide.basic_facts');
+  assert.equal(MathSkills.classifyMathSkill(84, 4, '÷'), 'math.divide.multi_digit');
+  assert.equal(MathSkills.classifyMathSkill(99, 9, '÷'), 'math.divide.multi_digit');
 });
 
 test('generateQuestionForSkill produces valid questions matching the skill for all skills', () => {
@@ -93,6 +96,7 @@ test('generateQuestionForSkill produces valid questions matching the skill for a
   const allowedEmptyCurriculumRef = new Set([
     'math.geometry.shape_recognition',
     'math.divide.basic_facts',
+    'math.divide.multi_digit',
   ]);
   for (const skillId of Object.keys(MathSkills.MATH_SKILLS)) {
     for (let trial = 0; trial < 20; trial++) {

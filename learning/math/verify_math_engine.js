@@ -69,8 +69,12 @@ function generateByOpLevel(op, level) {
       ];
       const divisors = divisorSets[Math.min(level, divisorSets.length - 1)];
       b = divisors[Math.floor(Math.random() * divisors.length)];
-      const maxQuotient = level >= 2 ? 9 : 5;
-      result = Math.floor(Math.random() * maxQuotient) + 1;
+      if (level >= 3) {
+        const maxQuotient = Math.floor(99 / b);
+        result = Math.floor(Math.random() * (maxQuotient - 9)) + 10;
+      } else {
+        result = Math.floor(Math.random() * (level >= 2 ? 9 : 5)) + 1;
+      }
       a = b * result;
       tag = extractPatternTag(a, b, op);
     }

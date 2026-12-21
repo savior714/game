@@ -137,6 +137,15 @@
       gradeBand: '3-4',
       description: '곱셈구구의 역연산: 나누는 수 2~9, 몫 1~9, 나머지 없음',
     }),
+    'math.divide.multi_digit': Object.freeze({
+      id: 'math.divide.multi_digit',
+      operation: '÷',
+      name: '두 자리 수 ÷ 한 자리 수',
+      shortName: '두 자리 나눗셈',
+      curriculumRef: '',
+      gradeBand: '3-4',
+      description: '몫이 두 자리인 나눗셈(나머지 없음): 피제수 ≤ 99, 나누는 수 2~9',
+    }),
     // 수와 연산 밖의 스킬: 숙달 모델이 연산에 묶여 있지 않은지 확인하는 첫 사례.
     // 성취기준 코드는 실제 도형 영역 기준을 확인한 뒤 채운다(추측 금지).
     'math.geometry.shape_recognition': Object.freeze({
@@ -162,6 +171,7 @@
     'math.subtract.within_20.borrow',
     'math.multiply.basic_facts',
     'math.divide.basic_facts',
+    'math.divide.multi_digit',
     'math.add.within_100',
     'math.subtract.within_100',
     'math.multiply.multi_digit',
@@ -223,7 +233,11 @@
     }
 
     if (op === '÷') {
-      return 'math.divide.basic_facts';
+      const quotient = a / b;
+      if (b >= 2 && b <= 9 && quotient <= 9) {
+        return 'math.divide.basic_facts';
+      }
+      return 'math.divide.multi_digit';
     }
 
     return 'math.add.within_10';
@@ -426,6 +440,15 @@
         b = Math.floor(rng() * 8) + 2; // 나누는 수 2 ~ 9
         result = Math.floor(rng() * 9) + 1; // 몫 1 ~ 9
         a = b * result; // 피제수(나머지 없음)
+        break;
+      }
+
+      case 'math.divide.multi_digit': {
+        op = '÷';
+        b = Math.floor(rng() * 8) + 2; // 나누는 수 2 ~ 9
+        const maxQuotient = Math.floor(99 / b);
+        result = Math.floor(rng() * (maxQuotient - 9)) + 10; // 몫 10 ~ maxQuotient
+        a = b * result; // 피제수 ≤ 99(나머지 없음)
         break;
       }
 

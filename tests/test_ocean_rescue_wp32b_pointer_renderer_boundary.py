@@ -1070,6 +1070,22 @@ def test_pointer_boundary_browser_flow() -> None:
                       }
                     }"""
                 )
+                # 거북이 발견 단계는 스캔 버튼을 눌러야 끝난다. 도착 인계도 그 뒤에 일어난다.
+                page.wait_for_function(
+                    "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot();"
+                    " return !d || !d.active || d.scanEligible === true; }",
+                    timeout=15000,
+                )
+                if page.evaluate(
+                    "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot(); return !!d && d.active; }"
+                ):
+                    page.evaluate(
+                        "() => document.getElementById('ocean-rescue-travel-scan').click()"
+                    )
+                    page.wait_for_function(
+                        "() => OceanRescue.SeaTurtleDiscovery.getSnapshot().readyForRescue === true",
+                        timeout=15000,
+                    )
                 page.wait_for_function(
                     "() => document.getElementById('ocean-rescue-root').getAttribute('data-rescue-phase') === 'tutorial'",
                     timeout=5000,

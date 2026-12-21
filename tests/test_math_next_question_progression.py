@@ -93,7 +93,7 @@ def test_stats_controls_open_close_reset_and_backdrop(
 ) -> None:
     page, page_errors = math_page
     modal = page.locator("#stats-modal")
-    attempts = page.locator("#stats-tbody tr").first.locator("td").nth(1)
+    status = page.locator("#stats-tbody tr").first.locator("td").nth(1)
 
     page.evaluate(
         """
@@ -109,7 +109,7 @@ def test_stats_controls_open_close_reset_and_backdrop(
     page.locator("#stats-btn").click()
     expect(modal).to_be_visible()
     expect(page.locator("#stats-tbody tr")).to_have_count(3)
-    expect(attempts).to_have_text("3")
+    expect(status).to_have_text("조금 더 연습해요 💪")
 
     page.locator("#close-stats-btn").click()
     expect(modal).to_be_hidden()
@@ -131,7 +131,7 @@ def test_stats_controls_open_close_reset_and_backdrop(
     page.once("dialog", accept_reset)
     page.locator("#reset-stats-btn").click()
 
-    expect(attempts).to_have_text("0")
+    expect(status).to_have_text('시작해 볼까요? 🌱')
     assert dialog_messages == ["누적 기록을 모두 지울까요?"]
     stored_attempts = page.evaluate(
         "JSON.parse(localStorage.getItem(STATS_KEY))['+'].levels[0].attempts"

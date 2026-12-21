@@ -161,22 +161,19 @@ function renderStatsTable() {
   for (const cat of domainKeys()) {
     const s = stats[cat];
     if (!s) continue;
-    let totalAttempts = 0, totalCorrect = 0, totalTime = 0;
+    let totalAttempts = 0, totalCorrect = 0;
     Object.values(s.levels).forEach(lv => {
       totalAttempts += lv.attempts;
       totalCorrect  += lv.correct;
-      totalTime     += lv.totalTime;
     });
 
-    const acc     = totalAttempts > 0 ? Math.round(totalCorrect / totalAttempts * 100) + '%' : '-';
-    const avgT    = totalAttempts > 0 ? (totalTime / totalAttempts).toFixed(1) + '초' : '-';
-    const hasData = totalAttempts >= MIN_DATA;
-    const level   = getBaseDiffLevel(cat);
-    const badge   = hasData
-      ? `<span class="diff-badge" style="background:${DIFF_COLORS[level]}">${DIFF_LABELS[level]}</span>`
-      : `<span class="diff-badge" style="background:#ccc">데이터 부족</span>`;
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${CAT_LABELS[cat] || cat}</td><td>${totalAttempts}</td><td>${acc}</td><td>${avgT}</td><td>${badge}</td>`;
+    const tdCat = document.createElement('td');
+    tdCat.textContent = CAT_LABELS[cat] || cat;
+    const tdStatus = document.createElement('td');
+    // 수치는 보호자 화면이 맡고, 아이에게는 지금 모습만 짧게 보여 준다.
+    tdStatus.textContent = QuizUICore.describePracticeStatus(totalAttempts, totalCorrect, MIN_DATA);
+    tr.append(tdCat, tdStatus);
     tbody.appendChild(tr);
   }
 }

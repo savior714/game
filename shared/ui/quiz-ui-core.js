@@ -312,11 +312,29 @@
     }
   }
 
+  /**
+   * 연습 상태를 아이가 읽을 수 있는 짧은 말로 바꾼다.
+   * 정답률·평균 시간 같은 수치는 아이 화면에 쓰지 않고 보호자 화면이 맡는다.
+   * @param {number} attempts
+   * @param {number} correct
+   * @param {number} minData
+   * @returns {string}
+   */
+  function describePracticeStatus(attempts, correct, minData) {
+    var total = Math.max(0, Number(attempts) || 0);
+    if (total < (Number(minData) || 1)) return '시작해 볼까요? 🌱';
+    var accuracy = total > 0 ? Math.max(0, Number(correct) || 0) / total : 0;
+    if (accuracy >= 0.8) return '잘하고 있어요! 🌟';
+    if (accuracy >= 0.5) return '조금 더 연습해요 💪';
+    return '천천히 함께 해요 🤝';
+  }
+
   global.QuizUICore = {
     createTimerCore: createTimerCore,
     createStatsModalCore: createStatsModalCore,
     createAnswerFlowCore: createAnswerFlowCore,
     createSequentialAnswerCore: createSequentialAnswerCore,
     handleQuestionError: handleQuestionError,
+    describePracticeStatus: describePracticeStatus,
   };
 })(window);

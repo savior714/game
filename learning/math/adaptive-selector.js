@@ -167,12 +167,13 @@
           skillId: skillId,
           tag: wrong.tag || MathSkills.extractLegacyTag(wrong.a, wrong.b, wrong.op),
           curriculumRef: (MathSkills.MATH_SKILLS[skillId] && MathSkills.MATH_SKILLS[skillId].curriculumRef) || '',
-          stem: typeof wrong.stem === 'string' ? wrong.stem : '',
-          choices: Array.isArray(wrong.choices) ? wrong.choices.slice() : null,
-          problemKey: typeof wrong.problemKey === 'string' ? wrong.problemKey : '',
           isWeakness: true,
           isReinforcement: true,
         };
+        // 본문·보기·키는 남아 있을 때만 붙인다(옛 기록 모양도 그대로 읽힌다).
+        if (typeof wrong.stem === 'string' && wrong.stem) candidate.stem = wrong.stem;
+        if (Array.isArray(wrong.choices)) candidate.choices = wrong.choices.slice();
+        if (typeof wrong.problemKey === 'string' && wrong.problemKey) candidate.problemKey = wrong.problemKey;
 
         if (_questionKey(candidate) !== lastQuestionKey) {
           return candidate;

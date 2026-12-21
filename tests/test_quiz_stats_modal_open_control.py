@@ -101,6 +101,11 @@ def page(browser):
         timezone_id="Asia/Seoul",
     )
     pg = context.new_page()
+    # 첫 실행 진단이 수학 흐름을 가리지 않도록, 이미 진단을 마친 사용자로 시작한다.
+    pg.add_init_script(
+        "localStorage.setItem('aiden_math_placement_v1', JSON.stringify("
+        "{schemaVersion: 1, skipped: true, startSkillId: null, questionsAsked: 0, correct: 0, completedAt: 1}));"
+    )
     yield pg
     context.close()
 

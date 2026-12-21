@@ -218,35 +218,26 @@ function onModalBackdrop(e) {
 }
 
 function renderStatsTable() {
-  const OP_LABELS = { '+': '덧셈 (+)', '-': '뺼셈 (-)', '\xD7': '곱셈 (\xD7)' };
+  const OP_LABELS = { '+': '덧셈 (+)', '-': '뺄셈 (-)', '\xD7': '곱셈 (\xD7)' };
   const tbody = document.getElementById('stats-tbody');
   tbody.innerHTML = '';
 
   for (const op of ['+', '-', '\xD7']) {
     const s = stats[op];
-    let totalAttempts = 0, totalCorrect = 0, totalTime = 0;
+    if (!s) continue;
+    let totalAttempts = 0, totalCorrect = 0;
     Object.values(s.levels).forEach(lv => {
       totalAttempts += lv.attempts;
       totalCorrect  += lv.correct;
-      totalTime     += lv.totalTime;
     });
 
-    const acc     = totalAttempts > 0 ? Math.round(totalCorrect / totalAttempts * 100) + '%' : '-';
-    const avgT    = totalAttempts > 0 ? (totalTime / totalAttempts).toFixed(1) + '초' : '-';
-    const hasData = totalAttempts >= MIN_DATA;
-    const level   = getBaseDiffLevel(op);
-    const badge   = hasData
-      ? `<span class="diff-badge" style="background:${DIFF_COLORS[level]}">${DIFF_LABELS[level]}</span>`
-      : `<span class="diff-badge" style="background:#ccc">데이터 부족</span>`;
-
     const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${OP_LABELS[op]}</td>
-      <td>${totalAttempts}</td>
-      <td>${acc}</td>
-      <td>${avgT}</td>
-      <td>${badge}</td>
-    `;
+    const tdOp = document.createElement('td');
+    tdOp.textContent = OP_LABELS[op];
+    const tdStatus = document.createElement('td');
+    // 수치는 보호자 화면이 맡고, 아이에게는 지금 모습만 짧게 보여 준다.
+    tdStatus.textContent = QuizUICore.describePracticeStatus(totalAttempts, totalCorrect, MIN_DATA);
+    tr.append(tdOp, tdStatus);
     tbody.appendChild(tr);
   }
 }

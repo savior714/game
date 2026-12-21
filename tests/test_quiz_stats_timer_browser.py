@@ -45,6 +45,11 @@ def quiz_page(static_server: str, request: pytest.FixtureRequest):
             timezone_id="Asia/Seoul",
         )
         page = context.new_page()
+        # 첫 실행 진단이 수학 흐름을 가리지 않도록, 이미 진단을 마친 사용자로 시작한다.
+        page.add_init_script(
+            "localStorage.setItem('aiden_math_placement_v1', JSON.stringify("
+            "{schemaVersion: 1, skipped: true, startSkillId: null, questionsAsked: 0, correct: 0, completedAt: 1}));"
+        )
         errors: list[str] = []
         failures: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))

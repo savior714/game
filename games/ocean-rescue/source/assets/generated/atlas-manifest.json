@@ -6,7 +6,7 @@
   "toolchain": {
     "cairosvg": "2.9.0",
     "pillow": "12.3.0",
-    "cairo": "1.18.4"
+    "cairo": "1.18.6"
   },
   "rasterization": {
     "rasterScale": 2
@@ -174,7 +174,7 @@
           "spritesheet": "effects-ui-0.json",
           "width": 3841,
           "height": 646,
-          "imageSha256": "4bf8e102579127e9b59b6f5a24211dd9b38144a22a7557a94be143658296e9e8",
+          "imageSha256": "324522bebefd84feb936b6c6756e078fd3374a890a0bbeced599cbc254de03d3",
           "spritesheetSha256": "b6742ced59c976a1e9ed020bfcd341e19420c283cd90b99dc22047da54d13c06",
           "aliases": [
             "fx.bubbles",
@@ -190,14 +190,14 @@
           ]
         }
       ],
-      "bundleSha256": "96a7583c25e3586c0105d8df2f2b0d9707fb4bb9104a170a31643666e016d395"
+      "bundleSha256": "5de4bbc4fb780958e41d3955c41a150d814beb8d5cd38eff5292eb95d7227ae2"
     }
   ],
   "files": {
     "characters/characters-0.json": "99195a26502d6bf5b67d4aa764e820191e657ef126bbe2ef9a7fb3ba36921993",
     "characters/characters-0.png": "af470372f1b9e6054beefdbb2e425ee33f94f81a5d83a8d331672ede6ac47e92",
     "effects-ui/effects-ui-0.json": "b6742ced59c976a1e9ed020bfcd341e19420c283cd90b99dc22047da54d13c06",
-    "effects-ui/effects-ui-0.png": "4bf8e102579127e9b59b6f5a24211dd9b38144a22a7557a94be143658296e9e8",
+    "effects-ui/effects-ui-0.png": "324522bebefd84feb936b6c6756e078fd3374a890a0bbeced599cbc254de03d3",
     "pixi-assets-manifest.json": "6a289c5b258880597e129260ce86a5c3c1f89e82df46f337ce6177df668a8dad",
     "scene/scene-0.json": "57d5e6e4926dc71985fce7ccac176541a05e528bbf26f65088aafb2bae76731e",
     "scene/scene-0.png": "1f760421dd0f4c2575d8f546fed174928d1441fb1ab85b71538c009a276d8ad3"

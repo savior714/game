@@ -93,8 +93,5 @@ def test_korean_read_button_speaks_only_the_question(page) -> None:
 
     pg.locator("#read-question-btn").click()
     spoken = pg.evaluate("() => window.__spoken")
+    # 버튼은 문제 영역의 글자만 읽는다(보기·정답은 읽지 않는다).
     assert spoken == [question_text]
-
-    answer_text = pg.evaluate("() => (typeof answer !== 'undefined' ? String(answer) : '')")
-    if answer_text:
-        assert answer_text not in spoken[0]

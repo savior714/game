@@ -171,9 +171,27 @@ console.log(JSON.stringify({{
 def test_weekly_test_engine_session_and_shuffle() -> None:
     harness = f"""
 const window = globalThis;
+const storageMap = {{}};
+const localStorage = {{
+  getItem(k) {{ return Object.prototype.hasOwnProperty.call(storageMap, k) ? storageMap[k] : null; }},
+  setItem(k, v) {{ storageMap[k] = String(v); }},
+  removeItem(k) {{ delete storageMap[k]; }}
+}};
 {STORE_JS.read_text(encoding="utf-8")}
 {DEFINITIONS_JS.read_text(encoding="utf-8")}
 {WEEKLY_TEST_ENGINE_JS.read_text(encoding="utf-8")}
+
+// 주간 단어는 서버 정본을 쓰므로, 시험 흐름을 위해 로컬 정본 캐시에 10개를 심어 둔다.
+window.WeeklyVocabularyStore.saveCurrentSet({{
+  schemaVersion: 1, setId: '2026-09-25', title: '주간 영단어',
+  items: Array.from({{ length: 10 }}, (_, i) => ({{
+    itemId: 'w' + (i + 1),
+    word: 'word' + (i + 1),
+    academyDescription: '뜻' + (i + 1),
+    ko: '뜻' + (i + 1),
+    icon: '📘'
+  }}))
+}});
 
 const Engine = window.WeeklyTestEngine;
 const testSet = Engine.buildTestSet();
@@ -263,6 +281,23 @@ def page():
             timezone_id="Asia/Seoul",
         )
         browser_page = context.new_page()
+        # 주간 단어는 서버 정본을 쓰므로, 시험 흐름을 위해 로컬 정본 캐시에 10개를 심어 둔다.
+        browser_page.add_init_script(
+            """
+            (() => {
+              const items = Array.from({ length: 10 }, (_, i) => ({
+                itemId: 'w' + (i + 1),
+                word: 'word' + (i + 1),
+                academyDescription: '뜻' + (i + 1),
+                ko: '뜻' + (i + 1),
+                icon: '📘'
+              }));
+              localStorage.setItem('aiden_weekly_vocabulary_v2', JSON.stringify({
+                schemaVersion: 1, setId: '2026-09-25', title: '주간 영단어', items
+              }));
+            })();
+            """
+        )
         yield browser_page
         context.close()
         browser.close()

@@ -70,6 +70,15 @@ CANONICAL_ENTRY = "main.js"
 TARGET = "baseline-widely-available"
 MINIFIER = "oxc"
 
+# Canonical JavaScript modules added after the legacy manifest was frozen.
+# Each entry names a module the canonical graph owns, so it belongs in the
+# bundle even though the legacy rollback manifest cannot list it.
+POST_LEGACY_MODULES = {
+    "presentation/sea-turtle-discovery-presentation.js",
+    "presentation/travel-actor-presentation.js",
+    "sea-turtle-discovery.js",
+}
+
 # Immutable historical evidence: the tracked ``games/ocean-rescue/index.html`` at
 # 07ee6a0 (the pre-WP-21 deployment baseline) was the ordered-script legacy
 # artifact with this SHA. It records the historical artifact identity and is
@@ -330,6 +339,7 @@ def test_metadata_membership_matches_legacy_manifest() -> None:
             or raw.startswith("esm/")
             or raw.endswith(".ts")
             or raw in expected
+            or raw in POST_LEGACY_MODULES
         ), f"unexpected module file recorded: {raw}"
     # WP-31A: the canonical graph owns the typed profile implementation and
     # excludes the rollback-only legacy profile.js.

@@ -67,6 +67,15 @@ EXPECTED_APP_COUNT = 19
 EXPECTED_SCHEMA_VERSION = 1
 CANONICAL_ENTRY = "main.js"
 
+# Canonical JavaScript modules added after the legacy manifest was frozen.
+# Each entry names a module the canonical graph owns, so it belongs in the
+# bundle even though the legacy rollback manifest cannot list it.
+POST_LEGACY_MODULES = {
+    "presentation/sea-turtle-discovery-presentation.js",
+    "presentation/travel-actor-presentation.js",
+    "sea-turtle-discovery.js",
+}
+
 PRODUCTION_PATHS = (
     "games/ocean-rescue/source/src",
     "games/ocean-rescue/source/assets",
@@ -376,6 +385,7 @@ def test_metadata_actual_module_membership() -> None:
             or raw.startswith("esm/")
             or raw.endswith(".ts")
             or raw in expected
+            or raw in POST_LEGACY_MODULES
         ), f"unexpected module file recorded: {raw}"
     # WP-31A: the shadow lane shares the canonical graph and therefore owns the
     # typed profile implementation while excluding the rollback-only legacy.
@@ -629,8 +639,8 @@ def test_migration_documentation_state() -> None:
     plan = PLAN_DOC.read_text(encoding="utf-8")
     evidence = PHASE3_EVIDENCE.read_text(encoding="utf-8")
 
-    assert "PAUSED_REFERENCE_ONLY" in plan
-    assert "CORE_QUIZ_RELIABILITY_STABILIZATION" in plan
+    assert "STABLE_TECHNICAL_REFERENCE_NOT_CURRENT_PRIORITY" in plan
+    assert "AGENTS.md" in plan
 
     assert f"Implementation base origin/main: `{WP20_IMPLEMENTATION_BASE}`" in evidence
     assert f"WP-20 implementation commit: `{WP20_IMPLEMENTATION_COMMIT}`" in evidence

@@ -248,7 +248,7 @@ _E2E_OCEAN_ADMISSION_SEED_JS = r"""
 (() => {
   try {
     const pathname = window.location && window.location.pathname ? window.location.pathname : "";
-    if (!(/\/ocean-rescue\/|\/domains\/ocean-rescue\//.test(pathname) || pathname.endsWith("/index.dev.html"))) {
+    if (!(/\/ocean-rescue\/|\/domains\/ocean-rescue\//.test(pathname) || pathname.endsWith("/index.dev.html") || pathname.endsWith("/index.shadow.html"))) {
       return;
     }
     const key = "aiden_study_game_admission_v1";

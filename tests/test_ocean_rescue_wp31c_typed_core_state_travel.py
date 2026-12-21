@@ -1270,6 +1270,27 @@ def _run_raf_frames(page, count: int, step_ms: int = 50) -> int:
     )
 
 
+def _run_raf_until(
+    page,
+    predicate: str,
+    max_rounds: int = 60,
+    runs_per_round: int = 10,
+    step_ms: int = 50,
+) -> bool:
+    """Run deterministic RAF callbacks until `predicate` holds.
+
+    The page replaces requestAnimationFrame with a manually driven queue, so
+    animation-driven state only advances when the test runs frames; parking on
+    `wait_for_function` can never satisfy the predicate. The predicate is a
+    JavaScript function expression evaluated in the page between rounds.
+    """
+    for _ in range(max_rounds):
+        if page.evaluate(predicate):
+            return True
+        _run_raf_frames(page, runs_per_round, step_ms)
+    return bool(page.evaluate(predicate))
+
+
 def test_browser_state_travel_flow() -> None:
     server = HTTPServerFixture()
     base_url = server.start()
@@ -1519,27 +1540,29 @@ def test_browser_state_travel_flow() -> None:
                 assert arrival["distance"] >= 6000, arrival
                 _run_raf_frames(page, 4, 50)
                 # 거북이 발견 단계는 스캔 버튼을 눌러야 끝난다. 도착 인계도 그 뒤에 일어난다.
-                page.wait_for_function(
+                # 결정적 RAF 시계는 시험이 프레임을 돌릴 때만 진행되므로, 기다리는
+                # 동안에도 프레임을 돌려 조건을 확인한다.
+                assert _run_raf_until(
+                    page,
                     "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot();"
                     " return !d || !d.active || d.scanEligible === true; }",
-                    timeout=15000,
-                )
+                ), "sea turtle discovery must become scan-eligible"
                 if page.evaluate(
                     "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot(); return !!d && d.active; }"
                 ):
                     page.evaluate("() => document.getElementById('ocean-rescue-travel-scan').click()")
-                    page.wait_for_function(
+                    assert _run_raf_until(
+                        page,
                         "() => OceanRescue.SeaTurtleDiscovery.getSnapshot().readyForRescue === true",
-                        timeout=15000,
-                    )
-                page.wait_for_function(
+                    ), "scan must finish and mark the turtle ready for rescue"
+                assert _run_raf_until(
+                    page,
                     """() => {
                       const s = OceanRescue.State.getSnapshot();
                       return s.phase === 'RESCUE_SITE_TRANSITION' &&
                              s.transitionLocked === false;
                     }""",
-                    timeout=10000,
-                )
+                ), "arrival handoff must reach RESCUE_SITE_TRANSITION without a lock"
                 arrival_state = page.evaluate(
                     """() => {
                       const S = OceanRescue.State;

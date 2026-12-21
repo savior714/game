@@ -22,7 +22,7 @@ const DIFF_COLORS = ['#aed581', '#66bb6a', '#4fc3f7', '#29b6f6', '#ffca28', '#ab
 
 // 로켓이 이동할 수 있는 최대 bottom 픽셀
 const ROCKET_MAX_BOTTOM = 330;
-const DOMAIN_KEYS = ['+', '-', '×'];
+const DOMAIN_KEYS = ['+', '-', '×', '÷'];
 const SUBJECT_NAME = 'math';
 
 /* ═══════════════════════════════════
@@ -129,8 +129,15 @@ function pickOperation() {
   Object.values(stats['+'].levels).forEach(l => addAtt += l.attempts);
   Object.values(stats['-'].levels).forEach(l => subAtt += l.attempts);
   const combined = addAtt + subAtt;
-  const w = { '+': 0.45, '-': 0.35, '×': combined >= 8 ? 0.20 : 0 };
-  for (const op of ['+', '-', '×']) {
+  const w = { '+': 0.45, '-': 0.35, '×': combined >= 8 ? 0.20 : 0, '÷': 0 };
+  let multAtt = 0;
+  Object.values(stats['×'].levels).forEach(l => { multAtt += l.attempts; });
+  if (combined >= 8 && multAtt >= 8) {
+    // 나눗셈은 곱셈을 여러 번 접한 뒤 소량 등장하고, 기존 비율은 비례 축소한다.
+    ['+', '-', '×'].forEach(op => { w[op] *= 0.9; });
+    w['÷'] = 0.10;
+  }
+  for (const op of DOMAIN_KEYS) {
     let opAtt = 0, opCorr = 0;
     Object.values(stats[op].levels).forEach(l => { opAtt += l.attempts; opCorr += l.correct; });
     if (opAtt >= MIN_DATA && opCorr / opAtt < 0.5) w[op] += 0.15;
@@ -156,6 +163,9 @@ function extractPatternTag(a, b, op) {
   }
   if (op === '-') {
     return `sub_unit_${a % 10}_${b % 10}`;
+  }
+  if (op === '÷') {
+    return `div_table_${b}`;
   }
   return 'basic';
 }
@@ -187,7 +197,7 @@ function generateByOpLevel(op, level) {
     b = Math.floor(Math.random() * (a - 1)) + 1;
     result = a - b;
     tag = extractPatternTag(a, b, op);
-  } else {
+  } else if (op === '×') {
     const baseSets = [[2,5,10], [2,3,5,10], [2,3,4,5,6,7,8,9], [11,12,13,14,15], [16,17,18,19], [21,23,25,30], [31,37,43,47]];
     const bases = baseSets[level];
     a  = bases[Math.floor(Math.random() * bases.length)];
@@ -195,6 +205,22 @@ function generateByOpLevel(op, level) {
     b = mult;
     result = a * b;
     tag = level >= 3 ? 'mult_complex' : 'mult_table';
+  } else {
+    const divisorSets = [
+      [2, 3, 4, 5],
+      [2, 3, 4, 5, 6],
+      [2, 3, 4, 5, 6, 7, 8, 9],
+      [2, 3, 4, 5, 6, 7, 8, 9],
+      [2, 3, 4, 5, 6, 7, 8, 9],
+      [2, 3, 4, 5, 6, 7, 8, 9],
+      [2, 3, 4, 5, 6, 7, 8, 9],
+    ];
+    const divisors = divisorSets[Math.min(level, divisorSets.length - 1)];
+    b = divisors[Math.floor(Math.random() * divisors.length)];
+    const maxQuotient = level >= 2 ? 9 : 5;
+    result = Math.floor(Math.random() * maxQuotient) + 1;
+    a = b * result;
+    tag = extractPatternTag(a, b, op);
   }
   return { a, b, op, result, tag };
 }
@@ -282,7 +308,7 @@ function _generateCandidate() {
   // 2. 기존 틀린 문제를 정확히 재출제
   if (wrongPatterns.length > 0 && Math.random() < REINFORCE_PROB) {
     const p = wrongPatterns[Math.floor(Math.random() * wrongPatterns.length)];
-    const result = p.op === '+' ? p.a + p.b : p.op === '-' ? p.a - p.b : p.a * p.b;
+    const result = p.op === '+' ? p.a + p.b : p.op === '-' ? p.a - p.b : p.op === '×' ? p.a * p.b : p.a / p.b;
     return {
       a: p.a,
       b: p.b,

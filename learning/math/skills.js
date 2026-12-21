@@ -127,6 +127,16 @@
       gradeBand: '3-4',
       description: '두 자리 수 이상의 곱셈',
     }),
+    // 성취기준 코드는 공식 자료로 확인한 뒤 채운다(추측 금지).
+    'math.divide.basic_facts': Object.freeze({
+      id: 'math.divide.basic_facts',
+      operation: '÷',
+      name: '곱셈구구로 하는 나눗셈',
+      shortName: '구구단 나눗셈',
+      curriculumRef: '',
+      gradeBand: '3-4',
+      description: '곱셈구구의 역연산: 나누는 수 2~9, 몫 1~9, 나머지 없음',
+    }),
     // 수와 연산 밖의 스킬: 숙달 모델이 연산에 묶여 있지 않은지 확인하는 첫 사례.
     // 성취기준 코드는 실제 도형 영역 기준을 확인한 뒤 채운다(추측 금지).
     'math.geometry.shape_recognition': Object.freeze({
@@ -151,6 +161,7 @@
     'math.add.within_20.carry',
     'math.subtract.within_20.borrow',
     'math.multiply.basic_facts',
+    'math.divide.basic_facts',
     'math.add.within_100',
     'math.subtract.within_100',
     'math.multiply.multi_digit',
@@ -163,7 +174,7 @@
    * 주어진 문제의 피연산자와 연산자로부터 정확한 스킬 ID를 결정
    * @param {number} a
    * @param {number} b
-   * @param {string} op ('+' | '-' | '×')
+   * @param {string} op ('+' | '-' | '×' | '÷')
    * @returns {string} skillId
    */
   function classifyMathSkill(a, b, op) {
@@ -211,6 +222,10 @@
       return 'math.multiply.multi_digit';
     }
 
+    if (op === '÷') {
+      return 'math.divide.basic_facts';
+    }
+
     return 'math.add.within_10';
   }
 
@@ -230,6 +245,9 @@
     }
     if (op === '×') {
       return a >= 10 || b >= 10 ? 'mult_complex' : 'mult_table';
+    }
+    if (op === '÷') {
+      return `div_table_${b}`;
     }
     return 'basic';
   }
@@ -400,6 +418,14 @@
         a = bases[Math.floor(rng() * bases.length)];
         b = Math.floor(rng() * 8) + 2; // 2 ~ 9
         result = a * b;
+        break;
+      }
+
+      case 'math.divide.basic_facts': {
+        op = '÷';
+        b = Math.floor(rng() * 8) + 2; // 나누는 수 2 ~ 9
+        result = Math.floor(rng() * 9) + 1; // 몫 1 ~ 9
+        a = b * result; // 피제수(나머지 없음)
         break;
       }
 

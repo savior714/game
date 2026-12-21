@@ -2,23 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import MathSkills from '../learning/math/skills.js';
 
-test('MathSkills taxonomy has 13 valid skills with curriculum references', () => {
+test('MathSkills taxonomy has 14 valid skills with curriculum references', () => {
   const skills = MathSkills.MATH_SKILLS;
-  assert.equal(Object.keys(skills).length, 13);
+  assert.equal(Object.keys(skills).length, 14);
+  // 성취기준 코드는 공식 자료로 확인한 뒤 채운다(추측 금지).
+  const allowedEmptyCurriculumRef = new Set([
+    'math.geometry.shape_recognition',
+    'math.divide.basic_facts',
+  ]);
 
   for (const [id, meta] of Object.entries(skills)) {
     assert.equal(meta.id, id);
     assert.ok(meta.name.length > 0);
-    assert.ok(['+', '-', '×', 'shape'].includes(meta.operation));
-    if (meta.operation === 'shape') {
-      // 도형 성취기준 코드는 실제 기준을 확인한 뒤 채운다(추측 금지).
+    assert.ok(['+', '-', '×', '÷', 'shape'].includes(meta.operation));
+    if (allowedEmptyCurriculumRef.has(id)) {
       assert.equal(meta.curriculumRef, '');
     } else {
       assert.ok(meta.curriculumRef.startsWith('2022-'));
     }
   }
 
-  assert.equal(MathSkills.MATH_SKILL_ORDER.length, 13);
+  assert.equal(MathSkills.MATH_SKILL_ORDER.length, 14);
 });
 
 test('classifyMathSkill accurately classifies addition boundary cases', () => {
@@ -78,7 +82,18 @@ test('classifyMathSkill accurately classifies multiplication', () => {
   assert.equal(MathSkills.classifyMathSkill(25, 3, '×'), 'math.multiply.multi_digit');
 });
 
+test('classifyMathSkill accurately classifies division', () => {
+  assert.equal(MathSkills.classifyMathSkill(12, 3, '÷'), 'math.divide.basic_facts');
+  assert.equal(MathSkills.classifyMathSkill(81, 9, '÷'), 'math.divide.basic_facts');
+  assert.equal(MathSkills.classifyMathSkill(7, 7, '÷'), 'math.divide.basic_facts');
+});
+
 test('generateQuestionForSkill produces valid questions matching the skill for all skills', () => {
+  // 성취기준 코드는 공식 자료로 확인한 뒤 채운다(추측 금지).
+  const allowedEmptyCurriculumRef = new Set([
+    'math.geometry.shape_recognition',
+    'math.divide.basic_facts',
+  ]);
   for (const skillId of Object.keys(MathSkills.MATH_SKILLS)) {
     for (let trial = 0; trial < 20; trial++) {
       const q = MathSkills.generateQuestionForSkill(skillId);
@@ -94,11 +109,19 @@ test('generateQuestionForSkill produces valid questions matching the skill for a
       }
 
       assert.ok(typeof q.result === 'number');
-      assert.ok(q.curriculumRef.startsWith('2022-'));
+      if (allowedEmptyCurriculumRef.has(skillId)) {
+        assert.equal(q.curriculumRef, '');
+      } else {
+        assert.ok(q.curriculumRef.startsWith('2022-'));
+      }
 
       if (q.op === '+') assert.equal(q.a + q.b, q.result);
       else if (q.op === '-') assert.equal(q.a - q.b, q.result);
       else if (q.op === '×') assert.equal(q.a * q.b, q.result);
+      else if (q.op === '÷') {
+        assert.equal(q.a / q.b, q.result);
+        assert.equal(q.a % q.b, 0, 'division must have no remainder');
+      }
     }
   }
 });

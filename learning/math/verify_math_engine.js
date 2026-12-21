@@ -26,6 +26,9 @@ function extractPatternTag(a, b, op) {
     if (op === '-') {
         return `sub_unit_${a % 10}_${b % 10}`;
     }
+    if (op === '÷') {
+        return `div_table_${b}`;
+    }
     return 'basic';
 }
 
@@ -46,7 +49,7 @@ function generateByOpLevel(op, level) {
       b = Math.floor(Math.random() * (a - 1)) + 1;
       result = a - b;
       tag = extractPatternTag(a, b, op);
-    } else {
+    } else if (op === '×') {
       const baseSets = [[2,5,10], [2,3,5,10], [2,3,4,5,6,7,8,9], [11,12,13,14,15], [16,17,18,19], [21,23,25,30], [31,37,43,47]];
       const bases = baseSets[level];
       a  = bases[Math.floor(Math.random() * bases.length)];
@@ -54,6 +57,22 @@ function generateByOpLevel(op, level) {
       b = mult;
       result = a * b;
       tag = level >= 3 ? 'mult_complex' : 'mult_table';
+    } else {
+      const divisorSets = [
+        [2, 3, 4, 5],
+        [2, 3, 4, 5, 6],
+        [2, 3, 4, 5, 6, 7, 8, 9],
+        [2, 3, 4, 5, 6, 7, 8, 9],
+        [2, 3, 4, 5, 6, 7, 8, 9],
+        [2, 3, 4, 5, 6, 7, 8, 9],
+        [2, 3, 4, 5, 6, 7, 8, 9],
+      ];
+      const divisors = divisorSets[Math.min(level, divisorSets.length - 1)];
+      b = divisors[Math.floor(Math.random() * divisors.length)];
+      const maxQuotient = level >= 2 ? 9 : 5;
+      result = Math.floor(Math.random() * maxQuotient) + 1;
+      a = b * result;
+      tag = extractPatternTag(a, b, op);
     }
     return { a, b, op, result, tag };
 }
@@ -81,7 +100,7 @@ console.log('✅ Unit Tests: extractPatternTag Passed\n');
 let totalChecks = 0;
 let errors = [];
 
-['+', '-', '×'].forEach(op => {
+['+', '-', '×', '÷'].forEach(op => {
   for (let level = 0; level <= 6; level++) {
     process.stdout.write(`Simulating: [Operator ${op}] [Level ${level}] (50 iterations)   \r`);
     for (let i = 0; i < 50; i++) {
@@ -92,7 +111,8 @@ let errors = [];
         let actual;
         if (op === '+') actual = q.a + q.b;
         else if (op === '-') actual = q.a - q.b;
-        else actual = q.a * q.b;
+        else if (op === '×') actual = q.a * q.b;
+        else actual = q.a / q.b;
 
         if (actual !== q.result) {
             errors.push(`[${op}][Lv ${level}] 연산 결과 불일치: ${q.a} ${op} ${q.b} = ${q.result} (실제: ${actual})`);

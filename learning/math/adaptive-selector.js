@@ -157,7 +157,7 @@
         const hasText = typeof wrong.answerText === 'string' && wrong.answerText !== '';
         const result = hasText
           ? wrong.answerText
-          : (wrong.op === '+' ? wrong.a + wrong.b : (wrong.op === '-' ? wrong.a - wrong.b : wrong.a * wrong.b));
+          : (wrong.op === '+' ? wrong.a + wrong.b : (wrong.op === '-' ? wrong.a - wrong.b : (wrong.op === '×' ? wrong.a * wrong.b : wrong.a / wrong.b)));
         const skillId = wrong.skillId || MathSkills.classifyMathSkill(wrong.a, wrong.b, wrong.op);
         const candidate = {
           a: wrong.a,

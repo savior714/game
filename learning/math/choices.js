@@ -57,6 +57,11 @@
       if ((a % 10) < (b % 10)) push(correct + 10, 'borrow_missed', 0);
       if (b >= 10) push(a - (b % 10), 'ignored_tens_of_b', 2);
       push(a + b, 'added_instead', 1);
+    } else if (op === '÷') {
+      push(a * b, 'multiplied_instead', 1);
+      push(b, 'divisor_as_quotient', 2);
+      if (correct > 1) push(correct - 1, 'table_neighbor_down', 2);
+      if (correct < 9) push(correct + 1, 'table_neighbor_up', 2);
     } else {
       push(a + b, 'added_instead', 1);
       if (b > 2) push(a * (b - 1), 'table_neighbor_down', 2);
@@ -108,7 +113,7 @@
     }
 
     // 2. 모자라면 가까운 수로 채운다.
-    const spread = op === '×' ? 18 + lv * 10 : [5, 8, 13, 20, 30, 40, 50][lv];
+    const spread = op === '×' ? 18 + lv * 10 : op === '÷' ? 6 + lv * 4 : [5, 8, 13, 20, 30, 40, 50][lv];
     let tries = 0;
     while (set.size < CHOICE_COUNT && tries < 300) {
       tries++;

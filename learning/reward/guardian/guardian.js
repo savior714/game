@@ -1496,6 +1496,7 @@ function renderMathSkillGroups(snapshot) {
     { operation: '+', name: '덧셈' },
     { operation: '-', name: '뺄셈' },
     { operation: '×', name: '곱셈' },
+    { operation: 'shape', name: '도형' },
   ];
 
   const groupsHtml = operations.map(group => {
@@ -1857,6 +1858,40 @@ function renderMathProgressSnapshot() {
         </div>
       </div>
     `;
+  }
+
+  // 유지율: 시간이 지난 뒤에도 기억하는 비율 (증거 기록에서 계산)
+  if (window.MathRetention && typeof window.MathRetention.computeRetention === 'function') {
+    const retention = window.MathRetention.computeRetention(evidenceList, { now: now });
+    if (retention.coldAttempts > 0) {
+      const percent = Math.round(retention.retentionRate * 100);
+      const weakest = retention.bySkill[0] || null;
+      const weakestMeta = weakest ? skillCatalog[weakest.skillId] : null;
+      const weakestName = weakest ? ((weakestMeta && weakestMeta.shortName) || weakest.skillId) : '';
+      const weekly = typeof window.MathRetention.computeWeeklyAccuracy === 'function'
+        ? window.MathRetention.computeWeeklyAccuracy(evidenceList, { now: now, weeks: 2 })
+        : [];
+      const recent = weekly[1] || null;
+      const previous = weekly[0] || null;
+      const weeklyLine = recent && recent.attempts > 0
+        ? `<p class="text-[11px] text-slate-400 mt-1">최근 7일 첫 시도 정답률 ${Math.round(recent.accuracy * 100)}%${previous && previous.attempts > 0 ? ` · 그 전 7일 ${Math.round(previous.accuracy * 100)}%` : ''}</p>`
+        : '';
+      html += `
+        <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-5 shadow-2xl border border-sky-500/20">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-base">🧠</span>
+            <h4 class="text-xs font-bold text-sky-400 uppercase tracking-wider">기억하고 있어요 (유지율)</h4>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-black text-white font-mono">${percent}%</span>
+            <span class="text-[11px] text-slate-400">7일 넘게 지난 뒤 다시 푼 ${retention.coldAttempts}문제 중 ${retention.coldCorrect}개 정답</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">다시 만나기까지 보통 ${retention.medianGapDays}일 걸렸어요.</p>
+          ${weakest ? `<p class="text-[11px] text-amber-300 mt-1">가장 잊기 쉬운 기술: ${escapeHtml(weakestName)} (${Math.round(weakest.retentionRate * 100)}%)</p>` : ''}
+          ${weeklyLine}
+        </div>
+      `;
+    }
   }
 
   container.innerHTML = html;

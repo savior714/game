@@ -58,6 +58,8 @@ def _node() -> str:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is required for JavaScript contract tests")
+    # Node 26은 자체 module loader의 감가상각 경고를 stderr에 낸다.
+    # 시험은 앱의 경고만 보려는 것이므로 그 경고는 끄고 실행한다.
     return node
 
 
@@ -68,7 +70,7 @@ def _run_physics(snippet: str) -> object:
         "console.log(JSON.stringify(out));\n"
     )
     result = subprocess.run(
-        [_node(), "-e", harness],
+        [_node(), "--no-deprecation", "-e", harness],
         capture_output=True,
         text=True,
         check=True,
@@ -364,7 +366,7 @@ def test_island_power_grid_lights_six_village_landmarks_and_cuts_on_blackout() -
 def test_power_lab_runs_without_runtime_errors() -> None:
     node = _node()
     result = subprocess.run(
-        [node, str(SMOKE_HARNESS)],
+        [node, "--no-deprecation", str(SMOKE_HARNESS)],
         capture_output=True,
         text=True,
         check=True,
@@ -404,7 +406,7 @@ def test_blackout_switches_off_every_grid_supplied_lamp_in_the_3d_world() -> Non
 
     node = _node()
     result = subprocess.run(
-        [node, str(WORLD_PROBE)],
+        [node, "--no-deprecation", str(WORLD_PROBE)],
         capture_output=True,
         text=True,
         check=True,
@@ -450,7 +452,7 @@ def test_power_lab_3d_world_stages_a_finished_castle_grade_diorama() -> None:
     """
     node = _node()
     result = subprocess.run(
-        [node, str(WORLD_PROBE)],
+        [node, "--no-deprecation", str(WORLD_PROBE)],
         capture_output=True,
         text=True,
         check=True,

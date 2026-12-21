@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-CARD_ICON_GLYPHS = ("🌊", "✏️", "🚀", "🪐", "🎮")
+CARD_ICON_GLYPH_SELECTOR = 'class="card-icon-glyph"'
 ICON_REACTION_KEYFRAMES = ("card-icon-react", "card-icon-react-sm")
 
 
@@ -58,11 +58,10 @@ def _frame(block: str, stop: str) -> str:
 def test_hub_card_icons_are_anchored_in_icon_tiles() -> None:
     html = _read("index.html")
 
-    # 다섯 장의 카드 아이콘 모두 고유 타일 + 글리프 구조를 가진다.
+    # 다섯 장의 카드 아이콘 모두 고유 타일 + SVG 글리프 구조를 가진다.
     assert len(re.findall(r'<div class="card-icon[ "]', html)) == 5
-    assert html.count('class="card-icon-glyph"') == 5
-    for glyph in CARD_ICON_GLYPHS:
-        assert f'<span class="card-icon-glyph">{glyph}</span>' in html
+    assert html.count(CARD_ICON_GLYPH_SELECTOR) == 5
+    assert len(re.findall(r'<svg class="card-icon-glyph"', html)) == 5
 
     # 이탈의 원인이었던 "가로 전체 블록 scale" 호버 클래스는 더 이상 쓰지 않는다.
     assert "group-hover:scale-110" not in html
@@ -78,7 +77,8 @@ def test_icon_tile_owns_a_fixed_box_so_transform_origin_is_the_icon() -> None:
     assert re.search(r"height:\s*[\d.]+rem", tile)
 
     glyph = _css_rule(css, ".card-icon-glyph")
-    assert re.search(r"font-size:\s*[\d.]+rem", glyph)
+    assert re.search(r"width:\s*\d+px", glyph)
+    assert re.search(r"height:\s*\d+px", glyph)
 
 
 def test_icon_tile_hover_lifts_without_sideways_exit() -> None:

@@ -10,7 +10,7 @@ def test_home_has_orbit_and_eclipse_learning_card() -> None:
 
     assert "공전·자전과 일식/월식" in html
     assert "orbit-eclipse.html" in html
-    assert "태양-지구-달 움직임을 눈으로 보는" in html
+    assert "지구와 달이 빙글빙글" in html
 
 
 def test_orbit_eclipse_page_has_scene_and_lesson_controls() -> None:

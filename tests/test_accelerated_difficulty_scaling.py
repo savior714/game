@@ -13,14 +13,16 @@ ROOT = Path(__file__).resolve().parents[1]
 PROGRESS_ENGINE = ROOT / "shared" / "domain" / "progress-engine.js"
 DOMAINS_ENGINES = [
     ROOT / "learning" / "math" / "engine.js",
-    ROOT / "learning" / "english" / "engine.js",
     ROOT / "learning" / "korean" / "engine.js",
     ROOT / "learning" / "science" / "engine.js",
 ]
 
 
 def test_min_data_accelerated_to_2() -> None:
-    """4개 과목 엔진 모두 MIN_DATA가 2로 설정되어 빠른 승급 판단을 보장한다."""
+    """난이도 엔진(수학·국어·과학) 모두 MIN_DATA가 2로 설정되어 빠른 승급 판단을 보장한다.
+
+    영어는 단어별 단계(stage-store) 모델이라 MIN_DATA를 쓰지 않는다.
+    """
     for engine_path in DOMAINS_ENGINES:
         content = engine_path.read_text(encoding="utf-8")
         assert (

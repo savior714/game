@@ -508,7 +508,18 @@ globalThis.document = {
     textContent: '',
     innerHTML: '',
     style: {},
-    classList: { add: () => {}, remove: () => {} }
+    classList: { add: () => {}, remove: () => {} },
+    appendChild: () => {},
+    append: () => {}
+  }),
+  createElement: (tag) => ({
+    tagName: String(tag).toUpperCase(),
+    className: '',
+    textContent: '',
+    style: {},
+    classList: { add: () => {}, remove: () => {} },
+    appendChild: () => {},
+    append: () => {}
   }),
   querySelectorAll: () => [],
   addEventListener: () => {}

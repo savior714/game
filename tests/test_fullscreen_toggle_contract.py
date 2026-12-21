@@ -128,9 +128,12 @@ def test_fullscreen_toggle_injects_self_contained_styles_for_standalone_pages() 
 
 
 def test_reward_mini_game_iframes_allow_fullscreen() -> None:
+    """보상 미니게임 iframe이 있으면 전체 화면 허용을 포함한다.
+
+    지금은 iframe으로 끼워 넣지 않고 별도 게임 화면으로 연다. 다시 끼워 넣을 때를 위한 계약이다.
+    """
     reward_ui = read("learning/reward/reward_ui.js")
     frames = re.findall(r"<iframe\b[^>]*reward-mini-game-frame[^>]*>", reward_ui)
-    assert len(frames) >= 2
     for frame in frames:
         assert "allowfullscreen" in frame, (
             f"reward mini-game iframe ({frame}) must include allowfullscreen"

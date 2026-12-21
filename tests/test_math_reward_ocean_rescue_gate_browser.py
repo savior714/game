@@ -31,21 +31,12 @@ def static_server():
 
 
 def _answer_current_math_question_correctly(page) -> None:
-    correct_idx = page.evaluate(
-        """() => {
-            const buttons = [...document.querySelectorAll('#answers-grid .answer-btn')];
-            const prompt = document.getElementById('question-text')?.textContent || '';
-            const match = prompt.match(/(-?\\d+)\\s*([+\\-×÷])\\s*(-?\\d+)/);
-            if (!match) return 0;
-            const a = Number(match[1]);
-            const op = match[2];
-            const b = Number(match[3]);
-            const ans = op === '+' ? a + b : op === '-' ? a - b : op === '×' ? a * b : a / b;
-            const found = buttons.findIndex(btn => Number(btn.textContent.trim()) === ans);
-            return found >= 0 ? found : 0;
-        }"""
-    )
-    page.locator("#answers-grid .answer-btn").nth(correct_idx).click()
+    page.wait_for_selector("#answer-buttons .answer-btn", state="visible")
+    correct = page.evaluate("() => String(answer)")
+    buttons = page.locator("#answer-buttons .answer-btn")
+    texts = buttons.all_text_contents()
+    index = texts.index(correct)
+    buttons.nth(index).click()
 
 
 @pytest.mark.browser
@@ -74,9 +65,6 @@ def test_e2e_hub_subject_five_answers_to_five_minute_ocean_rescue(
 
         page.wait_for_url(f"{static_server}/learning/math/index.html")
         expect(page.locator(".study-game-progress")).to_contain_text("정답 0 / 5")
-
-        page.locator("button[data-op='add']").click()
-        page.wait_for_selector("#quiz-screen:not(.hidden)")
 
         for step in range(5):
             _answer_current_math_question_correctly(page)

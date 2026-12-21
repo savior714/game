@@ -26,6 +26,10 @@ export interface GameState {
   /** 맞힌 문제 수이자 현재 문제 인덱스 (0-based). */
   correctCount: number;
   attemptsOnCurrent: number;
+  /** 행성 안에서 조절되는 난이도 단계 (1~5, 기본 3). */
+  difficultyStep: number;
+  correctStreak: number;
+  wrongStreak: number;
   input: string;
   phase: Phase;
   /** 마지막 제출 결과. UI가 애니메이션을 1회 트리거하는 데 사용. */
@@ -42,6 +46,14 @@ export interface GameState {
 const SAVE_KEY = 'astrovoxel.save.v1';
 const DEFAULT_SAVE: SaveData = { v: 1, unlocked: 1, cleared: [], sound: true, mulRange: '2-5' };
 const MAX_INPUT_LENGTH = 3;
+
+// 행성 안 자기 조절 난이도: 3단계가 행성의 기본 난이도다.
+const DIFFICULTY_SCALES = [0.4, 0.7, 1, 1.25, 1.5] as const;
+const DEFAULT_DIFFICULTY_STEP = 3;
+const MIN_DIFFICULTY_STEP = 1;
+const MAX_DIFFICULTY_STEP = 5;
+const STEP_UP_STREAK = 3;
+const STEP_DOWN_STREAK = 2;
 
 function memoryStorage(): StorageLike {
   const map = new Map<string, string>();
@@ -87,6 +99,11 @@ function sanitizeSave(raw: unknown): SaveData {
 export class GameStore {
   private listeners = new Set<(state: GameState) => void>();
   private readonly storage: StorageLike;
+  /** 한 번의 실행 동안 문제 시드를 고정해, 난이도가 바뀌어도 같은 규칙으로 다시 만든다. */
+  private readonly planetSeed =
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  /** 지금 problems 목록을 만든 난이도 단계. */
+  private problemsStep = DEFAULT_DIFFICULTY_STEP;
   private state: GameState;
 
   constructor(storage?: StorageLike) {
@@ -95,9 +112,12 @@ export class GameStore {
     const planetIndex = Math.min(save.unlocked - 1, PLANETS.length - 1);
     this.state = {
       planetIndex,
-      problems: this.makeProblems(planetIndex, save.mulRange),
+      problems: this.regenerateProblems(planetIndex, save.mulRange, DEFAULT_DIFFICULTY_STEP),
       correctCount: 0,
       attemptsOnCurrent: 0,
+      difficultyStep: DEFAULT_DIFFICULTY_STEP,
+      correctStreak: 0,
+      wrongStreak: 0,
       input: '',
       phase: 'playing',
       lastResult: null,
@@ -155,12 +175,23 @@ export class GameStore {
     }
   }
 
-  private makeProblems(planetIndex: number, mulRange: MulRange): MathProblem[] {
+  private makeProblems(planetIndex: number, mulRange: MulRange, step: number): MathProblem[] {
+    const index = Math.max(
+      0,
+      Math.min(DIFFICULTY_SCALES.length - 1, (Number(step) || DEFAULT_DIFFICULTY_STEP) - 1),
+    );
     return generatePlanetProblems({
       planetIndex,
       mulRange,
-      seed: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
+      difficultyScale: DIFFICULTY_SCALES[index],
+      seed: `${this.planetSeed}-${index}`,
     });
+  }
+
+  /** 문제 목록을 다시 만들고, 그 목록이 어느 단계로 만들어졌는지 기억한다. */
+  private regenerateProblems(planetIndex: number, mulRange: MulRange, step: number): MathProblem[] {
+    this.problemsStep = step;
+    return this.makeProblems(planetIndex, mulRange, step);
   }
 
   // ---------- 진행 ----------
@@ -170,9 +201,12 @@ export class GameStore {
     if (clamped >= this.state.save.unlocked) return;
     this.setState({
       planetIndex: clamped,
-      problems: this.makeProblems(clamped, this.state.save.mulRange),
+      problems: this.regenerateProblems(clamped, this.state.save.mulRange, DEFAULT_DIFFICULTY_STEP),
       correctCount: 0,
       attemptsOnCurrent: 0,
+      difficultyStep: DEFAULT_DIFFICULTY_STEP,
+      correctStreak: 0,
+      wrongStreak: 0,
       input: '',
       phase: 'playing',
       lastResult: null,
@@ -211,6 +245,19 @@ export class GameStore {
     if (value === problem.answer) {
       const correctCount = this.state.correctCount + 1;
       const done = correctCount >= this.state.problems.length;
+      const correctStreak = this.state.correctStreak + 1;
+      const raised =
+        correctStreak >= STEP_UP_STREAK && this.state.difficultyStep < MAX_DIFFICULTY_STEP;
+      const difficultyStep = raised ? this.state.difficultyStep + 1 : this.state.difficultyStep;
+      // 난이도가 바뀌었으면 다음 문제부터 새 범위로 만든다.
+      const problems =
+        !done && difficultyStep !== this.problemsStep
+          ? this.regenerateProblems(
+              this.state.planetIndex,
+              this.state.save.mulRange,
+              difficultyStep,
+            )
+          : this.state.problems;
       this.setState({
         correctCount,
         attemptsOnCurrent: 0,
@@ -219,11 +266,20 @@ export class GameStore {
         lastResult: 'correct',
         resultNonce: this.state.resultNonce + 1,
         feedback: done ? '모든 문제를 풀었어요!' : pickPraise(),
+        difficultyStep,
+        correctStreak: raised ? 0 : correctStreak,
+        wrongStreak: 0,
+        problems,
       });
       return 'correct';
     }
     const attempts = this.state.attemptsOnCurrent + 1;
     const autoHint = attempts === 2;
+    const wrongStreak = this.state.wrongStreak + 1;
+    const lowered =
+      wrongStreak >= STEP_DOWN_STREAK && this.state.difficultyStep > MIN_DIFFICULTY_STEP;
+    // 지금 문제는 그대로 두고 다시 풀게 한다. 낮아진 난이도는 다음 문제부터 적용된다.
+    const difficultyStep = lowered ? this.state.difficultyStep - 1 : this.state.difficultyStep;
     this.setState({
       attemptsOnCurrent: attempts,
       input: '',
@@ -232,6 +288,9 @@ export class GameStore {
       shakeNonce: this.state.shakeNonce + 1,
       hintNonce: autoHint ? this.state.hintNonce + 1 : this.state.hintNonce,
       feedback: autoHint ? '힌트를 봤어요! 다시 도전!' : '괜찮아요, 다시 해 봐요!',
+      difficultyStep,
+      wrongStreak: lowered ? 0 : wrongStreak,
+      correctStreak: 0,
     });
     return 'wrong';
   }
@@ -318,7 +377,11 @@ export class GameStore {
     this.state = {
       ...this.state,
       save,
-      problems: this.makeProblems(this.state.planetIndex, mulRange),
+      problems: this.regenerateProblems(
+        this.state.planetIndex,
+        mulRange,
+        this.state.difficultyStep,
+      ),
       correctCount: 0,
       attemptsOnCurrent: 0,
       input: '',
@@ -344,9 +407,12 @@ export class GameStore {
     }
     this.state = {
       planetIndex: 0,
-      problems: this.makeProblems(0, save.mulRange),
+      problems: this.regenerateProblems(0, save.mulRange, DEFAULT_DIFFICULTY_STEP),
       correctCount: 0,
       attemptsOnCurrent: 0,
+      difficultyStep: DEFAULT_DIFFICULTY_STEP,
+      correctStreak: 0,
+      wrongStreak: 0,
       input: '',
       phase: 'playing',
       lastResult: null,

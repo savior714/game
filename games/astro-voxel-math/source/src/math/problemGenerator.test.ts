@@ -123,4 +123,22 @@ describe('generatePlanetProblems', () => {
     const c = generatePlanetProblems({ planetIndex: 1, seed: 'determinism' });
     expect(c).not.toEqual(a);
   });
+
+  it('난이도 배율 1은 지금까지의 기본 동작과 같다', () => {
+    const explicitDefault = generatePlanetProblems({
+      planetIndex: 2,
+      seed: 42,
+      difficultyScale: 1,
+    });
+    const implicitDefault = generatePlanetProblems({ planetIndex: 2, seed: 42 });
+    expect(explicitDefault).toEqual(implicitDefault);
+  });
+
+  it('난이도 배율을 낮추면 피연산자 범위가 줄어든다', () => {
+    const easy = generatePlanetProblems({ planetIndex: 3, seed: 7, difficultyScale: 0.4 });
+    for (const p of easy.slice(0, 2)) {
+      expect(p.a).toBeLessThanOrEqual(35);
+      expect(p.b).toBeLessThanOrEqual(35);
+    }
+  });
 });

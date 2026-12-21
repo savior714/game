@@ -189,4 +189,45 @@ describe('GameStore', () => {
     store.pressDigit('6');
     expect(calls).toBe(before);
   });
+
+  it('세 문제를 연속으로 맞히면 난이도 단계가 올라간다', () => {
+    expect(store.getState().difficultyStep).toBe(3);
+    answerCorrectly(store);
+    answerCorrectly(store);
+    expect(store.getState().difficultyStep).toBe(3);
+    answerCorrectly(store);
+    expect(store.getState().difficultyStep).toBe(4);
+    expect(store.getState().correctStreak).toBe(0);
+  });
+
+  it('두 번 틀리면 난이도 단계가 내려가고 지금 문제는 그대로다', () => {
+    const submitWrong = () => {
+      const problem = store.currentProblem();
+      for (const digit of String(problem.answer + 1)) store.pressDigit(digit);
+      store.submit();
+    };
+    const problem = store.currentProblem();
+    submitWrong();
+    expect(store.getState().difficultyStep).toBe(3);
+    expect(store.currentProblem()).toEqual(problem);
+    submitWrong();
+    expect(store.getState().difficultyStep).toBe(2);
+  });
+
+  it('난이도 단계는 1 아래로 내려가지 않는다', () => {
+    for (let i = 0; i < 12; i += 1) {
+      const problem = store.currentProblem();
+      for (const digit of String(problem.answer + 1)) store.pressDigit(digit);
+      store.submit();
+    }
+    expect(store.getState().difficultyStep).toBe(1);
+  });
+
+  it('행성을 고르면 난이도 단계가 기본값으로 돌아간다', () => {
+    clearCurrentPlanet(store);
+    store.advanceToNextPlanet();
+    expect(store.getState().difficultyStep).toBe(3);
+    expect(store.getState().correctStreak).toBe(0);
+    expect(store.getState().wrongStreak).toBe(0);
+  });
 });

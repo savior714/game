@@ -11,6 +11,8 @@ export interface GenerateOptions {
   seed?: number | string;
   /** 곱셈 범위. 기본값 '2-5'. */
   mulRange?: MulRange;
+  /** 행성 안에서 아이 실력에 맞춰 조절하는 배율. 기본값 1(행성 난이도 그대로). */
+  difficultyScale?: number;
 }
 
 const WARM_UP_ADD = [0, 1] as const;
@@ -57,6 +59,15 @@ export function generatePlanetProblems(options: GenerateOptions): MathProblem[] 
   const sumCap = planetIndex >= 2 ? 120 : 99;
   const maxRow = mulRange === '2-9' ? 9 : 5;
 
+  // 난이도 배율: 행성 안에서 성공·실패에 따라 범위를 넓히거나 좁힌다.
+  // 기본 1이면 지금까지의 행성 난이도와 똑같다.
+  const rawScale = Number(options.difficultyScale);
+  const scale =
+    Number.isFinite(rawScale) && rawScale > 0 ? Math.min(2, Math.max(0.25, rawScale)) : 1;
+  const scaledSumCap = Math.max(20, Math.round(sumCap * scale));
+  const operandMax = Math.max(20, Math.min(98, Math.round(88 * scale)));
+  const operandMaxSub = Math.max(20, Math.min(99, Math.round(99 * scale)));
+
   const push = (
     slot: number,
     kind: ProblemKind,
@@ -71,10 +82,10 @@ export function generatePlanetProblems(options: GenerateOptions): MathProblem[] 
 
   const genAddition = (slot: number, carry: boolean): boolean => {
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const a = randomInt(rng, 11, 88);
-      const b = randomInt(rng, 11, 88);
+      const a = randomInt(rng, 11, operandMax);
+      const b = randomInt(rng, 11, operandMax);
       const answer = a + b;
-      if (answer > (carry ? sumCap : 99)) continue;
+      if (answer > (carry ? scaledSumCap : 99)) continue;
       const ones = (a % 10) + (b % 10);
       if (carry ? ones < 10 : ones > 9) continue;
       if (answer > 999) continue;
@@ -88,8 +99,8 @@ export function generatePlanetProblems(options: GenerateOptions): MathProblem[] 
 
   const genSubtraction = (slot: number, borrow: boolean): boolean => {
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const a = randomInt(rng, 11, 99);
-      const b = randomInt(rng, 11, 99);
+      const a = randomInt(rng, 11, operandMaxSub);
+      const b = randomInt(rng, 11, operandMaxSub);
       if (a <= b) continue;
       const answer = a - b;
       const onesA = a % 10;

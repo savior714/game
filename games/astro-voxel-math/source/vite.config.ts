@@ -10,7 +10,9 @@ export default defineConfig({
   // Repo-root `astro-voxel-math/` is the served artifact, like `ocean-rescue/`.
   build: {
     outDir: fileURLToPath(new URL('../../astro-voxel-math', import.meta.url)),
-    emptyOutDir: true,
+    // outDir이 source/의 부모라서 비우면(source emptyOutDir) 소스 전체가 지워진다.
+    // 산출물은 index.html 하나뿐이므로 비우지 않는다.
+    emptyOutDir: false,
     target: 'es2022',
   },
   plugins: [viteSingleFile()],

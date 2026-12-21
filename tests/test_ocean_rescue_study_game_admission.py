@@ -318,6 +318,116 @@ def test_shared_admission_hub_to_subject_to_ocean_rescue_flow_in_node_vm() -> No
     assert result["ok"] is True
 
 
+def test_ocean_bundle_owns_daily_play_allowance_wiring() -> None:
+    esm_app = (ROOT / "games/ocean-rescue/source/src/esm/app.js").read_text(
+        encoding="utf-8"
+    )
+    app = OCEAN_APP_JS.read_text(encoding="utf-8")
+
+    assert 'import "../play-allowance.js";' in esm_app
+    assert esm_app.index('"../play-allowance.js"') < esm_app.index('"../app.js"'), (
+        "play-allowance must register before app.js reads it"
+    )
+    assert "window.OceanRescue.PlayAllowance" in app
+    for token in (
+        "function remainingPlayMs()",
+        "function remainingPlayText()",
+        "function flushPlayUsage(",
+        "function trackPlayUsage()",
+        "function openNoPlayTimeDialog()",
+    ):
+        assert token in app, f"app.js missing play-allowance wiring: {token}"
+
+
+def test_ocean_play_allowance_matches_shared_implementation() -> None:
+    script = textwrap.dedent(
+        """\
+        const assert = require("assert");
+        const fs = require("fs");
+        const vm = require("vm");
+        const shared = require("./shared/domain/play-allowance.js");
+        const sandbox = { window: {} };
+        sandbox.window.window = sandbox.window;
+        vm.createContext(sandbox);
+        vm.runInContext(
+          fs.readFileSync("games/ocean-rescue/source/src/play-allowance.js", "utf8"),
+          sandbox,
+          { filename: "play-allowance.js" }
+        );
+        const ocean = sandbox.window.OceanRescue.PlayAllowance;
+
+        for (const key of [
+          "LIMIT_KEY", "USAGE_KEY", "ALLOWED_LIMITS", "DEFAULT_LIMIT_MINUTES", "MS_PER_MINUTE",
+          "dateKey", "getLimitMinutes", "saveLimitMinutes", "loadUsage", "saveUsage",
+          "remainingMs", "addUsage", "addUsageMs",
+        ]) {
+          assert.ok(key in ocean, "Ocean copy missing export: " + key);
+        }
+        function plain(value) {
+          return JSON.parse(JSON.stringify(value));
+        }
+
+        assert.deepStrictEqual(plain(ocean.ALLOWED_LIMITS), plain(shared.ALLOWED_LIMITS));
+        assert.strictEqual(ocean.LIMIT_KEY, shared.LIMIT_KEY);
+        assert.strictEqual(ocean.USAGE_KEY, shared.USAGE_KEY);
+        assert.strictEqual(ocean.DEFAULT_LIMIT_MINUTES, shared.DEFAULT_LIMIT_MINUTES);
+        assert.strictEqual(ocean.MS_PER_MINUTE, shared.MS_PER_MINUTE);
+
+        function memoryStorage() {
+          const data = {};
+          return {
+            getItem(k) { return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+            setItem(k, v) { data[k] = String(v); },
+            removeItem(k) { delete data[k]; },
+          };
+        }
+
+        const now = 1700000000000;
+        assert.strictEqual(ocean.dateKey(now), shared.dateKey(now));
+
+        const s1 = memoryStorage();
+        const s2 = memoryStorage();
+        for (const seeded of [null, JSON.stringify({ schemaVersion: 1, minutes: 15 }), "{broken"]) {
+          if (seeded === null) { s1.removeItem(shared.LIMIT_KEY); s2.removeItem(shared.LIMIT_KEY); }
+          else { s1.setItem(shared.LIMIT_KEY, seeded); s2.setItem(shared.LIMIT_KEY, seeded); }
+          assert.strictEqual(ocean.getLimitMinutes(s1), shared.getLimitMinutes(s2));
+        }
+
+        for (const used of [0, 1000, 30 * 60000, 45 * 60000]) {
+          const usage = { date: shared.dateKey(now), usedMs: used };
+          for (const limit of [15, 30, 60]) {
+            assert.strictEqual(
+              ocean.remainingMs(usage, limit),
+              shared.remainingMs(usage, limit),
+              "remainingMs mismatch for used=" + used + " limit=" + limit
+            );
+          }
+        }
+
+        ocean.addUsageMs(2500, now, s1);
+        shared.addUsageMs(2500, now, s2);
+        ocean.addUsageMs(1500, now + 1000, s1);
+        shared.addUsageMs(1500, now + 1000, s2);
+        assert.deepStrictEqual(plain(ocean.loadUsage(s1, now)), plain(shared.loadUsage(s2, now)));
+
+        // 다음 날에는 0부터 다시 센다.
+        const tomorrow = now + 24 * 60 * 60 * 1000;
+        assert.deepStrictEqual(
+          plain(ocean.loadUsage(s1, tomorrow)),
+          plain(shared.loadUsage(s2, tomorrow))
+        );
+        assert.deepStrictEqual(
+          plain(ocean.addUsage({ date: shared.dateKey(now), usedMs: 1000 }, 500, tomorrow)),
+          plain(shared.addUsage({ date: shared.dateKey(now), usedMs: 1000 }, 500, tomorrow))
+        );
+
+        console.log(JSON.stringify({ ok: true }));
+        """
+    )
+    result = _run_node(script)
+    assert result["ok"] is True
+
+
 def test_standalone_ocean_rescue_enforces_study_admission_and_five_minute_deadline() -> (
     None
 ):
@@ -338,6 +448,7 @@ def test_standalone_ocean_rescue_enforces_study_admission_and_five_minute_deadli
         assert.strictEqual(matches.length, 2);
         const appBundle = matches[1][1];
         const KEY = "aiden_study_game_admission_v1";
+        const SharedAllowance = require("./shared/domain/play-allowance.js");
 
         function runOceanBundle(options) {
           const opts = options || {};
@@ -706,6 +817,99 @@ def test_standalone_ocean_rescue_enforces_study_admission_and_five_minute_deadli
           assert.strictEqual(entitled.store[KEY], undefined);
           assert.strictEqual(entitled.navigations[0].type, "replace");
           assert.strictEqual(entitled.navigations[0].url, "http://127.0.0.1:8000/index.html");
+
+          function nextTick(harness) {
+            const pending = harness.intervals.filter((item) => !item.cleared);
+            assert.ok(pending.length > 0, "expected a scheduled admission tick");
+            pending[pending.length - 1].fn();
+          }
+
+          function playingSeed(now) {
+            return {
+              [KEY]: JSON.stringify({
+                version: 1,
+                phase: "playing",
+                game: "ocean-rescue",
+                subject: "math",
+                correct: 5,
+                startedAt: now,
+                deadline: now + 300000,
+              }),
+            };
+          }
+
+          // 5. Play time is charged to the daily allowance and the clock shows it
+          const tracked = runOceanBundle({ now: startNow, sessionSeed: playingSeed(startNow) });
+          tracked.fireDomReady();
+          await Promise.resolve();
+          const trackedClock = tracked.body.children.find((c) => c.className === "study-game-clock");
+          assert.ok(trackedClock && trackedClock.textContent.includes("오늘 놀이 시간 30분 남음"));
+          let trackedNow = startNow;
+          for (let i = 0; i < 13; i += 1) {
+            trackedNow += 5000;
+            tracked.setNow(trackedNow);
+            nextTick(tracked);
+          }
+          const trackedUsage = JSON.parse(
+            tracked.window.localStorage.getItem(SharedAllowance.USAGE_KEY)
+          );
+          assert.strictEqual(trackedUsage.usedMs, 65000);
+          assert.strictEqual(
+            trackedUsage.date,
+            SharedAllowance.dateKey(trackedNow)
+          );
+          assert.ok(
+            trackedClock.textContent.includes("오늘 놀이 시간 29분 남음"),
+            trackedClock.textContent
+          );
+
+          // 6. An exhausted allowance replaces the subject picker with the shared message
+          const exhaustedNow = startNow + 6 * 60 * 60 * 1000;
+          const blocked = runOceanBundle({
+            now: exhaustedNow,
+            localSeed: {
+              [SharedAllowance.USAGE_KEY]: JSON.stringify({
+                schemaVersion: 1,
+                date: SharedAllowance.dateKey(exhaustedNow),
+                usedMs: SharedAllowance.DEFAULT_LIMIT_MINUTES * SharedAllowance.MS_PER_MINUTE,
+              }),
+            },
+          });
+          blocked.fireDomReady();
+          await Promise.resolve();
+          const blockedDialog = blocked.body.children.find((c) => c.className === "study-game-choice");
+          assert.ok(blockedDialog && blockedDialog.open, "exhausted visit must open a dialog");
+          const blockedHeading = blockedDialog.children.find((c) => c.tagName === "H2");
+          assert.strictEqual(blockedHeading.textContent, "오늘은 다 놀았어요!");
+          assert.strictEqual(
+            blockedDialog.children.some((c) => c.className === "study-game-subjects"),
+            false,
+            "exhausted allowance must not offer subject choices"
+          );
+          assert.strictEqual(blocked.getRenderBootCalls(), 0);
+
+          // 7. Running out mid-play flushes usage and returns home
+          const nearNow = startNow + 60 * 1000;
+          const near = runOceanBundle({
+            now: nearNow,
+            sessionSeed: playingSeed(nearNow),
+            localSeed: {
+              [SharedAllowance.USAGE_KEY]: JSON.stringify({
+                schemaVersion: 1,
+                date: SharedAllowance.dateKey(nearNow),
+                usedMs:
+                  SharedAllowance.DEFAULT_LIMIT_MINUTES * SharedAllowance.MS_PER_MINUTE - 1000,
+              }),
+            },
+          });
+          near.fireDomReady();
+          await Promise.resolve();
+          assert.strictEqual(near.rootEl.getAttribute("data-ocean-rescue-ready"), "true");
+          near.setNow(nearNow + 3000);
+          nextTick(near);
+          assert.strictEqual(near.store[KEY], undefined);
+          assert.strictEqual(near.navigations[0].type, "replace");
+          assert.strictEqual(near.navigations[0].url, "http://127.0.0.1:8000/index.html");
 
           console.log(JSON.stringify({ ok: true }));
         })().catch((err) => {

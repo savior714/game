@@ -17,6 +17,7 @@
   var TravelScene = window.OceanRescue.TravelScene || null;
   var CrabScene = window.OceanRescue.CrabScene || null;
   var MissionSuccess = window.OceanRescue.MissionSuccess || null;
+  var PlayAllowance = window.OceanRescue.PlayAllowance || null;
 
   var audioContext = null;
   var masterSoundGain = null;
@@ -6909,33 +6910,138 @@
     }
   }
 
+  var playTickAt = 0;
+  var playPendingMs = 0;
+  var playFlushAt = 0;
+
+  function remainingPlayMs() {
+    if (!PlayAllowance) {
+      return Infinity;
+    }
+    return PlayAllowance.remainingMs(
+      PlayAllowance.loadUsage(),
+      PlayAllowance.getLimitMinutes()
+    );
+  }
+
+  function remainingPlayText() {
+    var remaining = remainingPlayMs();
+    if (!isFinite(remaining)) {
+      return "";
+    }
+    return (
+      "오늘 놀이 시간 " +
+      Math.max(0, Math.ceil(remaining / PlayAllowance.MS_PER_MINUTE)) +
+      "분 남음"
+    );
+  }
+
+  function flushPlayUsage(now) {
+    if (!PlayAllowance || playPendingMs <= 0) {
+      return;
+    }
+    var at = typeof now === "number" ? now : Date.now();
+    PlayAllowance.addUsageMs(playPendingMs, at);
+    playPendingMs = 0;
+    playFlushAt = at;
+  }
+
+  function trackPlayUsage() {
+    if (!PlayAllowance) {
+      return;
+    }
+    var now = Date.now();
+    if (!playTickAt) {
+      playTickAt = now;
+      return;
+    }
+    var delta = now - playTickAt;
+    playTickAt = now;
+    // 배경 탭에서 돌아온 큰 공백은 노는 시간으로 세지 않는다.
+    if (delta > 0 && delta <= 5000) {
+      playPendingMs += delta;
+    }
+    if (playPendingMs > 0 && now - playFlushAt >= 2000) {
+      flushPlayUsage(now);
+    }
+  }
+
+  function ensureAdmissionDialog() {
+    if (admissionDialog) {
+      return admissionDialog;
+    }
+    admissionDialog = document.createElement("dialog");
+    admissionDialog.className = "study-game-choice";
+    if (typeof admissionDialog.setAttribute === "function") {
+      admissionDialog.setAttribute("aria-labelledby", "study-game-title");
+    }
+    if (typeof admissionDialog.addEventListener === "function") {
+      admissionDialog.addEventListener("cancel", function (event) {
+        if (event && typeof event.preventDefault === "function") {
+          event.preventDefault();
+        }
+        redirectAdmissionHome();
+      });
+    }
+    appendChildCompat(document.body, admissionDialog);
+    return admissionDialog;
+  }
+
+  function openNoPlayTimeDialog() {
+    if (!document || !document.body || typeof document.createElement !== "function") {
+      return;
+    }
+    var dialog = ensureAdmissionDialog();
+    var heading = document.createElement("h2");
+    heading.id = "study-game-title";
+    heading.textContent = "오늘은 다 놀았어요!";
+    var used = document.createElement("p");
+    used.textContent = "오늘은 놀이 시간을 다 썼어요.";
+    var tomorrow = document.createElement("p");
+    tomorrow.textContent = "내일 또 만나요! 공부를 더 하고 싶다면 홈에서 이어서 할 수 있어요.";
+    var homeBtn = document.createElement("button");
+    homeBtn.type = "button";
+    homeBtn.textContent = "홈으로 돌아가기";
+    homeBtn.addEventListener("click", function () {
+      redirectAdmissionHome();
+    });
+    if (typeof dialog.replaceChildren === "function") {
+      dialog.replaceChildren(heading, used, tomorrow, homeBtn);
+    } else {
+      dialog.innerHTML = "";
+      appendChildCompat(dialog, heading);
+      appendChildCompat(dialog, used);
+      appendChildCompat(dialog, tomorrow);
+      appendChildCompat(dialog, homeBtn);
+    }
+    if (!dialog.open) {
+      if (typeof dialog.showModal === "function") {
+        dialog.showModal();
+      } else {
+        dialog.open = true;
+      }
+    }
+  }
+
   function openSubjectChoiceDialog() {
     if (!document || !document.body || typeof document.createElement !== "function") {
       return;
     }
-    if (!admissionDialog) {
-      admissionDialog = document.createElement("dialog");
-      admissionDialog.className = "study-game-choice";
-      if (typeof admissionDialog.setAttribute === "function") {
-        admissionDialog.setAttribute("aria-labelledby", "study-game-title");
-      }
-      if (typeof admissionDialog.addEventListener === "function") {
-        admissionDialog.addEventListener("cancel", function (event) {
-          if (event && typeof event.preventDefault === "function") {
-            event.preventDefault();
-          }
-          redirectAdmissionHome();
-        });
-      }
-      appendChildCompat(document.body, admissionDialog);
+    if (remainingPlayMs() <= 0) {
+      openNoPlayTimeDialog();
+      return;
     }
+    ensureAdmissionDialog();
     var heading = document.createElement("h2");
     heading.id = "study-game-title";
     heading.textContent = "어떤 과목을 풀고 싶어?";
     var intro = document.createElement("p");
     intro.textContent = ADMISSION_GAME_LABEL + " 입장 전에 정답 " + ADMISSION_REQUIRED + "개에 도전해요!";
     var note = document.createElement("p");
-    note.textContent = "보석 1개를 얻을 만큼 공부하면 5분 동안 놀 수 있어요. 보석은 쓰지 않아요.";
+    var remainingText = remainingPlayText();
+    note.textContent =
+      "보석 1개를 얻을 만큼 공부하면 5분 동안 놀 수 있어요. 보석은 쓰지 않아요." +
+      (remainingText ? " (" + remainingText + ")" : "");
     var wrap = document.createElement("div");
     wrap.className = "study-game-subjects";
     for (var i = 0; i < ADMISSION_SUBJECTS.length; i += 1) {
@@ -7032,6 +7138,12 @@
     if (admissionDialog && admissionDialog.open && typeof admissionDialog.close === "function") {
       admissionDialog.close();
     }
+    trackPlayUsage();
+    if (remainingPlayMs() <= 0) {
+      flushPlayUsage();
+      redirectAdmissionHome();
+      return false;
+    }
     if (!admissionClock && document && document.body && typeof document.createElement === "function") {
       admissionClock = document.createElement("aside");
       admissionClock.className = "study-game-clock";
@@ -7044,7 +7156,10 @@
       if (rem.length < 2) {
         rem = "0" + rem;
       }
-      admissionClock.textContent = "⏱ " + mins + ":" + rem + " 남음 · 5분 뒤 홈으로 돌아가요";
+      var remainingText = remainingPlayText();
+      admissionClock.textContent =
+        "⏱ " + mins + ":" + rem + " 남음 · 5분 뒤 홈으로 돌아가요" +
+        (remainingText ? " · " + remainingText : "");
     }
     return true;
   }
@@ -7213,9 +7328,17 @@
       if (typeof window.addEventListener === "function") {
         window.addEventListener("pageshow", startOrCheckOceanAdmission);
         window.addEventListener("auth-gate-unlocked", startOrCheckOceanAdmission);
+        window.addEventListener("pagehide", function () {
+          flushPlayUsage();
+        });
       }
       if (typeof document.addEventListener === "function") {
         document.addEventListener("visibilitychange", startOrCheckOceanAdmission);
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "hidden") {
+            flushPlayUsage();
+          }
+        });
       }
     }
     startOrCheckOceanAdmission();

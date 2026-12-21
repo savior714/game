@@ -74,6 +74,7 @@ MINIFIER = "oxc"
 # Each entry names a module the canonical graph owns, so it belongs in the
 # bundle even though the legacy rollback manifest cannot list it.
 POST_LEGACY_MODULES = {
+    "play-allowance.js",
     "presentation/sea-turtle-discovery-presentation.js",
     "presentation/travel-actor-presentation.js",
     "sea-turtle-discovery.js",

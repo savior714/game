@@ -317,7 +317,7 @@ def collect_evidence(
     page: Page,
     base_url: str,
     browser_info: dict[str, str],
-    entry_path: str = "/ocean-rescue/index.html",
+    entry_path: str = "/games/ocean-rescue/index.html",
 ) -> dict[str, object]:
     page_errors: list[str] = []
     console_errors: list[str] = []
@@ -409,6 +409,10 @@ def collect_evidence(
     flow["phase_sequence"].append("GUP_SELECT")
     page.click("#ocean-rescue-launch-skip")
     page.wait_for_selector("#ocean-rescue-root[data-travel-runtime=active]")
+    # travel 화면이 실제 phase TRAVEL까지 간 뒤에 일시정지를 눌러야 버튼이 살아 있다.
+    page.wait_for_function(
+        "() => OceanRescue.State.getSnapshot().phase === 'TRAVEL'", timeout=15000
+    )
     startup["rect"] = page.evaluate(
         """() => {
           const rect = document.getElementById('ocean-rescue-canvas').getBoundingClientRect();
@@ -461,6 +465,20 @@ def collect_evidence(
           return {before, after: travel.getSnapshot(), step_calls: calls};
         }"""
     )
+    # 거북이 발견 단계는 아이가 스캔 버튼을 눌러야 끝난다. 도착 인계도 그 뒤에 일어난다.
+    page.wait_for_function(
+        "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot();"
+        " return !d || !d.active || d.scanEligible === true; }",
+        timeout=15000,
+    )
+    if page.evaluate(
+        "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot(); return !!d && d.active; }"
+    ):
+        page.evaluate("() => document.getElementById('ocean-rescue-travel-scan').click()")
+        page.wait_for_function(
+            "() => OceanRescue.SeaTurtleDiscovery.getSnapshot().readyForRescue === true",
+            timeout=15000,
+        )
     page.wait_for_function(
         """() => ['site-transition', 'tutorial', 'active'].includes(
           document.getElementById('ocean-rescue-root').getAttribute('data-rescue-phase'))""",
@@ -617,7 +635,7 @@ def collect_evidence(
 
 
 def run_browser_evidence(
-    entry_path: str = "/ocean-rescue/index.html",
+    entry_path: str = "/games/ocean-rescue/index.html",
 ) -> dict[str, object]:
     server = HTTPServerFixture()
     base_url = server.start()

@@ -156,6 +156,16 @@
       gradeBand: '1-2',
       description: '세 자리 수에서 각 자리의 숫자와 자리값 알아보기',
     }),
+    // 성취기준 코드는 공식 자료로 확인한 뒤 채운다(추측 금지).
+    'math.fraction.recognize': Object.freeze({
+      id: 'math.fraction.recognize',
+      operation: 'fraction',
+      name: '분수 알아보기',
+      shortName: '분수',
+      curriculumRef: '',
+      gradeBand: '3-4',
+      description: '전체를 똑같이 나눈 부분을 분수로 나타내고 분모·분자 알아보기',
+    }),
     // 수와 연산 밖의 스킬: 숙달 모델이 연산에 묶여 있지 않은지 확인하는 첫 사례.
     // 성취기준 코드는 실제 도형 영역 기준을 확인한 뒤 채운다(추측 금지).
     'math.geometry.shape_recognition': Object.freeze({
@@ -180,6 +190,7 @@
     'math.add.within_20.carry',
     'math.subtract.within_20.borrow',
     'math.number.place_value',
+    'math.fraction.recognize',
     'math.multiply.basic_facts',
     'math.divide.basic_facts',
     'math.divide.multi_digit',
@@ -344,6 +355,72 @@
           stem: `${number}에서 ${place.name}의 자리 숫자는?`,
           choices: choices,
           curriculumRef: MATH_SKILLS['math.number.place_value'].curriculumRef,
+        };
+      }
+
+      case 'math.fraction.recognize': {
+        // 비연산 스킬: 부분-전체 분수와 분모·분자 이름.
+        const variant = rng() < 0.6 ? 'part' : 'terms';
+        let numerator;
+        let denominator;
+        let stem;
+        let correct;
+        let choices;
+        if (variant === 'part') {
+          denominator = Math.floor(rng() * 5) + 2; // 2 ~ 6
+          numerator = Math.floor(rng() * (denominator - 1)) + 1; // 1 ~ denominator-1
+          stem = `전체를 ${denominator}조각으로 똑같이 나누고 ${numerator}조각을 색칠했어요. 색칠한 부분은?`;
+          correct = `${numerator}/${denominator}`;
+          choices = [correct];
+          const candidateValues = [
+            `${denominator}/${numerator}`, // 분모와 분자를 바꿈
+            `${numerator}/${denominator + 1}`, // 분모를 하나 더 셈
+            `${numerator + 1}/${denominator}`, // 분자를 하나 더 셈
+            `${numerator}/${denominator - 1}`, // 분모를 하나 덜 셈
+          ];
+          for (const value of candidateValues) {
+            if (choices.indexOf(value) === -1 && choices.length < 4) choices.push(value);
+          }
+          let extra = denominator + 1;
+          while (choices.length < 4) {
+            const value = `${numerator}/${extra}`;
+            if (choices.indexOf(value) === -1) choices.push(value);
+            extra += 1;
+          }
+        } else {
+          denominator = Math.floor(rng() * 5) + 2; // 2 ~ 6
+          numerator = Math.floor(rng() * 9) + 1; // 1 ~ 9
+          const askDenominator = rng() < 0.5;
+          stem = `${numerator}/${denominator}에서 ${askDenominator ? '분모' : '분자'}는?`;
+          correct = askDenominator ? denominator : numerator;
+          choices = [correct];
+          const pushCandidate = (value) => {
+            if (value !== correct && value > 0 && choices.indexOf(value) === -1 && choices.length < 4) {
+              choices.push(value);
+            }
+          };
+          pushCandidate(askDenominator ? numerator : denominator); // 반대로 읽음
+          pushCandidate(numerator + denominator); // 둘을 더함
+          pushCandidate(numerator * denominator); // 둘을 곱함
+          for (let value = 1; choices.length < 4; value += 1) pushCandidate(value);
+        }
+        for (let i = choices.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = choices[i];
+          choices[i] = choices[j];
+          choices[j] = tmp;
+        }
+        return {
+          a: numerator,
+          b: denominator,
+          op: 'fraction',
+          result: correct,
+          skillId: 'math.fraction.recognize',
+          tag: `fraction_${variant}`,
+          stem: stem,
+          choices: choices,
+          problemKey: `fraction_${variant}_${numerator}_${denominator}_${correct}`,
+          curriculumRef: MATH_SKILLS['math.fraction.recognize'].curriculumRef,
         };
       }
 

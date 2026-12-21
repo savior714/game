@@ -312,7 +312,9 @@ function _generateCandidate() {
   // 2. 기존 틀린 문제를 정확히 재출제
   if (wrongPatterns.length > 0 && Math.random() < REINFORCE_PROB) {
     const p = wrongPatterns[Math.floor(Math.random() * wrongPatterns.length)];
-    const result = p.op === '+' ? p.a + p.b : p.op === '-' ? p.a - p.b : p.op === '×' ? p.a * p.b : p.a / p.b;
+    const result = typeof p.answerText === 'string' && p.answerText !== ''
+      ? p.answerText
+      : p.op === '+' ? p.a + p.b : p.op === '-' ? p.a - p.b : p.op === '×' ? p.a * p.b : p.a / p.b;
     return {
       a: p.a,
       b: p.b,

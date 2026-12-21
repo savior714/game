@@ -69,29 +69,23 @@ last_verified: 2026-12-21
 
 ## Known red / 남은 것
 
-**빠른 시험 (`uv run pytest tests`): 1 실패, 1,589 통과**
-- `test_ocean_rescue_atlas_pipeline.py::TestDeterminism::test_tracked_output_matches_clean_rebuild` — 추적 중인 `atlas-manifest.json`·`effects-ui-0.png`가 깨끗한 재빌드와 다르다. 이 머신에서는 재빌드끼리 일치하므로 추적본이 오래되었거나 다른 환경 산출물이다. 재생성은 미술 승인 절차가 걸린 정본 자산 변경이라 하지 않았다.
+**빠른 시험 (`uv run pytest tests`): 1,592 통과, 0 실패** (2026-12-21 기준, browser·live 제외)
 
-**브라우저 시험 (약 7건 남음, 전체 재실행 기준 19 → 이후 수정분 제외)**
-- `test_ocean_rescue_wp31c_typed_core_state_travel.py::test_browser_state_travel_flow` — 포인터 드래그 뒤 거북이 발견 스캔이 가능 상태가 되지 않는다.
-- `test_ocean_rescue_wp32b_pointer_renderer_boundary.py::test_pointer_boundary_browser_flow`
-- `test_ocean_rescue_wp20_shadow_bundle.py` 3건, `test_ocean_rescue_wp21_production_bundle_cutover.py::test_metadata_membership_matches_legacy_manifest`
-- `test_ocean_rescue_travel_obstacle_browser_acceptance.py::test_travel_obstacle_lane_twice[webgl]` (흔들림 가능)
-- `test_ocean_rescue_young_whale_browser_session.py`는 한 번 통과·한 번 외부 요청 실패로 흔들린다.
+**브라우저 시험**
+- 이전에 남아 있던 wp31c·wp32b·wp20·wp21·travel obstacle·young whale 시험은 수정 뒤 통과한다.
+- 전체 브라우저 묶음은 수정 뒤 전수 재실행하지 않았다. 필요하면 corepack을 PATH에 붙여 다시 확인한다.
 
 **결정은 했지만 구현하지 않은 것**
 - 28 성장 피드백 공용 부품: 소비자가 수학 로켓·영어 캐릭터 둘뿐이라 지금 만들면 쓰지 않는 추상화가 된다고 판단해 보류.
-- Ocean Rescue·AstroVoxel의 입장 상한: Ocean Rescue는 이제 번들 안 허용량 모듈로 하루 상한을 차감·차단한다(공용 모듈과 계약 시험으로 대조). AstroVoxel은 허브 입장 목록에도 없고 빌드에 입장 로직이 없어 아직 적용되지 않는다.
 - 주간 단어 등록 감사 기록: Supabase 쪽 백엔드 작업.
 - 콘텐츠: 교육과정 전체 단원으로 계속 확장 중.
+- magnet 게임: 허브 링크는 있지만 입장 확인 목록과 자체 입장 스크립트가 없다(이번 범위 밖에서 발견).
 
 ## Next execution boundary
 
-1. `wp31c` travel 흐름: 드래그 뒤 travel 상태(포인터·lane·collision)를 찍어 발견 스캔이 막히는 원인을 찾는다.
-2. `wp32b` 포인터 흐름, `wp20`·`wp21` 메타데이터 묶음.
-3. Ocean 미술 자산: 미술 승인 후 `just build-ocean-rescue-atlases`로 재생성할지 결정.
-4. AstroVoxel 입장 상한 연결(허브 입장 목록 등록 + 빌드에 공용 입장 포함).
-5. 콘텐츠 확장: 레벨 4~6 및 다음 교육과정 단원.
+1. 콘텐츠 확장: 레벨 4~6 및 다음 교육과정 단원.
+2. magnet 게임 입장 상한 정리(허브 입장 목록 등록 + 자체 입장 스크립트).
+3. 전체 브라우저 시험 재실행으로 흔들리는 시험 포함 잔여 확인.
 
 ## Environment notes
 

@@ -225,7 +225,7 @@ def _is_start_button_disabled(page: Page, duration: int = 10) -> bool:
 def test_youtube_atomic_start_flow() -> None:
     server = HTTPServerFixture()
     base_url = server.start()
-    domain_url = f"{base_url}/learning/math/index.html"
+    domain_url = f"{base_url}/index.html"
 
     errors = None
     try:
@@ -396,7 +396,7 @@ def test_youtube_atomic_start_flow() -> None:
 def test_youtube_popup_blocked() -> None:
     server = HTTPServerFixture()
     base_url = server.start()
-    domain_url = f"{base_url}/learning/math/index.html"
+    domain_url = f"{base_url}/index.html"
 
     errors = None
     try:
@@ -468,7 +468,7 @@ def test_youtube_popup_blocked() -> None:
 def test_youtube_already_active() -> None:
     server = HTTPServerFixture()
     base_url = server.start()
-    domain_url = f"{base_url}/learning/math/index.html"
+    domain_url = f"{base_url}/index.html"
 
     errors = None
     try:
@@ -532,7 +532,7 @@ def test_youtube_already_active() -> None:
 def test_youtube_audio_context_is_primed_on_start_click_and_reused_at_expiry() -> None:
     server = HTTPServerFixture()
     base_url = server.start()
-    domain_url = f"{base_url}/learning/math/index.html"
+    domain_url = f"{base_url}/index.html"
 
     errors = None
     try:

@@ -46,8 +46,20 @@ def test_astro_voxel_artifact_boots_and_accepts_input(static_server: str) -> Non
         page_errors: list[str] = []
         page.on("pageerror", lambda error: page_errors.append(str(error)))
 
+        # 입장 확인이 없는 방문은 잠기므로, 5분 입장 세션을 심고 연다.
+        context.add_init_script(
+            """(() => {
+              const startedAt = Date.now();
+              sessionStorage.setItem('aiden_study_game_admission_v1', JSON.stringify({
+                version: 1, phase: 'playing', game: 'astro-voxel-math',
+                subject: 'math', correct: 5, startedAt, deadline: startedAt + 300000
+              }));
+            })()"""
+        )
+
         page.goto(f"{static_server}/games/astro-voxel-math/index.html")
         page.wait_for_selector(".problem-card", state="visible", timeout=15000)
+        page.wait_for_selector(".study-game-clock", state="visible", timeout=15000)
 
         expect(page.locator(".answer-slot")).to_have_text("?")
         page.locator("[data-digit='5']").click()

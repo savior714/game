@@ -53,6 +53,7 @@
     dino: ['games/space-explorer/dino-escape.html', '🦖 공룡 게임'],
     marble: ['games/marble/index.html', '🎮 마블 게임'],
     bubble: ['games/bubble/index.html', '🫧 버블 게임'],
+    'astro-voxel-math': ['games/astro-voxel-math/index.html', '🚀 소행성 수학 탐사'],
     'ocean-rescue': ['games/ocean-rescue/index.html', '🌊 바다 구조대']
   };
   const subjects = { math: '🔢 수학', english: '🔤 영어', korean: '📚 국어', science: '🔬 과학' };

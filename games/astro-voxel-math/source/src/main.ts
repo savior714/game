@@ -7,6 +7,9 @@ import { VoxelScene } from './scene/VoxelScene';
 import { GameStore } from './state/gameStore';
 import { PLANETS } from './state/planets';
 import { AppUI } from './ui/AppUI';
+import { installPlayAdmission } from './ui/playAdmission';
+
+installPlayAdmission();
 
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('#app 요소를 찾을 수 없습니다.');

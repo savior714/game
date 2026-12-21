@@ -656,3 +656,69 @@ body {
     opacity: 1;
   }
 }
+
+/* ---------- 입장 확인 ---------- */
+
+html[data-study-game-locked] body > :not(.study-game-choice):not(script):not(style) {
+  visibility: hidden !important;
+}
+
+.study-game-choice {
+  box-sizing: border-box;
+  width: min(92vw, 480px);
+  max-height: 90dvh;
+  overflow: auto;
+  border: 2px solid #67e8f9;
+  border-radius: 24px;
+  padding: 28px;
+  background: #102235;
+  color: #fff;
+  font: 18px/1.6 system-ui;
+}
+
+.study-game-choice::backdrop {
+  background: rgba(3, 10, 22, 0.94);
+}
+
+.study-game-choice h2 {
+  font-size: 25px;
+  margin: 0 0 12px;
+}
+
+.study-game-subjects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.study-game-choice button {
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid #67e8f9;
+  border-radius: 12px;
+  background: #164e63;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.study-game-choice button:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 3px;
+}
+
+.study-game-clock {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  max-width: 90vw;
+  padding: 8px 16px;
+  border-radius: 18px;
+  background: #102235;
+  color: white;
+  font: 14px/1.5 system-ui;
+  pointer-events: none;
+}

@@ -25,13 +25,26 @@ test('every Korean topic has at least five items', () => {
   }
 });
 
-test('Korean items cover levels 0 through 3', () => {
+test('Korean items cover levels 0 through 6', () => {
   const levels = new Set();
   for (const items of Object.values(db)) {
     for (const raw of items) levels.add(Number(raw[3]));
   }
-  for (const level of [0, 1, 2, 3]) {
+  for (const level of [0, 1, 2, 3, 4, 5, 6]) {
     assert.ok(levels.has(level), `레벨 ${level} 문항이 없습니다.`);
+  }
+});
+
+test('the extended levels (4 through 6) have at least two items per topic', () => {
+  for (const [topic, items] of Object.entries(db)) {
+    const byLevel = {};
+    for (const raw of items) byLevel[raw[3]] = (byLevel[raw[3]] || 0) + 1;
+    for (const level of [4, 5, 6]) {
+      assert.ok(
+        (byLevel[level] || 0) >= 2,
+        `${topic} 레벨 ${level}: ${byLevel[level] || 0}개`
+      );
+    }
   }
 });
 

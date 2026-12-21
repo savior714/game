@@ -104,7 +104,7 @@ def test_guardian_math_progress_empty_state_on_fresh_profile(
 
     overview = page.locator("#guardian-math-status-overview")
     expect(overview).to_be_visible()
-    expect(overview.locator('[data-math-status="NOT_STARTED"] dd')).to_have_text("15개")
+    expect(overview.locator('[data-math-status="NOT_STARTED"] dd')).to_have_text("16개")
     for status in ("MASTERED", "PRACTICING", "NEEDS_REVIEW", "STRUGGLING"):
         expect(overview.locator(f'[data-math-status="{status}"] dd')).to_have_text(
             "0개"
@@ -115,7 +115,7 @@ def test_guardian_math_progress_empty_state_on_fresh_profile(
     expect(learning_map).to_be_visible()
     expect(
         learning_map.locator('details[data-skill-status="NOT_STARTED"]')
-    ).to_have_count(15)
+    ).to_have_count(16)
     for operation, count in (("+", 5), ("-", 5), ("×", 2), ("shape", 1)):
         group = learning_map.locator(f'[data-math-operation="{operation}"]')
         expect(group.locator("details")).to_have_count(count)
@@ -153,7 +153,8 @@ def test_guardian_math_progress_snapshot_with_canonical_evidence(
         localStorage.setItem('aiden_math_learning_evidence_v1', JSON.stringify(evidenceData));
 
         // 2. Daily goal for today
-        const today = new Date(now).toISOString().split('T')[0];
+        const nowDate = new Date(now);
+        const today = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
         const goalData = {
           schemaVersion: 1,
           date: today,
@@ -342,12 +343,12 @@ def test_guardian_math_learning_map_explains_states_without_changing_records(
         ("PRACTICING", 1),
         ("NEEDS_REVIEW", 1),
         ("STRUGGLING", 1),
-        ("NOT_STARTED", 11),
+        ("NOT_STARTED", 12),
     ):
         expect(overview.locator(f'[data-math-status="{status}"] dd')).to_have_text(
             f"{count}개"
         )
-    expect(overview).to_contain_text("15개 학습 내용 중 4개에 풀이 기록")
+    expect(overview).to_contain_text("16개 학습 내용 중 4개에 풀이 기록")
     expect(overview).to_contain_text("학년 전체의 진도나 점수가 아닙니다")
 
     learning_map = page.locator("#guardian-math-learning-map")
@@ -356,6 +357,7 @@ def test_guardian_math_learning_map_explains_states_without_changing_records(
         ("-", "뺄셈", 5),
         ("×", "곱셈", 2),
         ("÷", "나눗셈", 2),
+        ("place", "자리값", 1),
         ("shape", "도형", 1),
     ):
         group = learning_map.get_by_role("region", name=f"{name} 학습 현황")

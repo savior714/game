@@ -146,6 +146,16 @@
       gradeBand: '3-4',
       description: '몫이 두 자리인 나눗셈(나머지 없음): 피제수 ≤ 99, 나누는 수 2~9',
     }),
+    // 성취기준 코드는 공식 자료로 확인한 뒤 채운다(추측 금지).
+    'math.number.place_value': Object.freeze({
+      id: 'math.number.place_value',
+      operation: 'place',
+      name: '자리값과 세 자리 수',
+      shortName: '자리값',
+      curriculumRef: '',
+      gradeBand: '1-2',
+      description: '세 자리 수에서 각 자리의 숫자와 자리값 알아보기',
+    }),
     // 수와 연산 밖의 스킬: 숙달 모델이 연산에 묶여 있지 않은지 확인하는 첫 사례.
     // 성취기준 코드는 실제 도형 영역 기준을 확인한 뒤 채운다(추측 금지).
     'math.geometry.shape_recognition': Object.freeze({
@@ -169,6 +179,7 @@
     'math.subtract.within_20.no_borrow',
     'math.add.within_20.carry',
     'math.subtract.within_20.borrow',
+    'math.number.place_value',
     'math.multiply.basic_facts',
     'math.divide.basic_facts',
     'math.divide.multi_digit',
@@ -283,6 +294,59 @@
     let result = 2;
 
     switch (skillId) {
+      case 'math.number.place_value': {
+        // 비연산 스킬: 자리 숫자를 묻고, 보기는 다른 자리 숫자·자리값·
+        // 이웃한 수에서 만든다.
+        const placeKeys = [
+          { value: 100, name: '백' },
+          { value: 10, name: '십' },
+          { value: 1, name: '일' },
+        ];
+        const digits = [
+          Math.floor(rng() * 9) + 1, // 백의 자리는 1 ~ 9
+          Math.floor(rng() * 10),
+          Math.floor(rng() * 10),
+        ];
+        const number = digits[0] * 100 + digits[1] * 10 + digits[2];
+        const placeIndex = Math.floor(rng() * placeKeys.length) % placeKeys.length;
+        const place = placeKeys[placeIndex];
+        const correct = digits[placeIndex];
+        const candidates = [];
+        const pushCandidate = (value) => {
+          if (value !== correct && value >= 0 && candidates.indexOf(value) === -1) {
+            candidates.push(value);
+          }
+        };
+        // 흔한 실수: 다른 자리의 숫자, 숫자를 자리값으로 착각, 이웃한 수.
+        for (let i = 0; i < digits.length; i += 1) {
+          if (i !== placeIndex) pushCandidate(digits[i]);
+        }
+        pushCandidate(correct * place.value);
+        pushCandidate(correct + 1);
+        pushCandidate(correct - 1);
+        for (let fallback = 0; fallback <= 9 && candidates.length < 3; fallback += 1) {
+          pushCandidate(fallback);
+        }
+        const choices = [correct, candidates[0], candidates[1], candidates[2]];
+        for (let i = choices.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = choices[i];
+          choices[i] = choices[j];
+          choices[j] = tmp;
+        }
+        return {
+          a: number,
+          b: place.value,
+          op: 'place',
+          result: correct,
+          skillId: 'math.number.place_value',
+          tag: 'place_value_digit',
+          stem: `${number}에서 ${place.name}의 자리 숫자는?`,
+          choices: choices,
+          curriculumRef: MATH_SKILLS['math.number.place_value'].curriculumRef,
+        };
+      }
+
       case 'math.geometry.shape_recognition': {
         // 비연산 스킬: 답이 숫자가 아니므로 a·b·result 재구성 대신
         // stem·choices를 문항 자체가 들고 다닌다.

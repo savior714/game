@@ -1497,6 +1497,7 @@ function renderMathSkillGroups(snapshot) {
     { operation: '-', name: '뺄셈' },
     { operation: '×', name: '곱셈' },
     { operation: '÷', name: '나눗셈' },
+    { operation: 'place', name: '자리값' },
     { operation: 'shape', name: '도형' },
   ];
 

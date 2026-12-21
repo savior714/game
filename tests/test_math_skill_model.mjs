@@ -2,20 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import MathSkills from '../learning/math/skills.js';
 
-test('MathSkills taxonomy has 15 valid skills with curriculum references', () => {
+test('MathSkills taxonomy has 16 valid skills with curriculum references', () => {
   const skills = MathSkills.MATH_SKILLS;
-  assert.equal(Object.keys(skills).length, 15);
+  assert.equal(Object.keys(skills).length, 16);
   // 성취기준 코드는 공식 자료로 확인한 뒤 채운다(추측 금지).
   const allowedEmptyCurriculumRef = new Set([
     'math.geometry.shape_recognition',
     'math.divide.basic_facts',
     'math.divide.multi_digit',
+    'math.number.place_value',
   ]);
 
   for (const [id, meta] of Object.entries(skills)) {
     assert.equal(meta.id, id);
     assert.ok(meta.name.length > 0);
-    assert.ok(['+', '-', '×', '÷', 'shape'].includes(meta.operation));
+    assert.ok(['+', '-', '×', '÷', 'place', 'shape'].includes(meta.operation));
     if (allowedEmptyCurriculumRef.has(id)) {
       assert.equal(meta.curriculumRef, '');
     } else {
@@ -23,7 +24,7 @@ test('MathSkills taxonomy has 15 valid skills with curriculum references', () =>
     }
   }
 
-  assert.equal(MathSkills.MATH_SKILL_ORDER.length, 15);
+  assert.equal(MathSkills.MATH_SKILL_ORDER.length, 16);
 });
 
 test('classifyMathSkill accurately classifies addition boundary cases', () => {
@@ -97,6 +98,7 @@ test('generateQuestionForSkill produces valid questions matching the skill for a
     'math.geometry.shape_recognition',
     'math.divide.basic_facts',
     'math.divide.multi_digit',
+    'math.number.place_value',
   ]);
   for (const skillId of Object.keys(MathSkills.MATH_SKILLS)) {
     for (let trial = 0; trial < 20; trial++) {

@@ -27,7 +27,9 @@
     const q = MathSkills.generateQuestionForSkill(skillId);
     if (!q) return null;
     return Object.assign({}, q, {
-      choices: MathChoices.makeChoices(q.result, q.op, 1, q.a, q.b),
+      choices: Array.isArray(q.choices) && q.choices.length > 0
+        ? q.choices.slice()
+        : MathChoices.makeChoices(q.result, q.op, 1, q.a, q.b),
     });
   }
 

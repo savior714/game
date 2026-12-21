@@ -130,7 +130,7 @@ test('B. Status mapping: NOT_STARTED, PRACTICING, MASTERED, NEEDS_REVIEW, STRUGG
   assert.equal(snapshot.summary.practicingSkillCount, 1);
   assert.equal(snapshot.summary.needsReviewSkillCount, 1);
   assert.equal(snapshot.summary.strugglingSkillCount, 1);
-  assert.equal(snapshot.summary.notStartedSkillCount, 13);
+  assert.equal(snapshot.summary.notStartedSkillCount, 14);
   assert.equal(
     snapshot.summary.masteredSkillCount + snapshot.summary.practicingSkillCount +
       snapshot.summary.needsReviewSkillCount + snapshot.summary.strugglingSkillCount +
@@ -384,8 +384,8 @@ test('H. Fresh profile retains the complete catalog as not started, grouped by c
   });
 
   assert.equal(snapshot.isEmpty, true);
-  assert.equal(snapshot.summary.totalSkillCount, 17);
-  assert.equal(snapshot.summary.notStartedSkillCount, 17);
+  assert.equal(snapshot.summary.totalSkillCount, 18);
+  assert.equal(snapshot.summary.notStartedSkillCount, 18);
   assert.equal(snapshot.summary.practicingSkillCount, 0);
   assert.equal(snapshot.summary.masteredSkillCount, 0);
   assert.equal(snapshot.summary.needsReviewSkillCount, 0);
@@ -401,7 +401,7 @@ test('H. Fresh profile retains the complete catalog as not started, grouped by c
   assert.equal(snapshot.skillSnapshots.filter(skill => skill.operation === '+').length, 5);
   assert.equal(snapshot.skillSnapshots.filter(skill => skill.operation === '-').length, 5);
   assert.equal(snapshot.skillSnapshots.filter(skill => skill.operation === '×').length, 2);
-  assert.equal(snapshot.skillSnapshots.filter(skill => skill.operation === '÷').length, 2);
+  assert.equal(snapshot.skillSnapshots.filter(skill => skill.operation === '÷').length, 3);
   assert.equal(snapshot.skillSnapshots.filter(skill => skill.operation === 'place').length, 1);
   assert.equal(snapshot.skillSnapshots.filter(skill => skill.operation === 'fraction').length, 1);
   assert.equal(snapshot.skillSnapshots.filter(skill => skill.operation === 'shape').length, 1);

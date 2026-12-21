@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import MathSkills from '../learning/math/skills.js';
 
-test('MathSkills taxonomy has 17 valid skills with curriculum references', () => {
+test('MathSkills taxonomy has 18 valid skills with curriculum references', () => {
   const skills = MathSkills.MATH_SKILLS;
-  assert.equal(Object.keys(skills).length, 17);
+  assert.equal(Object.keys(skills).length, 18);
   // 성취기준 코드는 공식 자료로 확인한 뒤 채운다(추측 금지).
   const allowedEmptyCurriculumRef = new Set([
     'math.geometry.shape_recognition',
     'math.divide.basic_facts',
     'math.divide.multi_digit',
+    'math.divide.with_remainder',
     'math.number.place_value',
     'math.fraction.recognize',
   ]);
@@ -25,7 +26,7 @@ test('MathSkills taxonomy has 17 valid skills with curriculum references', () =>
     }
   }
 
-  assert.equal(MathSkills.MATH_SKILL_ORDER.length, 17);
+  assert.equal(MathSkills.MATH_SKILL_ORDER.length, 18);
 });
 
 test('classifyMathSkill accurately classifies addition boundary cases', () => {
@@ -99,6 +100,7 @@ test('generateQuestionForSkill produces valid questions matching the skill for a
     'math.geometry.shape_recognition',
     'math.divide.basic_facts',
     'math.divide.multi_digit',
+    'math.divide.with_remainder',
     'math.number.place_value',
     'math.fraction.recognize',
   ]);
@@ -118,6 +120,13 @@ test('generateQuestionForSkill produces valid questions matching the skill for a
 
       if (skillId === 'math.fraction.recognize') {
         // 비연산 스킬: 답이 문자열일 수 있고 보기·본문을 문항이 직접 들고 있다.
+        assert.ok(q.stem.length > 0);
+        assert.ok(q.choices.includes(q.result));
+        continue;
+      }
+
+      if (skillId === 'math.divide.with_remainder') {
+        // 몫과 나머지를 함께 고르는 선택형 답.
         assert.ok(q.stem.length > 0);
         assert.ok(q.choices.includes(q.result));
         continue;

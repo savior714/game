@@ -146,6 +146,15 @@
       gradeBand: '3-4',
       description: '몫이 두 자리인 나눗셈(나머지 없음): 피제수 ≤ 99, 나누는 수 2~9',
     }),
+    'math.divide.with_remainder': Object.freeze({
+      id: 'math.divide.with_remainder',
+      operation: '÷',
+      name: '나머지가 있는 나눗셈',
+      shortName: '나머지 나눗셈',
+      curriculumRef: '',
+      gradeBand: '3-4',
+      description: '몫과 나머지를 함께 구하기: 나머지는 나누는 수보다 작다',
+    }),
     // 성취기준 코드는 공식 자료로 확인한 뒤 채운다(추측 금지).
     'math.number.place_value': Object.freeze({
       id: 'math.number.place_value',
@@ -194,6 +203,7 @@
     'math.multiply.basic_facts',
     'math.divide.basic_facts',
     'math.divide.multi_digit',
+    'math.divide.with_remainder',
     'math.add.within_100',
     'math.subtract.within_100',
     'math.multiply.multi_digit',
@@ -255,6 +265,9 @@
     }
 
     if (op === '÷') {
+      if (a % b !== 0) {
+        return 'math.divide.with_remainder';
+      }
       const quotient = a / b;
       if (b >= 2 && b <= 9 && quotient <= 9) {
         return 'math.divide.basic_facts';
@@ -591,6 +604,43 @@
         result = Math.floor(rng() * (maxQuotient - 9)) + 10; // 몫 10 ~ maxQuotient
         a = b * result; // 피제수 ≤ 99(나머지 없음)
         break;
+      }
+
+      case 'math.divide.with_remainder': {
+        // 비연산 답: 몫과 나머지를 함께 고른다.
+        b = Math.floor(rng() * 8) + 2; // 나누는 수 2 ~ 9
+        const quotient = Math.floor(rng() * 9) + 1; // 몫 1 ~ 9
+        const remainder = Math.floor(rng() * (b - 1)) + 1; // 나머지 1 ~ b-1
+        a = b * quotient + remainder; // 피제수 ≤ 89
+        const correct = `몫 ${quotient}, 나머지 ${remainder}`;
+        const choices = [correct];
+        const pushChoice = (value) => {
+          if (choices.indexOf(value) === -1 && choices.length < 4) choices.push(value);
+        };
+        pushChoice(`몫 ${quotient + 1}, 나머지 ${remainder}`); // 몫을 하나 더 셈
+        pushChoice(`몫 ${quotient}, 나머지 ${remainder + 1}`); // 나머지를 하나 더 셈
+        pushChoice(`몫 ${quotient}, 나머지 ${b}`); // 나머지가 나누는 수와 같다고 착각
+        for (let extra = 1; choices.length < 4; extra += 1) {
+          pushChoice(`몫 ${quotient}, 나머지 ${remainder + extra}`);
+        }
+        for (let i = choices.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = choices[i];
+          choices[i] = choices[j];
+          choices[j] = tmp;
+        }
+        return {
+          a: a,
+          b: b,
+          op: '÷',
+          result: correct,
+          skillId: 'math.divide.with_remainder',
+          tag: `div_remainder_${b}`,
+          stem: `${a} ÷ ${b}의 몫과 나머지는?`,
+          choices: choices,
+          problemKey: `div_remainder_${a}_${b}`,
+          curriculumRef: MATH_SKILLS['math.divide.with_remainder'].curriculumRef,
+        };
       }
 
       default: {

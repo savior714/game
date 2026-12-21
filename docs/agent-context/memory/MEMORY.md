@@ -81,7 +81,7 @@ last_verified: 2026-12-21
 
 **결정은 했지만 구현하지 않은 것**
 - 28 성장 피드백 공용 부품: 소비자가 수학 로켓·영어 캐릭터 둘뿐이라 지금 만들면 쓰지 않는 추상화가 된다고 판단해 보류.
-- Ocean Rescue·AstroVoxel의 입장 상한: 둘 다 빌드 산출물이라 별도 작업 필요. Ocean Rescue 번들 안에 입장 로직 복사본이 있어 하루 상한이 적용되지 않는다.
+- Ocean Rescue·AstroVoxel의 입장 상한: Ocean Rescue는 이제 번들 안 허용량 모듈로 하루 상한을 차감·차단한다(공용 모듈과 계약 시험으로 대조). AstroVoxel은 허브 입장 목록에도 없고 빌드에 입장 로직이 없어 아직 적용되지 않는다.
 - 주간 단어 등록 감사 기록: Supabase 쪽 백엔드 작업.
 - 콘텐츠: 교육과정 전체 단원으로 계속 확장 중.
 
@@ -90,7 +90,7 @@ last_verified: 2026-12-21
 1. `wp31c` travel 흐름: 드래그 뒤 travel 상태(포인터·lane·collision)를 찍어 발견 스캔이 막히는 원인을 찾는다.
 2. `wp32b` 포인터 흐름, `wp20`·`wp21` 메타데이터 묶음.
 3. Ocean 미술 자산: 미술 승인 후 `just build-ocean-rescue-atlases`로 재생성할지 결정.
-4. Ocean Rescue·AstroVoxel 입장 상한 통일(빌드 환경 필요).
+4. AstroVoxel 입장 상한 연결(허브 입장 목록 등록 + 빌드에 공용 입장 포함).
 5. 콘텐츠 확장: 레벨 4~6 및 다음 교육과정 단원.
 
 ## Environment notes

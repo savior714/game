@@ -178,7 +178,7 @@ def _collect_readiness(pg):
 
 def _go_through_normal_flow(pg, base_url):
     """Mission -> GUP -> launch -> skip -> travel, using public UI only."""
-    pg.goto(f"{base_url}/ocean-rescue/index.html")
+    pg.goto(f"{base_url}/games/ocean-rescue/index.html")
     pg.wait_for_selector(
         "#ocean-rescue-root[data-ocean-rescue-ready=true]", timeout=20000
     )

@@ -65,7 +65,7 @@ LANES = ["webgl", "canvas"]
 
 
 def _start_sea_turtle_mission(pg, base_url):
-    pg.goto(f"{base_url}/ocean-rescue/index.html")
+    pg.goto(f"{base_url}/games/ocean-rescue/index.html")
     pg.wait_for_selector(
         "#ocean-rescue-root[data-ocean-rescue-ready=true]", timeout=20000
     )

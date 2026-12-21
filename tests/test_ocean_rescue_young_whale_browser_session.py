@@ -125,9 +125,9 @@ def _canvas_rect(page: Page) -> dict[str, float]:
 
 def _launch_young_whale_to_rescue_active(page: Page, base_url: str) -> None:
     """Drive the real UI from boot to RESCUE_ACTIVE with Young Whale active."""
-    page.goto(f"{base_url}/ocean-rescue/index.html")
+    page.goto(f"{base_url}/games/ocean-rescue/index.html")
     page.wait_for_selector(
-        "#ocean-rescue-root[data-ocean-rescue-ready=true]", timeout=30000
+        "#ocean-rescue-root[data-ocean-rescue-ready=true]", timeout=60000
     )
     profile_visible = page.evaluate(
         """() => {

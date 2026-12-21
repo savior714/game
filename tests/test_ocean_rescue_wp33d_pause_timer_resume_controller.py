@@ -202,26 +202,28 @@ def test_timer_freeze_and_rearm() -> None:
             errors = _instrument(page, server.base_url)
             try:
                 _open_ready_app(page, server.base_url)
-                _enter_travel(page)
 
-                goal_fired = page.evaluate(
+                # 목표 배너 타이머(3초)가 예약되는지, 쉬는 동안 터지는지 기록한다.
+                # 예약은 travel 시작 때 일어나므로 미리 걸어 둬야 놓치지 않는다.
+                page.evaluate(
                     """() => {
-                      return new Promise((resolve) => {
-                        const origSetTimeout = window.setTimeout;
-                        let fired = false;
-                        window.setTimeout = function (fn, delay) {
-                          if (delay === 3000 && !fired) {
-                            fired = true;
-                            resolve(true);
-                            return origSetTimeout(fn, delay);
-                          }
-                          return origSetTimeout(fn, delay);
-                        };
-                        if (fired) resolve(true);
-                      });
+                      const origSetTimeout = window.setTimeout;
+                      window.__goalTimerScheduled = false;
+                      window.__goalFiredDuringPause = false;
+                      window.setTimeout = function (fn, delay) {
+                        if (delay === 3000) {
+                          window.__goalTimerScheduled = true;
+                          return origSetTimeout(function () {
+                            window.__goalFiredDuringPause = true;
+                            fn();
+                          }, delay);
+                        }
+                        return origSetTimeout(fn, delay);
+                      };
                     }"""
                 )
-                assert goal_fired, "goal-banner timer should be scheduled"
+                _enter_travel(page)
+                page.wait_for_function("window.__goalTimerScheduled === true")
 
                 _click_pause(page)
                 page.wait_for_function(

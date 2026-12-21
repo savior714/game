@@ -87,7 +87,7 @@ def test_e2e_hub_subject_five_answers_to_five_minute_ocean_rescue(
                 page.locator("#next-btn").click()
 
         page.get_by_role("button", name="🎉 게임 입장하기", exact=True).click()
-        page.wait_for_url(f"{static_server}/ocean-rescue/index.html")
+        page.wait_for_url(f"{static_server}/games/ocean-rescue/index.html")
 
         expect(page.locator(".study-game-clock")).to_be_visible()
         expect(page.locator(".study-game-clock")).to_contain_text(

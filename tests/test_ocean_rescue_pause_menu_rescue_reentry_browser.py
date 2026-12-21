@@ -58,7 +58,7 @@ _REENTRY_STAGES = ("RESCUE_SITE_TRANSITION", "RESCUE_TUTORIAL", "RESCUE_ACTIVE")
 
 
 def _boot(page: Page, base_url: str) -> None:
-    page.goto(f"{base_url}/ocean-rescue/index.html")
+    page.goto(f"{base_url}/games/ocean-rescue/index.html")
     page.wait_for_selector(
         "#ocean-rescue-root[data-ocean-rescue-ready=true]", timeout=30000
     )

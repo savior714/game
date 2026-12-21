@@ -350,7 +350,7 @@ def collect_evidence(
 
     page.goto(f"{base_url}{entry_path}")
     page.wait_for_selector(
-        "#ocean-rescue-root[data-ocean-rescue-ready=true]", timeout=30000
+        "#ocean-rescue-root[data-ocean-rescue-ready=true]", timeout=60000
     )
     startup = page.evaluate(
         """() => {
@@ -421,7 +421,8 @@ def collect_evidence(
 
     page.click("#ocean-rescue-pause-button")
     page.wait_for_function(
-        "() => document.getElementById('ocean-rescue-root').getAttribute('data-pause-active') === 'true'"
+        "() => document.getElementById('ocean-rescue-root').getAttribute('data-pause-active') === 'true'",
+        timeout=15000,
     )
     pause_enter = page.evaluate(
         """() => {

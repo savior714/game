@@ -72,7 +72,7 @@ def test_ocean_rescue_hub_and_direct_entry_require_five_answers_even_after_math_
 
         # Direct URL navigation is also fail-closed without an active 5-minute playing session.
         page.goto(
-            f"{static_server}/ocean-rescue/index.html", wait_until="domcontentloaded"
+            f"{static_server}/games/ocean-rescue/index.html", wait_until="domcontentloaded"
         )
         expect(page.get_by_role("dialog")).to_be_visible()
         assert page.locator("html").get_attribute("data-study-game-locked") == "true"

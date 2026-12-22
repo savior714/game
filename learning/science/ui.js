@@ -155,7 +155,7 @@ function closeStats() { statsModalCore.closeStats(); }
 function onModalBackdrop(e) { statsModalCore.onModalBackdrop(e); }
 
 function renderStatsTable() {
-  const CAT_LABELS = { biology: '생물', earth: '지구과학', physics: '물리/기초', matter: '물질' };
+  const CAT_LABELS = { biology: '생물', earth: '지구과학', physics: '물리/기초', matter: '물질', environment: '환경' };
   const tbody = DOM.statsTbody || document.getElementById('stats-tbody');
   tbody.innerHTML = '';
   for (const cat of domainKeys()) {

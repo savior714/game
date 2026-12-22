@@ -172,7 +172,7 @@ function onModalBackdrop(e) {
 }
 
 function renderStatsTable() {
-  const CAT_LABELS = { spelling: '받침/맞춤법', antonym: '반대말', honorific: '높임말', reading: '문장 이해' };
+  const CAT_LABELS = { spelling: '받침/맞춤법', antonym: '반대말', honorific: '높임말', reading: '문장 이해', grammar: '문법' };
   const tbody = DOM.statsTbody || document.getElementById('stats-tbody');
   tbody.innerHTML = '';
 

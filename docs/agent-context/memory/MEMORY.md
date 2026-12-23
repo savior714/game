@@ -9,25 +9,11 @@ last_verified: 2026-12-21
 
 **Product SSOT:** `AGENTS.md` (제품 판단 절이 유일한 정본)
 
-## Current direction
+## Current state
 
-- 제품 목표는 초등 저학년 아이가 Galaxy Tab에서 자발적으로 매일 학습하고 실제 skill mastery를 높인 뒤 게임/현실 보상을 얻는 local-first 학습 게임 플랫폼이다.
-- 성공 우선순위는 `자발적 진입 > 독립 사용 > 실제 학습 성취`다.
+- 제품 방향과 경계는 `AGENTS.md` 제품 판단 절이 소유한다.
 - Math curriculum skill → mastery → adaptive daily goal vertical slice는 **구현되어 동작 중**이다(`learning/math/{skills,evidence,mastery,adaptive-selector,daily-goal,placement,retention,choices}.js`).
-- Core Quiz 4과목 reliability stabilization은 완료된 baseline이며 같은 결함이 재현될 때만 회귀로 다시 다룬다.
-- Ocean Rescue는 active reward game이다. 학습 문제를 게임 안에 삽입하지 않고, 학습 goal 완료 후 free-time으로 접근한다.
-- Space Explorer는 `PAUSED_REFERENCE_ONLY`다.
-
-## Product boundaries
-
-- 세부 skill mastery를 사용하고, 초기 알고리즘은 deterministic/explainable하게 시작한다.
-- correctness, attempts/first-try, response time, practiced time 같은 raw learning evidence를 보존한다.
-- adaptive selection은 약점 개선 + 숙달 skill spaced review + 성공 경험의 균형을 목표로 한다.
-- 아이에게 mastery percentage를 노출하지 않고, 보호자에게 약점/성장을 자세히 보여준다.
-- LLM은 콘텐츠 제작 보조까지만 허용한다. runtime 문제 생성·mastery·next-question 판단에는 사용하지 않는다.
-- game layer는 gems/streak/collection/unlock/현실 보상까지 허용하지만 RPG식 level/stat/quest/meta progression은 비목표다.
-- persistence는 local-first + export/import backup을 먼저 한다. child-facing 기능은 확인된 Supabase 로그인 session이 필수이며, session이 없거나 확인할 수 없으면 `learning/auth/auth-gate.js`가 fail-closed로 차단한다.
-- 기준 기기는 Galaxy Tab S10급이며 landscape-first지만 portrait/split-screen/resize에서 핵심 흐름이 깨지지 않아야 한다.
+- child-facing 기능은 확인된 Supabase 로그인 session이 필수이며, session이 없거나 확인할 수 없으면 `learning/auth/auth-gate.js`가 fail-closed로 차단한다.
 
 ## Verified baseline
 
@@ -79,13 +65,11 @@ last_verified: 2026-12-21
 - 28 성장 피드백 공용 부품: 소비자가 수학 로켓·영어 캐릭터 둘뿐이라 지금 만들면 쓰지 않는 추상화가 된다고 판단해 보류.
 - 주간 단어 등록 감사 기록: Supabase 쪽 백엔드 작업.
 - 콘텐츠: 교육과정 전체 단원으로 계속 확장 중.
-- magnet 게임: 허브 링크는 있지만 입장 확인 목록과 자체 입장 스크립트가 없다(이번 범위 밖에서 발견).
 
 ## Next execution boundary
 
 1. 콘텐츠 확장: 다음 교육과정 단원과 새 주제(수학 스킬 추가, 국어·과학 상위 주제).
-2. magnet 게임 입장 상한 정리(허브 입장 목록 등록 + 자체 입장 스크립트).
-3. 전체 브라우저 시험 재실행으로 흔들리는 시험 포함 잔여 확인.
+2. 전체 브라우저 시험 재실행으로 흔들리는 시험 포함 잔여 확인.
 
 Ocean Rescue 시험 격리는 2026-12-23에 끝났다(다시 하지 않는다): 각 모듈이 `--outDir`·`--emptyOutDir`로 자기 임시 `dist`에 빌드하고(`tmp_path_factory` 모듈 픽스처), `wp20` 브라우저 시험은 `/src`·`/dist` URL을 유지하는 임시 서빙 루트를 쓴다. `render_packaging`만 세션 공유 `ocean_production_bundle`을 읽는다.
 

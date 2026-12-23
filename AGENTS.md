@@ -30,3 +30,4 @@ This file is the only governing document. Old harness documents were removed in 
    - `uv run ruff format --check tests scripts/verify_korean_text.py tools/mcp_call_wrapper.py`
 8. Static client and server deploy separately. The server owns accounts, sessions, and sync only; it does not own learning decisions, runtime AI, or content generation.
 9. Secrets stay out of the repository. Child-facing screens require a confirmed server session and fail closed when the session cannot be confirmed (client gate: `learning/auth/auth-gate.js`).
+10. Project skills live in `.opencode/skills/`. When the user invokes `grill-with-docs` (or says "grill with docs" / "문서와 함께 그릴링"), read and follow `.opencode/skills/grill-with-docs/SKILL.md`: ask one decision at a time, grounded in the repository, and write every settled decision into the owning document, contract or code in the same turn.

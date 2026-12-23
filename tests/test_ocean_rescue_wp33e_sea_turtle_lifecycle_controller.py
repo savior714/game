@@ -355,9 +355,10 @@ def test_production_esm_app_js_delegates_to_controller_projection() -> None:
 
 def test_ordered_script_fallback_remains_in_app_js() -> None:
     text = _read(APP)
+    drawing = _read(SRC / "drawing.js")
     assert "renderSeaTurtleFrame();" in text
     assert "updateSeaTurtleRootMarkers();" in text
-    assert "function renderLegacySeaTurtleFrame(snapshot, _intent)" in text
+    assert "function renderLegacySeaTurtleFrame(snapshot, _intent)" in drawing
 
 
 def test_pointer_down_move_up_cancel_ownership_remains_in_app_js() -> None:

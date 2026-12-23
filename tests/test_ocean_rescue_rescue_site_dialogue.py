@@ -60,6 +60,7 @@ _BOOTSTRAP = textwrap.dedent(
     const SEA_TURTLE_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/sea-turtle.js", "utf8");
     const AUDIO_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/audio.js", "utf8");
     const MISSION_FLOW_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/mission-flow.js", "utf8");
+    const DRAWING_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/drawing.js", "utf8");
     const APP_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/app.js", "utf8");
 
     function plain(value) {
@@ -512,6 +513,7 @@ _BOOTSTRAP = textwrap.dedent(
       vm.runInContext(SEA_TURTLE_SOURCE, sandbox, { filename: "sea-turtle.js" });
       vm.runInContext(AUDIO_SOURCE, sandbox, { filename: "audio.js" });
       vm.runInContext(MISSION_FLOW_SOURCE, sandbox, { filename: "mission-flow.js" });
+      vm.runInContext(DRAWING_SOURCE, sandbox, { filename: "drawing.js" });
       vm.runInContext(APP_SOURCE, sandbox, { filename: "app.js" });
       const OceanRescue = sandbox.window.OceanRescue;
       return {

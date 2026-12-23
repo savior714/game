@@ -163,12 +163,15 @@ class TestOceanRescueWP33ESeaTurtleControllerBoundary:
     def test_legacy_app_js_sea_turtle_implementation_remains(
         self, legacy_app_path: Path
     ) -> None:
-        """Verify that legacy sea-turtle functions remain in src/app.js."""
+        """Verify that legacy sea-turtle functions remain in the rollback lane."""
         assert legacy_app_path.exists(), "Legacy app.js must exist"
+        drawing_path = legacy_app_path.parent / "drawing.js"
+        assert drawing_path.exists(), "Legacy drawing.js must exist"
 
         content = legacy_app_path.read_text(encoding="utf-8")
+        drawing = drawing_path.read_text(encoding="utf-8")
 
-        assert "function renderSeaTurtleFrame" in content, (
+        assert "function renderSeaTurtleFrame" in drawing, (
             "Legacy renderSeaTurtleFrame must remain"
         )
         assert "function updateSeaTurtleRootMarkers" in content, (

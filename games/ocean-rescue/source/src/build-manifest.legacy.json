@@ -133,6 +133,16 @@
       ]
     },
     {
+      "file": "drawing.js",
+      "namespace": "OceanRescue.Drawing",
+      "depends_on": [
+        "OceanRescue.Terrain",
+        "OceanRescue.SeaTurtle",
+        "OceanRescue.Crab",
+        "OceanRescue.YoungWhale"
+      ]
+    },
+    {
       "file": "app.js",
       "namespace": "OceanRescue.App",
       "depends_on": [
@@ -153,7 +163,8 @@
         "OceanRescue.YoungWhale",
         "OceanRescue.MissionSuccess",
         "OceanRescue.Audio",
-        "OceanRescue.MissionFlow"
+        "OceanRescue.MissionFlow",
+        "OceanRescue.Drawing"
       ]
     }
   ],

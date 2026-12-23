@@ -14,6 +14,10 @@
   - `app.js`의 미션 선택·발사 함수 21개와 상태 5개, `selectMission`, `cancelLaunchRuntime`을 `src/mission-flow.js`(`window.OceanRescue.MissionFlow`)로 순수 이동했다. `app.js`는 별칭을 두고, `MissionFlow.init({...})`로 일시정지·여행 함수를 넘긴다.
   - 시험 쪽은 하네스의 스크립트 목록과 legacy 스크립트 개수(22개) 계약만 새 구조에 맞췄다.
   - 검증: `just lint`, `typecheck-ocean-rescue`, `just test`(1,589 통과, 커밋 전 `ai_handoff` 11건은 깨끗한 작업 트리 요구로 실패), 제품 산출물 재빌드와 drift 확인, `wp21` 산출물 시험.
+- Ocean Rescue `app.js` 모듈 분리 (3번째 조각: 캔버스 그리기)
+  - 그리기 함수 40개에 `drawRescueSiteBackground`, `youngWhaleTowingGeometry`를 더해 `src/drawing.js`(`window.OceanRescue.Drawing`)로 순수 이동했다. `app.js`는 별칭을 두고, `Drawing.init({...})`로 화면·조회 함수와 현재 구명 순서·지형 팔레트 getter를 넘긴다.
+  - 시험 쪽은 하네스의 스크립트 목록과 legacy 스크립트 개수(23개) 계약, 해수 거북 구현 위치 단언만 새 구조에 맞췄다.
+  - 검증: `just lint`, `typecheck-ocean-rescue`, `just test`, 제품 산출물 재빌드와 drift 확인, `wp21` 산출물 시험 21건.
 
 ## Done
 - (없음)

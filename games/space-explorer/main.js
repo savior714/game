@@ -265,6 +265,7 @@ function frame(now) {
   if (scene && !document.hidden) {
     advanceSimulation(state, dt);
     scene.update(state.days, state.paused ? 0 : dt);
+    scene.updateViewShift(dt);
     updateCamera(dt);
     scene.controls.update();
     scene.render();

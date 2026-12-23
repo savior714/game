@@ -60,6 +60,56 @@ export function createUiController({ state, actions }) {
   let lastDateText = "";
   let lastSpeedText = "";
   let selectedBodyId = null;
+  let labelsVisible = true;
+
+  const FADE_DURATION_MS = 260;
+
+  function prefersReducedMotion() {
+    return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+  }
+
+  function cancelFade(element) {
+    if (element._fadeTimer) {
+      window.clearTimeout(element._fadeTimer);
+      element._fadeTimer = 0;
+    }
+  }
+
+  // 같은 animation 이름을 다시 붙이려면 강제로 리플로를 한 번 거쳐야 한다.
+  function replayAnimation(element, className) {
+    element.classList.remove(className);
+    void element.offsetWidth;
+    element.classList.add(className);
+  }
+
+  function showWithFade(element, outClass) {
+    cancelFade(element);
+    const wasHidden = element.classList.contains("hidden");
+    element.classList.remove("hidden");
+    if (wasHidden) {
+      element.classList.add(outClass);
+      void element.offsetWidth;
+    }
+    element.classList.remove(outClass);
+  }
+
+  function hideWithFade(element, outClass, afterHide) {
+    if (element.classList.contains("hidden")) {
+      afterHide?.();
+      return;
+    }
+    cancelFade(element);
+    element.classList.add(outClass);
+    element._fadeTimer = window.setTimeout(
+      () => {
+        element._fadeTimer = 0;
+        element.classList.add("hidden");
+        element.classList.remove(outClass);
+        afterHide?.();
+      },
+      prefersReducedMotion() ? 0 : FADE_DURATION_MS,
+    );
+  }
 
   // ── 리본 ────────────────────────────────────────────────
   function buildRibbon() {
@@ -144,20 +194,40 @@ export function createUiController({ state, actions }) {
       elements.detailPreviewIcon.textContent = body.icon ?? "🪐";
     }
 
-    elements.detailCard.classList.remove("hidden");
-    elements.overviewBtn.classList.remove("hidden");
+    const wasHidden = elements.detailCard.classList.contains("hidden");
+    const wasClosing = elements.detailCard.classList.contains("detail--closing");
+    cancelFade(elements.detailCard);
+    elements.detailCard.classList.remove("hidden", "detail--opening", "detail--swap");
+    // 새 천체를 고르면 카드가 이전 스크롤 위치가 아니라 처음부터 보이게 한다.
+    elements.detailCard.scrollTop = 0;
+    if (wasClosing) {
+      elements.detailCard.classList.remove("detail--closing");
+    } else if (wasHidden) {
+      replayAnimation(elements.detailCard, "detail--opening");
+    } else {
+      replayAnimation(elements.detailCard, "detail--swap");
+    }
+    showWithFade(elements.overviewBtn, "overview-btn--out");
     document.querySelectorAll("#planet-ribbon button").forEach((button) => {
       const selected = button.dataset.body === body.id;
       button.classList.toggle("selected", selected);
       button.setAttribute("aria-pressed", String(selected));
+      if (selected) {
+        button.scrollIntoView?.({
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+          block: "nearest",
+          inline: "center",
+        });
+      }
     });
     announce(`${body.name} 정보를 열었어요.`);
   }
 
   function hideDetail() {
     selectedBodyId = null;
-    elements.detailCard.classList.add("hidden");
-    elements.overviewBtn.classList.add("hidden");
+    elements.detailCard.classList.remove("detail--opening", "detail--swap");
+    hideWithFade(elements.overviewBtn, "overview-btn--out");
+    hideWithFade(elements.detailCard, "detail--closing");
     document.querySelectorAll("#planet-ribbon button").forEach((button) => {
       button.classList.remove("selected");
       button.setAttribute("aria-pressed", "false");
@@ -187,12 +257,16 @@ export function createUiController({ state, actions }) {
 
   function updateLabels(scene) {
     if (!state.showLabels) {
-      if (elements.labelsLayer.classList.contains("hidden") === false) {
-        elements.labelsLayer.classList.add("hidden");
+      if (labelsVisible) {
+        labelsVisible = false;
+        elements.labelsLayer.classList.add("labels-layer--off");
       }
       return;
     }
-    elements.labelsLayer.classList.remove("hidden");
+    if (!labelsVisible) {
+      labelsVisible = true;
+      elements.labelsLayer.classList.remove("labels-layer--off");
+    }
 
     const width = scene.renderer.domElement.clientWidth;
     const height = scene.renderer.domElement.clientHeight;
@@ -258,12 +332,12 @@ export function createUiController({ state, actions }) {
   }
 
   function openHelp() {
-    elements.helpModal.classList.remove("hidden");
+    showWithFade(elements.helpModal, "modal--out");
     elements.helpClose.focus({ preventScroll: true });
   }
 
   function closeHelp() {
-    elements.helpModal.classList.add("hidden");
+    hideWithFade(elements.helpModal, "modal--out");
     elements.helpBtn.focus({ preventScroll: true });
   }
 

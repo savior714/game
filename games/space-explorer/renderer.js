@@ -590,14 +590,28 @@ export async function createSolarScene({ canvas, onTextureProgress = () => {} })
   let height = 1;
   let viewShiftY = 0;
   let viewShiftX = 0;
+  let viewShiftTargetY = 0;
+  let viewShiftTargetX = 0;
 
   /**
    * 초점을 맞춘 천체가 정보 패널에 가리지 않도록 렌더 중심을 옮긴다.
    * viewShiftY > 0 이면 장면이 화면 위로, viewShiftX > 0 이면 화면 왼쪽으로 이동한다.
+   * 실제 이동은 updateViewShift가 프레임마다 부드럽게 따라간다.
    */
   function setViewShift({ y = 0, x = 0 } = {}) {
-    viewShiftY = Math.max(0, Math.min(0.3, y));
-    viewShiftX = Math.max(0, Math.min(0.3, x));
+    viewShiftTargetY = Math.max(0, Math.min(0.3, y));
+    viewShiftTargetX = Math.max(0, Math.min(0.3, x));
+  }
+
+  function updateViewShift(dt) {
+    if (dt <= 0) return;
+    if (viewShiftX === viewShiftTargetX && viewShiftY === viewShiftTargetY) return;
+    // 프레임 간격과 무관하게 같은 속도로 목표에 다가간다.
+    const ease = 1 - Math.exp(-dt * 7);
+    viewShiftX += (viewShiftTargetX - viewShiftX) * ease;
+    viewShiftY += (viewShiftTargetY - viewShiftY) * ease;
+    if (Math.abs(viewShiftTargetX - viewShiftX) < 0.0005) viewShiftX = viewShiftTargetX;
+    if (Math.abs(viewShiftTargetY - viewShiftY) < 0.0005) viewShiftY = viewShiftTargetY;
     applyViewOffset();
   }
 
@@ -811,6 +825,7 @@ const axisQuaternion = new THREE.Quaternion();
     render,
     resize,
     setViewShift,
+    updateViewShift,
     setBloomEnabled,
     setPixelRatioCap,
     setOrbitsVisible,

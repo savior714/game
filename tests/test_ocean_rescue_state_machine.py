@@ -57,6 +57,7 @@ _APP_BOOTSTRAP = textwrap.dedent(
 
     const STATE_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/state.js", "utf8");
     const POINTER_INPUT_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/pointer-input.js", "utf8");
+    const ADMISSION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/admission.js", "utf8");
     const APP_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/app.js", "utf8");
 
     function loadApp(document) {
@@ -64,6 +65,7 @@ _APP_BOOTSTRAP = textwrap.dedent(
       vm.createContext(sandbox);
       vm.runInContext(STATE_SOURCE, sandbox, { filename: "state.js" });
       vm.runInContext(POINTER_INPUT_SOURCE, sandbox, { filename: "pointer-input.js" });
+      vm.runInContext(ADMISSION_SOURCE, sandbox, { filename: "admission.js" });
       vm.runInContext(APP_SOURCE, sandbox, { filename: "app.js" });
       return {
         sandbox,

@@ -111,8 +111,9 @@ def test_app_separates_visible_input_from_paint_surface_and_gates_production_boo
     assert "function presentPaintFrame" in source
     assert "function mapClientYToStage" in source
     assert "function mapRescueCoordinates" in source
-    assert "RenderRuntime.boot()" in source
-    assert "RenderRuntime.showCompatibilityFailure()" in source
+    admission = (SRC / "admission.js").read_text(encoding="utf-8")
+    assert "RenderRuntime.boot()" in admission
+    assert "RenderRuntime.showCompatibilityFailure()" in admission
     # The travel loop must not keep its own paint-surface handle any more:
     # the rescue-site frame is painted by the single arrival handoff owner.
     assert "travelPaintCanvas" not in source

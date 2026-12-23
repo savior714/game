@@ -323,6 +323,7 @@ def test_ocean_bundle_owns_daily_play_allowance_wiring() -> None:
         encoding="utf-8"
     )
     app = OCEAN_APP_JS.read_text(encoding="utf-8")
+    admission = (OCEAN_APP_JS.parent / "admission.js").read_text(encoding="utf-8")
 
     assert 'import "../play-allowance.js";' in esm_app
     assert esm_app.index('"../play-allowance.js"') < esm_app.index('"../app.js"'), (
@@ -336,7 +337,9 @@ def test_ocean_bundle_owns_daily_play_allowance_wiring() -> None:
         "function trackPlayUsage()",
         "function openNoPlayTimeDialog()",
     ):
-        assert token in app, f"app.js missing play-allowance wiring: {token}"
+        assert token in admission, (
+            f"admission.js missing play-allowance wiring: {token}"
+        )
 
 
 def test_ocean_play_allowance_matches_shared_implementation() -> None:

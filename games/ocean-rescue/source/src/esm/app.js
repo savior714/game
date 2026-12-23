@@ -25,6 +25,7 @@ import "../audio.js";
 import "../mission-flow.js";
 import "../drawing.js";
 import "../play-allowance.js";
+import "../admission.js";
 import "../app.js";
 
 const registeredApp = window.OceanRescue?.App;

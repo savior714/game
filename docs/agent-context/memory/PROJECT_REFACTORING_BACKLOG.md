@@ -18,6 +18,10 @@
   - 그리기 함수 40개에 `drawRescueSiteBackground`, `youngWhaleTowingGeometry`를 더해 `src/drawing.js`(`window.OceanRescue.Drawing`)로 순수 이동했다. `app.js`는 별칭을 두고, `Drawing.init({...})`로 화면·조회 함수와 현재 구명 순서·지형 팔레트 getter를 넘긴다.
   - 시험 쪽은 하네스의 스크립트 목록과 legacy 스크립트 개수(23개) 계약, 해수 거북 구현 위치 단언만 새 구조에 맞췄다.
   - 검증: `just lint`, `typecheck-ocean-rescue`, `just test`, 제품 산출물 재빌드와 drift 확인, `wp21` 산출물 시험 21건.
+- Ocean Rescue `app.js` 모듈 분리 (4번째 조각: 입장·부트)
+  - 입장·놀이 시간·부트 함수 22개와 관련 상수·상태 15개를 `src/admission.js`(`window.OceanRescue.Admission`)로 순수 이동했다. `app.js`는 별칭을 두고, `Admission.init({ getApp })`으로 `App` 파사드를 넘긴다.
+  - 시험 쪽은 하네스 16개의 스크립트 목록과 legacy 스크립트 개수(24개) 계약, 구현 위치 단언 2개만 새 구조에 맞췄다.
+  - 검증: `just lint`, `typecheck-ocean-rescue`, `just test`, 제품 산출물 재빌드와 drift 확인, `wp21` 산출물 시험.
 
 ## Done
 - (없음)

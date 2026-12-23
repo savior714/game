@@ -646,8 +646,8 @@ def test_legacy_manifest_preserved_as_full_ordered_set() -> None:
     )
     for key in ("entry", "generated"):
         assert key not in data, f"legacy manifest must not carry '{key}'"
-    assert len(data["scripts"]) == 23, (
-        "legacy manifest must keep the 23 ordered entries"
+    assert len(data["scripts"]) == 24, (
+        "legacy manifest must keep the 24 ordered entries"
     )
     assert data["scripts"][-1]["file"] == "app.js", (
         "legacy manifest must end with app.js in canonical order"

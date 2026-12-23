@@ -313,8 +313,18 @@ function bindKeyboard() {
   });
 }
 
+function syncHudBottom() {
+  const hud = document.querySelector(".topbar");
+  if (!hud) return;
+  // 상단 바 높이는 화면 폭에 따라 달라진다. 그 아래에 붙는 버튼·카드가
+  // 겹치지 않도록 실제 아래 끝 위치를 CSS 변수로 넘긴다.
+  const bottom = hud.offsetTop + hud.offsetHeight;
+  document.documentElement.style.setProperty("--hud-bottom", `${Math.round(bottom)}px`);
+}
+
 function bindResize() {
   const onResize = () => {
+    syncHudBottom();
     if (!scene) return;
     scene.resize();
     viewShiftKey = "";
@@ -330,7 +340,10 @@ function bindResize() {
   if (typeof ResizeObserver === "function") {
     const observer = new ResizeObserver(onResize);
     observer.observe(document.getElementById("space-app"));
+    const hud = document.querySelector(".topbar");
+    if (hud) new ResizeObserver(syncHudBottom).observe(hud);
   }
+  syncHudBottom();
   return onResize;
 }
 

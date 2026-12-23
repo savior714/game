@@ -69,3 +69,18 @@ def test_view_shift_eases_toward_its_target() -> None:
         in renderer
     )
     assert "scene.updateViewShift(dt);" in main
+
+
+def test_hud_reflows_and_scene_controls_clear_it() -> None:
+    css = read("space-explorer.css")
+    main = read("main.js")
+
+    # hud.css의 flex 규칙을 이 페이지 전용 grid로 덮고, 좁은 화면은 두 줄로 접는다.
+    assert "#space-app .topbar {" in css
+    assert '"left actions"' in css
+    assert '"status status"' in css
+    assert '"left status actions"' in css
+    # 상단 바의 실제 아래 끝을 재서 전체보기 버튼·정보 카드가 겹치지 않게 한다.
+    assert "function syncHudBottom()" in main
+    assert 'document.documentElement.style.setProperty("--hud-bottom"' in main
+    assert "top: calc(var(--hud-bottom, 92px) + 10px);" in css

@@ -131,7 +131,7 @@ class RepoHandler(http.server.SimpleHTTPRequestHandler):
         try:
             real.relative_to(REPO_ROOT)
         except ValueError:
-            raise PermissionError("Path traversal denied")
+            raise PermissionError("Path traversal denied") from None
         return str(real)
 
     def log_message(self, format, *args):
@@ -381,7 +381,7 @@ def decode_png_to_rgba(png_bytes):
     try:
         raw_data = zlib.decompress(compressed)
     except zlib.error as exc:
-        raise ValueError("zlib decompress failed: {}".format(exc))
+        raise ValueError("zlib decompress failed: {}".format(exc)) from exc
 
     expected_bytes = width * height * (4 if color_type == 6 else 3)
     if len(raw_data) != expected_bytes + height:
@@ -730,7 +730,7 @@ def capture_state_cdp(chrome_bin, url, state_name):
                     "State {} diagnostics parse failed: {}: text={}".format(
                         state_name, exc, diag_text[:200]
                     )
-                )
+                ) from exc
 
             validate_diagnostics(diag, state_name)
             print("  Diagnostics PASS for state {}".format(state_name))

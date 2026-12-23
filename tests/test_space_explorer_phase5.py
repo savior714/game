@@ -98,7 +98,7 @@ def test_orbit_view_is_compressed_but_order_preserving() -> None:
         """
     )
 
-    for previous, current in zip(payload, payload[1:]):
+    for previous, current in zip(payload, payload[1:], strict=False):
         assert current["au"] > previous["au"]
         assert current["display"] > previous["display"]
         assert current["display"] - previous["display"] < 55

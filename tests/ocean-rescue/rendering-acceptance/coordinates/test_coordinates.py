@@ -268,7 +268,7 @@ class TestCoordinateMapping:
             )
             by_viewport_point.setdefault(key, []).append(c)
 
-        for key, cases in by_viewport_point.items():
+        for cases in by_viewport_point.values():
             if len(cases) < 2:
                 continue
             first = cases[0]
@@ -345,7 +345,7 @@ class TestProductionRuntimeCoordinateMapping:
         results = _run_production_js_mapping(cases)
         assert len(results) == len(cases)
 
-        for case, res in zip(cases, results):
+        for case, res in zip(cases, results, strict=True):
             assert res is not None, f"[{case['id']}] Production mapping returned null"
             got_x = res["x"]
             got_y = res["y"]
@@ -364,7 +364,7 @@ class TestProductionRuntimeCoordinateMapping:
         dpr_map = {1: False, 1.5: False, 2: False}
         results = _run_production_js_mapping(cases)
 
-        for case, res in zip(cases, results):
+        for case, res in zip(cases, results, strict=True):
             dpr = case["effectiveDpr"]
             if dpr in dpr_map:
                 dpr_map[dpr] = True

@@ -683,7 +683,7 @@ def _assert_legacy_manifest_order(html: str) -> None:
 
     legacy = _load_legacy_manifest()
     assert len(legacy["scripts"]) == LEGACY_SCRIPT_COUNT
-    for block, entry in zip(blocks, legacy["scripts"]):
+    for block, entry in zip(blocks, legacy["scripts"], strict=True):
         src_path = SRC_DIR / entry["file"]
         src = src_path.read_text(encoding="utf-8")
         assert block == "\n" + src + "\n", (

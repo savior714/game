@@ -220,7 +220,7 @@ def commons_search(word: str, query: str | None = None):
                 continue
             meta = info.get("extmetadata") or {}
 
-            def clean(key):
+            def clean(key, meta=meta):
                 v = (meta.get(key) or {}).get("value") or ""
                 return re.sub(r"<[^>]+>", "", str(v)).strip()
 

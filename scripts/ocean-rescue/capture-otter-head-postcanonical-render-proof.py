@@ -328,7 +328,7 @@ def decode_png_to_rgba(png_bytes: bytes):
     try:
         raw_data = zlib.decompress(compressed)
     except zlib.error as exc:
-        raise ValueError("zlib decompress failed: {}".format(exc))
+        raise ValueError("zlib decompress failed: {}".format(exc)) from exc
     channels = 4 if color_type == 6 else 3
     expected_bytes = width * height * channels
     if len(raw_data) != expected_bytes + height:

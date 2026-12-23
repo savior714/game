@@ -492,7 +492,7 @@ class TestPacking:
             for page in bundle["pages"]:
                 json_path = out_dir / bundle["name"] / page["spritesheet"]
                 sheet = _load_json(json_path)
-                for alias, frame_data in sheet["frames"].items():
+                for frame_data in sheet["frames"].values():
                     frame = frame_data["frame"]
                     assert frame["x"] >= 0 and frame["y"] >= 0
                     assert frame["x"] + frame["w"] <= page["width"]
@@ -737,7 +737,7 @@ class TestSpritesheetJSON:
                 assert str(meta["scale"]) == "2"
 
                 # Each frame
-                for alias, frame_data in sheet["frames"].items():
+                for frame_data in sheet["frames"].values():
                     assert set(frame_data.keys()) == {
                         "frame",
                         "rotated",

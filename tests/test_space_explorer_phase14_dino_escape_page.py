@@ -251,7 +251,7 @@ def test_dino_escape_ships_its_own_fonts() -> None:
     assert "fonts.googleapis.com" not in html and "fonts.gstatic.com" not in html
     assert "jsdelivr" not in html
 
-    for family, weight in (
+    for family, _weight in (
         ("Pretendard", "45 920"),
         ("Outfit", "700"),
         ("Space Grotesk", "700"),

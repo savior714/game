@@ -64,7 +64,7 @@ def final_audit(
         # Verify success criteria (basic check — actual verification is runtime)
         all_met = True
         unmet = []
-        for criterion in success_criteria:
+        for _criterion in success_criteria:
             # In the runtime, this would check actual verification results
             # For now, we assume criteria are met if tasks completed
             pass

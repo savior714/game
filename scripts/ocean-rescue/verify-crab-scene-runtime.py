@@ -130,7 +130,7 @@ def assert_geometry_checks(diag, checks, check):
         len(rocks) == 3,
         "rock count != 3 (got {})".format(len(rocks)),
     )
-    for index, rock in enumerate(rocks, start=1):
+    for rock in rocks:
         check(
             "geometry.{}.startNoDropZone".format(rock.get("id")),
             rock.get("startIntersectsDropZone") is False,

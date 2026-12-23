@@ -187,7 +187,7 @@ def run_validation(manifest_path):
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError) as e:
-        raise VendorError(f"Cannot read manifest: {e}")
+        raise VendorError(f"Cannot read manifest: {e}") from e
 
     vendor_dir = manifest_path.parent
 

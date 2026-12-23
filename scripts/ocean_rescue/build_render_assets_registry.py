@@ -46,7 +46,7 @@ def load_json(path):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError) as e:
-        raise RegistryError(f"Cannot read {path}: {e}")
+        raise RegistryError(f"Cannot read {path}: {e}") from e
 
 
 def deterministic_json(obj, indent=2):

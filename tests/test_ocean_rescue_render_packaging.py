@@ -265,7 +265,7 @@ class TestRegistryGeneration:
         reg_text = REGISTRY_JS.read_text("utf-8")
         manifest = json.loads(ATLAS_MANIFEST.read_text("utf-8"))
 
-        for rel_path, expected_sha in manifest["files"].items():
+        for rel_path in manifest["files"]:
             if not rel_path.endswith(".json"):
                 continue
             pattern = re.escape(rel_path) + r'":\s*\{[^}]*"text":\s*"'
@@ -275,7 +275,7 @@ class TestRegistryGeneration:
         reg_text = REGISTRY_JS.read_text("utf-8")
         manifest = json.loads(ATLAS_MANIFEST.read_text("utf-8"))
 
-        for rel_path, expected_sha in manifest["files"].items():
+        for rel_path in manifest["files"]:
             if not rel_path.endswith(".png"):
                 continue
             src_bytes = (GENERATED / rel_path).read_bytes()

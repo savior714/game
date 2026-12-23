@@ -588,7 +588,7 @@ def test_every_legacy_implementation_covered_exactly_once() -> None:
         CONTROLLER_ADAPTER_LEGACY_FILE.values()
     )
     count: Counter = Counter()
-    for src, deps in edges.items():
+    for deps in edges.values():
         for dep in deps:
             if dep.startswith("esm/"):
                 continue

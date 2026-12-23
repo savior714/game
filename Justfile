@@ -30,8 +30,8 @@ ci:
 # --- Steps ---
 
 lint:
-    uv run ruff check tests scripts/verify_korean_text.py tools/mcp_call_wrapper.py
-    uv run ruff format --check tests scripts/verify_korean_text.py tools/mcp_call_wrapper.py
+    uv run ruff check tests scripts tools
+    uv run ruff format --check tests scripts tools
 
 typecheck:
     @targets="scripts/verify_korean_text.py scripts/verify_korean_js.py scripts/verify/lint_dotenv.py scripts/verify/staged_secret_gate.py tools/mcp_call_wrapper.py"; \

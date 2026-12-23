@@ -5017,7 +5017,7 @@ def parse_words(text: str):
         for m in cat_re.finditer(text)
     ]
     meta, order, bycat = {}, [], {}
-    for i, (cat, label, icon, s, e) in enumerate(cats):
+    for i, (cat, label, icon, _s, e) in enumerate(cats):
         meta[cat] = (label, icon)
         order.append(cat)
         end = cats[i + 1][3] if i + 1 < len(cats) else len(text)

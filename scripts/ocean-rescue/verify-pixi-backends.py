@@ -72,7 +72,7 @@ class RepoHandler(http.server.SimpleHTTPRequestHandler):
         try:
             real.relative_to(REPO_ROOT)
         except ValueError:
-            raise PermissionError("Path traversal denied")
+            raise PermissionError("Path traversal denied") from None
         return str(real)
 
     def log_message(self, format, *args):
@@ -266,7 +266,7 @@ def assert_case(diag, case_id, expect_canvas, webgl_must_be_unavailable=False):
         ("error", diag.get("error") is None, f"error is not null: {diag.get('error')}"),
     ]
 
-    for name, ok, msg in checks:
+    for _name, ok, msg in checks:
         if not ok:
             return False, msg
 

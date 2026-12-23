@@ -112,7 +112,7 @@ def load_manifest(path):
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
-        raise BuildError(f"Invalid JSON in manifest: {e}")
+        raise BuildError(f"Invalid JSON in manifest: {e}") from e
 
     if not isinstance(data, dict):
         raise BuildError("Manifest must be a JSON object")
@@ -325,7 +325,7 @@ def resolve_manifest_path(base, file_path):
     try:
         candidate.relative_to(source_root)
     except ValueError:
-        raise BuildError(f"Path escapes source root: {file_path}")
+        raise BuildError(f"Path escapes source root: {file_path}") from None
 
     if not candidate.exists():
         raise BuildError(f"File not found: {file_path}")
@@ -722,7 +722,7 @@ def _load_production_metadata(metadata_path):
     try:
         data = json.loads(metadata_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
-        raise BuildError(f"Invalid production bundle metadata JSON: {e}")
+        raise BuildError(f"Invalid production bundle metadata JSON: {e}") from e
     if not isinstance(data, dict):
         raise BuildError("Production bundle metadata must be a JSON object")
     return data
@@ -845,7 +845,7 @@ def _validate_bundle_boundary(
         try:
             candidate.relative_to(manifest_base.resolve())
         except ValueError:
-            raise BuildError(f"Module file escapes src root: {raw}")
+            raise BuildError(f"Module file escapes src root: {raw}") from None
     if any(vf in actual_modules for vf in vendor_files):
         raise BuildError("Vendored Pixi must not be part of actual_module_files")
 

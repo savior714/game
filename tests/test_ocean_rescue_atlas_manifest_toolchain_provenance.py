@@ -125,7 +125,7 @@ class TestAtlasManifestToolchainProvenance:
                 f"Unexpected exception: {exc}"
             )
         else:
-            assert False, (
+            raise AssertionError(
                 "Atlas build succeeded despite Cairo version detection failure; "
                 "it must fail closed"
             )

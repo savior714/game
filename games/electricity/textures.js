@@ -985,7 +985,9 @@ function createTextureStepList(bag) {
 function finalizeTextureBag(bag) {
   const list = Object.values(bag).filter((v) => v && v.isTexture);
   bag.dispose = () => {
-    list.forEach((t) => t.dispose());
+    list.forEach((t) => {
+      t.dispose();
+    });
   };
   return bag;
 }

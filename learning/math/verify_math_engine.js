@@ -165,7 +165,9 @@ if (errors.length === 0) {
   console.log('✅ ALL CHECKS PASSED: Math Algorithms and Tagging are Stable');
 } else {
   console.error(`❌ FAILED: Found ${errors.length} error(s)`);
-  errors.forEach(err => console.error(`  - ${err}`));
+  errors.forEach(err => {
+    console.error(`  - ${err}`);
+  });
   process.exit(1);
 }
 console.log('----------------------------------------\n');

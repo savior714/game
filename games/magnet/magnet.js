@@ -742,7 +742,9 @@
     if (state.showFilings) drawFilings(now);
     if (state.goal) drawGoal(now);
     drawFreeItems();
-    state.magnets.forEach((magnet) => drawMagnet(magnet, now));
+    state.magnets.forEach((magnet) => {
+      drawMagnet(magnet, now);
+    });
     drawCapturedItems();
     drawMaterialLabels();
     drawSparks();

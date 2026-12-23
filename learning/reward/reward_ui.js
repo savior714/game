@@ -1305,7 +1305,9 @@ const RewardSystemUI = (() => {
   }
 
   function showToast(msg) {
-    document.querySelectorAll('.reward-toast').forEach(t => t.remove());
+    document.querySelectorAll('.reward-toast').forEach(t => {
+      t.remove();
+    });
 
     const toast = document.createElement('div');
     toast.className = 'reward-toast';
@@ -1322,7 +1324,9 @@ const RewardSystemUI = (() => {
 
   /** 성장 토스트 표시 (Blueprint §7.1) — GrowthVisualizer에서 호출 */
   function showGrowthToast(message) {
-    document.querySelectorAll('.growth-toast').forEach(t => t.remove());
+    document.querySelectorAll('.growth-toast').forEach(t => {
+      t.remove();
+    });
 
     const toast = document.createElement('div');
     toast.className = 'growth-toast';

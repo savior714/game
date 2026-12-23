@@ -13,9 +13,9 @@
 
   function shuffleArray(arr) {
     var array = arr.slice();
-    for (var i = array.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var temp = array[i];
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const temp = array[i];
       array[i] = array[j];
       array[j] = temp;
     }
@@ -29,23 +29,23 @@
     var m = expected.length;
 
     var dp = [];
-    for (var i = 0; i <= n; i++) {
+    for (let i = 0; i <= n; i++) {
       dp[i] = [];
-      for (var j = 0; j <= m; j++) {
+      for (let j = 0; j <= m; j++) {
         dp[i][j] = 0;
       }
     }
-    for (var i = 0; i <= n; i++) dp[i][0] = i;
-    for (var j = 0; j <= m; j++) dp[0][j] = j;
+    for (let i = 0; i <= n; i++) dp[i][0] = i;
+    for (let j = 0; j <= m; j++) dp[0][j] = j;
 
-    for (var i = 1; i <= n; i++) {
-      for (var j = 1; j <= m; j++) {
+    for (let i = 1; i <= n; i++) {
+      for (let j = 1; j <= m; j++) {
         if (given[i - 1] === expected[j - 1]) {
           dp[i][j] = dp[i - 1][j - 1];
         } else {
-          var costSub = dp[i - 1][j - 1] + 1;
-          var costDel = dp[i - 1][j] + 1; // deletion from given (extra character in given)
-          var costIns = dp[i][j - 1] + 1; // insertion into given (missing character in given)
+          const costSub = dp[i - 1][j - 1] + 1;
+          const costDel = dp[i - 1][j] + 1; // deletion from given (extra character in given)
+          const costIns = dp[i][j - 1] + 1; // insertion into given (missing character in given)
           dp[i][j] = Math.min(costSub, costDel, costIns);
         }
       }
@@ -92,8 +92,8 @@
   function promptFor(answer, description, koreanMeaning) {
     var word = String(answer || '').trim().toLowerCase();
     var candidates = [description, koreanMeaning];
-    for (var i = 0; i < candidates.length; i++) {
-      var value = String(candidates[i] || '').trim();
+    for (let i = 0; i < candidates.length; i++) {
+      const value = String(candidates[i] || '').trim();
       if (value && value.toLowerCase() !== word) return value;
     }
     return '';
@@ -114,7 +114,7 @@
       }
     } else if (typeof require === 'function') {
       try {
-        var store = require('../weekly-vocabulary-store.js');
+        const store = require('../weekly-vocabulary-store.js');
         if (store && typeof store.getCurrentSet === 'function') {
           canonicalSet = store.getCurrentSet();
         }
@@ -122,7 +122,7 @@
     }
 
     if (canonicalSet && Array.isArray(canonicalSet.items) && canonicalSet.items.length > 0) {
-      var items = canonicalSet.items.map(function (it) {
+      const items = canonicalSet.items.map(function (it) {
         var answer = it.word || it.answer;
         var description = it.academyDescription !== undefined ? it.academyDescription : it.prompt;
         return {
@@ -187,9 +187,9 @@
 
   function loadSession(expectedSetId) {
     try {
-      var raw = localStorage.getItem(SESSION_KEY);
+      const raw = localStorage.getItem(SESSION_KEY);
       if (!raw) return null;
-      var parsed = JSON.parse(raw);
+      const parsed = JSON.parse(raw);
       if (!parsed || parsed.schemaVersion !== SCHEMA_VERSION) return null;
       if (expectedSetId && parsed.setId !== expectedSetId) {
         clearSession();
@@ -212,7 +212,7 @@
     if (given === '') return false;
     if (given === normalizeAnswer(item.answer)) return true;
     if (Array.isArray(item.acceptedAnswers)) {
-      for (var i = 0; i < item.acceptedAnswers.length; i++) {
+      for (let i = 0; i < item.acceptedAnswers.length; i++) {
         if (given === normalizeAnswer(item.acceptedAnswers[i])) return true;
       }
     }
@@ -248,9 +248,9 @@
 
   function loadResults() {
     try {
-      var raw = localStorage.getItem(RESULTS_KEY);
+      const raw = localStorage.getItem(RESULTS_KEY);
       if (!raw) return [];
-      var parsed = JSON.parse(raw);
+      const parsed = JSON.parse(raw);
       // 예전에는 배열을 그대로 저장했다. 읽기는 두 형식을 모두 지원한다.
       if (Array.isArray(parsed)) return parsed;
       if (parsed && Array.isArray(parsed.results)) return parsed.results;
@@ -260,10 +260,10 @@
 
   function saveResult(result) {
     try {
-      var existing = loadResults();
+      let existing = loadResults();
       existing.push(result);
       existing = existing.slice(-50);
-      var payload = {
+      const payload = {
         schemaVersion: 1,
         results: existing,
         _updated_at: Date.now()

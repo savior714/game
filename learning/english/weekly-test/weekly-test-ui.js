@@ -54,45 +54,45 @@
 
     diffOps.forEach(function (op) {
       if (op.type === 'match') {
-        var cGiven = document.createElement('span');
+        const cGiven = document.createElement('span');
         cGiven.className = 'wt-chip wt-chip-match';
         cGiven.textContent = op.char;
         givenChips.appendChild(cGiven);
 
-        var cExpected = document.createElement('span');
+        const cExpected = document.createElement('span');
         cExpected.className = 'wt-chip wt-chip-match';
         cExpected.textContent = op.char;
         expectedChips.appendChild(cExpected);
       } else if (op.type === 'substitution') {
-        var cSubGiven = document.createElement('span');
+        const cSubGiven = document.createElement('span');
         cSubGiven.className = 'wt-chip wt-chip-sub-given';
         cSubGiven.textContent = op.givenChar;
         cSubGiven.title = '틀린 글자';
         givenChips.appendChild(cSubGiven);
 
-        var cSubExpected = document.createElement('span');
+        const cSubExpected = document.createElement('span');
         cSubExpected.className = 'wt-chip wt-chip-sub-expected';
         cSubExpected.textContent = op.expectedChar;
         cSubExpected.title = '올바른 글자';
         expectedChips.appendChild(cSubExpected);
       } else if (op.type === 'extra') {
-        var cExtra = document.createElement('span');
+        const cExtra = document.createElement('span');
         cExtra.className = 'wt-chip wt-chip-extra';
         cExtra.textContent = op.char;
         cExtra.title = '불필요한 글자';
         givenChips.appendChild(cExtra);
 
-        var cPlaceholder = document.createElement('span');
+        const cPlaceholder = document.createElement('span');
         cPlaceholder.className = 'wt-chip wt-chip-placeholder';
         cPlaceholder.textContent = '·';
         expectedChips.appendChild(cPlaceholder);
       } else if (op.type === 'missing') {
-        var cPlaceholderGiven = document.createElement('span');
+        const cPlaceholderGiven = document.createElement('span');
         cPlaceholderGiven.className = 'wt-chip wt-chip-placeholder';
         cPlaceholderGiven.textContent = '·';
         givenChips.appendChild(cPlaceholderGiven);
 
-        var cMissing = document.createElement('span');
+        const cMissing = document.createElement('span');
         cMissing.className = 'wt-chip wt-chip-missing';
         cMissing.textContent = op.char;
         cMissing.title = '빠진 글자';
@@ -195,7 +195,7 @@
     // 시험 결과를 연습으로 되먹인다: 틀린 단어는 복습 대상, 맞힌 단어는 표시 해제.
     // 단계(stage)는 건드리지 않는다.
     if (typeof EnglishStageStore !== 'undefined' && typeof EnglishStageStore.keyFor === 'function') {
-      var weeklyKey = EnglishStageStore.keyFor(item.answer, true);
+      const weeklyKey = EnglishStageStore.keyFor(item.answer, true);
       if (isCorrect) {
         if (typeof EnglishStageStore.consumeNeedsReview === 'function') EnglishStageStore.consumeNeedsReview(weeklyKey);
       } else if (typeof EnglishStageStore.markNeedsReview === 'function') {
@@ -225,11 +225,11 @@
       $('feedback-correct').style.display = 'none';
       $('feedback-wrong').style.display = 'block';
 
-      var diffContainer = $('spelling-diff-container');
+      const diffContainer = $('spelling-diff-container');
       renderDiffView(diffContainer, item.answer, rawAnswer);
 
       $('check-btn').style.display = 'none';
-      var nextBtn = $('next-btn');
+      const nextBtn = $('next-btn');
       nextBtn.style.display = 'inline-flex';
       setTimeout(function () {
         nextBtn.focus();

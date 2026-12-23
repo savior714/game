@@ -134,10 +134,12 @@
       element('p', `보석 1개를 얻을 만큼 공부하면 5분 동안 놀 수 있어요. 보석은 쓰지 않아요.${remainingText ? ` (${remainingText})` : ''}`));
     const choices = element('div');
     choices.className = 'study-game-subjects';
-    Object.entries(subjects).forEach(([id, name]) => choices.append(button(name, () => {
-      if (!save({ version: 1, phase: 'learning', game, subject: id, correct: 0 })) return;
-      global.location.assign(new URL(`learning/${id}/index.html`, root).href);
-    })));
+    Object.entries(subjects).forEach(([id, name]) => {
+      choices.append(button(name, () => {
+        if (!save({ version: 1, phase: 'learning', game, subject: id, correct: 0 })) return;
+        global.location.assign(new URL(`learning/${id}/index.html`, root).href);
+      }));
+    });
     dialog.append(choices, button(currentGame ? '홈으로 돌아가기' : '취소', () => {
       if (currentGame) home(); else dialog.close();
     }));

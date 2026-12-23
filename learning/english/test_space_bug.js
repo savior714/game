@@ -42,4 +42,4 @@ for (let i = 0; i < 50; i++) {
 console.log('✅ Success: No space detected in any spelling blanks for "navy blue"!');
 `;
 
-eval(testCode);
+new Function(testCode)();

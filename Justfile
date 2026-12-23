@@ -29,9 +29,20 @@ ci:
 
 # --- Steps ---
 
+# Python: ruff over tests/scripts/tools. JS: Biome over the app code.
+# A game source build with its own biome.json (games/astro-voxel-math/source) is a
+# separate project root, so it is left out of the path list to avoid a root conflict.
 lint:
     uv run ruff check tests scripts tools
     uv run ruff format --check tests scripts tools
+    @targets="learning shared"; \
+    for dir in games/*/; do \
+        [ -f "${dir}source/biome.json" ] || targets="$targets $dir"; \
+    done; \
+    for file in ./*.js; do \
+        [ -e "$file" ] && targets="$targets $file"; \
+    done; \
+    npx --yes @biomejs/biome@2.6.12 lint $targets
 
 typecheck:
     @targets="scripts/verify_korean_text.py scripts/verify_korean_js.py scripts/verify/lint_dotenv.py scripts/verify/staged_secret_gate.py tools/mcp_call_wrapper.py"; \

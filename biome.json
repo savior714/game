@@ -1,0 +1,23 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "files": {
+    "includes": [
+      "learning/**/*.js",
+      "games/**/*.js",
+      "shared/**/*.js",
+      "*.js",
+      "!**/vendor/**",
+      "!**/*.min.js",
+      "!games/*/source/**"
+    ]
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  }
+}

@@ -999,9 +999,9 @@ function resolveWeeklyWord(rawInput, wordsCatalog) {
   if (!/^[a-z]+(?:[-'][a-z]+)*$/.test(normalized)) return null;
   var catalog = wordsCatalog || (typeof WORDS !== 'undefined' ? WORDS : (typeof window !== 'undefined' && window.WORDS ? window.WORDS : {}));
   var categories = wordsCatalog ? Object.keys(wordsCatalog) : Object.keys(catalog);
-  for (var c = 0; c < categories.length; c++) {
-    var words = (catalog[categories[c]] && catalog[categories[c]].words) || [];
-    for (var i = 0; i < words.length; i++) {
+  for (let c = 0; c < categories.length; c++) {
+    const words = (catalog[categories[c]] && catalog[categories[c]].words) || [];
+    for (let i = 0; i < words.length; i++) {
       if (words[i][0] === normalized) {
         return { en: words[i][0], ko: words[i][1], icon: words[i][2] };
       }

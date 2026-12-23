@@ -268,7 +268,9 @@ function makeIslandBodyGeometry({
     geo.setIndex(indices);
   }
 
-  groups.forEach((g) => geo.addGroup(g.start, g.count, g.mat));
+  groups.forEach((g) => {
+    geo.addGroup(g.start, g.count, g.mat);
+  });
   geo.computeVertexNormals();
   return geo;
 }
@@ -5036,7 +5038,9 @@ export async function createPowerWorld({
     [[-2.2, -3.4], [-8.5, -7.0], [-14.5, -11.5], [-18.5, -13.2]],
     [[18.6, 1.6], [19.6, 5.4], [21.4, 9.2]],
   ];
-  walkwayRoutes.forEach((route) => makeWalkway(route));
+  walkwayRoutes.forEach((route) => {
+    makeWalkway(route);
+  });
 
   function nearWalkway(x, z, pad = 1.6) {
     return walkSamples.some(([px, pz]) => Math.hypot(px - x, pz - z) < pad);

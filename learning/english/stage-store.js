@@ -41,13 +41,13 @@
     var store = storage();
     if (!store) return emptyStore();
     try {
-      var raw = store.getItem(STORAGE_KEY);
+      const raw = store.getItem(STORAGE_KEY);
       if (!raw) return emptyStore();
-      var parsed = JSON.parse(raw);
+      const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || !parsed.words || typeof parsed.words !== 'object') {
         return emptyStore();
       }
-      var data = emptyStore();
+      const data = emptyStore();
       data._updated_at = Math.max(0, Number(parsed._updated_at) || 0);
       Object.keys(parsed.words).forEach(function (key) {
         if (key) data.words[key] = normalizeRecord(parsed.words[key]);

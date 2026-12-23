@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const wordsPath = path.join(__dirname, 'words.js');
 const content = fs.readFileSync(wordsPath, 'utf8');
@@ -12,7 +13,7 @@ if (!dbMatch) {
 
 let WORDS;
 try {
-  WORDS = eval(`(${dbMatch[1]})`);
+  WORDS = vm.runInThisContext(`(${dbMatch[1]})`);
 } catch (e) {
   console.error('❌ Error: Failed to parse WORDS object:', e.message);
   process.exit(1);
@@ -66,7 +67,9 @@ if (errors.length === 0) {
   console.log('✅ ALL CHECKS PASSED: English Data is Healthy');
 } else {
   console.error(`❌ FAILED: Found ${errors.length} error(s)`);
-  errors.forEach(err => console.error(`  - ${err}`));
+  errors.forEach(err => {
+    console.error(`  - ${err}`);
+  });
   process.exit(1);
 }
 console.log('----------------------------------------\n');
@@ -83,7 +86,7 @@ if (!shopMatch) {
 
 let SHOP_DIALOGUES;
 try {
-  SHOP_DIALOGUES = eval(`(${shopMatch[1]})`);
+  SHOP_DIALOGUES = vm.runInThisContext(`(${shopMatch[1]})`);
 } catch (e) {
   console.error('❌ Failed to parse SHOP_DIALOGUES:', e.message);
   process.exit(1);
@@ -119,7 +122,9 @@ if (shopErrors.length === 0) {
   console.log('✅ SHOP_DIALOGUES Validation PASSED: 12 templates, all fields valid');
 } else {
   console.error(`❌ SHOP_DIALOGUES Validation FAILED: ${shopErrors.length} error(s)`);
-  shopErrors.forEach(err => console.error(`  - ${err}`));
+  shopErrors.forEach(err => {
+    console.error(`  - ${err}`);
+  });
   process.exit(1);
 }
 

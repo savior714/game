@@ -326,7 +326,9 @@
 
     function spawnNetEffect(track, netBottomPx) {
       const now = Date.now();
-      track?.querySelectorAll(".net-element").forEach((el) => el.remove());
+      track?.querySelectorAll(".net-element").forEach((el) => {
+        el.remove();
+      });
       const net = document.createElement("div");
       net.className = "net-element";
       net.style.bottom = `${netBottomPx}px`;

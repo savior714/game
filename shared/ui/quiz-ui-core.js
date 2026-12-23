@@ -28,7 +28,7 @@
       if (bar) bar.classList.remove('warn', 'danger');
       if (label) label.classList.remove('danger');
       if (useGameCardDanger) {
-        var card = byId('game-card');
+        const card = byId('game-card');
         if (card) card.classList.remove('time-danger');
       }
     }
@@ -47,7 +47,7 @@
         if (bar) bar.classList.add('danger');
         if (label) label.classList.add('danger');
         if (useGameCardDanger) {
-          var card = byId('game-card');
+          const card = byId('game-card');
           if (card) card.classList.add('time-danger');
         }
       } else if (pct <= 50) {
@@ -120,8 +120,8 @@
       var box = modal();
       if (!box || !box.parentElement) return [];
       var result = [];
-      for (var i = 0; i < box.parentElement.children.length; i++) {
-        var child = box.parentElement.children[i];
+      for (let i = 0; i < box.parentElement.children.length; i++) {
+        const child = box.parentElement.children[i];
         if (child === box || child.tagName === 'SCRIPT') continue;
         result.push(child);
       }
@@ -201,7 +201,7 @@
       var box = modal();
       if (box && !box._inertSnapshot) {
         box._prevFocusTarget = document.activeElement || null;
-        var siblings = backgroundSiblings();
+        const siblings = backgroundSiblings();
         box._inertSnapshot = snapshotInert(siblings);
         if (timerCore) timerCore.pauseTimer();
         applyInert(siblings, true);
@@ -238,7 +238,7 @@
 
     function bindControls() {
       if (!statsButtonBound) {
-        var statsBtn = byId('stats-btn');
+        const statsBtn = byId('stats-btn');
         if (statsBtn) {
           statsBtn.addEventListener('click', openStats);
           statsButtonBound = true;

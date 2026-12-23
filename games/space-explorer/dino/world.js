@@ -1288,13 +1288,17 @@ export function createWorld(scene, renderer, options = {}) {
       if (object.isMesh || object.isPoints) {
         object.geometry?.dispose?.();
         if (Array.isArray(object.material)) {
-          object.material.forEach((material) => material.dispose?.());
+          object.material.forEach((material) => {
+          material.dispose?.();
+        });
         } else {
           object.material?.dispose?.();
         }
       }
     });
-    [groundTexture, roadTexture, crackTexture].forEach((texture) => texture.dispose());
+    [groundTexture, roadTexture, crackTexture].forEach((texture) => {
+      texture.dispose();
+    });
   }
 
   return {

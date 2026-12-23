@@ -86,7 +86,10 @@ run_lint() {
     echo -e "\n\033[0;36m=== Lint ===\033[0m"
     if command -v just >/dev/null 2>&1; then
         just lint
-    elif command -v uv >/dev/null 2>&1; then
+        return
+    fi
+
+    if command -v uv >/dev/null 2>&1; then
         uv run ruff check tests scripts tools
         uv run ruff format --check tests scripts tools
     elif command -v ruff >/dev/null 2>&1; then
@@ -94,6 +97,20 @@ run_lint() {
         ruff format --check tests scripts tools
     else
         echo -e "\033[0;31m[ERROR] required lint tool unavailable: install just, uv, or ruff\033[0m" >&2
+        return 1
+    fi
+
+    if command -v npx >/dev/null 2>&1; then
+        local targets="learning shared" dir file
+        for dir in games/*/; do
+            [ -f "${dir}source/biome.json" ] || targets="$targets $dir"
+        done
+        for file in ./*.js; do
+            [ -e "$file" ] && targets="$targets $file"
+        done
+        npx --yes @biomejs/biome@2.6.12 lint $targets
+    else
+        echo -e "\033[0;31m[ERROR] required lint tool unavailable: install npx (Biome)\033[0m" >&2
         return 1
     fi
 }

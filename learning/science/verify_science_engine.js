@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const enginePath = path.join(__dirname, 'engine.js');
 const jsonPath = path.join(__dirname, 'data', 'questions.json');
@@ -20,7 +21,7 @@ if (fs.existsSync(jsonPath)) {
     process.exit(1);
   }
   try {
-    DB = eval(`(${dbMatch[1]})`);
+    DB = vm.runInThisContext(`(${dbMatch[1]})`);
   } catch (e) {
     console.error('❌ Error: Failed to parse DB object:', e.message);
     process.exit(1);
@@ -97,7 +98,9 @@ if (errors.length === 0) {
   console.log('✅ ALL CHECKS PASSED: Science Data is Healthy');
 } else {
   console.error(`❌ FAILED: Found ${errors.length} error(s)`);
-  errors.forEach(err => console.error(`  - ${err}`));
+  errors.forEach(err => {
+    console.error(`  - ${err}`);
+  });
   process.exit(1);
 }
 console.log('----------------------------------------\n');

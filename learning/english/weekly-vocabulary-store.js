@@ -42,7 +42,7 @@
   function _hashString(str) {
     var hash = 5381;
     var s = String(str || '');
-    for (var i = 0; i < s.length; i++) {
+    for (let i = 0; i < s.length; i++) {
       hash = ((hash << 5) + hash) + s.charCodeAt(i);
       hash = hash & hash;
     }
@@ -98,14 +98,14 @@
     if (set.schemaVersion !== SCHEMA_VERSION && set.schemaVersion !== undefined) return false;
     if (typeof set.setId !== 'string' || !set.setId.trim()) return false;
     if (!Array.isArray(set.items) || set.items.length === 0) return false;
-    for (var i = 0; i < set.items.length; i++) {
-      var item = set.items[i];
+    for (let i = 0; i < set.items.length; i++) {
+      const item = set.items[i];
       if (!item || typeof item !== 'object') return false;
-      var id = item.itemId || item.id;
+      const id = item.itemId || item.id;
       if (id !== undefined && (typeof id !== 'string' || !id)) return false;
-      var word = item.word || item.answer;
+      const word = item.word || item.answer;
       if (typeof word !== 'string' || !word.trim()) return false;
-      var desc = item.academyDescription !== undefined ? item.academyDescription : item.prompt;
+      const desc = item.academyDescription !== undefined ? item.academyDescription : item.prompt;
       if (typeof desc !== 'string') return false;
     }
     return true;
@@ -127,9 +127,9 @@
     if (!storage) return buildEmptySet();
 
     try {
-      var raw = storage.getItem(CANONICAL_STORAGE_KEY);
+      const raw = storage.getItem(CANONICAL_STORAGE_KEY);
       if (raw) {
-        var parsed = JSON.parse(raw);
+        const parsed = JSON.parse(raw);
         if (validateSet(parsed)) return parsed;
       }
     } catch (e) {

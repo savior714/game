@@ -46,7 +46,7 @@
    */
   function emit(event, data) {
     if (listeners[event]) {
-      for (var i = 0; i < listeners[event].length; i++) {
+      for (let i = 0; i < listeners[event].length; i++) {
         listeners[event][i](data);
       }
     }

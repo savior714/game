@@ -22,7 +22,7 @@
     }
     if (typeof require === 'function') {
       try {
-        var store = require('./weekly-vocabulary-store.js');
+        const store = require('./weekly-vocabulary-store.js');
         if (store && typeof store.getCurrentSet === 'function') {
           return store.getCurrentSet();
         }
@@ -39,7 +39,7 @@
   function getAllDefinitions() {
     var current = getCanonicalSet();
     if (current && Array.isArray(current.items)) {
-      var map = {};
+      const map = {};
       current.items.forEach(function (item) {
         var w = item.word || item.answer;
         var d = item.academyDescription !== undefined ? item.academyDescription : item.prompt;
@@ -57,8 +57,8 @@
     var normalized = rawWord.trim().normalize('NFKC').toLowerCase();
     var current = getCanonicalSet();
     if (current && Array.isArray(current.items)) {
-      for (var i = 0; i < current.items.length; i++) {
-        var itemWord = String(current.items[i].word || current.items[i].answer || '').trim().normalize('NFKC').toLowerCase();
+      for (let i = 0; i < current.items.length; i++) {
+        const itemWord = String(current.items[i].word || current.items[i].answer || '').trim().normalize('NFKC').toLowerCase();
         if (itemWord === normalized) {
           return current.items[i].academyDescription !== undefined ? current.items[i].academyDescription : current.items[i].prompt;
         }
@@ -78,7 +78,7 @@
     var storedDefinition = getDefinition(englishWord);
     if (typeof storedDefinition === 'string' && storedDefinition.trim()) candidates.push(storedDefinition.trim());
 
-    for (var i = 0; i < candidates.length; i++) {
+    for (let i = 0; i < candidates.length; i++) {
       // 단어 자체가 설명으로 저장된 항목은 정의로 쓰지 않습니다(정답 노출).
       if (candidates[i].toLowerCase() !== normalizedWord) return candidates[i];
     }
@@ -134,7 +134,7 @@
   });
 
   if (typeof buildQuestion === 'function') {
-    var buildQuestionWithoutEnglishDefinition = buildQuestion;
+    const buildQuestionWithoutEnglishDefinition = buildQuestion;
     buildQuestion = function (type, word, meta) {
       var question = buildQuestionWithoutEnglishDefinition(type, word, meta);
       return applyToQuestion(question, word, meta);

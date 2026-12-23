@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 // 국어 엔진 파일 읽기
 const enginePath = path.join(__dirname, 'engine.js');
@@ -21,7 +22,7 @@ if (fs.existsSync(jsonPath)) {
     process.exit(1);
   }
   try {
-    DB = eval(`(${dbMatch[1]})`);
+    DB = vm.runInThisContext(`(${dbMatch[1]})`);
   } catch (e) {
     console.error('❌ Error: Failed to parse DB object:', e.message);
     process.exit(1);
@@ -98,7 +99,9 @@ if (errors.length === 0) {
   console.log('✅ ALL CHECKS PASSED: Data Integrity is 100%');
 } else {
   console.error(`❌ FAILED: Found ${errors.length} error(s)`);
-  errors.forEach(err => console.error(`  - ${err}`));
+  errors.forEach(err => {
+    console.error(`  - ${err}`);
+  });
   process.exit(1);
 }
 console.log('----------------------------------------\n');

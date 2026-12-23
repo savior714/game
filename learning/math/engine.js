@@ -126,8 +126,8 @@ function getDifficultyLevel(op) {
 ═══════════════════════════════════ */
 function pickOperation() {
   let addAtt = 0, subAtt = 0;
-  Object.values(stats['+'].levels).forEach(l => addAtt += l.attempts);
-  Object.values(stats['-'].levels).forEach(l => subAtt += l.attempts);
+  Object.values(stats['+'].levels).forEach(l => { addAtt += l.attempts; });
+  Object.values(stats['-'].levels).forEach(l => { subAtt += l.attempts; });
   const combined = addAtt + subAtt;
   const w = { '+': 0.45, '-': 0.35, '×': combined >= 8 ? 0.20 : 0, '÷': 0 };
   let multAtt = 0;

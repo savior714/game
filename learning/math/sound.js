@@ -18,7 +18,7 @@ function _tone(type, freqs, times, vol, dur) {
     gain.connect(ctx.destination);
     osc.type = type;
     const t = ctx.currentTime;
-    freqs.forEach((f, i) => osc.frequency.setValueAtTime(f, t + (times[i] || 0)));
+    freqs.forEach((f, i) => { osc.frequency.setValueAtTime(f, t + (times[i] || 0)); });
     gain.gain.setValueAtTime(vol, t);
     gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
     osc.start(t);

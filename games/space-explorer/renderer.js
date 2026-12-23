@@ -164,10 +164,12 @@ function createKuiperBelt(scene, { innerAU, outerAU, count, color }, gfx = null)
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   const material = new THREE.PointsMaterial({
     color,
-    size: 0.65,
+    // 그림이 없으면 가까이 지나갈 때 네모로 보인다.
+    map: createGlowTexture("rgba(255,255,255,1)", "rgba(255,255,255,0.35)"),
+    size: 0.9,
     sizeAttenuation: true,
     transparent: true,
-    opacity: 0.5,
+    opacity: 0.7,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
@@ -576,8 +578,8 @@ export async function createSolarScene({ canvas, onTextureProgress = () => {} })
   const skyGeometry = new THREE.SphereGeometry(SKY_RADIUS, 64, 32);
   const skyMaterial =
     backend === BACKEND_WEBGPU
-      ? gpuMaterials.createSkyMaterial(gfx.three, maps.get(SKY_TEXTURE), { brightness: 0.8 }).material
-      : createSkyMaterial(maps.get(SKY_TEXTURE), { brightness: 0.8 });
+      ? gpuMaterials.createSkyMaterial(gfx.three, maps.get(SKY_TEXTURE), { brightness: 0.42 }).material
+      : createSkyMaterial(maps.get(SKY_TEXTURE), { brightness: 0.42 });
   const sky = new THREE.Mesh(skyGeometry, skyMaterial);
   sky.frustumCulled = false;
   scene.add(sky);

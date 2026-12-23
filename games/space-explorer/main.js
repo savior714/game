@@ -514,7 +514,9 @@ function updateCamera(dt) {
       const length = cameraTween.fromLength * (cameraTween.toLength / cameraTween.fromLength) ** eased;
       scratchTarget.copy(cameraTween.fromDirection).applyQuaternion(stepRotation).multiplyScalar(length);
       camera.position.copy(body.position).add(scratchTarget);
-      controls.target.copy(body.position).addScaledVector(cameraTween.fromTarget, (1 - eased) ** 2);
+      // 시선이 어긋난 양을 남은 거리에 맞춰 줄여야 날아가는 동안 천체가 화면 밖으로 나가지 않는다.
+      const drift = (1 - eased) ** 2 * Math.min(1, length / cameraTween.fromLength);
+      controls.target.copy(body.position).addScaledVector(cameraTween.fromTarget, drift);
       followPrevious.copy(body.position);
     } else {
       camera.position.lerpVectors(cameraTween.fromPosition, cameraTween.toPosition, eased);

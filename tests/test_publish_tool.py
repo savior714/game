@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
 from scripts.git.publish import is_ancestor, publish, working_tree_clean
+
+pytestmark = pytest.mark.skipif(
+    shutil.which("just") is None,
+    reason="게시 검사는 just lint를 쓰므로 just가 설치된 환경에서만 시험합니다",
+)
 
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "Test",
@@ -37,6 +43,7 @@ def repo(tmp_path: Path) -> tuple[Path, Path]:
     work.mkdir()
     git(work, "init", "-b", "main")
     (work / "a.txt").write_text("one\n", encoding="utf-8")
+    (work / "Justfile").write_text("lint:\n    @true\n", encoding="utf-8")
     git(work, "add", ".")
     git(work, "commit", "-m", "one")
     git(work, "init", "--bare", str(remote))
@@ -87,3 +94,26 @@ def test_publish_blocks_when_remote_moved(repo: tuple[Path, Path]) -> None:
     assert is_ancestor(work, remote_tip, local_sha) is False
     with pytest.raises(RuntimeError, match="먼저 움직였습니다"):
         publish(work, allow_local_remote=True)
+
+
+def test_publish_blocks_when_just_lint_fails(repo: tuple[Path, Path]) -> None:
+    work, remote = repo
+    (work / "Justfile").write_text("lint:\n    @exit 1\n", encoding="utf-8")
+    git(work, "add", "Justfile")
+    git(work, "commit", "-m", "failing lint")
+    remote_tip = git(remote, "rev-parse", "refs/heads/main")
+
+    with pytest.raises(RuntimeError, match="just lint"):
+        publish(work, allow_local_remote=True)
+
+    assert git(remote, "rev-parse", "refs/heads/main") == remote_tip
+
+
+def test_publish_dry_run_also_checks_lint(repo: tuple[Path, Path]) -> None:
+    work, _remote = repo
+    (work / "Justfile").write_text("lint:\n    @exit 1\n", encoding="utf-8")
+    git(work, "add", "Justfile")
+    git(work, "commit", "-m", "failing lint")
+
+    with pytest.raises(RuntimeError, match="just lint"):
+        publish(work, dry_run=True, allow_local_remote=True)

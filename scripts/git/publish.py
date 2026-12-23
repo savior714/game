@@ -5,6 +5,7 @@
 
 - 작업 트리가 더러우면 막습니다.
 - 원격 main이 HEAD의 조상이 아니면 막습니다(원격이 먼저 움직인 경우).
+- 올릴 것이 있으면 fast-forward 전에 `just lint`를 돌려 실패하면 막습니다.
 - 이미 원격 main과 같은 커밋이면 올릴 것이 없다고 보고합니다.
 - 올린 뒤 원격 main 끝값을 다시 읽어 HEAD와 같은지 확인합니다.
 
@@ -64,6 +65,27 @@ def working_tree_clean(root: Path) -> bool:
     return git_out(["status", "--porcelain"], root) == ""
 
 
+def run_just_lint(root: Path) -> None:
+    """게시 후보 커밋에서 `just lint`를 돌리고, 실패하면 막습니다."""
+    try:
+        proc = subprocess.run(
+            ["just", "lint"],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            timeout=900,
+        )
+    except FileNotFoundError as exc:
+        raise RuntimeError(
+            "just를 찾을 수 없습니다. just를 설치한 뒤 다시 게시하세요."
+        ) from exc
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError("just lint가 시간 안에 끝나지 않았습니다.") from exc
+    if proc.returncode != 0:
+        detail = (proc.stdout + proc.stderr).strip()
+        raise RuntimeError(f"just lint가 실패했습니다:\n{detail}")
+
+
 def is_ancestor(root: Path, ancestor: str, descendant: str) -> bool:
     return git_ok(["merge-base", "--is-ancestor", ancestor, descendant], root)
 
@@ -105,6 +127,8 @@ def publish(
             "원격 main이 먼저 움직였습니다. 강제 푸시는 하지 않으니 "
             "최신 main 위로 다시 얹은 뒤 검증하고 게시하세요."
         )
+    run_just_lint(root)
+
     if dry_run:
         return {"status": "WOULD_PUBLISH", "sha": candidate, "remote": remote}
 

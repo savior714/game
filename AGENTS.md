@@ -22,12 +22,11 @@ This file is the only governing document. Old harness documents were removed in 
 2. Ask a human only before dangerous or irreversible actions: deletion, publishing, secret or authority changes, history rewrites. Never force-push, never use `--no-verify`, never silence failures with broad ignores.
 3. Preserve foreign and dirty state. Never overwrite work you did not start.
 4. Verify by risk. Small changes: focused run. Large or deploy-touching changes: lint, typecheck, focused tests, and browser or build proof as applicable. Report `PASS` or `BLOCKED` with evidence actually executed.
-5. Publish by fast-forward to `main` only after verification, through `python3 scripts/git/publish.py` (fast-forward only; refuses a dirty tree or a moved `main`). If `main` moved, reapply on the latest `main` and rerun affected proof.
+5. Publish by fast-forward to `main` only after verification, through `python3 scripts/git/publish.py` (fast-forward only; refuses a dirty tree, a moved `main`, or a failing `just lint`). If `main` moved, reapply on the latest `main` and rerun affected proof.
 6. Layout: `learning/` holds subjects, auth client, reward, and sync client. `games/<name>/` holds the standalone artifact `index.html`; a game that needs a build also keeps its `source/` (today `games/ocean-rescue/` and `games/astro-voxel-math/` keep a `source/` build, while `games/electricity|magnet|bubble|marble/` are single-artifact games). `server/` holds account and sync only. `shared/` holds common domain and UI code.
 7. Run commands directly; there is no single entrypoint. Examples:
    - `uv run pytest tests/<focused> -q`
-   - `uv run ruff check tests scripts/verify_korean_text.py tools/mcp_call_wrapper.py`
-   - `uv run ruff format --check tests scripts/verify_korean_text.py tools/mcp_call_wrapper.py`
+   - `just lint` (decided 2026-12-23): ruff check with rules `E4,E7,E9,F,B` and `ruff format --check` over `tests scripts tools`; Biome lint over `learning games shared` and root JS, excluding `vendor/`, `*.min.js` and game `source/`. Biome errors block; Biome warnings are reported only.
 8. Static client and server deploy separately. The server owns accounts, sessions, and sync only; it does not own learning decisions, runtime AI, or content generation.
 9. Secrets stay out of the repository. Child-facing screens require a confirmed server session and fail closed when the session cannot be confirmed (client gate: `learning/auth/auth-gate.js`).
 10. Project skills live in `.opencode/skills/`. When the user invokes `grill-with-docs` (or says "grill with docs" / "문서와 함께 그릴링"), read and follow `.opencode/skills/grill-with-docs/SKILL.md`: ask one decision at a time, grounded in the repository, and write every settled decision into the owning document, contract or code in the same turn.

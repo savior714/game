@@ -26,3 +26,7 @@
   - 거북 상호작용 함수 24개와 거북 전용 상태 5개, `ropeById`·`ropeOrderIndexById`를 `src/sea-turtle-interaction.js`(`window.OceanRescue.SeaTurtleInteraction`)로 옮겼다. 거북 포인터 상태는 모듈이 소유하고, 공용부 5곳은 `isPointerTracked`·`releasePointer`·`shutdownPointer`·`clearRenderMarker`·`cancelForPause`를 부른다.
   - 시험 쪽은 하네스 9개의 스크립트 목록과 legacy 스크립트 개수(25개) 계약, 거북 구현 위치를 잠그는 단언만 새 구조에 맞췄다.
   - 검증: `just lint`, `typecheck-ocean-rescue`, `just test`, 제품 산출물 재빌드와 drift 확인, `wp21` 산출물 시험.
+- Ocean Rescue `app.js` 모듈 분리 (6번째 조각: 게 상호작용)
+  - 게 상호작용 함수 24개와 게 전용 상태 5개를 `src/crab-interaction.js`(`window.OceanRescue.CrabInteraction`)로 옮겼다. 게 포인터 상태는 모듈이 소유하고, 공용부는 `isPointerTracked`·`hasPointer`·`releasePointer`·`shutdownPointer`를 부른다.
+  - 시험 쪽은 하네스 9개의 스크립트 목록과 legacy 스크립트 개수(26개) 계약만 새 구조에 맞췄다.
+  - 검증: `just lint`, `typecheck-ocean-rescue`, `just test`, 제품 산출물 재빌드와 drift 확인, `wp21` 산출물 시험.

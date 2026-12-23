@@ -56,6 +56,7 @@ CANONICAL_SOURCE_FILES = [
     "drawing.js",
     "admission.js",
     "sea-turtle-interaction.js",
+    "crab-interaction.js",
     "app.js",
 ]
 
@@ -212,6 +213,18 @@ class TestManifest:
                 ],
             },
             {
+                "file": "crab-interaction.js",
+                "namespace": "OceanRescue.CrabInteraction",
+                "depends_on": [
+                    "OceanRescue.State",
+                    "OceanRescue.RenderRuntime",
+                    "OceanRescue.PointerInput",
+                    "OceanRescue.Crab",
+                    "OceanRescue.CrabScene",
+                    "OceanRescue.Audio",
+                ],
+            },
+            {
                 "file": "app.js",
                 "namespace": "OceanRescue.App",
                 "depends_on": [
@@ -236,6 +249,7 @@ class TestManifest:
                     "OceanRescue.Drawing",
                     "OceanRescue.Admission",
                     "OceanRescue.SeaTurtleInteraction",
+                    "OceanRescue.CrabInteraction",
                 ],
             },
         ]
@@ -265,7 +279,7 @@ class TestManifest:
             (SOURCE_ROOT / "build-manifest.legacy.json").read_text(encoding="utf-8")
         )
         assert set(legacy.keys()) == {"template", "styles", "scripts", "assets"}
-        assert len(legacy["scripts"]) == 25
+        assert len(legacy["scripts"]) == 26
         actual_scripts = [
             {
                 "file": entry["file"],

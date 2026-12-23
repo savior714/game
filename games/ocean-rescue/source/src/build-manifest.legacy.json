@@ -163,6 +163,18 @@
       ]
     },
     {
+      "file": "crab-interaction.js",
+      "namespace": "OceanRescue.CrabInteraction",
+      "depends_on": [
+        "OceanRescue.State",
+        "OceanRescue.RenderRuntime",
+        "OceanRescue.PointerInput",
+        "OceanRescue.Crab",
+        "OceanRescue.CrabScene",
+        "OceanRescue.Audio"
+      ]
+    },
+    {
       "file": "app.js",
       "namespace": "OceanRescue.App",
       "depends_on": [
@@ -186,7 +198,8 @@
         "OceanRescue.MissionFlow",
         "OceanRescue.Drawing",
         "OceanRescue.Admission",
-        "OceanRescue.SeaTurtleInteraction"
+        "OceanRescue.SeaTurtleInteraction",
+        "OceanRescue.CrabInteraction"
       ]
     }
   ],

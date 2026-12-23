@@ -67,6 +67,21 @@
   var clearRenderMarker = SeaTurtleInteraction && SeaTurtleInteraction.clearRenderMarker;
   var cancelForPause = SeaTurtleInteraction && SeaTurtleInteraction.cancelForPause;
 
+  var CrabInteraction = window.OceanRescue.CrabInteraction || null;
+  var clearCrabFeedbackTimer = CrabInteraction && CrabInteraction.clearCrabFeedbackTimer;
+  var clearCrabHoldTimer = CrabInteraction && CrabInteraction.clearCrabHoldTimer;
+  var crabRockById = CrabInteraction && CrabInteraction.crabRockById;
+  var handleCrabPointerDown = CrabInteraction && CrabInteraction.handleCrabPointerDown;
+  var markCrabSceneFailure = CrabInteraction && CrabInteraction.markCrabSceneFailure;
+  var releaseCrabPointerCapture = CrabInteraction && CrabInteraction.releaseCrabPointerCapture;
+  var routeCrabFeedback = CrabInteraction && CrabInteraction.routeCrabFeedback;
+  var startCrabInteraction = CrabInteraction && CrabInteraction.startCrabInteraction;
+  var syncCrabScene = CrabInteraction && CrabInteraction.syncCrabScene;
+  var updateCrabRootMarkers = CrabInteraction && CrabInteraction.updateCrabRootMarkers;
+  var isCrabPointerTracked = CrabInteraction && CrabInteraction.isPointerTracked;
+  var hasCrabPointer = CrabInteraction && CrabInteraction.hasPointer;
+  var releaseCrabPointer = CrabInteraction && CrabInteraction.releasePointer;
+  var shutdownCrabPointer = CrabInteraction && CrabInteraction.shutdownPointer;
   var Drawing = window.OceanRescue.Drawing || null;
   var renderSeaTurtleFrame = Drawing && Drawing.renderSeaTurtleFrame;
   var renderLegacySeaTurtleFrame = Drawing && Drawing.renderLegacySeaTurtleFrame;
@@ -108,6 +123,22 @@
     });
   }
 
+  if (CrabInteraction) {
+    CrabInteraction.init({
+      getActiveRescueSequence: function () { return activeRescueSequence; },
+      getApp: function () { return App; },
+      schedulePauseableTimer: scheduleWithRegistry,
+      unregisterPauseableTimer: unregisterPauseableTimer,
+      syncPauseButton: syncPauseButton,
+      hideAssistHand: hideAssistHand,
+      updateAssistVisuals: updateAssistVisuals,
+      bindRescuePointerInput: bindRescuePointerInput,
+      hideRescueSpeech: hideRescueSpeech,
+      startMissionSuccessPresentation: startMissionSuccessPresentation,
+      renderCrabFrame: renderCrabFrame
+    });
+  }
+
   var Admission = window.OceanRescue.Admission || null;
   var checkAdmission = Admission && Admission.checkAdmission;
   var flushPlayUsage = Admission && Admission.flushPlayUsage;
@@ -142,11 +173,6 @@
 
   var seaTurtleInputBound = false;
 
-  var crabTimerId = null;
-  var crabFeedbackSequence = null;
-  var crabHoldTimerId = null;
-  var crabPointerId = null;
-  var crabPointerCaptureEl = null;
 
   var youngWhaleTimerId = null;
   var youngWhaleFeedbackSequence = null;
@@ -622,13 +648,6 @@
   }
 
 
-  function syncCrabScene(pointerIntent) {
-    if (!CrabScene || !CrabScene.isMounted() || !Crab) {
-      return false;
-    }
-    var intent = pointerIntent || PointerInput.inactiveIntent();
-    return CrabScene.sync(Crab.getSnapshot(), intent);
-  }
 
   function presentPaintFrame() {
     if (RenderRuntime && RenderRuntime.isReady()) {
@@ -970,27 +989,6 @@
   }
 
 
-  function markCrabSceneFailure(sequence, error) {
-    sequence.sceneFailed = true;
-    if (CrabScene && typeof CrabScene.getDiagnostics === "function") {
-      var diagnostics = CrabScene.getDiagnostics();
-      if (diagnostics && diagnostics.missingAliases && diagnostics.missingAliases.length > 0) {
-        sequence.sceneFailureReason = diagnostics.missingAliases.join(", ");
-      }
-    }
-    var root = document.getElementById("ocean-rescue-root");
-    if (root) {
-      root.setAttribute("data-rescue-input", "disabled");
-      root.setAttribute("data-crab-scene-failure", "true");
-    }
-    var status = document.getElementById("ocean-rescue-status");
-    if (status) {
-      status.textContent = "This device could not start the authored crab rescue scene.";
-    }
-    if (error && typeof error.message === "string") {
-      sequence.sceneFailureReason = error.message;
-    }
-  }
 
   function beginRescueArrival(mission, gup, content, els) {
     var token = State.beginTransition(State.Phases.RESCUE_SITE_TRANSITION);
@@ -1490,50 +1488,6 @@
 
 
 
-  function startCrabInteraction(sequence) {
-    if (!sequence || typeof sequence !== "object") {
-      return false;
-    }
-    if (!Crab) {
-      return false;
-    }
-    if (sequence.missionId !== Crab.MissionId) {
-      return false;
-    }
-    var snapshot = State.getSnapshot();
-    if (snapshot.phase !== State.Phases.RESCUE_ACTIVE) {
-      return false;
-    }
-    var canvas = document.getElementById("ocean-rescue-canvas");
-    var overlay = document.getElementById("ocean-rescue-rescue-overlay");
-    if (!canvas || !overlay) {
-      return false;
-    }
-    Crab.start();
-    if (CrabScene && RenderRuntime && RenderRuntime.isReady()) {
-      if (!CrabScene.isMounted()) {
-        var failedRoot = document.getElementById("ocean-rescue-root");
-        if (failedRoot) {
-          failedRoot.setAttribute("data-rescue-input", "disabled");
-        }
-        return false;
-      }
-      CrabScene.activate();
-    }
-    bindRescuePointerInput(canvas);
-    if (CrabScene && CrabScene.isMounted()) {
-      syncCrabScene();
-    } else {
-      renderCrabFrame();
-    }
-    var progress = document.getElementById("ocean-rescue-rescue-progress");
-    if (progress) {
-      progress.textContent = "Rock 1 of 3";
-    }
-    hideAssistHand();
-    updateCrabRootMarkers();
-    return true;
-  }
 
   function startYoungWhaleInteraction(sequence) {
     if (!sequence || typeof sequence !== "object") {
@@ -1613,7 +1567,7 @@
       return;
     }
     if (Crab && activeRescueSequence.missionId === Crab.MissionId) {
-      if (crabPointerId !== null && event.pointerId === crabPointerId) {
+      if (isCrabPointerTracked(event.pointerId)) {
         onRescuePointerCancel(event);
       }
       return;
@@ -1656,7 +1610,7 @@
       if (!crab.active) {
         return false;
       }
-      if (crabPointerId !== null) {
+      if (hasCrabPointer()) {
         return false;
       }
     } else if (YoungWhale && missionId === YoungWhale.MissionId) {
@@ -1708,13 +1662,7 @@
         return false;
       }
     } else if (Crab && missionId === Crab.MissionId) {
-      if (crabPointerId === null) {
-        return false;
-      }
-      if (typeof event.pointerId !== "number" || !isFinite(event.pointerId)) {
-        return false;
-      }
-      if (event.pointerId !== crabPointerId) {
+      if (!isCrabPointerTracked(event.pointerId)) {
         return false;
       }
     } else if (YoungWhale && missionId === YoungWhale.MissionId) {
@@ -1744,14 +1692,6 @@
   }
 
 
-  function releaseCrabPointerCapture(pointerId) {
-    if (
-      crabPointerCaptureEl &&
-      typeof crabPointerCaptureEl.releasePointerCapture === "function"
-    ) {
-      crabPointerCaptureEl.releasePointerCapture(pointerId);
-    }
-  }
 
   function releaseYoungWhalePointerCapture(pointerId) {
     if (
@@ -1785,41 +1725,6 @@
   }
 
 
-  function handleCrabPointerDown(event, mapped) {
-    if (!Crab.pointerDown(event.pointerId, mapped.x, mapped.y)) {
-      return;
-    }
-    crabPointerId = event.pointerId;
-    crabPointerCaptureEl = document.getElementById("ocean-rescue-canvas");
-    if (
-      crabPointerCaptureEl &&
-      typeof crabPointerCaptureEl.setPointerCapture === "function"
-    ) {
-      crabPointerCaptureEl.setPointerCapture(event.pointerId);
-    }
-    var snap = Crab.getSnapshot();
-    if (snap.holding && typeof window.setTimeout === "function") {
-      clearCrabHoldTimer();
-      var sequence = activeRescueSequence;
-      var rockId = snap.activeRockId;
-      crabHoldTimerId = window.setTimeout(function () {
-        completeCrabHold(sequence, rockId);
-      }, Crab.Constants.holdDurationMs);
-    }
-    hideAssistHand();
-    if (CrabScene && CrabScene.isMounted()) {
-      syncCrabScene(PointerInput.activeIntent(mapped));
-    } else {
-      renderCrabFrame();
-    }
-    updateCrabRootMarkers();
-    if (typeof event.preventDefault === "function") {
-      event.preventDefault();
-    }
-    if (typeof event.stopPropagation === "function") {
-      event.stopPropagation();
-    }
-  }
 
   function handleYoungWhalePointerDown(event, mapped) {
     if (!YoungWhale.pointerDown(event.pointerId, mapped.x, mapped.y)) {
@@ -1928,9 +1833,7 @@
       } else {
         Crab.pointerCancel(event.pointerId);
       }
-      releaseCrabPointerCapture(event.pointerId);
-      crabPointerId = null;
-      crabPointerCaptureEl = null;
+      releaseCrabPointer(event.pointerId);
       if (result && result.accepted) {
         if (CrabScene && CrabScene.isMounted()) {
           syncCrabScene(PointerInput.inactiveIntent());
@@ -2010,19 +1913,11 @@
       return;
     }
     clearCrabHoldTimer();
-    if (crabPointerId === null) {
-      return;
-    }
-    if (typeof event.pointerId !== "number" || !isFinite(event.pointerId)) {
-      return;
-    }
-    if (event.pointerId !== crabPointerId) {
+    if (!isCrabPointerTracked(event.pointerId)) {
       return;
     }
     Crab.pointerCancel(event.pointerId);
-    releaseCrabPointerCapture(event.pointerId);
-    crabPointerId = null;
-    crabPointerCaptureEl = null;
+    releaseCrabPointer(event.pointerId);
     if (CrabScene && CrabScene.isMounted()) {
       syncCrabScene(PointerInput.inactiveIntent());
     } else {
@@ -2105,353 +2000,24 @@
 
 
 
-  function clearCrabHoldTimer() {
-    if (crabHoldTimerId === null) {
-      return;
-    }
-    if (typeof window.clearTimeout === "function") {
-      window.clearTimeout(crabHoldTimerId);
-    }
-    crabHoldTimerId = null;
-  }
 
-  function completeCrabHold(sequence, rockId) {
-    crabHoldTimerId = null;
-    if (activeRescueSequence === null) {
-      return;
-    }
-    if (!sequence || typeof sequence !== "object") {
-      return;
-    }
-    if (sequence.sequenceId !== activeRescueSequence.sequenceId) {
-      return;
-    }
-    var snapshot = State.getSnapshot();
-    if (snapshot.phase !== State.Phases.RESCUE_ACTIVE) {
-      return;
-    }
-    var crab = Crab.getSnapshot();
-    if (crab.activeRockId !== rockId) {
-      return;
-    }
-    if (!crab.holding) {
-      return;
-    }
-    var result = Crab.finishHold();
-    if (!result.accepted) {
-      return;
-    }
-    if (CrabScene && CrabScene.isMounted()) {
-      syncCrabScene();
-    } else {
-      renderCrabFrame();
-    }
-    updateCrabRootMarkers();
-  }
 
-  function routeCrabFeedback(result) {
-    if (!result || typeof result !== "object") {
-      return;
-    }
-    if (result.accepted !== true) {
-      return;
-    }
-    if (result.outcome === "success") {
-      beginCrabSuccessFeedback(result.rockId);
-      return;
-    }
-    if (result.outcome === "failure") {
-      beginCrabFailureFeedback(result.rockId);
-    }
-  }
 
-  function clearCrabFeedbackTimer() {
-    if (crabTimerId === null) {
-      return;
-    }
-    if (typeof window.clearTimeout === "function") {
-      window.clearTimeout(crabTimerId);
-    }
-    crabTimerId = null;
-    unregisterPauseableTimer("crab-feedback");
-  }
 
-  function rescheduleCrabFeedbackTimer(durationMs) {
-    if (!crabFeedbackSequence) {
-      return;
-    }
-    crabTimerId = scheduleWithRegistry("crab-feedback", durationMs, function () {
-      completeCrabFeedback(crabFeedbackSequence);
-    });
-  }
 
-  function crabRockById(rockId) {
-    if (!Crab) {
-      return null;
-    }
-    for (var i = 0; i < Crab.Rocks.length; i += 1) {
-      if (Crab.Rocks[i].id === rockId) {
-        return Crab.Rocks[i];
-      }
-    }
-    return null;
-  }
 
-  function crabRockOrderIndexById(rockId) {
-    for (var i = 0; i < Crab.Rocks.length; i += 1) {
-      if (Crab.Rocks[i].id === rockId) {
-        return i;
-      }
-    }
-    return -1;
-  }
 
-  function setCrabDialogue(rockId) {
-    var index = crabRockOrderIndexById(rockId);
-    if (index < 0 || index >= Crab.Dialogues.length) {
-      return;
-    }
-    var dialogue = Crab.Dialogues[index];
-    var progress = document.getElementById("ocean-rescue-rescue-progress");
-    if (progress) {
-      progress.textContent = dialogue;
-    }
-    var status = document.getElementById("ocean-rescue-status");
-    if (status) {
-      status.textContent = dialogue;
-    }
-  }
 
-  function applyCrabClass(token, active) {
-    var overlay = document.getElementById("ocean-rescue-rescue-overlay");
-    if (!overlay) {
-      return;
-    }
-    if (
-      typeof overlay.classList === "object" &&
-      typeof overlay.classList.add === "function" &&
-      typeof overlay.classList.remove === "function"
-    ) {
-      if (active) {
-        overlay.classList.add(token);
-      } else {
-        overlay.classList.remove(token);
-      }
-      return;
-    }
-    var names = String(overlay.className || "").split(/\s+/);
-    var index = names.indexOf(token);
-    if (active && index === -1) {
-      names.push(token);
-    }
-    if (!active && index !== -1) {
-      names.splice(index, 1);
-    }
-    overlay.className = names.join(" ").trim();
-  }
 
-  function applyCrabSuccessVisual() {
-    applyCrabClass("ocean-rescue-crab-success", true);
-  }
 
-  function clearCrabSuccessVisual() {
-    applyCrabClass("ocean-rescue-crab-success", false);
-  }
 
-  function applyCrabFailureVisual() {
-    applyCrabClass("ocean-rescue-crab-failure", true);
-  }
 
-  function clearCrabFailureVisual() {
-    applyCrabClass("ocean-rescue-crab-failure", false);
-  }
 
-  function updateCrabRootMarkers() {
-    var root = document.getElementById("ocean-rescue-root");
-    if (!root) {
-      return;
-    }
-    var snapshot = Crab.getSnapshot();
-    root.setAttribute(
-      "data-crab-active",
-      snapshot.active ? "true" : "false"
-    );
-    root.setAttribute(
-      "data-crab-rock-id",
-      snapshot.activeRockId === null ? "" : snapshot.activeRockId
-    );
-    root.setAttribute(
-      "data-crab-completed-count",
-      String(snapshot.completedRockIds.length)
-    );
-    root.setAttribute(
-      "data-crab-help-level",
-      String(snapshot.helpLevel)
-    );
-    root.setAttribute(
-      "data-crab-feedback",
-      snapshot.feedback === null ? "none" : snapshot.feedback
-    );
-    root.setAttribute(
-      "data-crab-grabbed",
-      snapshot.grabbed ? "true" : "false"
-    );
-    root.setAttribute(
-      "data-crab-complete",
-      snapshot.complete ? "true" : "false"
-    );
-  }
 
-  function beginCrabSuccessFeedback(rockId) {
-    clearCrabFeedbackTimer();
-    applyCrabSuccessVisual();
-    var root = document.getElementById("ocean-rescue-root");
-    if (root) {
-      root.setAttribute("data-crab-feedback", "success");
-    }
-    setCrabDialogue(rockId);
-    if (Audio) {
-      if (typeof Audio.playDrop === "function") {
-        Audio.playDrop();
-      }
-      if (typeof Audio.playSuccess === "function") {
-        Audio.playSuccess();
-      }
-      var index = crabRockOrderIndexById(rockId);
-      if (index >= 0 && index < Crab.Dialogues.length && typeof Audio.speak === "function") {
-        Audio.speak(Crab.Dialogues[index], { companion: "tweak" });
-      }
-    }
-    crabFeedbackSequence = {
-      sequenceId:
-        activeRescueSequence === null ? null : activeRescueSequence.sequenceId,
-      rockId: rockId,
-      kind: "success"
-    };
-    crabTimerId = scheduleWithRegistry("crab-feedback", Crab.Constants.successFeedbackMs, function () {
-      completeCrabFeedback(crabFeedbackSequence);
-    });
-  }
 
-  function beginCrabFailureFeedback(rockId) {
-    clearCrabFeedbackTimer();
-    applyCrabFailureVisual();
-    var root = document.getElementById("ocean-rescue-root");
-    if (root) {
-      root.setAttribute("data-crab-feedback", "failure");
-    }
-    var rock = crabRockById(rockId);
-    var progress = document.getElementById("ocean-rescue-rescue-progress");
-    if (progress && rock) {
-      progress.textContent = "Try rock " + rock.order + " again";
-    }
-    if (Audio && typeof Audio.playWrong === "function") {
-      Audio.playWrong();
-    }
-    crabFeedbackSequence = {
-      sequenceId:
-        activeRescueSequence === null ? null : activeRescueSequence.sequenceId,
-      rockId: rockId,
-      kind: "failure"
-    };
-    crabTimerId = scheduleWithRegistry("crab-feedback", Crab.Constants.failureFeedbackMs, function () {
-      completeCrabFeedback(crabFeedbackSequence);
-    });
-  }
 
-  function completeCrabFeedback(sequence) {
-    crabTimerId = null;
-    if (!sequence || typeof sequence !== "object") {
-      return;
-    }
-    if (activeRescueSequence === null) {
-      return;
-    }
-    if (sequence.sequenceId !== activeRescueSequence.sequenceId) {
-      return;
-    }
-    var snapshot = Crab.getSnapshot();
-    if (snapshot.feedback === null) {
-      return;
-    }
-    if (snapshot.feedback !== sequence.kind) {
-      return;
-    }
-    if (snapshot.activeRockId !== sequence.rockId) {
-      return;
-    }
-    var result = Crab.finishFeedback();
-    if (!result.changed) {
-      return;
-    }
-    if (result.complete) {
-      completeCrabSuccess();
-      return;
-    }
-    finishCrabFeedbackVisuals(sequence, result);
-  }
 
-  function finishCrabFeedbackVisuals(sequence, result) {
-    var snapshot = Crab.getSnapshot();
-    if (sequence.kind === "failure") {
-      clearCrabFailureVisual();
-      var rock = crabRockById(snapshot.activeRockId);
-      var progress = document.getElementById("ocean-rescue-rescue-progress");
-      if (progress && rock) {
-        progress.textContent = "Rock " + rock.order + " of 3";
-      }
-      updateAssistVisuals(snapshot);
-    } else {
-      clearCrabSuccessVisual();
-      var nextRock = crabRockById(result.nextRockId);
-      var progressEl = document.getElementById("ocean-rescue-rescue-progress");
-      if (progressEl && nextRock) {
-        progressEl.textContent = "Rock " + nextRock.order + " of 3";
-      }
-      hideAssistHand();
-    }
-    updateCrabRootMarkers();
-    if (CrabScene && CrabScene.isMounted()) {
-      syncCrabScene();
-    } else {
-      renderCrabFrame();
-    }
-  }
 
-  function completeCrabSuccess() {
-    clearCrabSuccessVisual();
-    hideAssistHand();
-    hideRescueSpeech();
-    var sequence = activeRescueSequence;
-    if (sequence === null) {
-      return;
-    }
-    var token = State.beginTransition(State.Phases.RESCUE_SUCCESS);
-    if (token !== null) {
-      State.completeTransition(token);
-    }
-    var root = document.getElementById("ocean-rescue-root");
-    if (root) {
-      root.setAttribute("data-rescue-phase", "success");
-      root.setAttribute("data-rescue-input", "disabled");
-    }
-    updateCrabRootMarkers();
-    var progress = document.getElementById("ocean-rescue-rescue-progress");
-    if (progress) {
-      progress.textContent = Crab.Dialogues[2];
-    }
-    var status = document.getElementById("ocean-rescue-status");
-    if (status) {
-      status.textContent = Crab.Dialogues[2];
-    }
-    if (CrabScene && CrabScene.isMounted()) {
-      CrabScene.sync(Crab.getSnapshot());
-    } else {
-      renderCrabFrame();
-    }
-    startMissionSuccessPresentation(sequence);
-    App.syncPauseButton();
-  }
 
   function routeYoungWhaleFeedback(result) {
     if (!result || typeof result !== "object") {
@@ -2903,15 +2469,7 @@
     }
     clearRenderMarker();
     seaTurtleInputBound = false;
-    if (
-      crabPointerId !== null &&
-      crabPointerCaptureEl &&
-      typeof crabPointerCaptureEl.releasePointerCapture === "function"
-    ) {
-      crabPointerCaptureEl.releasePointerCapture(crabPointerId);
-    }
-    crabPointerId = null;
-    crabPointerCaptureEl = null;
+    shutdownCrabPointer();
     if (
       youngWhalePointerId !== null &&
       youngWhalePointerCaptureEl &&
@@ -3066,15 +2624,7 @@
     } else {
       cancelForPause();
     }
-    if (
-      crabPointerId !== null &&
-      crabPointerCaptureEl &&
-      typeof crabPointerCaptureEl.releasePointerCapture === "function"
-    ) {
-      crabPointerCaptureEl.releasePointerCapture(crabPointerId);
-    }
-    crabPointerId = null;
-    crabPointerCaptureEl = null;
+    shutdownCrabPointer();
     if (
       youngWhalePointerId !== null &&
       youngWhalePointerCaptureEl &&

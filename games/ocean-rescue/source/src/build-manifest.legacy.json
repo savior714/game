@@ -150,6 +150,19 @@
       ]
     },
     {
+      "file": "sea-turtle-interaction.js",
+      "namespace": "OceanRescue.SeaTurtleInteraction",
+      "depends_on": [
+        "OceanRescue.State",
+        "OceanRescue.RenderRuntime",
+        "OceanRescue.PointerInput",
+        "OceanRescue.Rescue",
+        "OceanRescue.SeaTurtle",
+        "OceanRescue.SeaTurtleScene",
+        "OceanRescue.Audio"
+      ]
+    },
+    {
       "file": "app.js",
       "namespace": "OceanRescue.App",
       "depends_on": [
@@ -172,7 +185,8 @@
         "OceanRescue.Audio",
         "OceanRescue.MissionFlow",
         "OceanRescue.Drawing",
-        "OceanRescue.Admission"
+        "OceanRescue.Admission",
+        "OceanRescue.SeaTurtleInteraction"
       ]
     }
   ],

@@ -22,6 +22,7 @@
   - 입장·놀이 시간·부트 함수 22개와 관련 상수·상태 15개를 `src/admission.js`(`window.OceanRescue.Admission`)로 순수 이동했다. `app.js`는 별칭을 두고, `Admission.init({ getApp })`으로 `App` 파사드를 넘긴다.
   - 시험 쪽은 하네스 16개의 스크립트 목록과 legacy 스크립트 개수(24개) 계약, 구현 위치 단언 2개만 새 구조에 맞췄다.
   - 검증: `just lint`, `typecheck-ocean-rescue`, `just test`, 제품 산출물 재빌드와 drift 확인, `wp21` 산출물 시험.
-
-## Done
-- (없음)
+- Ocean Rescue `app.js` 모듈 분리 (5번째 조각: 해수 거북 상호작용)
+  - 거북 상호작용 함수 24개와 거북 전용 상태 5개, `ropeById`·`ropeOrderIndexById`를 `src/sea-turtle-interaction.js`(`window.OceanRescue.SeaTurtleInteraction`)로 옮겼다. 거북 포인터 상태는 모듈이 소유하고, 공용부 5곳은 `isPointerTracked`·`releasePointer`·`shutdownPointer`·`clearRenderMarker`·`cancelForPause`를 부른다.
+  - 시험 쪽은 하네스 9개의 스크립트 목록과 legacy 스크립트 개수(25개) 계약, 거북 구현 위치를 잠그는 단언만 새 구조에 맞췄다.
+  - 검증: `just lint`, `typecheck-ocean-rescue`, `just test`, 제품 산출물 재빌드와 drift 확인, `wp21` 산출물 시험.

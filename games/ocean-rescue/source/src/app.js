@@ -46,6 +46,27 @@
     });
   }
 
+  var SeaTurtleInteraction = window.OceanRescue.SeaTurtleInteraction || null;
+  var isSeaTurtlePointerOwned = SeaTurtleInteraction && SeaTurtleInteraction.isSeaTurtlePointerOwned;
+  var releaseSeaTurtlePointerCapture = SeaTurtleInteraction && SeaTurtleInteraction.releaseSeaTurtlePointerCapture;
+  var handleSeaTurtlePointerDown = SeaTurtleInteraction && SeaTurtleInteraction.handleSeaTurtlePointerDown;
+  var startSeaTurtleInteraction = SeaTurtleInteraction && SeaTurtleInteraction.startSeaTurtleInteraction;
+  var routeSeaTurtleFeedback = SeaTurtleInteraction && SeaTurtleInteraction.routeSeaTurtleFeedback;
+  var updateSeaTurtleRootMarkers = SeaTurtleInteraction && SeaTurtleInteraction.updateSeaTurtleRootMarkers;
+  var syncSeaTurtleScene = SeaTurtleInteraction && SeaTurtleInteraction.syncSeaTurtleScene;
+  var markSeaTurtleSceneFailure = SeaTurtleInteraction && SeaTurtleInteraction.markSeaTurtleSceneFailure;
+  var beginSeaTurtleFailureFeedback = SeaTurtleInteraction && SeaTurtleInteraction.beginSeaTurtleFailureFeedback;
+  var beginSeaTurtleSuccessFeedback = SeaTurtleInteraction && SeaTurtleInteraction.beginSeaTurtleSuccessFeedback;
+  var applySeaTurtleFeedbackVisuals = SeaTurtleInteraction && SeaTurtleInteraction.applySeaTurtleFeedbackVisuals;
+  var onSeaTurtleFeedbackComplete = SeaTurtleInteraction && SeaTurtleInteraction.onSeaTurtleFeedbackComplete;
+  var onSeaTurtleInteractionComplete = SeaTurtleInteraction && SeaTurtleInteraction.onSeaTurtleInteractionComplete;
+  var ropeById = SeaTurtleInteraction && SeaTurtleInteraction.ropeById;
+  var isPointerTracked = SeaTurtleInteraction && SeaTurtleInteraction.isPointerTracked;
+  var releasePointer = SeaTurtleInteraction && SeaTurtleInteraction.releasePointer;
+  var shutdownPointer = SeaTurtleInteraction && SeaTurtleInteraction.shutdownPointer;
+  var clearRenderMarker = SeaTurtleInteraction && SeaTurtleInteraction.clearRenderMarker;
+  var cancelForPause = SeaTurtleInteraction && SeaTurtleInteraction.cancelForPause;
+
   var Drawing = window.OceanRescue.Drawing || null;
   var renderSeaTurtleFrame = Drawing && Drawing.renderSeaTurtleFrame;
   var renderLegacySeaTurtleFrame = Drawing && Drawing.renderLegacySeaTurtleFrame;
@@ -65,6 +86,25 @@
       gupById: gupById,
       getActiveRescueSequence: function () { return activeRescueSequence; },
       getTerrainPalettes: function () { return terrainPalettes; }
+    });
+  }
+
+  if (SeaTurtleInteraction) {
+    SeaTurtleInteraction.init({
+      getActiveRescueSequence: function () { return activeRescueSequence; },
+      getApp: function () { return App; },
+      schedulePauseableTimer: scheduleWithRegistry,
+      unregisterPauseableTimer: unregisterPauseableTimer,
+      syncPauseButton: syncPauseButton,
+      hideAssistHand: hideAssistHand,
+      updateAssistVisuals: updateAssistVisuals,
+      resolveVisibleInputCanvas: resolveVisibleInputCanvas,
+      resolvePaintContext: resolvePaintContext,
+      bindRescuePointerInput: bindRescuePointerInput,
+      routeRescueFeedback: routeRescueFeedback,
+      hideRescueSpeech: hideRescueSpeech,
+      startMissionSuccessPresentation: startMissionSuccessPresentation,
+      renderSeaTurtleFrame: renderSeaTurtleFrame
     });
   }
 
@@ -100,12 +140,7 @@
   var tutorialTimerId = null;
   var rescueInputBound = false;
 
-  var seaTurtleTimerId = null;
-  var seaTurtleFeedbackSequence = null;
-  var seaTurtlePointerId = null;
-  var seaTurtlePointerCaptureEl = null;
   var seaTurtleInputBound = false;
-  var seaTurtleRenderMarker = false;
 
   var crabTimerId = null;
   var crabFeedbackSequence = null;
@@ -586,13 +621,6 @@
       : null;
   }
 
-  function syncSeaTurtleScene(pointerIntent) {
-    if (!SeaTurtleScene || !SeaTurtleScene.isMounted() || !SeaTurtle) {
-      return false;
-    }
-    var intent = pointerIntent || PointerInput.inactiveIntent();
-    return SeaTurtleScene.sync(SeaTurtle.getSnapshot(), intent);
-  }
 
   function syncCrabScene(pointerIntent) {
     if (!CrabScene || !CrabScene.isMounted() || !Crab) {
@@ -941,27 +969,6 @@
     return beginRescueArrival(mission, gup, content, els);
   }
 
-  function markSeaTurtleSceneFailure(sequence, error) {
-    sequence.sceneFailed = true;
-    if (SeaTurtleScene && typeof SeaTurtleScene.getDiagnostics === "function") {
-      var diagnostics = SeaTurtleScene.getDiagnostics();
-      if (diagnostics && diagnostics.missingAliases && diagnostics.missingAliases.length > 0) {
-        sequence.sceneFailureReason = diagnostics.missingAliases.join(", ");
-      }
-    }
-    var root = document.getElementById("ocean-rescue-root");
-    if (root) {
-      root.setAttribute("data-rescue-input", "disabled");
-      root.setAttribute("data-sea-turtle-scene-failure", "true");
-    }
-    var status = document.getElementById("ocean-rescue-status");
-    if (status) {
-      status.textContent = "This device could not start the authored sea-turtle rescue scene.";
-    }
-    if (error && typeof error.message === "string") {
-      sequence.sceneFailureReason = error.message;
-    }
-  }
 
   function markCrabSceneFailure(sequence, error) {
     sequence.sceneFailed = true;
@@ -1482,88 +1489,6 @@
   }
 
 
-  function startSeaTurtleInteraction(sequence) {
-    if (!sequence || typeof sequence !== "object") {
-      return false;
-    }
-    if (!SeaTurtle) {
-      return false;
-    }
-    if (sequence.missionId !== SeaTurtle.MissionId) {
-      return false;
-    }
-    var snapshot = State.getSnapshot();
-    if (snapshot.phase !== State.Phases.RESCUE_ACTIVE) {
-      return false;
-    }
-    if (seaTurtleRenderMarker) {
-      return true;
-    }
-    var started = false;
-    if (typeof App.startSeaTurtleSession === "function") {
-      try {
-        started = App.startSeaTurtleSession(sequence);
-      } catch (bridgeError) {
-        started = false;
-      }
-    } else if (typeof App.startSeaTurtleInteraction === "function") {
-      try {
-        started = App.startSeaTurtleInteraction(sequence);
-      } catch (bridgeError) {
-        started = false;
-      }
-    }
-    // The legacy fallback only works when no lifecycle controller is installed:
-    // the installed controller's pointer handlers reject input unless its own
-    // session is active, so a fallback here would show "ready" controls that
-    // ignore every drag. With the controller installed a failed start is
-    // surfaced below as a scene failure instead.
-    var controllerOwnsInput = typeof App.handleSeaTurtlePointerDown === "function";
-    if (!started && !controllerOwnsInput) {
-      var fallbackCanvas = resolveVisibleInputCanvas();
-      var fallbackContext = resolvePaintContext();
-      var fallbackOverlay = document.getElementById("ocean-rescue-rescue-overlay");
-      if (fallbackCanvas && fallbackContext && fallbackOverlay) {
-        SeaTurtle.start();
-        if (SeaTurtleScene && RenderRuntime && RenderRuntime.isReady()) {
-          if (!SeaTurtleScene.isMounted()) {
-            var failedRoot = document.getElementById("ocean-rescue-root");
-            if (failedRoot) {
-              failedRoot.setAttribute("data-rescue-input", "disabled");
-            }
-          } else {
-            SeaTurtleScene.activate();
-          }
-        }
-        bindRescuePointerInput(fallbackCanvas);
-        renderSeaTurtleFrame();
-        started = true;
-      }
-    }
-    if (!started) {
-      var status = document.getElementById("ocean-rescue-status");
-      if (status) {
-        status.textContent = "Rescue scene could not start — tap to return to menu";
-      }
-      var failedRoot = document.getElementById("ocean-rescue-root");
-      if (failedRoot) {
-        failedRoot.setAttribute("data-sea-turtle-scene-failure", "true");
-      }
-      return false;
-    }
-    seaTurtleRenderMarker = true;
-    var progress = document.getElementById("ocean-rescue-rescue-progress");
-    if (progress) {
-      progress.textContent = "Rope 1 of 3";
-    }
-    hideAssistHand();
-    if (typeof App.syncSeaTurtleProjection === "function") {
-      App.syncSeaTurtleProjection();
-    } else {
-      updateSeaTurtleRootMarkers();
-    }
-    return true;
-  }
 
   function startCrabInteraction(sequence) {
     if (!sequence || typeof sequence !== "object") {
@@ -1659,16 +1584,6 @@
     canvas.addEventListener("pointercancel", onRescuePointerCancel);
     canvas.addEventListener("lostpointercapture", onRescuePointerLostCapture);
     seaTurtleInputBound = true;
-  }
-
-  // Single owner check for the sea-turtle pointer. With the lifecycle controller
-  // installed (the shipped ESM host) the controller owns the pointer; the local
-  // id only remains for the legacy-only fallback.
-  function isSeaTurtlePointerOwned() {
-    if (typeof App.hasTrackedSeaTurtlePointer === "function") {
-      return App.hasTrackedSeaTurtlePointer();
-    }
-    return seaTurtlePointerId !== null;
   }
 
   // A tracked pointer that loses capture without its pointerup/pointercancel
@@ -1789,13 +1704,7 @@
       if (!SeaTurtle) {
         return false;
       }
-      if (seaTurtlePointerId === null) {
-        return false;
-      }
-      if (typeof event.pointerId !== "number" || !isFinite(event.pointerId)) {
-        return false;
-      }
-      if (event.pointerId !== seaTurtlePointerId) {
+      if (!isPointerTracked(event.pointerId)) {
         return false;
       }
     } else if (Crab && missionId === Crab.MissionId) {
@@ -1834,14 +1743,6 @@
     return PointerInput.mapRescuePoint(event, resolveVisibleInputCanvas());
   }
 
-  function releaseSeaTurtlePointerCapture(pointerId) {
-    if (
-      seaTurtlePointerCaptureEl &&
-      typeof seaTurtlePointerCaptureEl.releasePointerCapture === "function"
-    ) {
-      seaTurtlePointerCaptureEl.releasePointerCapture(pointerId);
-    }
-  }
 
   function releaseCrabPointerCapture(pointerId) {
     if (
@@ -1883,36 +1784,6 @@
     }
   }
 
-  function handleSeaTurtlePointerDown(event, mapped) {
-    if (typeof App.handleSeaTurtlePointerDown === "function") {
-      App.handleSeaTurtlePointerDown(event);
-      return;
-    }
-    if (!SeaTurtle.pointerDown(event.pointerId, mapped.x, mapped.y)) {
-      return;
-    }
-    seaTurtlePointerId = event.pointerId;
-    seaTurtlePointerCaptureEl = document.getElementById("ocean-rescue-canvas");
-    if (
-      seaTurtlePointerCaptureEl &&
-      typeof seaTurtlePointerCaptureEl.setPointerCapture === "function"
-    ) {
-      seaTurtlePointerCaptureEl.setPointerCapture(event.pointerId);
-    }
-    hideAssistHand();
-    if (typeof App.syncSeaTurtleProjection === "function") {
-      App.syncSeaTurtleProjection(PointerInput.activeIntent(mapped));
-    } else {
-      renderSeaTurtleFrame(PointerInput.activeIntent(mapped));
-      updateSeaTurtleRootMarkers();
-    }
-    if (typeof event.preventDefault === "function") {
-      event.preventDefault();
-    }
-    if (typeof event.stopPropagation === "function") {
-      event.stopPropagation();
-    }
-  }
 
   function handleCrabPointerDown(event, mapped) {
     if (!Crab.pointerDown(event.pointerId, mapped.x, mapped.y)) {
@@ -2039,9 +1910,7 @@
         } else {
           SeaTurtle.pointerCancel(event.pointerId);
         }
-        releaseSeaTurtlePointerCapture(event.pointerId);
-        seaTurtlePointerId = null;
-        seaTurtlePointerCaptureEl = null;
+        releasePointer(event.pointerId);
         if (result && result.accepted) {
           if (typeof App.syncSeaTurtleProjection === "function") {
             App.syncSeaTurtleProjection(PointerInput.inactiveIntent());
@@ -2108,19 +1977,13 @@
     if (missionId === SeaTurtle.MissionId) {
       if (typeof App.handleSeaTurtlePointerCancel === "function") {
         App.handleSeaTurtlePointerCancel(event);
-      } else if (seaTurtlePointerId !== null) {
-        if (typeof event.pointerId === "number" && isFinite(event.pointerId)) {
-          if (event.pointerId === seaTurtlePointerId) {
-            SeaTurtle.pointerCancel(event.pointerId);
-            releaseSeaTurtlePointerCapture(event.pointerId);
-            seaTurtlePointerId = null;
-            seaTurtlePointerCaptureEl = null;
-            if (typeof App.syncSeaTurtleProjection === "function") {
-              App.syncSeaTurtleProjection(PointerInput.inactiveIntent());
-            } else {
-              syncSeaTurtleScene(PointerInput.inactiveIntent());
-            }
-          }
+      } else if (isPointerTracked(event.pointerId)) {
+        SeaTurtle.pointerCancel(event.pointerId);
+        releasePointer(event.pointerId);
+        if (typeof App.syncSeaTurtleProjection === "function") {
+          App.syncSeaTurtleProjection(PointerInput.inactiveIntent());
+        } else {
+          syncSeaTurtleScene(PointerInput.inactiveIntent());
         }
       }
       return;
@@ -2184,117 +2047,16 @@
     }
   }
 
-  function routeSeaTurtleFeedback(result) {
-    if (typeof App.beginSeaTurtleFeedback === "function") {
-      App.beginSeaTurtleFeedback(result);
-      return;
-    }
-    routeRescueFeedback(result);
-  }
 
-  function clearSeaTurtleFeedbackTimer() {
-    if (seaTurtleTimerId === null) {
-      return;
-    }
-    if (typeof window.clearTimeout === "function") {
-      window.clearTimeout(seaTurtleTimerId);
-    }
-    seaTurtleTimerId = null;
-    unregisterPauseableTimer("sea-turtle-feedback");
-  }
 
-  function rescheduleSeaTurtleFeedbackTimer(durationMs) {
-    if (!seaTurtleFeedbackSequence) {
-      return;
-    }
-    seaTurtleTimerId = scheduleWithRegistry("sea-turtle-feedback", durationMs, function () {
-      completeSeaTurtleFeedback(seaTurtleFeedbackSequence);
-    });
-  }
 
-  function ropeById(ropeId) {
-    if (!SeaTurtle) {
-      return null;
-    }
-    for (var i = 0; i < SeaTurtle.Ropes.length; i += 1) {
-      if (SeaTurtle.Ropes[i].id === ropeId) {
-        return SeaTurtle.Ropes[i];
-      }
-    }
-    return null;
-  }
 
-  function ropeOrderIndexById(ropeId) {
-    if (!SeaTurtle) {
-      return -1;
-    }
-    for (var i = 0; i < SeaTurtle.Ropes.length; i += 1) {
-      if (SeaTurtle.Ropes[i].id === ropeId) {
-        return i;
-      }
-    }
-    return -1;
-  }
 
-  function setSeaTurtleDialogue(ropeId) {
-    var index = ropeOrderIndexById(ropeId);
-    if (index < 0 || index >= SeaTurtle.Dialogues.length) {
-      return;
-    }
-    var dialogue = SeaTurtle.Dialogues[index];
-    var progress = document.getElementById("ocean-rescue-rescue-progress");
-    if (progress) {
-      progress.textContent = dialogue;
-    }
-    var status = document.getElementById("ocean-rescue-status");
-    if (status) {
-      status.textContent = dialogue;
-    }
-  }
 
-  function applySeaTurtleClass(token, active) {
-    var overlay = document.getElementById("ocean-rescue-rescue-overlay");
-    if (!overlay) {
-      return;
-    }
-    if (
-      typeof overlay.classList === "object" &&
-      typeof overlay.classList.add === "function" &&
-      typeof overlay.classList.remove === "function"
-    ) {
-      if (active) {
-        overlay.classList.add(token);
-      } else {
-        overlay.classList.remove(token);
-      }
-      return;
-    }
-    var names = String(overlay.className || "").split(/\s+/);
-    var index = names.indexOf(token);
-    if (active && index === -1) {
-      names.push(token);
-    }
-    if (!active && index !== -1) {
-      names.splice(index, 1);
-    }
-    overlay.className = names.join(" ").trim();
-  }
 
-  function applySeaTurtleSuccessVisual() {
-    applySeaTurtleClass("ocean-rescue-sea-turtle-success", true);
-  }
 
-  function clearSeaTurtleSuccessVisual() {
-    applySeaTurtleClass("ocean-rescue-sea-turtle-success", false);
-  }
 
-  function applySeaTurtleFailureVisual() {
-    applySeaTurtleClass("ocean-rescue-sea-turtle-failure", true);
-  }
 
-  function clearSeaTurtleFailureVisual() {
-    applySeaTurtleClass("ocean-rescue-sea-turtle-failure", false);
-  }
 
   function showAssistHand() {
     var hand = document.getElementById("ocean-rescue-rescue-assist-hand");
@@ -2334,245 +2096,14 @@
     }
   }
 
-  function updateSeaTurtleRootMarkers() {
-    var root = document.getElementById("ocean-rescue-root");
-    if (!root) {
-      return;
-    }
-    var snapshot = SeaTurtle.getSnapshot();
-    root.setAttribute(
-      "data-sea-turtle-active",
-      snapshot.active ? "true" : "false"
-    );
-    root.setAttribute(
-      "data-sea-turtle-rope-id",
-      snapshot.activeRopeId === null ? "" : snapshot.activeRopeId
-    );
-    root.setAttribute(
-      "data-sea-turtle-completed-count",
-      String(snapshot.completedRopeIds.length)
-    );
-    root.setAttribute(
-      "data-sea-turtle-help-level",
-      String(snapshot.helpLevel)
-    );
-    root.setAttribute(
-      "data-sea-turtle-feedback",
-      snapshot.feedback === null ? "none" : snapshot.feedback
-    );
-    root.setAttribute(
-      "data-sea-turtle-complete",
-      snapshot.complete ? "true" : "false"
-    );
-  }
 
-  function beginSeaTurtleSuccessFeedback(ropeId) {
-    clearSeaTurtleFeedbackTimer();
-    applySeaTurtleSuccessVisual();
-    var root = document.getElementById("ocean-rescue-root");
-    if (root) {
-      root.setAttribute("data-sea-turtle-feedback", "success");
-    }
-    setSeaTurtleDialogue(ropeId);
-    if (Audio) {
-      if (typeof Audio.playCut === "function") {
-        Audio.playCut();
-      }
-      var index = ropeOrderIndexById(ropeId);
-      if (index >= 0 && index < SeaTurtle.Dialogues.length && typeof Audio.speak === "function") {
-        Audio.speak(SeaTurtle.Dialogues[index], { companion: "peso" });
-      }
-    }
-    seaTurtleFeedbackSequence = {
-      sequenceId:
-        activeRescueSequence === null ? null : activeRescueSequence.sequenceId,
-      ropeId: ropeId,
-      kind: "success"
-    };
-    seaTurtleTimerId = scheduleWithRegistry("sea-turtle-feedback", SeaTurtle.Constants.successFeedbackMs, function () {
-      completeSeaTurtleFeedback(seaTurtleFeedbackSequence);
-    });
-  }
 
-  function beginSeaTurtleFailureFeedback(ropeId) {
-    clearSeaTurtleFeedbackTimer();
-    applySeaTurtleFailureVisual();
-    var root = document.getElementById("ocean-rescue-root");
-    if (root) {
-      root.setAttribute("data-sea-turtle-feedback", "failure");
-    }
-    var rope = ropeById(ropeId);
-    var progress = document.getElementById("ocean-rescue-rescue-progress");
-    if (progress && rope) {
-      progress.textContent = "Try rope " + rope.order + " again";
-    }
-    if (Audio && typeof Audio.playWrong === "function") {
-      Audio.playWrong();
-    }
-    seaTurtleFeedbackSequence = {
-      sequenceId:
-        activeRescueSequence === null ? null : activeRescueSequence.sequenceId,
-      ropeId: ropeId,
-      kind: "failure"
-    };
-    seaTurtleTimerId = scheduleWithRegistry("sea-turtle-feedback", SeaTurtle.Constants.failureFeedbackMs, function () {
-      completeSeaTurtleFeedback(seaTurtleFeedbackSequence);
-    });
-  }
 
-  function completeSeaTurtleFeedback(sequence) {
-    seaTurtleTimerId = null;
-    if (!sequence || typeof sequence !== "object") {
-      return;
-    }
-    if (activeRescueSequence === null) {
-      return;
-    }
-    if (sequence.sequenceId !== activeRescueSequence.sequenceId) {
-      return;
-    }
-    var snapshot = SeaTurtle.getSnapshot();
-    if (snapshot.feedback === null) {
-      return;
-    }
-    if (snapshot.feedback !== sequence.kind) {
-      return;
-    }
-    if (snapshot.activeRopeId !== sequence.ropeId) {
-      return;
-    }
-    var result = SeaTurtle.finishFeedback();
-    if (!result.changed) {
-      return;
-    }
-    if (result.complete) {
-      completeSeaTurtleSuccess();
-      return;
-    }
-    finishSeaTurtleFeedbackVisuals(sequence, result);
-  }
 
-  function finishSeaTurtleFeedbackVisuals(sequence, result) {
-    var snapshot = SeaTurtle.getSnapshot();
-    if (sequence.kind === "failure") {
-      clearSeaTurtleFailureVisual();
-      var rope = ropeById(snapshot.activeRopeId);
-      var progress = document.getElementById("ocean-rescue-rescue-progress");
-      if (progress && rope) {
-        progress.textContent = "Rope " + rope.order + " of 3";
-      }
-      updateAssistVisuals(snapshot);
-    } else {
-      clearSeaTurtleSuccessVisual();
-      var nextRope = ropeById(result.nextRopeId);
-      var progressEl = document.getElementById("ocean-rescue-rescue-progress");
-      if (progressEl && nextRope) {
-        progressEl.textContent = "Rope " + nextRope.order + " of 3";
-      }
-      hideAssistHand();
-    }
-    if (typeof App.syncSeaTurtleProjection === "function") {
-      App.syncSeaTurtleProjection();
-    } else {
-      updateSeaTurtleRootMarkers();
-      renderSeaTurtleFrame();
-    }
-  }
 
-  function onSeaTurtleFeedbackComplete(sequence, result) {
-    finishSeaTurtleFeedbackVisuals(sequence, result);
-  }
 
-  function onSeaTurtleInteractionComplete(session) {
-    if (!session || typeof session !== "object") {
-      return;
-    }
-    if (session.missionId !== "sea-turtle") {
-      return;
-    }
-    if (typeof session.rescueSequenceId !== "number" || !isFinite(session.rescueSequenceId)) {
-      return;
-    }
-    if (activeRescueSequence === null) {
-      return;
-    }
-    if (session.rescueSequenceId !== activeRescueSequence.sequenceId) {
-      return;
-    }
-    if (activeRescueSequence.missionId !== "sea-turtle") {
-      return;
-    }
-    var stateSnapshot = State.getSnapshot();
-    if (stateSnapshot.phase !== State.Phases.RESCUE_ACTIVE) {
-      return;
-    }
-    var seaTurtleSnapshot = SeaTurtle && SeaTurtle.getSnapshot();
-    if (!seaTurtleSnapshot || !seaTurtleSnapshot.complete) {
-      return;
-    }
-    completeSeaTurtleSuccess();
-  }
 
-  function applySeaTurtleFeedbackVisuals(kind, ropeId) {
-    if (kind === "success") {
-      applySeaTurtleSuccessVisual();
-      var root = document.getElementById("ocean-rescue-root");
-      if (root) {
-        root.setAttribute("data-sea-turtle-feedback", "success");
-      }
-      setSeaTurtleDialogue(ropeId);
-    } else {
-      applySeaTurtleFailureVisual();
-      var root = document.getElementById("ocean-rescue-root");
-      if (root) {
-        root.setAttribute("data-sea-turtle-feedback", "failure");
-      }
-      var rope = ropeById(ropeId);
-      var progress = document.getElementById("ocean-rescue-rescue-progress");
-      if (progress && rope) {
-        progress.textContent = "Try rope " + rope.order + " again";
-      }
-    }
-  }
 
-  function completeSeaTurtleSuccess() {
-    clearSeaTurtleSuccessVisual();
-    hideAssistHand();
-    hideRescueSpeech();
-    var sequence = activeRescueSequence;
-    if (sequence === null) {
-      return;
-    }
-    var token = State.beginTransition(State.Phases.RESCUE_SUCCESS);
-    if (token !== null) {
-      State.completeTransition(token);
-    }
-    var root = document.getElementById("ocean-rescue-root");
-    if (root) {
-      root.setAttribute("data-rescue-phase", "success");
-      root.setAttribute("data-rescue-input", "disabled");
-    }
-    if (typeof App.syncSeaTurtleProjection === "function") {
-      App.syncSeaTurtleProjection();
-    } else {
-      updateSeaTurtleRootMarkers();
-    }
-    var progress = document.getElementById("ocean-rescue-rescue-progress");
-    if (progress) {
-      progress.textContent = SeaTurtle.Dialogues[2];
-    }
-    var status = document.getElementById("ocean-rescue-status");
-    if (status) {
-      status.textContent = SeaTurtle.Dialogues[2];
-    }
-    if (typeof App.syncSeaTurtleProjection === "function") {
-      App.syncSeaTurtleProjection();
-    } else {
-      renderSeaTurtleFrame();
-    }
-    startMissionSuccessPresentation(sequence);
-    App.syncPauseButton();
-  }
 
   function clearCrabHoldTimer() {
     if (crabHoldTimerId === null) {
@@ -3368,17 +2899,9 @@
     if (typeof App.shutdownSeaTurtlePointer === "function") {
       App.shutdownSeaTurtlePointer();
     } else {
-      if (
-        seaTurtlePointerId !== null &&
-        seaTurtlePointerCaptureEl &&
-        typeof seaTurtlePointerCaptureEl.releasePointerCapture === "function"
-      ) {
-        seaTurtlePointerCaptureEl.releasePointerCapture(seaTurtlePointerId);
-      }
-      seaTurtlePointerId = null;
-      seaTurtlePointerCaptureEl = null;
+      shutdownPointer();
     }
-    seaTurtleRenderMarker = false;
+    clearRenderMarker();
     seaTurtleInputBound = false;
     if (
       crabPointerId !== null &&
@@ -3541,18 +3064,7 @@
     if (typeof App.cancelSeaTurtlePointerForPause === "function") {
       App.cancelSeaTurtlePointerForPause();
     } else {
-      if (
-        seaTurtlePointerId !== null &&
-        seaTurtlePointerCaptureEl &&
-        typeof seaTurtlePointerCaptureEl.releasePointerCapture === "function"
-      ) {
-        seaTurtlePointerCaptureEl.releasePointerCapture(seaTurtlePointerId);
-      }
-      seaTurtlePointerId = null;
-      seaTurtlePointerCaptureEl = null;
-      if (SeaTurtle && typeof SeaTurtle.pauseCancel === "function") {
-        SeaTurtle.pauseCancel();
-      }
+      cancelForPause();
     }
     if (
       crabPointerId !== null &&

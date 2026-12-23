@@ -168,15 +168,17 @@ class TestOceanRescueWP33ESeaTurtleControllerBoundary:
         drawing_path = legacy_app_path.parent / "drawing.js"
         assert drawing_path.exists(), "Legacy drawing.js must exist"
 
-        content = legacy_app_path.read_text(encoding="utf-8")
         drawing = drawing_path.read_text(encoding="utf-8")
+        interaction_path = legacy_app_path.parent / "sea-turtle-interaction.js"
+        assert interaction_path.exists(), "Legacy sea-turtle-interaction.js must exist"
+        interaction = interaction_path.read_text(encoding="utf-8")
 
         assert "function renderSeaTurtleFrame" in drawing, (
             "Legacy renderSeaTurtleFrame must remain"
         )
-        assert "function updateSeaTurtleRootMarkers" in content, (
+        assert "function updateSeaTurtleRootMarkers" in interaction, (
             "Legacy updateSeaTurtleRootMarkers must remain"
         )
-        assert "function syncSeaTurtleScene" in content, (
+        assert "function syncSeaTurtleScene" in interaction, (
             "Legacy syncSeaTurtleScene must remain"
         )

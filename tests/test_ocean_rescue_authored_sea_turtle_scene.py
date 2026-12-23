@@ -8,6 +8,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 SCENE = SRC / "sea-turtle-scene.js"
 APP = SRC / "app.js"
+INTERACTION = SRC / "sea-turtle-interaction.js"
 RUNTIME = SRC / "render-runtime.js"
 MANIFEST = SRC / "build-manifest.json"
 
@@ -281,10 +282,11 @@ def test_runtime_exposes_scene_render_and_legacy_visibility_contract():
 
 def test_app_mounts_before_interaction_and_syncs_after_domain_calls():
     source = text(APP)
+    interaction = text(INTERACTION)
     assert "var SeaTurtleScene = window.OceanRescue.SeaTurtleScene || null;" in source
     assert "SeaTurtleScene.prepare(sequence)" in source
-    assert "SeaTurtleScene.activate()" in source
-    assert "SeaTurtleScene.sync(SeaTurtle.getSnapshot(), intent)" in source
+    assert "SeaTurtleScene.activate()" in interaction
+    assert "SeaTurtleScene.sync(SeaTurtle.getSnapshot(), intent)" in interaction
     assert "RenderRuntime.setLegacyBridgeVisible(false)" in text(SCENE)
     assert "RenderRuntime.setLegacyBridgeVisible(true)" in source
 

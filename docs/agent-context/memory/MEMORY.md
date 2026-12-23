@@ -86,7 +86,8 @@ last_verified: 2026-12-21
 1. 콘텐츠 확장: 다음 교육과정 단원과 새 주제(수학 스킬 추가, 국어·과학 상위 주제).
 2. magnet 게임 입장 상한 정리(허브 입장 목록 등록 + 자체 입장 스크립트).
 3. 전체 브라우저 시험 재실행으로 흔들리는 시험 포함 잔여 확인.
-4. Ocean Rescue 시험 격리 정리(2026-12-23 grill-with-docs 결정): `source/dist`는 세션당 한 번 빌드해 읽기 전용으로 공유하고(`tests/conftest.py::ocean_production_bundle`, render_packaging 적용 완료), 지우거나 다시 빌드하는 시험은 자기 임시 복사본에서 작업한다. 순서는 `wp21` → `wp31c` → `wp32a` → `wp20`·`wp32b`·`wp31b` → `artifact_drift`. 모듈별 임시 폴더를 줄 때 주의할 점: 세션 범위 빌드 픽스처가 모듈 픽스처보다 먼저 돌고, 일부 시험은 빌드 없이 `DIST_DIR`을 읽으며, 프로젝트 루트 밖 `outDir`은 vite가 비우지 않는다. 시간 초과는 signal 방식(`pytest.ini`), 느린 브라우저 인수 시험은 `@pytest.mark.timeout(180)`. 정리 뒤 전체 시험을 다시 돌려 남는 실패만 환경 한계로 문서화한다.
+
+Ocean Rescue 시험 격리는 2026-12-23에 끝났다(다시 하지 않는다): 각 모듈이 `--outDir`·`--emptyOutDir`로 자기 임시 `dist`에 빌드하고(`tmp_path_factory` 모듈 픽스처), `wp20` 브라우저 시험은 `/src`·`/dist` URL을 유지하는 임시 서빙 루트를 쓴다. `render_packaging`만 세션 공유 `ocean_production_bundle`을 읽는다.
 
 ## Environment notes
 

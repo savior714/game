@@ -312,9 +312,11 @@ class TestManifestContract:
         assert "diagnostics" in content.lower(), (
             "Counters should be derived from diagnostics"
         )
+        # 서식이 줄을 나눠도 찾을 수 있도록 공백을 지우고 비교한다.
+        compact = "".join(content.split())
         assert (
-            '.get("externalOriginRequestCount"' in content
-            or ".get('externalOriginRequestCount'" in content
+            '.get("externalOriginRequestCount"' in compact
+            or ".get('externalOriginRequestCount'" in compact
         ), "Counters should be read from diagnostics, not hardcoded"
 
 

@@ -469,6 +469,7 @@ def _run_scenario(pg, backend, run_index, base_url, screenshot_path):
 @pytest.mark.browser
 class TestTravelObstacleBrowserAcceptance:
     @pytest.mark.parametrize("backend", LANES)
+    @pytest.mark.timeout(180)
     def test_travel_obstacle_lane_twice(self, server, backend):
         """Run the full acceptance scenario twice per lane, compare determinism."""
         evidence = EVIDENCE_DIR / backend

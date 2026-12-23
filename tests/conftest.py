@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 import pytest
@@ -10,6 +12,43 @@ import pytest
 _root = Path(__file__).resolve().parents[1]
 if str(_root) not in sys.path:
     sys.path.insert(0, str(_root))
+
+OCEAN_SOURCE = _root / "games" / "ocean-rescue" / "source"
+
+
+@pytest.fixture(scope="session")
+def ocean_production_bundle():
+    """Ocean Rescue 프로덕션 묶음을 세션에 한 번만 빌드해 공유한다.
+
+    소비자는 이 산출물을 읽기만 한다. 산출물을 바꾸는 시험은 자기 임시 폴더에
+    복사한 뒤 그 복사본에서 작업한다.
+    """
+    dist = OCEAN_SOURCE / "dist"
+    if dist.exists():
+        shutil.rmtree(dist)
+    result = subprocess.run(
+        [
+            "corepack",
+            "pnpm",
+            "exec",
+            "vite",
+            "build",
+            "--config",
+            "vite.production.config.ts",
+        ],
+        cwd=str(OCEAN_SOURCE),
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, (
+        f"Vite production build failed (exit {result.returncode}): {result.stderr}"
+    )
+    assert (dist / "ocean-rescue-app.js").exists(), "production bundle missing"
+    assert (dist / "production-bundle-metadata.json").exists(), (
+        "production bundle metadata missing"
+    )
+    yield dist
+    shutil.rmtree(dist, ignore_errors=True)
 
 
 def pytest_configure(config: pytest.Config) -> None:

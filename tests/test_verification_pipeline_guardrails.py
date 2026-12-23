@@ -38,9 +38,10 @@ def test_pytest_ini_guardrails() -> None:
     assert PYTEST_INI.is_file(), "pytest.ini missing"
     content = PYTEST_INI.read_text(encoding="utf-8")
 
-    # 1. Timeout enforcement
+    # 1. Timeout enforcement: signal so one slow test fails alone instead of
+    #    killing the whole run (2026-12-23 grill-with-docs decision).
     assert "timeout =" in content or "--timeout=" in content
-    assert "timeout_method = thread" in content
+    assert "timeout_method = signal" in content
 
     # 2. Default tiering filter: browser and live tests excluded by default
     assert (

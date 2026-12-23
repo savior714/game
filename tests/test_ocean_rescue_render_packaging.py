@@ -9,7 +9,6 @@ import hashlib
 import json
 import platform
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -35,31 +34,9 @@ PIXI_MANIFEST = GENERATED / "pixi-assets-manifest.json"
 
 
 @pytest.fixture(scope="session", autouse=True)
-def production_bundle():
-    """Build the canonical Vite production bundle once per test session."""
-    if DIST_DIR.exists():
-        shutil.rmtree(DIST_DIR)
-    result = subprocess.run(
-        [
-            "corepack",
-            "pnpm",
-            "exec",
-            "vite",
-            "build",
-            "--config",
-            "vite.production.config.ts",
-        ],
-        cwd=str(OCEAN_DIR),
-        capture_output=True,
-        text=True,
-    )
-    assert result.returncode == 0, (
-        f"Vite production build failed (exit {result.returncode}): {result.stderr}"
-    )
-    assert PROD_BUNDLE.exists(), f"Production bundle not found: {PROD_BUNDLE}"
-    assert PROD_METADATA.exists(), f"Production metadata not found: {PROD_METADATA}"
-    yield
-    shutil.rmtree(DIST_DIR, ignore_errors=True)
+def production_bundle(ocean_production_bundle):
+    """Use the session-shared Vite production bundle; never rebuild or delete it."""
+    return ocean_production_bundle
 
 
 def sha256_path(p):

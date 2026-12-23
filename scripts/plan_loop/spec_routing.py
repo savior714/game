@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Spec routing utilities for plan preread manifest generation."""
+
 from __future__ import annotations
 
 import re

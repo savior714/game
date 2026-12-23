@@ -151,7 +151,10 @@ def generate_report_files(plan_file: Path, output_dir: Path) -> list[str]:
     sdd_structure_file = output_dir / "sdd_structure_analysis.jsonl"
     with open(sdd_structure_file, "w", encoding="utf-8") as f:
         for task in tasks:
-            if "structure" in task["goal"].lower() or "template" in task["goal"].lower():
+            if (
+                "structure" in task["goal"].lower()
+                or "template" in task["goal"].lower()
+            ):
                 f.write(json.dumps(task, ensure_ascii=False) + "\n")
     created_files.append(str(sdd_structure_file))
 
@@ -167,7 +170,10 @@ def generate_report_files(plan_file: Path, output_dir: Path) -> list[str]:
     template_file = output_dir / "template_structure.jsonl"
     with open(template_file, "w", encoding="utf-8") as f:
         for task in tasks:
-            if "template" in task["goal"].lower() or "structure" in task["goal"].lower():
+            if (
+                "template" in task["goal"].lower()
+                or "structure" in task["goal"].lower()
+            ):
                 f.write(json.dumps(task, ensure_ascii=False) + "\n")
     created_files.append(str(template_file))
 
@@ -175,9 +181,16 @@ def generate_report_files(plan_file: Path, output_dir: Path) -> list[str]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="plan-loop 보고서 생성 자동화 스크립트")
+    parser = argparse.ArgumentParser(
+        description="plan-loop 보고서 생성 자동화 스크립트"
+    )
     parser.add_argument("plan_file", type=Path, help="계획 파일 경로")
-    parser.add_argument("--output-dir", type=Path, default=None, help="출력 디렉토리 (기본값: docs/reports/plan-loop)")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="출력 디렉토리 (기본값: docs/reports/plan-loop)",
+    )
     args = parser.parse_args()
 
     # 출력 디렉토리 설정

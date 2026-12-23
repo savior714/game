@@ -22,7 +22,13 @@ _REPO = Path(__file__).resolve().parents[2]
 _TOKENS_CSS = _REPO / "apps" / "renderer" / "src" / "styles" / "tokens.css"
 _DESIGN_MD = _REPO / "docs" / "design.md"
 _PLAYGROUND_TOKENS = (
-    _REPO / "apps" / "renderer" / "src" / "app" / "component-preview" / "playgroundTokens.ts"
+    _REPO
+    / "apps"
+    / "renderer"
+    / "src"
+    / "app"
+    / "component-preview"
+    / "playgroundTokens.ts"
 )
 
 _ROOT_BLOCK_RE = re.compile(r":root\s*\{", re.MULTILINE)
@@ -107,7 +113,9 @@ def _normalize_hex(value: str) -> str:
     return v
 
 
-def resolve_css_value(vars_map: dict[str, str], name: str, seen: set[str] | None = None) -> str:
+def resolve_css_value(
+    vars_map: dict[str, str], name: str, seen: set[str] | None = None
+) -> str:
     seen = seen or set()
     if name in seen:
         return vars_map.get(name, "")
@@ -344,7 +352,9 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"❌ design token SSOT drift: {len(drifts)} issue(s)")
     for item in drifts:
-        print(f"  [{item.source}] {item.token}: expected={item.expected!r} actual={item.actual!r}")
+        print(
+            f"  [{item.source}] {item.token}: expected={item.expected!r} actual={item.actual!r}"
+        )
     return 1
 
 

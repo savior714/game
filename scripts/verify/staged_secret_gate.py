@@ -149,7 +149,9 @@ def _parse_trufflehog_findings(stdout: str) -> list[str]:
         try:
             entry = json.loads(line)
             if entry.get("Final"):
-                findings.append(f"trufflehog 시크릿: {entry.get('SourceName', 'unknown')}")
+                findings.append(
+                    f"trufflehog 시크릿: {entry.get('SourceName', 'unknown')}"
+                )
         except (ValueError, KeyError):
             pass
     return findings
@@ -163,7 +165,10 @@ def run_trufflehog_scan(staged_files: list[str]) -> list[str]:
 
     scannable = staged_scannable_paths(staged_files)
     if not scannable:
-        print("[info] trufflehog 스캔 대상 없음(삭제-only) — 경로 차단만 수행.", file=sys.stderr)
+        print(
+            "[info] trufflehog 스캔 대상 없음(삭제-only) — 경로 차단만 수행.",
+            file=sys.stderr,
+        )
         return []
 
     result = subprocess.run(
@@ -200,7 +205,9 @@ def main() -> int:
     staged = get_staged_files()
 
     if staged is None:
-        print("[ERROR] 스테이징 파일을 확인하지 못해 커밋을 거부합니다.", file=sys.stderr)
+        print(
+            "[ERROR] 스테이징 파일을 확인하지 못해 커밋을 거부합니다.", file=sys.stderr
+        )
         return 1
 
     if not staged:
@@ -214,7 +221,10 @@ def main() -> int:
             blocked.append(path)
 
     if blocked:
-        print("[ERROR] 민감 파일이 스테이징되었습니다. 커밋을 거부합니다:", file=sys.stderr)
+        print(
+            "[ERROR] 민감 파일이 스테이징되었습니다. 커밋을 거부합니다:",
+            file=sys.stderr,
+        )
         for p in blocked:
             print(f"  🚫 {p}", file=sys.stderr)
         print(
@@ -226,7 +236,10 @@ def main() -> int:
     # 2) trufflehog 스캔 (선택)
     findings = run_trufflehog_scan(staged)
     if findings:
-        print("[ERROR] trufflehog 가 스테이징 blob 에서 시크릿을 발견했습니다:", file=sys.stderr)
+        print(
+            "[ERROR] trufflehog 가 스테이징 blob 에서 시크릿을 발견했습니다:",
+            file=sys.stderr,
+        )
         for f in findings:
             print(f"  🚫 {f}", file=sys.stderr)
         return 1

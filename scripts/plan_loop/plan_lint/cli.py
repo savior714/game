@@ -20,7 +20,9 @@ COLOR_RESET = "\033[0m"
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Lint plan markdown task contracts.")
-    parser.add_argument("plan_files", type=Path, nargs="+", help="Path to plan markdown file(s)")
+    parser.add_argument(
+        "plan_files", type=Path, nargs="+", help="Path to plan markdown file(s)"
+    )
 
     parser.add_argument(
         "--archive-ready",
@@ -45,7 +47,9 @@ def main() -> int:
             continue
 
         if plan_file.is_dir() or plan_file.suffix != ".md":
-            print(f"{COLOR_YELLOW}[SKIP] {plan_file} (not a .md file or is a directory){COLOR_RESET}")
+            print(
+                f"{COLOR_YELLOW}[SKIP] {plan_file} (not a .md file or is a directory){COLOR_RESET}"
+            )
             continue
 
         linted_count += 1
@@ -58,7 +62,9 @@ def main() -> int:
                 for fix in fixes:
                     print(f"  {COLOR_BLUE}- {fix}{COLOR_RESET}")
 
-        issues, warnings = lint_plan_file(plan_file, is_archive_ready=args.archive_ready)
+        issues, warnings = lint_plan_file(
+            plan_file, is_archive_ready=args.archive_ready
+        )
 
         for warning in warnings:
             print(f"{COLOR_YELLOW}[WARN] {plan_file}: {warning}{COLOR_RESET}")
@@ -66,11 +72,15 @@ def main() -> int:
         if not issues and not warnings:
             print(f"{COLOR_GREEN}[PASS] {plan_file} contract lint passed{COLOR_RESET}")
         elif not issues and warnings:
-            print(f"{COLOR_YELLOW}[WARN] {plan_file} contract lint passed with warnings — fix required before implementation{COLOR_RESET}")
+            print(
+                f"{COLOR_YELLOW}[WARN] {plan_file} contract lint passed with warnings — fix required before implementation{COLOR_RESET}"
+            )
             overall_fail = True
         else:
             print(f"{COLOR_RED}[FAIL] {plan_file} contract lint failed{COLOR_RESET}")
-            print(f"{COLOR_YELLOW}Guideline: Follow the structural sequence in {template_link}{COLOR_RESET}")
+            print(
+                f"{COLOR_YELLOW}Guideline: Follow the structural sequence in {template_link}{COLOR_RESET}"
+            )
             for issue in issues:
                 print(f" {COLOR_RED}- {issue}{COLOR_RESET}")
             print(

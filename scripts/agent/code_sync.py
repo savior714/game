@@ -28,6 +28,7 @@ class CodeSyncLock(TypedDict):
     spec: str
     block_lines: list[str]
 
+
 # @code-sync-lock parse pattern
 LOCK_PATTERN = re.compile(
     r"(?://|#|{/\*)\s*@code-sync-lock\s*(\{[^}]+\})", re.IGNORECASE
@@ -72,7 +73,7 @@ def parse_metadata(meta_str: str) -> dict[str, str]:
     """Parses JSON-like metadata inside the lock comment."""
     cleaned = meta_str.strip()
     cleaned = re.sub(r"([a-zA-Z0-9_]+)\s*:", r'"\1":', cleaned)
-    cleaned = re.sub(r':\s*\'([^\']*)\'', r': "\1"', cleaned)
+    cleaned = re.sub(r":\s*\'([^\']*)\'", r': "\1"', cleaned)
     try:
         return json.loads(cleaned)
     except json.JSONDecodeError:
@@ -112,16 +113,18 @@ def scan_file_locks(filepath: Path) -> list[CodeSyncLock]:
                 expected_hash = active_lock.get("hash", "")
                 calculated_hash = compute_normalized_hash(block_lines)
 
-                locks.append({
-                    "id": unlock_id,
-                    "filepath": filepath,
-                    "start_line": block_start_idx + 1,
-                    "end_line": idx,
-                    "expected_hash": expected_hash,
-                    "calculated_hash": calculated_hash,
-                    "spec": active_lock.get("spec", ""),
-                    "block_lines": block_lines,
-                })
+                locks.append(
+                    {
+                        "id": unlock_id,
+                        "filepath": filepath,
+                        "start_line": block_start_idx + 1,
+                        "end_line": idx,
+                        "expected_hash": expected_hash,
+                        "calculated_hash": calculated_hash,
+                        "spec": active_lock.get("spec", ""),
+                        "block_lines": block_lines,
+                    }
+                )
                 active_lock = None
                 block_start_idx = -1
 
@@ -131,7 +134,17 @@ def scan_file_locks(filepath: Path) -> list[CodeSyncLock]:
 def iter_source_files(target_extensions: set[str]) -> list[Path]:
     """Efficiently walks REPO_ROOT skipping ignored directories."""
     paths = []
-    ignored = {"node_modules", ".next", "dist", ".git", "__pycache__", "build", "out", "venv", ".venv"}
+    ignored = {
+        "node_modules",
+        ".next",
+        "dist",
+        ".git",
+        "__pycache__",
+        "build",
+        "out",
+        "venv",
+        ".venv",
+    }
     for root, dirs, files in os.walk(REPO_ROOT):
         dirs[:] = [d for d in dirs if d not in ignored]
         for file in files:
@@ -172,7 +185,9 @@ def check_all_locks() -> int:
             else:
                 print(f"✅ [PASS] Lock ID '{lock['id']}' is secure.")
 
-    print(f"\n📊 Summary: Checked {lock_count} lock(s), {error_count} violation(s) found.")
+    print(
+        f"\n📊 Summary: Checked {lock_count} lock(s), {error_count} violation(s) found."
+    )
     return error_count
 
 
@@ -188,7 +203,12 @@ def _find_function_start(lines: list[str], start_from: int = 0) -> int | None:
     for i in range(start_from, len(lines)):
         raw = lines[i]
         stripped = raw.strip()
-        if not stripped or stripped.startswith("//") or stripped.startswith("#") or stripped.startswith("/*"):
+        if (
+            not stripped
+            or stripped.startswith("//")
+            or stripped.startswith("#")
+            or stripped.startswith("/*")
+        ):
             continue
         code_only = re.sub(r"//.*$", "", stripped)
         if _TS_FUNCTION.match(code_only) or _PY_FUNCTION.match(code_only):
@@ -211,8 +231,12 @@ def _find_function_end(lines: list[str], func_start: int) -> int | None:
     return None
 
 
-def apply_lock(lock_id: str, file_path: str, spec: str | None,
-               lines_range: tuple[int, int] | None = None) -> int:
+def apply_lock(
+    lock_id: str,
+    file_path: str,
+    spec: str | None,
+    lines_range: tuple[int, int] | None = None,
+) -> int:
     path = Path(file_path).resolve()
     if not path.exists():
         print(f"❌ File not found: {file_path}")
@@ -245,12 +269,12 @@ def apply_lock(lock_id: str, file_path: str, spec: str | None,
         spec_path = spec or "docs/specs/technical/spec_soap_mode.md"
 
         if comment_style == "py":
-            new_comment = f"# @code-sync-lock {{ id: \"{lock_id}\", hash: \"{h}\", spec: \"{spec_path}\" }}"
+            new_comment = f'# @code-sync-lock {{ id: "{lock_id}", hash: "{h}", spec: "{spec_path}" }}'
         elif "{/*" in lock_comment_line:
             indent = len(lock_comment_line) - len(lock_comment_line.lstrip())
-            new_comment = f"{' ' * indent}{{/* @code-sync-lock {{ id: \"{lock_id}\", hash: \"{h}\", spec: \"{spec_path}\" }} */}}"
+            new_comment = f'{" " * indent}{{/* @code-sync-lock {{ id: "{lock_id}", hash: "{h}", spec: "{spec_path}" }} */}}'
         else:
-            new_comment = f"// @code-sync-lock {{ id: \"{lock_id}\", hash: \"{h}\", spec: \"{spec_path}\" }}"
+            new_comment = f'// @code-sync-lock {{ id: "{lock_id}", hash: "{h}", spec: "{spec_path}" }}'
 
         lines[start_idx] = new_comment
         path.write_text("\n".join(lines) + "\n", "utf-8")
@@ -267,7 +291,9 @@ def apply_lock(lock_id: str, file_path: str, spec: str | None,
     if lines_range:
         block_start, block_end = lines_range
         if block_start < 1 or block_end > len(lines):
-            print(f"❌ Line range {block_start}-{block_end} out of bounds (file has {len(lines)} lines).")
+            print(
+                f"❌ Line range {block_start}-{block_end} out of bounds (file has {len(lines)} lines)."
+            )
             return 1
         block_lines = lines[block_start - 1 : block_end]
         insert_before = block_start - 1
@@ -279,7 +305,9 @@ def apply_lock(lock_id: str, file_path: str, spec: str | None,
             return 1
         func_end = _find_function_end(lines, func_start)
         if func_end is None:
-            print(f"❌ Could not find closing brace for function at line {func_start + 1}.")
+            print(
+                f"❌ Could not find closing brace for function at line {func_start + 1}."
+            )
             return 1
         block_lines = lines[func_start + 1 : func_end]
         insert_before = func_start
@@ -288,15 +316,23 @@ def apply_lock(lock_id: str, file_path: str, spec: str | None,
     spec_path = spec or "docs/specs/technical/spec_soap_mode.md"
 
     if comment_style == "py":
-        lock_comment = f"# @code-sync-lock {{ id: \"{lock_id}\", hash: \"{h}\", spec: \"{spec_path}\" }}"
-        unlock_comment = f"# @code-sync-unlock {{ id: \"{lock_id}\" }}"
+        lock_comment = (
+            f'# @code-sync-lock {{ id: "{lock_id}", hash: "{h}", spec: "{spec_path}" }}'
+        )
+        unlock_comment = f'# @code-sync-unlock {{ id: "{lock_id}" }}'
     elif comment_style == "jsx":
-        indent = len(lines[insert_before]) - len(lines[insert_before].lstrip()) if insert_before < len(lines) else 0
-        lock_comment = f"{' ' * indent}{{/* @code-sync-lock {{ id: \"{lock_id}\", hash: \"{h}\", spec: \"{spec_path}\" }} */}}"
-        unlock_comment = f"{' ' * indent}{{/* @code-sync-unlock {{ id: \"{lock_id}\" }} */}}"
+        indent = (
+            len(lines[insert_before]) - len(lines[insert_before].lstrip())
+            if insert_before < len(lines)
+            else 0
+        )
+        lock_comment = f'{" " * indent}{{/* @code-sync-lock {{ id: "{lock_id}", hash: "{h}", spec: "{spec_path}" }} */}}'
+        unlock_comment = (
+            f'{" " * indent}{{/* @code-sync-unlock {{ id: "{lock_id}" }} */}}'
+        )
     else:
-        lock_comment = f"// @code-sync-lock {{ id: \"{lock_id}\", hash: \"{h}\", spec: \"{spec_path}\" }}"
-        unlock_comment = f"// @code-sync-unlock {{ id: \"{lock_id}\" }}"
+        lock_comment = f'// @code-sync-lock {{ id: "{lock_id}", hash: "{h}", spec: "{spec_path}" }}'
+        unlock_comment = f'// @code-sync-unlock {{ id: "{lock_id}" }}'
 
     lines.insert(insert_before, lock_comment)
     if lines_range:
@@ -334,15 +370,11 @@ def update_lock(lock_id: str) -> int:
     lines = content.splitlines()
 
     start_line_idx = found_lock["start_line"] - 2
-    block_lines = lines[
-        found_lock["start_line"] - 1 : found_lock["end_line"]
-    ]
+    block_lines = lines[found_lock["start_line"] - 1 : found_lock["end_line"]]
     new_hash = compute_normalized_hash(block_lines)
 
     orig_line = lines[start_line_idx]
-    replaced_line = re.sub(
-        r'hash\s*:\s*"[^"]*"', f'hash: "{new_hash}"', orig_line
-    )
+    replaced_line = re.sub(r'hash\s*:\s*"[^"]*"', f'hash: "{new_hash}"', orig_line)
     if replaced_line == orig_line:
         replaced_line = re.sub(
             r'id\s*:\s*"([^"]+)"',
@@ -352,7 +384,11 @@ def update_lock(lock_id: str) -> int:
 
     lines[start_line_idx] = replaced_line
     filepath.write_text("\n".join(lines) + "\n", "utf-8")
-    print(f"✅ Success! Updated lock ID '{lock_id}' in {filepath.relative_to(REPO_ROOT).as_posix()}.")
+    print(
+        f"✅ Success! Updated lock ID '{lock_id}' in {filepath.relative_to(REPO_ROOT).as_posix()}."
+    )
     print(f"   New Hash: {new_hash}")
     return 0
+
+
 # @code-sync-unlock { id: "code_sync_engine" }

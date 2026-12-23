@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Preread section rendering for plan preread manifest generation."""
+
 from __future__ import annotations
 
 import re
@@ -9,10 +10,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from scripts.agent.route_context import find_repo_root, get_route_bundle, normalize_repo_rel
+from scripts.agent.route_context import (
+    find_repo_root,
+    get_route_bundle,
+    normalize_repo_rel,
+)
 from scripts.agent.route_bundle import RouteBundle
 from scripts.plan_loop.intent_utils import extract_plan_intents
-from scripts.plan_loop.path_utils import SECTION_RE, extract_plan_paths, extract_task_paths
+from scripts.plan_loop.path_utils import (
+    SECTION_RE,
+    extract_plan_paths,
+    extract_task_paths,
+)
 from scripts.plan_loop.spec_routing import route_spec_files
 from scripts.plan_loop.stack_utils import _actionable_missing, infer_stack_labels
 
@@ -71,7 +80,9 @@ def cap_installed_entries(
 
     slots_left = max_n - len(kept_indices)
     if slots_left > 0 and others:
-        others_sorted = sorted(others, key=lambda t: (_kind_priority(t[1].get("kind")), t[0]))
+        others_sorted = sorted(
+            others, key=lambda t: (_kind_priority(t[1].get("kind")), t[0])
+        )
         for i, _ in others_sorted[:slots_left]:
             kept_indices.add(i)
 
@@ -151,7 +162,9 @@ def upsert_task_prereads_in_plan(
         block = content[start:end]
         paths = extract_task_paths(block, repo_root)
         if paths:
-            bundle = get_route_bundle(paths, repo_root=repo_root, intent_queries=intents, tight=True)
+            bundle = get_route_bundle(
+                paths, repo_root=repo_root, intent_queries=intents, tight=True
+            )
             preread = render_task_preread_field(paths=paths, bundle=bundle)
             new_block = upsert_preread_in_task_block(block, preread)
             if new_block != block:
@@ -164,7 +177,9 @@ def upsert_task_prereads_in_plan(
     return "".join(parts), updated
 
 
-def _merge_specs_into_bundle(bundle: RouteBundle, spec_files: list[str], repo_root: Path) -> None:
+def _merge_specs_into_bundle(
+    bundle: RouteBundle, spec_files: list[str], repo_root: Path
+) -> None:
     """Add routed spec files to bundle's must_read (after rules, before skills)."""
     if not spec_files:
         return
@@ -227,7 +242,11 @@ def render_preread_section(
         f"**기술 스택 (계획서 추론)**: {', '.join(stacks)}",
         f"**의도 키워드 (계획서 추론)**: {intent_note}",
         f"**라우팅 입력 경로 ({len(paths)}개)**: "
-        + (", ".join(f"`{p}`" for p in paths[:10]) if paths else "(없음 — Task `Target`·Impact Scope에 경로 추가 후 재생성)"),
+        + (
+            ", ".join(f"`{p}`" for p in paths[:10])
+            if paths
+            else "(없음 — Task `Target`·Impact Scope에 경로 추가 후 재생성)"
+        ),
         "",
         "### Read SSOT",
         "",
@@ -289,7 +308,13 @@ def upsert_preread_section(content: str, section: str) -> str:
     if meta_end:
         after = content.find("\n## ", meta_end.end())
         insert_at = after if after != -1 else len(content)
-        return content[:insert_at] + "\n\n" + section.rstrip() + "\n\n" + content[insert_at:]
+        return (
+            content[:insert_at]
+            + "\n\n"
+            + section.rstrip()
+            + "\n\n"
+            + content[insert_at:]
+        )
 
     return section.rstrip() + "\n\n\n" + content
 
@@ -303,7 +328,10 @@ def build_manifest_for_plan(
 ) -> dict[str, Any]:
     root = repo_root or find_repo_root(plan_path.parent)
     text = plan_path.read_text(encoding="utf-8")
-    paths = sorted(set(extract_plan_paths(text, root)) | {normalize_repo_rel(p) for p in extra_paths})
+    paths = sorted(
+        set(extract_plan_paths(text, root))
+        | {normalize_repo_rel(p) for p in extra_paths}
+    )
     intents = sorted(set(extract_plan_intents(text)) | set(extra_intents))
     bundle = get_route_bundle(paths, repo_root=root, intent_queries=intents, tight=True)
 

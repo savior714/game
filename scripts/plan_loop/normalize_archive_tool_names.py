@@ -122,7 +122,9 @@ def main(argv: list[str] | None = None) -> int:
         metavar="PATH",
         help="Skip markdown under this prefix (repeatable).",
     )
-    parser.add_argument("--dry-run", action="store_true", help="Report only; do not write.")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Report only; do not write."
+    )
     args = parser.parse_args(argv)
 
     root: Path = args.root
@@ -146,7 +148,9 @@ def main(argv: list[str] | None = None) -> int:
             path.write_text(normalized, encoding="utf-8")
 
     mode = "would update" if args.dry_run else "updated"
-    print(f"\n{mode} {changed_files} file(s), {total_replacements} replacement(s) under {root}")
+    print(
+        f"\n{mode} {changed_files} file(s), {total_replacements} replacement(s) under {root}"
+    )
     if exclude_prefixes:
         print(f"exclude-prefix: {', '.join(p.as_posix() for p in exclude_prefixes)}")
     print(f"exclude-rel-paths: {', '.join(sorted(EXCLUDE_REL_PATHS))}")

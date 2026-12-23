@@ -10,6 +10,7 @@ Usage:
     python scripts/verify_korean_js.py [--dir domains --dir shared]
     python scripts/verify_korean_js.py --all
 """
+
 from __future__ import annotations
 
 import argparse
@@ -68,7 +69,9 @@ KNOWN_GOOD_REPEATS = {
 # but are not standard Hangul syllables or common words
 SUSPICIOUS_PATTERNS = [
     re.compile(r"([가 - 힣]){2,}"),  # 2+ consecutive syllables may indicate repetition
-    re.compile(r"[^\\n\\t]{10,}"),  # long strings without whitespace (possible jamo merge)
+    re.compile(
+        r"[^\\n\\t]{10,}"
+    ),  # long strings without whitespace (possible jamo merge)
 ]
 
 
@@ -87,14 +90,26 @@ def collect_targets(root: Path, dirs: list[str], all_flag: bool) -> list[Path]:
         patterns = ["learning/**/*.js", "shared/**/*.js", "games/**/*.js"]
         targets = []
         for pat in patterns:
-            targets.extend([p for p in root.glob(pat) if p.is_file() and "node_modules" not in p.parts])
+            targets.extend(
+                [
+                    p
+                    for p in root.glob(pat)
+                    if p.is_file() and "node_modules" not in p.parts
+                ]
+            )
         return sorted(set(targets))
 
     targets = []
     for d in dirs:
         dir_path = root / d
         if dir_path.exists() and dir_path.is_dir():
-            targets.extend([p for p in dir_path.rglob("*.js") if p.is_file() and "node_modules" not in p.parts])
+            targets.extend(
+                [
+                    p
+                    for p in dir_path.rglob("*.js")
+                    if p.is_file() and "node_modules" not in p.parts
+                ]
+            )
     return sorted(set(targets))
 
 
@@ -112,7 +127,11 @@ def has_unicode_escapes(content: str) -> list[Finding]:
     for i, line in enumerate(lines, 1):
         # Skip comment lines
         stripped = line.strip()
-        if stripped.startswith("//") or stripped.startswith("/*") or stripped.startswith("*"):
+        if (
+            stripped.startswith("//")
+            or stripped.startswith("/*")
+            or stripped.startswith("*")
+        ):
             continue
 
         matches = pattern.finditer(line)
@@ -122,24 +141,28 @@ def has_unicode_escapes(content: str) -> list[Finding]:
 
             # Flag high surrogates (indicates potential emoji/special char)
             if HIGH_SURROGATE_START <= cp <= HIGH_SURROGATE_END:
-                findings.append(Finding(
-                    file="",
-                    line_num=i,
-                    line_content=line.rstrip(),
-                    artifact_type="unicode_escape",
-                    detail=f"High surrogate \\u{hex_str} (possible emoji artifact)",
-                    severity="warning",
-                ))
+                findings.append(
+                    Finding(
+                        file="",
+                        line_num=i,
+                        line_content=line.rstrip(),
+                        artifact_type="unicode_escape",
+                        detail=f"High surrogate \\u{hex_str} (possible emoji artifact)",
+                        severity="warning",
+                    )
+                )
             # Flag non-Hangul CJK characters
             elif 0x3000 <= cp <= 0x9FFF and not is_hangul_syllable(cp):
-                findings.append(Finding(
-                    file="",
-                    line_num=i,
-                    line_content=line.rstrip(),
-                    artifact_type="unicode_escape",
-                    detail=f"Non-Hangul CJK \\u{hex_str} (consider UTF-8 literal)",
-                    severity="info",
-                ))
+                findings.append(
+                    Finding(
+                        file="",
+                        line_num=i,
+                        line_content=line.rstrip(),
+                        artifact_type="unicode_escape",
+                        detail=f"Non-Hangul CJK \\u{hex_str} (consider UTF-8 literal)",
+                        severity="info",
+                    )
+                )
 
     return findings
 
@@ -156,14 +179,16 @@ def has_broken_korean(content: str) -> list[Finding]:
 
         for broken, correct in KNOWN_BROKEN.items():
             if broken in line:
-                findings.append(Finding(
-                    file="",
-                    line_num=i,
-                    line_content=line.rstrip(),
-                    artifact_type="broken_korean",
-                    detail=f"'{broken}' found — should be '{correct}'",
-                    severity="error",
-                ))
+                findings.append(
+                    Finding(
+                        file="",
+                        line_num=i,
+                        line_content=line.rstrip(),
+                        artifact_type="broken_korean",
+                        detail=f"'{broken}' found — should be '{correct}'",
+                        severity="error",
+                    )
+                )
 
     return findings
 
@@ -195,14 +220,16 @@ def has_repeated_syllables(content: str) -> list[Finding]:
                         break
                 if skip:
                     continue
-                findings.append(Finding(
-                    file="",
-                    line_num=i,
-                    line_content=line.rstrip(),
-                    artifact_type="repeated_syllable",
-                    detail=f"Repeated syllable '{text}' (possible quantization error)",
-                    severity="warning",
-                ))
+                findings.append(
+                    Finding(
+                        file="",
+                        line_num=i,
+                        line_content=line.rstrip(),
+                        artifact_type="repeated_syllable",
+                        detail=f"Repeated syllable '{text}' (possible quantization error)",
+                        severity="warning",
+                    )
+                )
 
     return findings
 
@@ -226,14 +253,16 @@ def has_surrogate_pairs(content: str) -> list[Finding]:
                 if j + 1 < len(line):
                     next_cp = ord(line[j + 1])
                     if not (LOW_SURROGATE_START <= next_cp <= LOW_SURROGATE_END):
-                        findings.append(Finding(
-                            file="",
-                            line_num=i,
-                            line_content=line.rstrip(),
-                            artifact_type="broken_surrogate",
-                            detail=f"Lone high surrogate at pos {j} (emoji may be corrupted)",
-                            severity="error",
-                        ))
+                        findings.append(
+                            Finding(
+                                file="",
+                                line_num=i,
+                                line_content=line.rstrip(),
+                                artifact_type="broken_surrogate",
+                                detail=f"Lone high surrogate at pos {j} (emoji may be corrupted)",
+                                severity="error",
+                            )
+                        )
 
     return findings
 
@@ -242,14 +271,16 @@ def validate_file(path: Path) -> list[Finding]:
     try:
         content = path.read_text(encoding="utf-8")
     except UnicodeDecodeError as e:
-        return [Finding(
-            file=str(path),
-            line_num=0,
-            line_content="",
-            artifact_type="decode_error",
-            detail=str(e),
-            severity="error",
-        )]
+        return [
+            Finding(
+                file=str(path),
+                line_num=0,
+                line_content="",
+                artifact_type="decode_error",
+                detail=str(e),
+                severity="error",
+            )
+        ]
 
     findings = []
     findings.extend(has_unicode_escapes(content))
@@ -309,7 +340,9 @@ def main() -> int:
     # Print findings
     print(f"[FOUND] {len(all_findings)} artifact(s) in {len(targets)} file(s):")
     for f in all_findings:
-        severity_label = {"error": "ERROR", "warning": "WARN", "info": "INFO"}[f.severity]
+        severity_label = {"error": "ERROR", "warning": "WARN", "info": "INFO"}[
+            f.severity
+        ]
         line_info = f":{f.line_num}" if f.line_num > 0 else ""
         print(f"  [{severity_label}] {f.file}{line_info}")
         print(f"    Type: {f.artifact_type}")

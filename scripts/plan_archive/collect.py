@@ -140,6 +140,7 @@ def collect_missing_plan_refs() -> dict[str, list[str]]:
             if not value or value in ("", '""', "null", "~", "none"):
                 continue
             import re as _re
+
             plan_name_match = _re.search(r"(PLAN_[A-Za-z0-9_.-]+\.md)", value)
             if not plan_name_match:
                 continue

@@ -16,13 +16,17 @@ from scripts.agent.sync_specdrift import (
 )
 
 
-def run_check(*, strict: bool, ack_spec: bool, fix: bool, skip_spec_check: bool = False) -> int:
+def run_check(
+    *, strict: bool, ack_spec: bool, fix: bool, skip_spec_check: bool = False
+) -> int:
     """Full integrity check: code-lock integrity + spec-drift alignment."""
     # 1. Code lock integrity
     violations = check_all_locks()
     if violations > 0:
         print("\n❌ [FAIL] Code integrity lock violation(s) detected.")
-        print("   Fix the locked code or run `just sync --update <id>` to refresh the hash.")
+        print(
+            "   Fix the locked code or run `just sync --update <id>` to refresh the hash."
+        )
         return 1
 
     if skip_spec_check:
@@ -48,7 +52,9 @@ def run_check(*, strict: bool, ack_spec: bool, fix: bool, skip_spec_check: bool 
         if candidates:
             fixed = auto_fix_suggested_drift(candidates)
             if fixed > 0:
-                print(f"\n🔧 Auto-fixed {fixed} candidate spec(s) (Last Verified updated).")
+                print(
+                    f"\n🔧 Auto-fixed {fixed} candidate spec(s) (Last Verified updated)."
+                )
                 # Re-verify after fix
                 spec_ok, spec_report = verify_spec_alignment(
                     changed, classification, ack_spec=ack_spec

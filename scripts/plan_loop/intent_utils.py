@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Intent extraction utilities for plan preread manifest generation."""
+
 from __future__ import annotations
 
 import re
@@ -25,9 +26,9 @@ _INTENT_KEYWORDS = (
 def extract_plan_intents(text: str) -> list[str]:
     """Extract intent keywords from plan text, including Task headings and goals."""
     # Extract Task headings (e.g., "Task 0.2: SPEC_ui_office.md 초안")
-    task_heading_re = re.compile(r'^####\s+Task\s+\d+\.\d+:\s*(.+)$', re.MULTILINE)
+    task_heading_re = re.compile(r"^####\s+Task\s+\d+\.\d+:\s*(.+)$", re.MULTILINE)
     # Extract Goal fields (e.g., "- **Goal**: ...")
-    goal_field_re = re.compile(r'-\s*\*\*Goal\*\*:\s*([^|]+)', re.MULTILINE)
+    goal_field_re = re.compile(r"-\s*\*\*Goal\*\*:\s*([^|]+)", re.MULTILINE)
 
     # Combine all text sources
     all_text = text.lower()

@@ -38,12 +38,22 @@ if sys.platform == "darwin":
     current_dyld = os.environ.get("DYLD_LIBRARY_PATH", "")
     new_paths = [p for p in CAIRO_LIB_PATHS if os.path.exists(p)]
     if new_paths:
-        os.environ["DYLD_LIBRARY_PATH"] = ":".join(new_paths + ([current_dyld] if current_dyld else []))
+        os.environ["DYLD_LIBRARY_PATH"] = ":".join(
+            new_paths + ([current_dyld] if current_dyld else [])
+        )
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-INBOX_SVG = REPO_ROOT / "games/ocean-rescue/source/assets/handoff/inbox/scene-seaweed-loop-02-01.svg"
-BRIEF_MD = REPO_ROOT / "games/ocean-rescue/source/assets/handoff/briefs/scene-seaweed-loop-02-01.md"
-PROOF_DIR = REPO_ROOT / "games/ocean-rescue/source/assets/review/proof-seaweed-loop-02-handoff"
+INBOX_SVG = (
+    REPO_ROOT
+    / "games/ocean-rescue/source/assets/handoff/inbox/scene-seaweed-loop-02-01.svg"
+)
+BRIEF_MD = (
+    REPO_ROOT
+    / "games/ocean-rescue/source/assets/handoff/briefs/scene-seaweed-loop-02-01.md"
+)
+PROOF_DIR = (
+    REPO_ROOT / "games/ocean-rescue/source/assets/review/proof-seaweed-loop-02-handoff"
+)
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -66,11 +76,11 @@ def create_in_context_diorama(loop_img_2x: Image.Image) -> Image.Image:
     # 1280x720 diorama composition
     canvas = Image.new("RGBA", (1280, 720), (12, 44, 76, 255))
     draw = ImageDraw.Draw(canvas)
-    
+
     # Deep water gradient backdrop elements
     draw.rectangle([0, 0, 1280, 720], fill=(16, 58, 96, 255))
     draw.polygon([(0, 480), (1280, 520), (1280, 720), (0, 720)], fill=(10, 36, 62, 255))
-    
+
     # Sand bed
     draw.polygon([(0, 600), (1280, 580), (1280, 720), (0, 720)], fill=(34, 74, 94, 255))
 
@@ -83,13 +93,24 @@ def create_in_context_diorama(loop_img_2x: Image.Image) -> Image.Image:
     canvas.alpha_composite(resized_loop, (740, 320))
 
     # Position 2: Foreground framing accent
-    small_loop = loop_img_2x.resize((int(LOGICAL_SIZE[0] * 0.9), int(LOGICAL_SIZE[1] * 0.9)), Image.Resampling.LANCZOS)
+    small_loop = loop_img_2x.resize(
+        (int(LOGICAL_SIZE[0] * 0.9), int(LOGICAL_SIZE[1] * 0.9)),
+        Image.Resampling.LANCZOS,
+    )
     canvas.alpha_composite(small_loop, (150, 420))
 
     # Label text overlay
-    draw.text((20, 20), "Ocean Rescue — Seaweed Loop 02 In-Context Proof", fill=(255, 255, 255, 230))
-    draw.text((20, 45), f"Asset ID: {ASSET_ID} | Alias: {ALIAS}", fill=(180, 220, 240, 200))
-    draw.rectangle([735, 315, 745 + target_w, 325 + target_h], outline=(74, 184, 106, 220), width=2)
+    draw.text(
+        (20, 20),
+        "Ocean Rescue — Seaweed Loop 02 In-Context Proof",
+        fill=(255, 255, 255, 230),
+    )
+    draw.text(
+        (20, 45), f"Asset ID: {ASSET_ID} | Alias: {ALIAS}", fill=(180, 220, 240, 200)
+    )
+    draw.rectangle(
+        [735, 315, 745 + target_w, 325 + target_h], outline=(74, 184, 106, 220), width=2
+    )
     draw.text((740, 300), "Candidate obstacle placement", fill=(74, 184, 106, 240))
 
     return canvas

@@ -42,7 +42,9 @@ def fix_plan_text(text: str, file_path: Optional[Path] = None) -> tuple[str, lis
     return result, fixes
 
 
-def _fix_doc_meta_defaults(text: str, file_path: Optional[Path]) -> tuple[str, list[str]]:
+def _fix_doc_meta_defaults(
+    text: str, file_path: Optional[Path]
+) -> tuple[str, list[str]]:
     """Fill empty required blueprint doc meta fields with defaults."""
     fixes: list[str] = []
 
@@ -57,7 +59,7 @@ def _fix_doc_meta_defaults(text: str, file_path: Optional[Path]) -> tuple[str, l
     if not meta_heading_match:
         return text, fixes
 
-    after_heading = text[meta_heading_match.end():]
+    after_heading = text[meta_heading_match.end() :]
     next_section = re.search(r"^(?:## |#### Task)", after_heading, re.MULTILINE)
     if next_section is None:
         meta_end = len(text)
@@ -84,7 +86,9 @@ def _fix_doc_meta_defaults(text: str, file_path: Optional[Path]) -> tuple[str, l
             new_field_lines.append(f"- **{field_name}**: {existing_val}")
         elif field_name in defaults:
             new_field_lines.append(f"- **{field_name}**: {defaults[field_name]}")
-            fixes.append(f"Meta: filled empty/missing field '{field_name}' with '{defaults[field_name]}'")
+            fixes.append(
+                f"Meta: filled empty/missing field '{field_name}' with '{defaults[field_name]}'"
+            )
 
     custom_lines: list[str] = []
     for line in meta_block.split("\n"):
@@ -114,9 +118,7 @@ def _fix_missing_sections(text: str) -> tuple[str, list[str]]:
 
         insert_pos = len(text)
         for later_idx in range(idx + 1, len(REQUIRED_SECTIONS)):
-            later_match = re.search(
-                REQUIRED_SECTIONS[later_idx][0], text, re.MULTILINE
-            )
+            later_match = re.search(REQUIRED_SECTIONS[later_idx][0], text, re.MULTILINE)
             if later_match:
                 insert_pos = later_match.start()
                 break
@@ -161,7 +163,9 @@ def _fix_empty_conclusion_slots(text: str) -> tuple[str, list[str]]:
         )
         if conclusion_match:
             old_line = f"{conclusion_match.group(1)} "
-            new_line = f"{conclusion_match.group(1)} {CANONICAL_TODO_CONCLUSION_SLOTS[0]}"
+            new_line = (
+                f"{conclusion_match.group(1)} {CANONICAL_TODO_CONCLUSION_SLOTS[0]}"
+            )
             text = text.replace(old_line, new_line, 1)
             fixes.append(
                 f"Conclusion: filled empty CSF slot on {status} task "

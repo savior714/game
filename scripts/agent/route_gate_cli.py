@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """CLI commands for Context Route Gate session manifest."""
+
 from __future__ import annotations
 
 import argparse
@@ -30,7 +31,10 @@ def cmd_write_bundle(args: argparse.Namespace) -> int:
     else:
         raw = sys.stdin.read()
         if not raw.strip():
-            print("error: provide --bundle-json or pipe route JSON on stdin", file=sys.stderr)
+            print(
+                "error: provide --bundle-json or pipe route JSON on stdin",
+                file=sys.stderr,
+            )
             return 2
         bundle = json.loads(raw)
     bundle_id = append_bundle_from_route(bundle, phase=args.phase, repo_root=root)
@@ -150,7 +154,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Context route session manifest gate.")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    w = sub.add_parser("write-bundle", help="Append a route JSON bundle to the session manifest.")
+    w = sub.add_parser(
+        "write-bundle", help="Append a route JSON bundle to the session manifest."
+    )
     w.add_argument("--phase", default="pre_edit", choices=sorted(VALID_PHASES))
     w.add_argument("--bundle-json", help="Path to route bundle JSON (else stdin).")
     w.add_argument("--json", action="store_true")
@@ -167,7 +173,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     c = sub.add_parser("check", help="Verify must_read complete before edit.")
     c.add_argument("paths", nargs="+", help="Repo-relative paths about to be edited.")
-    c.add_argument("--tight", action="store_true", help="Use tight route when inferring without bundle.")
+    c.add_argument(
+        "--tight",
+        action="store_true",
+        help="Use tight route when inferring without bundle.",
+    )
     c.add_argument("--require-detail", action="store_true")
     c.add_argument("--no-detail", action="store_true")
     c.add_argument("--json", action="store_true")

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Core gate logic for Context Route Gate session manifest."""
+
 from __future__ import annotations
 
 import uuid
@@ -104,13 +105,16 @@ def record_reads(
         for rel in normalized:
             if rel in known:
                 continue
-            all_reads.append({"path": rel, "at": stamp, "via": via, "agent": agent_id()})
+            all_reads.append(
+                {"path": rel, "at": stamp, "via": via, "agent": agent_id()}
+            )
             known.add(rel)
             recorded.append(rel)
 
         manifest["all_reads"] = all_reads
         bundles: list[MutableMapping[str, Any]] = [
-            dict(b) if isinstance(b, Mapping) else {} for b in manifest.get("bundles", [])
+            dict(b) if isinstance(b, Mapping) else {}
+            for b in manifest.get("bundles", [])
         ]
 
         target: MutableMapping[str, Any] | None = None
@@ -131,7 +135,9 @@ def record_reads(
             for rel in normalized:
                 if rel in read_set:
                     continue
-                reads.append({"path": rel, "at": stamp, "via": via, "agent": agent_id()})
+                reads.append(
+                    {"path": rel, "at": stamp, "via": via, "agent": agent_id()}
+                )
                 read_set.add(rel)
             target["reads"] = reads
             detail = include_detail or _needs_detail_paths(target.get("files", []))
@@ -235,7 +241,10 @@ def gate_check(
             tight=not full_route,
         )
         required = _required_paths_from_bundle(
-            {"must_read_paths": live.get("must_read_paths", []), "must_read": live.get("must_read")},
+            {
+                "must_read_paths": live.get("must_read_paths", []),
+                "must_read": live.get("must_read"),
+            },
             include_detail=require_detail,
         )
         return {
@@ -334,10 +343,18 @@ def gate_check_touched(
     root = repo_root or find_repo_root()
     paths = collect_touched_route_paths(root)
     if not paths:
-        return {"ok": True, "message": "No touched source paths for route gate.", "skipped": True}
+        return {
+            "ok": True,
+            "message": "No touched source paths for route gate.",
+            "skipped": True,
+        }
 
     manifest = load_manifest(root)
-    if skip_if_no_manifest and not manifest.get("bundles") and not manifest.get("all_reads"):
+    if (
+        skip_if_no_manifest
+        and not manifest.get("bundles")
+        and not manifest.get("all_reads")
+    ):
         return {
             "ok": True,
             "message": "No session manifest; route gate skipped.",

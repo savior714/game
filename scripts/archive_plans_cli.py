@@ -22,12 +22,16 @@ if str(_REPO_ROOT) not in sys.path:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(description="docs/plans 아카이브 이동 및 참조 일괄 갱신")
+    ap = argparse.ArgumentParser(
+        description="docs/plans 아카이브 이동 및 참조 일괄 갱신"
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("check", help="끊긴 plans 링크 검사")
 
-    p_ar = sub.add_parser("archive", help="plans -> plans/archive/<분류>/ 이동 + 참조 갱신")
+    p_ar = sub.add_parser(
+        "archive", help="plans -> plans/archive/<분류>/ 이동 + 참조 갱신"
+    )
     p_ar.add_argument(
         "names",
         nargs="+",
@@ -57,13 +61,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 def dispatch(args: argparse.Namespace) -> int:
     # Strip key=value prefix and path prefix from names (justfile passes plan=docs/plans/PLAN_xxx.md)
-    if hasattr(args, 'names') and args.names:
+    if hasattr(args, "names") and args.names:
         from pathlib import Path
+
         cleaned = []
         for n in args.names:
             # Strip key=value prefix
-            if '=' in n:
-                n = n.split('=', 1)[-1]
+            if "=" in n:
+                n = n.split("=", 1)[-1]
             # Keep only basename
             n = Path(n).name
             cleaned.append(n)

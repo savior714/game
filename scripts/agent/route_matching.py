@@ -1,4 +1,5 @@
 """Glob matching and rule/skill resolution for context routing."""
+
 from __future__ import annotations
 
 import fnmatch
@@ -120,9 +121,13 @@ def _project_skill_priority_index(priority: Sequence[str]) -> Dict[str, int]:
     return {p: i for i, p in enumerate(priority)}
 
 
-def cap_project_skills(skills: Iterable[str], *, priority: Sequence[str], limit: int) -> List[str]:
+def cap_project_skills(
+    skills: Iterable[str], *, priority: Sequence[str], limit: int
+) -> List[str]:
     uniq = sorted({s for s in skills if s.endswith("SKILL.md")})
-    ranked = sorted(uniq, key=lambda s: (_project_skill_priority_index(priority).get(s, 999), s))
+    ranked = sorted(
+        uniq, key=lambda s: (_project_skill_priority_index(priority).get(s, 999), s)
+    )
     return ranked[:limit]
 
 
@@ -209,5 +214,3 @@ def get_relevant_project_skills(
         "ssot": PROJECT_SKILL_ROUTING_FILE,
     }
     return capped, meta
-
-

@@ -138,9 +138,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             budget_tokens=args.budget,
         )
         bundle["must_read"] = trimmed
-        bundle["must_read_paths"] = [
-            e["path"] for e in trimmed if e.get("installed")
-        ]
+        bundle["must_read_paths"] = [e["path"] for e in trimmed if e.get("installed")]
         bundle["budget"] = budget_report_for_bundle(
             {**bundle, "must_read": must_read},
             repo_root=repo_root,
@@ -181,9 +179,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
 
     if args.no_cap:
-        print(
-            f"\n(Cap disabled: project={len(project_list)}; default cap is 5.)"
-        )
+        print(f"\n(Cap disabled: project={len(project_list)}; default cap is 5.)")
     return 0
 
 

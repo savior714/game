@@ -207,7 +207,9 @@ def main():
         "--manifest",
         default=str(
             Path(__file__).resolve().parents[2]
-            / "games" / "ocean-rescue" / "source"
+            / "games"
+            / "ocean-rescue"
+            / "source"
             / "src"
             / "vendor"
             / "pixi-vendor.json"

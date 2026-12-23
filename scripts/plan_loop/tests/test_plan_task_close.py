@@ -8,7 +8,9 @@ from scripts.plan_loop.plan_task_close import close_task_in_markdown
 
 class TestPlanTaskClose(unittest.TestCase):
     def _write_temp_plan(self, content: str) -> Path:
-        tmp = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8")
+        tmp = tempfile.NamedTemporaryFile(
+            "w", suffix=".md", delete=False, encoding="utf-8"
+        )
         tmp.write(content)
         tmp.close()
         return Path(tmp.name)
@@ -31,13 +33,17 @@ class TestPlanTaskClose(unittest.TestCase):
 """
         )
         try:
-            close_task_in_markdown(plan, "TASK-001", "[PASS] first task 완료. 검증 통과 확인.")
+            close_task_in_markdown(
+                plan, "TASK-001", "[PASS] first task 완료. 검증 통과 확인."
+            )
             updated = plan.read_text(encoding="utf-8")
         finally:
             plan.unlink(missing_ok=True)
 
         self.assertIn("- Task-ID: TASK-001 | Status: done | Priority: 1", updated)
-        self.assertIn("- **Conclusion**: [PASS] first task 완료. 검증 통과 확인.", updated)
+        self.assertIn(
+            "- **Conclusion**: [PASS] first task 완료. 검증 통과 확인.", updated
+        )
         self.assertIn("[closed-by:plan-task-close]", updated)
         self.assertIn("- Task-ID: TASK-002 | Status: todo | Priority: 1", updated)
         self.assertIn("#### Task 1.2: Second task [Unit: Atomic]", updated)
@@ -88,7 +94,7 @@ class TestPlanTaskClose(unittest.TestCase):
                     "--conclusion",
                     "[PASS] task done verification completed.",
                     "--verify-cmd",
-                    "python3 -c \"raise SystemExit(1)\"",
+                    'python3 -c "raise SystemExit(1)"',
                 ],
                 capture_output=True,
                 text=True,
@@ -124,7 +130,7 @@ class TestPlanTaskClose(unittest.TestCase):
                     "--conclusion",
                     "[PASS] task done verification completed.",
                     "--verify-cmd",
-                    "python3 -c \"raise SystemExit(0)\"",
+                    'python3 -c "raise SystemExit(0)"',
                 ],
                 capture_output=True,
                 text=True,
@@ -136,7 +142,9 @@ class TestPlanTaskClose(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0)
         self.assertIn("Status: done", after)
-        self.assertIn("- **Conclusion**: [PASS] task done verification completed.", after)
+        self.assertIn(
+            "- **Conclusion**: [PASS] task done verification completed.", after
+        )
         self.assertIn("[closed-by:plan-task-close]", after)
 
 
@@ -144,7 +152,9 @@ class TestConclusionValidation(unittest.TestCase):
     """close 시 부적합 Conclusion 거부 검증 (TEM-237 / CCV-001)."""
 
     def _write_temp_plan(self, content: str) -> Path:
-        tmp = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8")
+        tmp = tempfile.NamedTemporaryFile(
+            "w", suffix=".md", delete=False, encoding="utf-8"
+        )
         tmp.write(content)
         tmp.close()
         return Path(tmp.name)
@@ -198,8 +208,9 @@ class TestConclusionValidation(unittest.TestCase):
         plan = self._write_temp_plan(self._PLAN_TEMPLATE)
         try:
             close_task_in_markdown(
-                plan, "TASK-001",
-                "[PASS] Conclusion 품질 검증 게이트를 plan_task_close에 삽입했다. Verify pytest exit 0."
+                plan,
+                "TASK-001",
+                "[PASS] Conclusion 품질 검증 게이트를 plan_task_close에 삽입했다. Verify pytest exit 0.",
             )
             content = plan.read_text(encoding="utf-8")
             self.assertIn("Status: done", content)
@@ -211,14 +222,14 @@ class TestPlanTaskCloseHardening(unittest.TestCase):
     """plan-task-close 안전 강화 회귀 (PLAN_plan_task_close_hardening)."""
 
     def _write_temp_plan(self, content: str) -> Path:
-        tmp = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8")
+        tmp = tempfile.NamedTemporaryFile(
+            "w", suffix=".md", delete=False, encoding="utf-8"
+        )
         tmp.write(content)
         tmp.close()
         return Path(tmp.name)
 
-    _VALID_CONCLUSION = (
-        "[PASS] duplicate Task-ID close 거부 검증. Blueprint 미변경 확인. pytest exit 0."
-    )
+    _VALID_CONCLUSION = "[PASS] duplicate Task-ID close 거부 검증. Blueprint 미변경 확인. pytest exit 0."
 
     def test_duplicate_task_id_close_rejected(self):
         plan = self._write_temp_plan(

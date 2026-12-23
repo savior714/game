@@ -71,7 +71,9 @@ def reset_task_in_markdown(
             )
             status_updated = True
 
-        if not conclusion_updated and re.match(r"^\s*-\s*\*\*Conclusion\*\*:.*", lines[i]):
+        if not conclusion_updated and re.match(
+            r"^\s*-\s*\*\*Conclusion\*\*:.*", lines[i]
+        ):
             indent_match = re.match(r"^(\s*)", lines[i])
             indent = indent_match.group(1) if indent_match else ""
             lines[i] = f"{indent}- **Conclusion**: {_CSF_CONCLUSION}"
@@ -109,7 +111,9 @@ def _append_audit_row(text: str, task_id: str, sha: str, approval: str) -> str:
                 j = i + 1
                 while j < len(lines) and not lines[j].startswith("|"):
                     j += 1
-                while j < len(lines) and (lines[j].startswith("|") or lines[j].strip() == ""):
+                while j < len(lines) and (
+                    lines[j].startswith("|") or lines[j].strip() == ""
+                ):
                     if lines[j].startswith("|") and not lines[j].startswith("| :"):
                         insert_at = j + 1
                     j += 1

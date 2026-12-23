@@ -1,6 +1,7 @@
 from scripts.plan_loop.plan_lint import lint_plan_text
 from scripts.plan_loop.tests.plan_lint_rules_compat import _minimal_blueprint_body
 
+
 def test_missing_mandatory_sections():
     # DoD 섹션이 누락된 계획서
     content = """
@@ -32,7 +33,10 @@ Sketch...
     issues, _warnings = lint_plan_text(content)
     # 현재 린터는 DoD, Meta, Risk, Impact 등을 필수로 체크하지 않거나 순서를 체크하지 않음
     # "Definition of Done (DoD)" 섹션 누락을 잡아내지 못할 것으로 예상
-    assert any("Definition of Done" in issue for issue in issues), "Should detect missing DoD section"
+    assert any("Definition of Done" in issue for issue in issues), (
+        "Should detect missing DoD section"
+    )
+
 
 def test_incorrect_section_order():
     # 순서가 뒤바뀐 섹션 (Sketch가 Diagnosis보다 먼저 옴)
@@ -64,7 +68,10 @@ Symptoms...
 """
     issues, _warnings = lint_plan_text(content)
     # 현재 린터는 순서를 체크하지 않음
-    assert any("order" in issue.lower() for issue in issues), "Should detect incorrect section order"
+    assert any("order" in issue.lower() for issue in issues), (
+        "Should detect incorrect section order"
+    )
+
 
 def test_placeholder_in_task_fields():
     content = _minimal_blueprint_body(with_contract=False, with_scope=False)
@@ -83,6 +90,7 @@ def test_placeholder_in_task_fields():
     assert any("placeholder" in issue.lower() for issue in issues), (
         "Should detect placeholders in task fields"
     )
+
 
 def test_generic_uppercase_placeholder():
     # [TBD] 와 같은 일반적인 대문자 플레이스홀더
@@ -118,7 +126,10 @@ Sketch...
     issues, _warnings = lint_plan_text(content)
     # [TBD]는 현재 _is_placeholder_value에서 re.fullmatch(r"\[[A-Z_\s-]+\]", normalized)에 의해 잡힐 것임
     # 하지만 doc_meta 체크 로직이 이를 제대로 호출하는지 확인 필요
-    assert any("placeholder" in issue.lower() or "missing/empty" in issue.lower() for issue in issues)
+    assert any(
+        "placeholder" in issue.lower() or "missing/empty" in issue.lower()
+        for issue in issues
+    )
 
 
 def test_conclusion_csf_hint_allowed_when_todo():

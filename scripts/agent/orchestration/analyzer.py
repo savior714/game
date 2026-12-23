@@ -46,7 +46,9 @@ def analyze(work_spec: WorkSpec) -> list[TaskSpec]:
                 task_id=task_id,
                 description=f"{work_spec.description} — {fg.domain_path}",
                 target_paths=fg.files,
-                goal=work_spec.success_criteria[0] if work_spec.success_criteria else f"Complete changes in {fg.domain_path}",
+                goal=work_spec.success_criteria[0]
+                if work_spec.success_criteria
+                else f"Complete changes in {fg.domain_path}",
                 scope=f"Only modify files within '{fg.domain_path}'. Do not touch files in other domain directories or shared/ unless explicitly listed.",
                 dependencies=[],
             )

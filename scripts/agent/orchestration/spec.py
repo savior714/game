@@ -69,7 +69,9 @@ class FileGroup:
         if not self.domain_path:
             raise ValueError("FileGroup.domain_path must not be empty")
         if not self.files:
-            raise ValueError(f"FileGroup '{self.domain_path}' must have at least one file")
+            raise ValueError(
+                f"FileGroup '{self.domain_path}' must have at least one file"
+            )
 
 
 @dataclass
@@ -304,7 +306,9 @@ def validate_task_ids_unique(task_specs: list[TaskSpec]) -> None:
     """Ensure all TaskSpec.task_id values are unique."""
     ids = [t.task_id for t in task_specs]
     if len(ids) != len(set(ids)):
-        raise ValueError(f"Duplicate task_ids found: {[i for i in ids if ids.count(i) > 1]}")
+        raise ValueError(
+            f"Duplicate task_ids found: {[i for i in ids if ids.count(i) > 1]}"
+        )
 
 
 def validate_no_circular_dependencies(task_specs: list[TaskSpec]) -> None:

@@ -28,4 +28,3 @@ def test_plan_lint_module_help_exits_zero() -> None:
 
     assert result.returncode == 0
     assert "Lint plan markdown" in result.stdout
-

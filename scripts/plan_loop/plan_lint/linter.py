@@ -62,7 +62,9 @@ def _lint_blueprint_doc_meta_fields(text: str) -> list[str]:
     return issues
 
 
-def lint_plan_text(text: str, file_path: Optional[Path] = None, is_archive_ready: bool = False) -> tuple[list[str], list[str]]:
+def lint_plan_text(
+    text: str, file_path: Optional[Path] = None, is_archive_ready: bool = False
+) -> tuple[list[str], list[str]]:
     issues: list[str] = []
     warnings: list[str] = []
     is_blueprint_doc = is_blueprint_markdown(text)
@@ -85,14 +87,14 @@ def lint_plan_text(text: str, file_path: Optional[Path] = None, is_archive_ready
 
         title = extract_blueprint_title(text)
         if title and not KOREAN_CHAR_RE.search(title):
-            issues.append(
-                f"Blueprint title must contain Korean characters: '{title}'"
-            )
+            issues.append(f"Blueprint title must contain Korean characters: '{title}'")
 
     # Korean-first body check
     issues.extend(_check_korean_first(text))
 
-    if is_blueprint_doc and not re.search(r"관련 명세|docs/specs/", text, re.IGNORECASE):
+    if is_blueprint_doc and not re.search(
+        r"관련 명세|docs/specs/", text, re.IGNORECASE
+    ):
         issues.append(
             "Blueprint에 [관련 명세] 섹션 또는 docs/specs/ 경로 참조가 필요합니다. "
             "구현 대상 specs를 명시하지 않으면 구조 위반입니다."
@@ -116,7 +118,9 @@ def lint_plan_text(text: str, file_path: Optional[Path] = None, is_archive_ready
     for idx, block in enumerate(task_blocks, start=1):
         fields = _parse_fields(block)
         is_blueprint = _is_blueprint_task(block, fields)
-        required = BLUEPRINT_REQUIRED_FIELDS if is_blueprint else EXECUTOR_REQUIRED_FIELDS
+        required = (
+            BLUEPRINT_REQUIRED_FIELDS if is_blueprint else EXECUTOR_REQUIRED_FIELDS
+        )
         if is_blueprint and not is_blueprint_doc:
             required = tuple(f for f in required if f != "Pre-read")
 
@@ -147,20 +151,28 @@ def lint_plan_text(text: str, file_path: Optional[Path] = None, is_archive_ready
             issues.extend(_lint_target_quality(idx, fields.get("Target", "")))
             issues.extend(_lint_goal_quality(idx, fields.get("Goal", "")))
             issues.extend(_lint_verify_quality(idx, fields.get("Verify", "")))
-            issues.extend(_lint_conclusion_quality(idx, task_status, fields.get("Conclusion", "")))
+            issues.extend(
+                _lint_conclusion_quality(idx, task_status, fields.get("Conclusion", ""))
+            )
             issues.extend(_atomic_unit_contract_issues(idx, fields))
 
         status = fields.get("Status", "todo")
 
         if is_archive_ready and status != "done":
-            issues.append(f"[Archive-Ready] Task#{idx} is not marked as 'done' (current status: '{status}').")
+            issues.append(
+                f"[Archive-Ready] Task#{idx} is not marked as 'done' (current status: '{status}')."
+            )
 
         # Placeholder check
         for field, value in fields.items():
             if field == "Conclusion" and status in ("todo", "running"):
                 issues.extend(_lint_open_task_conclusion(idx, status, value))
                 continue
-            if field == "Conclusion" and status == "done" and _is_unfilled_csf_hint(value):
+            if (
+                field == "Conclusion"
+                and status == "done"
+                and _is_unfilled_csf_hint(value)
+            ):
                 issues.append(
                     f"Task#{idx} field 'Conclusion' still has CSF hint; replace with measured summary before done: {value}"
                 )
@@ -168,10 +180,14 @@ def lint_plan_text(text: str, file_path: Optional[Path] = None, is_archive_ready
 
             if field == "Conclusion":
                 if _is_conclusion_placeholder(value):
-                    issues.append(f"Task#{idx} field '{field}' contains placeholder value: {value}")
+                    issues.append(
+                        f"Task#{idx} field '{field}' contains placeholder value: {value}"
+                    )
             else:
                 if _is_placeholder_value(value):
-                    issues.append(f"Task#{idx} field '{field}' contains placeholder value: {value}")
+                    issues.append(
+                        f"Task#{idx} field '{field}' contains placeholder value: {value}"
+                    )
 
         task_id = fields.get("Task-ID", "").strip()
         if task_id:
@@ -198,5 +214,11 @@ def lint_plan_text(text: str, file_path: Optional[Path] = None, is_archive_ready
     return issues, warnings
 
 
-def lint_plan_file(path: Path, is_archive_ready: bool = False) -> tuple[list[str], list[str]]:
-    return lint_plan_text(path.read_text(encoding="utf-8"), file_path=path, is_archive_ready=is_archive_ready)
+def lint_plan_file(
+    path: Path, is_archive_ready: bool = False
+) -> tuple[list[str], list[str]]:
+    return lint_plan_text(
+        path.read_text(encoding="utf-8"),
+        file_path=path,
+        is_archive_ready=is_archive_ready,
+    )

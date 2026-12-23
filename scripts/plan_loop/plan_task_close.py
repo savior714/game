@@ -42,9 +42,7 @@ def _validate_conclusion_before_close(conclusion: str) -> list[str]:
     """
     issues: list[str] = []
     if "\n" in conclusion or "\r" in conclusion:
-        issues.append(
-            "Conclusion에 줄바꿈이 포함되어 있습니다. 한 줄로 입력하세요."
-        )
+        issues.append("Conclusion에 줄바꿈이 포함되어 있습니다. 한 줄로 입력하세요.")
         return issues
 
     import sys as _sys
@@ -93,7 +91,9 @@ def _find_task_block_span(text: str, task_id: str) -> tuple[int, int]:
             hits.append((start, end))
 
     if not hits:
-        print(f"❌ '{task_id}' 태스크를 Blueprint에서 찾을 수 없습니다.", file=sys.stderr)
+        print(
+            f"❌ '{task_id}' 태스크를 Blueprint에서 찾을 수 없습니다.", file=sys.stderr
+        )
         sys.exit(1)
     if len(hits) > 1:
         print(
@@ -164,7 +164,9 @@ def close_task_in_markdown(plan_path: Path, task_id: str, conclusion: str) -> No
 
     match_count = _count_matching_task_blocks(text, task_id)
     if match_count == 0:
-        print(f"❌ '{task_id}' 태스크를 Blueprint에서 찾을 수 없습니다.", file=sys.stderr)
+        print(
+            f"❌ '{task_id}' 태스크를 Blueprint에서 찾을 수 없습니다.", file=sys.stderr
+        )
         sys.exit(1)
     if match_count > 1:
         print(
@@ -177,7 +179,11 @@ def close_task_in_markdown(plan_path: Path, task_id: str, conclusion: str) -> No
     start, end = _find_task_block_span(text, task_id)
     block_text = text[start:end]
 
-    from scripts.plan_loop.plan_lint.shared import EPIC_UNIT_TAG, FEATURE_UNIT_TAG, _task_unit_tag
+    from scripts.plan_loop.plan_lint.shared import (
+        EPIC_UNIT_TAG,
+        FEATURE_UNIT_TAG,
+        _task_unit_tag,
+    )
 
     unit_tag = _task_unit_tag(block_text)
     if unit_tag in (EPIC_UNIT_TAG, FEATURE_UNIT_TAG):
@@ -188,7 +194,9 @@ def close_task_in_markdown(plan_path: Path, task_id: str, conclusion: str) -> No
         )
         sys.exit(1)
 
-    new_block, status_updated, conclusion_updated = _patch_task_block(block_text, conclusion)
+    new_block, status_updated, conclusion_updated = _patch_task_block(
+        block_text, conclusion
+    )
 
     if not status_updated or not conclusion_updated:
         missing: list[str] = []
@@ -212,9 +220,15 @@ def close_task_in_markdown(plan_path: Path, task_id: str, conclusion: str) -> No
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Blueprint Task 상태를 안전하게 Close(완료) 처리합니다.")
-    parser.add_argument("--plan", required=True, help="대상 Blueprint 마크다운 파일 경로")
-    parser.add_argument("--task", required=True, help="완료 처리할 태스크 ID (예: XXX-001)")
+    parser = argparse.ArgumentParser(
+        description="Blueprint Task 상태를 안전하게 Close(완료) 처리합니다."
+    )
+    parser.add_argument(
+        "--plan", required=True, help="대상 Blueprint 마크다운 파일 경로"
+    )
+    parser.add_argument(
+        "--task", required=True, help="완료 처리할 태스크 ID (예: XXX-001)"
+    )
     parser.add_argument("--conclusion", required=True, help="기입할 Conclusion 텍스트")
     parser.add_argument(
         "--verify-cmd",

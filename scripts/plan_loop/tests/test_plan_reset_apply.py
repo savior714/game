@@ -11,7 +11,9 @@ from scripts.plan_loop.plan_reset_apply import reset_task_in_markdown
 
 class TestPlanResetApply(unittest.TestCase):
     def test_apply_resets_status_and_audit(self) -> None:
-        plan = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8")
+        plan = tempfile.NamedTemporaryFile(
+            "w", suffix=".md", delete=False, encoding="utf-8"
+        )
         plan.write(
             """# Test Blueprint
 

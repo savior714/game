@@ -6,6 +6,7 @@ and emits a must_read checklist for implementers (IDE-agnostic).
 
 This module re-exports key symbols from its submodules for backward compatibility.
 """
+
 from __future__ import annotations
 
 import json

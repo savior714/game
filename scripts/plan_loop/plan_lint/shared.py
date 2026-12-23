@@ -147,11 +147,24 @@ PREMATURE_MEASURED_CONCLUSION_RES = (
     re.compile(r"typecheck.*성공", re.IGNORECASE),
 )
 
-CONCLUSION_ALLOWED_MARKERS = frozenset({
-    "[PASS]", "[FAIL]", "[SKIP]", "[ERROR]", "[WARN]", "[OK]",
-    "[DONE]", "[SUCCESS]", "[ABORT]", "[CANCELLED]",
-    "[성공]", "[실패]", "[중단]", "[생략]",
-})
+CONCLUSION_ALLOWED_MARKERS = frozenset(
+    {
+        "[PASS]",
+        "[FAIL]",
+        "[SKIP]",
+        "[ERROR]",
+        "[WARN]",
+        "[OK]",
+        "[DONE]",
+        "[SUCCESS]",
+        "[ABORT]",
+        "[CANCELLED]",
+        "[성공]",
+        "[실패]",
+        "[중단]",
+        "[생략]",
+    }
+)
 
 
 def extract_blueprint_title(text: str) -> Optional[str]:
@@ -252,7 +265,11 @@ def _parse_fields(task_block: str) -> dict[str, str]:
             j = i + 1
             while j < len(lines):
                 nxt = lines[j]
-                if nxt.startswith("#### ") or nxt.startswith("### ") or nxt.startswith("## "):
+                if (
+                    nxt.startswith("#### ")
+                    or nxt.startswith("### ")
+                    or nxt.startswith("## ")
+                ):
                     break
                 if nxt.startswith("- "):
                     break
@@ -301,7 +318,9 @@ def _task_unit_tag(block: str) -> str | None:
 
 def _is_blueprint_task(block: str, fields: dict[str, str]) -> bool:
     has_blueprint_keys = any(k in fields for k in ("Goal", "Conclusion"))
-    has_numbered_heading = bool(re.search(r"^####\s+Task\s+\d", block, flags=re.MULTILINE))
+    has_numbered_heading = bool(
+        re.search(r"^####\s+Task\s+\d", block, flags=re.MULTILINE)
+    )
     has_unit_tag = _task_unit_tag(block) is not None
     return has_blueprint_keys or has_numbered_heading or has_unit_tag
 
@@ -342,6 +361,8 @@ def _looks_like_premature_measured_conclusion(value: str) -> bool:
         return True
     if normalized.startswith("[") and normalized.endswith("]"):
         inner = normalized[1:-1].strip()
-        if inner != normalized and any(pat.search(inner) for pat in PREMATURE_MEASURED_CONCLUSION_RES):
+        if inner != normalized and any(
+            pat.search(inner) for pat in PREMATURE_MEASURED_CONCLUSION_RES
+        ):
             return True
     return False

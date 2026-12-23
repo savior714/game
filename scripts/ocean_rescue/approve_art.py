@@ -25,8 +25,7 @@ SOURCE_ROOT = REPO_ROOT / "games/ocean-rescue/source/assets/source"
 PACKET_PATH = SOURCE_ROOT / "art-packet.json"
 APPROVAL_PATH = SOURCE_ROOT / "art-approval.json"
 CONTACT_SHEET = (
-    REPO_ROOT
-    / "games/ocean-rescue/source/assets/review/proof-art-contact-sheet.html"
+    REPO_ROOT / "games/ocean-rescue/source/assets/review/proof-art-contact-sheet.html"
 )
 PACKET_VALIDATOR = Path(__file__).resolve().parent / "validate_art_packet.py"
 TRACKED_APPROVAL_INPUTS = (
@@ -101,8 +100,7 @@ def compute_source_set_sha(packet: dict[str, Any]) -> str:
             )
         if asset.get("approvalState") != "approved":
             fail(
-                f"asset {asset['alias']} is {asset.get('approvalState')}, "
-                "not approved"
+                f"asset {asset['alias']} is {asset.get('approvalState')}, not approved"
             )
         parts.append(f"{asset['alias']}:{actual_sha}")
     return sha256_bytes(("\n".join(parts) + "\n").encode("utf-8"))

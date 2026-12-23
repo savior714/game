@@ -117,7 +117,15 @@ def load_manifest(path):
     if not isinstance(data, dict):
         raise BuildError("Manifest must be a JSON object")
 
-    allowed_keys = {"template", "styles", "scripts", "vendor", "generated", "entry", "assets"}
+    allowed_keys = {
+        "template",
+        "styles",
+        "scripts",
+        "vendor",
+        "generated",
+        "entry",
+        "assets",
+    }
     unknown = set(data.keys()) - allowed_keys
     if unknown:
         raise BuildError(f"Unknown manifest key(s): {', '.join(sorted(unknown))}")
@@ -136,8 +144,7 @@ def load_manifest(path):
     if has_scripts == has_entry:
         raise BuildError(
             "Manifest must declare exactly one of 'scripts' (legacy) or "
-            "'entry' (canonical), found scripts=%s entry=%s"
-            % (has_scripts, has_entry)
+            "'entry' (canonical), found scripts=%s entry=%s" % (has_scripts, has_entry)
         )
     if has_entry and not has_vendor:
         raise BuildError("Canonical manifest requires a 'vendor' entry")
@@ -696,9 +703,7 @@ def _validate_generated_assets_hash(manifest_base, manifest_data):
     if not isinstance(generated, dict):
         raise BuildError("Production manifest 'generated' must be an object")
     if "file" not in generated or "sha256" not in generated:
-        raise BuildError(
-            "Production manifest 'generated' requires 'file' and 'sha256'"
-        )
+        raise BuildError("Production manifest 'generated' requires 'file' and 'sha256'")
     script_path = resolve_manifest_path(manifest_base, generated["file"])
     content = script_path.read_text(encoding="utf-8")
     actual_sha = sha256_hex(content.encode("utf-8"))
@@ -723,7 +728,9 @@ def _load_production_metadata(metadata_path):
     return data
 
 
-def _validate_bundle_boundary(manifest_base, manifest_data, bundle_path, metadata, legacy_data):
+def _validate_bundle_boundary(
+    manifest_base, manifest_data, bundle_path, metadata, legacy_data
+):
     """Fail closed unless the bundle is cryptographically bound to the manifest.
 
     Rejects missing bundles, altered bundles/metadata, membership drift against
@@ -754,8 +761,7 @@ def _validate_bundle_boundary(manifest_base, manifest_data, bundle_path, metadat
     missing = required_keys - set(metadata.keys())
     if missing:
         raise BuildError(
-            "Production bundle metadata missing key(s): "
-            + ", ".join(sorted(missing))
+            "Production bundle metadata missing key(s): " + ", ".join(sorted(missing))
         )
 
     if metadata.get("state") != PRODUCTION_METADATA_STATE:
@@ -785,8 +791,7 @@ def _validate_bundle_boundary(manifest_base, manifest_data, bundle_path, metadat
         )
     if metadata.get("entry") != "main.js":
         raise BuildError(
-            "Production bundle entry must be 'main.js', "
-            f"got {metadata.get('entry')!r}"
+            f"Production bundle entry must be 'main.js', got {metadata.get('entry')!r}"
         )
 
     declared = set(metadata.get("output_files") or [])
@@ -862,16 +867,12 @@ def _validate_bundle_content(content, name):
             raise BuildError(f"Application bundle {name} {desc}")
     for pattern, desc in JS_FORBIDDEN_PATTERNS:
         if pattern.search(content):
-            raise BuildError(
-                f"Application bundle {name} contains forbidden {desc}"
-            )
+            raise BuildError(f"Application bundle {name} contains forbidden {desc}")
     for pattern, desc in RUNTIME_NETWORK_PATTERNS:
         if pattern.search(content):
             raise BuildError(f"Application bundle {name} contains {desc}")
     if ASSET_REF_RE.search(content):
-        raise BuildError(
-            f"Application bundle {name} contains an asset:// reference"
-        )
+        raise BuildError(f"Application bundle {name} contains an asset:// reference")
     if "sourceMappingURL" in content:
         raise BuildError(f"Application bundle {name} references a source map")
 

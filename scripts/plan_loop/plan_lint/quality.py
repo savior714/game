@@ -9,8 +9,19 @@ _MIN_DONE_CONCLUSION_LENGTH = 25
 PLAN_TASK_CLOSE_MARKER = "[closed-by:plan-task-close]"
 
 _VAGUE_GOAL_WORDS = [
-    "추가", "수정", "변경", "처리", "대응", "지원", "설정",
-    "implement", "add", "update", "modify", "change", "handle",
+    "추가",
+    "수정",
+    "변경",
+    "처리",
+    "대응",
+    "지원",
+    "설정",
+    "implement",
+    "add",
+    "update",
+    "modify",
+    "change",
+    "handle",
 ]
 
 _THIN_CONCLUSION_PATTERNS = [
@@ -210,8 +221,6 @@ def _validate_goal_atomicity_conjunctions(goal_text: str) -> list[str]:
 
     for conj in forbidden_conjunctions:
         if re.search(rf"\s+{conj}\s+", goal_text):
-            issues.append(
-                f"Goal must be atomic. Found forbidden conjunction: '{conj}'"
-            )
+            issues.append(f"Goal must be atomic. Found forbidden conjunction: '{conj}'")
 
     return issues

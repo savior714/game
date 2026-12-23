@@ -38,12 +38,22 @@ if sys.platform == "darwin":
     current_dyld = os.environ.get("DYLD_LIBRARY_PATH", "")
     new_paths = [p for p in CAIRO_LIB_PATHS if os.path.exists(p)]
     if new_paths:
-        os.environ["DYLD_LIBRARY_PATH"] = ":".join(new_paths + ([current_dyld] if current_dyld else []))
+        os.environ["DYLD_LIBRARY_PATH"] = ":".join(
+            new_paths + ([current_dyld] if current_dyld else [])
+        )
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-INBOX_SVG = REPO_ROOT / "games/ocean-rescue/source/assets/handoff/inbox/scene-seaweed-loop-03-01.svg"
-BRIEF_MD = REPO_ROOT / "games/ocean-rescue/source/assets/handoff/briefs/scene-seaweed-loop-03-01.md"
-PROOF_DIR = REPO_ROOT / "games/ocean-rescue/source/assets/review/proof-seaweed-loop-03-handoff"
+INBOX_SVG = (
+    REPO_ROOT
+    / "games/ocean-rescue/source/assets/handoff/inbox/scene-seaweed-loop-03-01.svg"
+)
+BRIEF_MD = (
+    REPO_ROOT
+    / "games/ocean-rescue/source/assets/handoff/briefs/scene-seaweed-loop-03-01.md"
+)
+PROOF_DIR = (
+    REPO_ROOT / "games/ocean-rescue/source/assets/review/proof-seaweed-loop-03-handoff"
+)
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -65,7 +75,7 @@ def render_svg_to_png(svg_bytes: bytes, scale: float) -> Image.Image:
 def create_in_context_diorama(loop_img_2x: Image.Image) -> Image.Image:
     canvas = Image.new("RGBA", (1280, 720), (12, 44, 76, 255))
     draw = ImageDraw.Draw(canvas)
-    
+
     draw.rectangle([0, 0, 1280, 720], fill=(16, 58, 96, 255))
     draw.polygon([(0, 480), (1280, 520), (1280, 720), (0, 720)], fill=(10, 36, 62, 255))
     draw.polygon([(0, 600), (1280, 580), (1280, 720), (0, 720)], fill=(34, 74, 94, 255))
@@ -77,12 +87,23 @@ def create_in_context_diorama(loop_img_2x: Image.Image) -> Image.Image:
     # Position: Seaweed loop 03 rescue site placement
     canvas.alpha_composite(resized_loop, (820, 310))
 
-    small_loop = loop_img_2x.resize((int(LOGICAL_SIZE[0] * 0.9), int(LOGICAL_SIZE[1] * 0.9)), Image.Resampling.LANCZOS)
+    small_loop = loop_img_2x.resize(
+        (int(LOGICAL_SIZE[0] * 0.9), int(LOGICAL_SIZE[1] * 0.9)),
+        Image.Resampling.LANCZOS,
+    )
     canvas.alpha_composite(small_loop, (220, 440))
 
-    draw.text((20, 20), "Ocean Rescue — Seaweed Loop 03 In-Context Proof", fill=(255, 255, 255, 230))
-    draw.text((20, 45), f"Asset ID: {ASSET_ID} | Alias: {ALIAS}", fill=(180, 220, 240, 200))
-    draw.rectangle([815, 305, 825 + target_w, 315 + target_h], outline=(74, 184, 106, 220), width=2)
+    draw.text(
+        (20, 20),
+        "Ocean Rescue — Seaweed Loop 03 In-Context Proof",
+        fill=(255, 255, 255, 230),
+    )
+    draw.text(
+        (20, 45), f"Asset ID: {ASSET_ID} | Alias: {ALIAS}", fill=(180, 220, 240, 200)
+    )
+    draw.rectangle(
+        [815, 305, 825 + target_w, 315 + target_h], outline=(74, 184, 106, 220), width=2
+    )
     draw.text((820, 290), "Candidate obstacle 03 placement", fill=(74, 184, 106, 240))
 
     return canvas

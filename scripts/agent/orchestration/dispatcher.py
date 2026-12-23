@@ -87,8 +87,6 @@ def validate_dispatch_results(
     failed = [dr for dr in diff_results if dr.status == TaskStatus.FAILED]
     if failed:
         for fr in failed:
-            errors.append(
-                f"Task {fr.task_id} FAILED: {fr.error or 'no output'}"
-            )
+            errors.append(f"Task {fr.task_id} FAILED: {fr.error or 'no output'}")
 
     return errors

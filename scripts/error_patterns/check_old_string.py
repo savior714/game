@@ -41,13 +41,20 @@ def check_old_string_in_file(
 
     if count == 0:
         return False, f"[1.2] old_string이 파일에 없습니다: {rel}"
-    return False, f"[1.2] old_string이 파일에 {count}번 있습니다(정확히 1번이어야 합니다): {rel}"
+    return (
+        False,
+        f"[1.2] old_string이 파일에 {count}번 있습니다(정확히 1번이어야 합니다): {rel}",
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Pattern 1.2 old_string uniqueness check.")
+    parser = argparse.ArgumentParser(
+        description="Pattern 1.2 old_string uniqueness check."
+    )
     parser.add_argument("--file", required=True, help="Repo-relative file path.")
-    parser.add_argument("--old-string", required=True, dest="old_string", help="Patch old_string.")
+    parser.add_argument(
+        "--old-string", required=True, dest="old_string", help="Patch old_string."
+    )
     parser.add_argument(
         "--new-string",
         default=None,

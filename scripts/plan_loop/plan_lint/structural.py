@@ -91,7 +91,9 @@ def _is_active_root_blueprint_path(path: Optional[Path]) -> bool:
     )
 
 
-def _lint_dod_checkbox_format(text: str, file_path: Optional[Path]) -> tuple[list[str], list[str]]:
+def _lint_dod_checkbox_format(
+    text: str, file_path: Optional[Path]
+) -> tuple[list[str], list[str]]:
     """DoD must use backtick command lists, not GitHub checkbox markers."""
     lines = text.splitlines()
     in_dod = False
@@ -112,9 +114,7 @@ def _lint_dod_checkbox_format(text: str, file_path: Optional[Path]) -> tuple[lis
     if not any(checkbox_re.match(line) for line in dod_lines):
         return [], []
 
-    message = (
-        "DoD uses `[ ]`/`[x]` checkbox format — use backtick command list only"
-    )
+    message = "DoD uses `[ ]`/`[x]` checkbox format — use backtick command list only"
     if _is_active_root_blueprint_path(file_path):
         return [message], []
     return [], [message]
@@ -174,7 +174,9 @@ def verify_structural_sequence(content: str) -> list[str]:
                 issues.append(f"Missing mandatory section: {name}")
                 continue
         if match.start() < last_pos:
-            issues.append(f"Incorrect section order: '{name}' should appear after previous sections")
+            issues.append(
+                f"Incorrect section order: '{name}' should appear after previous sections"
+            )
         else:
             last_pos = match.start()
     return issues

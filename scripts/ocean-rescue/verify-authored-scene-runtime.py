@@ -120,7 +120,7 @@ def parse_diagnostics(output):
         return None, "unmatched braces in diagnostics"
 
     try:
-        return json.loads(output[json_start:json_end + 1]), None
+        return json.loads(output[json_start : json_end + 1]), None
     except json.JSONDecodeError as exc:
         return None, "json parse: {}".format(exc)
 
@@ -131,7 +131,11 @@ def assert_first_rope_diagnostics(diag, before_hashes, after_hashes):
     def check(name, ok, message):
         checks.append((name, ok, message))
 
-    check("singleHtmlReady", diag.get("singleHtmlReady") is True, "singleHtmlReady != true")
+    check(
+        "singleHtmlReady",
+        diag.get("singleHtmlReady") is True,
+        "singleHtmlReady != true",
+    )
     check(
         "renderRuntimeReady",
         diag.get("renderRuntimeReady") is True,
@@ -140,7 +144,9 @@ def assert_first_rope_diagnostics(diag, before_hashes, after_hashes):
     check(
         "selectedBackend",
         diag.get("selectedBackend") in ("webgl", "canvas"),
-        "selectedBackend not in (webgl, canvas): {}".format(diag.get("selectedBackend")),
+        "selectedBackend not in (webgl, canvas): {}".format(
+            diag.get("selectedBackend")
+        ),
     )
     check(
         "flowMode",
@@ -204,7 +210,9 @@ def assert_first_rope_diagnostics(diag, before_hashes, after_hashes):
     )
 
     release = diag.get("releaseResult") or {}
-    check("release.accepted", release.get("accepted") is True, "release.accepted != true")
+    check(
+        "release.accepted", release.get("accepted") is True, "release.accepted != true"
+    )
     check(
         "release.outcome",
         release.get("outcome") == "success",
@@ -229,7 +237,9 @@ def assert_first_rope_diagnostics(diag, before_hashes, after_hashes):
     )
 
     feedback = diag.get("feedback") or {}
-    check("feedback.changed", feedback.get("changed") is True, "feedback.changed != true")
+    check(
+        "feedback.changed", feedback.get("changed") is True, "feedback.changed != true"
+    )
     check(
         "feedback.complete",
         feedback.get("complete") is False,
@@ -242,12 +252,22 @@ def assert_first_rope_diagnostics(diag, before_hashes, after_hashes):
     )
 
     after = diag.get("afterRelease") or {}
-    check("afterRelease.mounted", after.get("mounted") is True, "afterRelease.mounted != true")
-    check("afterRelease.active", after.get("active") is True, "afterRelease.active != true")
+    check(
+        "afterRelease.mounted",
+        after.get("mounted") is True,
+        "afterRelease.mounted != true",
+    )
+    check(
+        "afterRelease.active",
+        after.get("active") is True,
+        "afterRelease.active != true",
+    )
     check(
         "afterRelease.activeRopeId",
         after.get("activeRopeId") == "rope-2",
-        "afterRelease.activeRopeId != rope-2 (got {})".format(after.get("activeRopeId")),
+        "afterRelease.activeRopeId != rope-2 (got {})".format(
+            after.get("activeRopeId")
+        ),
     )
     check(
         "afterRelease.completedCount",
@@ -257,7 +277,9 @@ def assert_first_rope_diagnostics(diag, before_hashes, after_hashes):
     check(
         "afterRelease.reliefStage",
         after.get("reliefStage") == "relief-1",
-        "afterRelease.reliefStage != relief-1 (got {})".format(after.get("reliefStage")),
+        "afterRelease.reliefStage != relief-1 (got {})".format(
+            after.get("reliefStage")
+        ),
     )
     check(
         "afterRelease.legacyBridgeVisible",
@@ -266,8 +288,16 @@ def assert_first_rope_diagnostics(diag, before_hashes, after_hashes):
     )
 
     exit_state = diag.get("afterExit") or {}
-    check("afterExit.mounted", exit_state.get("mounted") is False, "afterExit.mounted != false")
-    check("afterExit.active", exit_state.get("active") is False, "afterExit.active != false")
+    check(
+        "afterExit.mounted",
+        exit_state.get("mounted") is False,
+        "afterExit.mounted != false",
+    )
+    check(
+        "afterExit.active",
+        exit_state.get("active") is False,
+        "afterExit.active != false",
+    )
     check(
         "afterExit.animationRunning",
         exit_state.get("animationRunning") is False,
@@ -287,7 +317,9 @@ def assert_first_rope_diagnostics(diag, before_hashes, after_hashes):
     check(
         "unhandledRejectionCount",
         diag.get("unhandledRejectionCount") == 0,
-        "unhandledRejectionCount != 0 (got {})".format(diag.get("unhandledRejectionCount")),
+        "unhandledRejectionCount != 0 (got {})".format(
+            diag.get("unhandledRejectionCount")
+        ),
     )
     check(
         "securityPolicyViolationCount",
@@ -332,7 +364,11 @@ def assert_complete_canvas_diagnostics(diag, before_hashes, after_hashes):
     def check(name, ok, message):
         checks.append((name, ok, message))
 
-    check("singleHtmlReady", diag.get("singleHtmlReady") is True, "singleHtmlReady != true")
+    check(
+        "singleHtmlReady",
+        diag.get("singleHtmlReady") is True,
+        "singleHtmlReady != true",
+    )
     check(
         "renderRuntimeReady",
         diag.get("renderRuntimeReady") is True,
@@ -487,7 +523,9 @@ def assert_complete_canvas_diagnostics(diag, before_hashes, after_hashes):
         (pause.get("completedIdsDuringPause") or []) == ["rope-1"],
         "pauseCycle.completedIdsDuringPause != [rope-1]",
     )
-    check("pauseCycle.resumed", pause.get("resumed") is True, "pauseCycle.resumed != true")
+    check(
+        "pauseCycle.resumed", pause.get("resumed") is True, "pauseCycle.resumed != true"
+    )
     check(
         "pauseCycle.sceneActiveAfterResume",
         pause.get("sceneActiveAfterResume") is True,
@@ -536,8 +574,14 @@ def assert_complete_canvas_diagnostics(diag, before_hashes, after_hashes):
     )
 
     before = diag.get("beforeExit") or {}
-    check("beforeExit.mounted", before.get("mounted") is True, "beforeExit.mounted != true")
-    check("beforeExit.active", before.get("active") is True, "beforeExit.active != true")
+    check(
+        "beforeExit.mounted",
+        before.get("mounted") is True,
+        "beforeExit.mounted != true",
+    )
+    check(
+        "beforeExit.active", before.get("active") is True, "beforeExit.active != true"
+    )
     check(
         "beforeExit.completedCount",
         before.get("completedCount") == 3,
@@ -560,8 +604,16 @@ def assert_complete_canvas_diagnostics(diag, before_hashes, after_hashes):
     )
 
     exit_state = diag.get("afterExit") or {}
-    check("afterExit.mounted", exit_state.get("mounted") is False, "afterExit.mounted != false")
-    check("afterExit.active", exit_state.get("active") is False, "afterExit.active != false")
+    check(
+        "afterExit.mounted",
+        exit_state.get("mounted") is False,
+        "afterExit.mounted != false",
+    )
+    check(
+        "afterExit.active",
+        exit_state.get("active") is False,
+        "afterExit.active != false",
+    )
     check(
         "afterExit.animationRunning",
         exit_state.get("animationRunning") is False,
@@ -581,7 +633,9 @@ def assert_complete_canvas_diagnostics(diag, before_hashes, after_hashes):
     check(
         "unhandledRejectionCount",
         diag.get("unhandledRejectionCount") == 0,
-        "unhandledRejectionCount != 0 (got {})".format(diag.get("unhandledRejectionCount")),
+        "unhandledRejectionCount != 0 (got {})".format(
+            diag.get("unhandledRejectionCount")
+        ),
     )
     check(
         "securityPolicyViolationCount",
@@ -674,9 +728,7 @@ def main():
         print("BLOCKED: Chrome Stable not found", file=sys.stderr)
         return 2
 
-    before_hashes = {
-        path: sha256_of(path) for path in PRODUCTION_FILES
-    }
+    before_hashes = {path: sha256_of(path) for path in PRODUCTION_FILES}
 
     port = helpers.find_free_port()
     server = helpers.start_server(port)
@@ -695,15 +747,16 @@ def main():
         if parse_error is not None or diag is None:
             print("FAIL: {}".format(parse_error), file=sys.stderr)
             if output:
-                print("    raw output (last 800 chars): {}".format(output[-800:]), file=sys.stderr)
+                print(
+                    "    raw output (last 800 chars): {}".format(output[-800:]),
+                    file=sys.stderr,
+                )
             return 1
     finally:
         server.shutdown()
         server.server_close()
 
-    after_hashes = {
-        path: sha256_of(path) for path in PRODUCTION_FILES
-    }
+    after_hashes = {path: sha256_of(path) for path in PRODUCTION_FILES}
 
     if args.flow == "complete":
         checks = assert_complete_canvas_diagnostics(diag, before_hashes, after_hashes)
@@ -718,24 +771,30 @@ def main():
             all_pass = False
 
     print()
-    print("  backend={} logical={}x{} singleHtmlReady={} renderRuntimeReady={}".format(
-        diag.get("selectedBackend"),
-        diag.get("logicalWidth"),
-        diag.get("logicalHeight"),
-        diag.get("singleHtmlReady"),
-        diag.get("renderRuntimeReady"),
-    ))
-    print("  flow={} webglPreflightAvailable={}".format(
-        diag.get("flowMode"),
-        diag.get("webglPreflightAvailable"),
-    ))
-    print("  external={} reference={} errors={} rejections={} csp={}".format(
-        diag.get("externalOriginRequestCount"),
-        diag.get("referenceImageRequestCount"),
-        diag.get("uncaughtErrorCount"),
-        diag.get("unhandledRejectionCount"),
-        diag.get("securityPolicyViolationCount"),
-    ))
+    print(
+        "  backend={} logical={}x{} singleHtmlReady={} renderRuntimeReady={}".format(
+            diag.get("selectedBackend"),
+            diag.get("logicalWidth"),
+            diag.get("logicalHeight"),
+            diag.get("singleHtmlReady"),
+            diag.get("renderRuntimeReady"),
+        )
+    )
+    print(
+        "  flow={} webglPreflightAvailable={}".format(
+            diag.get("flowMode"),
+            diag.get("webglPreflightAvailable"),
+        )
+    )
+    print(
+        "  external={} reference={} errors={} rejections={} csp={}".format(
+            diag.get("externalOriginRequestCount"),
+            diag.get("referenceImageRequestCount"),
+            diag.get("uncaughtErrorCount"),
+            diag.get("unhandledRejectionCount"),
+            diag.get("securityPolicyViolationCount"),
+        )
+    )
     print("  production hashes unchanged={}".format(before_hashes == after_hashes))
 
     if not all_pass:

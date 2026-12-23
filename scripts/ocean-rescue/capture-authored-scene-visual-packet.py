@@ -47,7 +47,9 @@ REPAIRS_TASK_ID = "AIDENGAME-OCEAN-RESCUE-VISUAL-PACKET-CAPTURE-SYNC-REPAIR-01"
 
 STATES = ["worried", "relief-1", "relief-2", "free"]
 
-OUTPUT_DIR = REPO_ROOT / "artifacts" / "ocean-rescue" / "visual-evidence" / "authored-scene-v1"
+OUTPUT_DIR = (
+    REPO_ROOT / "artifacts" / "ocean-rescue" / "visual-evidence" / "authored-scene-v1"
+)
 
 PRODUCTION_FILES = [
     "games/ocean-rescue/index.html",
@@ -147,6 +149,7 @@ def start_server(port):
 # Minimal CDP WebSocket client (Python standard library only)
 # ---------------------------------------------------------------------------
 
+
 class CDPWebSocket:
     """Minimal CDP WebSocket client using only Python standard library."""
 
@@ -197,10 +200,14 @@ class CDPWebSocket:
             response += chunk
 
         accept_key = base64.b64encode(
-            hashlib.sha1((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode("utf-8")).digest()
+            hashlib.sha1(
+                (key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode("utf-8")
+            ).digest()
         ).decode("ascii")
 
-        if "Sec-WebSocket-Accept: {}\r\n".format(accept_key) not in response.decode("utf-8", errors="replace"):
+        if "Sec-WebSocket-Accept: {}\r\n".format(accept_key) not in response.decode(
+            "utf-8", errors="replace"
+        ):
             raise RuntimeError("WebSocket handshake failed: {}".format(response[:500]))
 
     def send(self, method, params=None):
@@ -319,7 +326,7 @@ class CDPWebSocket:
 # PNG decode and pixel digest
 # ---------------------------------------------------------------------------
 
-PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
 def decode_png_to_rgba(png_bytes):
@@ -335,9 +342,9 @@ def decode_png_to_rgba(png_bytes):
         if pos + 8 > len(png_bytes):
             raise ValueError("Truncated chunk header")
 
-        length = struct.unpack(">I", png_bytes[pos:pos + 4])[0]
-        chunk_type = png_bytes[pos + 4:pos + 8]
-        chunk_data = png_bytes[pos + 8:pos + 8 + length]
+        length = struct.unpack(">I", png_bytes[pos : pos + 4])[0]
+        chunk_type = png_bytes[pos + 4 : pos + 8]
+        chunk_data = png_bytes[pos + 8 : pos + 8 + length]
 
         if chunk_type == b"IHDR":
             if len(chunk_data) < 13:
@@ -350,9 +357,13 @@ def decode_png_to_rgba(png_bytes):
             if interlace != 0:
                 raise ValueError("Interlaced PNG not supported")
             if bit_depth != 8:
-                raise ValueError("Bit depth {} not supported (expected 8)".format(bit_depth))
+                raise ValueError(
+                    "Bit depth {} not supported (expected 8)".format(bit_depth)
+                )
             if color_type not in (2, 6):
-                raise ValueError("Color type {} not supported (expected 2 or 6)".format(color_type))
+                raise ValueError(
+                    "Color type {} not supported (expected 2 or 6)".format(color_type)
+                )
         elif chunk_type == b"IDAT":
             idat_chunks.append(chunk_data)
         elif chunk_type == b"IEND":
@@ -375,7 +386,9 @@ def decode_png_to_rgba(png_bytes):
     expected_bytes = width * height * (4 if color_type == 6 else 3)
     if len(raw_data) != expected_bytes + height:
         raise ValueError(
-            "Raw data size mismatch: got {}, expected {}".format(len(raw_data), expected_bytes + height)
+            "Raw data size mismatch: got {}, expected {}".format(
+                len(raw_data), expected_bytes + height
+            )
         )
 
     rgba = bytearray(width * height * 4)
@@ -454,6 +467,7 @@ def pixel_sha256(rgba_bytes):
 # Chrome process management
 # ---------------------------------------------------------------------------
 
+
 def launch_chrome_with_cdp(state_name):
     chrome_bin = resolve_chrome()
     if not chrome_bin:
@@ -491,7 +505,9 @@ def launch_chrome_with_cdp(state_name):
     try:
         proc.wait(timeout=10)
         raise RuntimeError(
-            "Chrome exited prematurely for state {}: exit={}".format(state_name, proc.returncode)
+            "Chrome exited prematurely for state {}: exit={}".format(
+                state_name, proc.returncode
+            )
         )
     except subprocess.TimeoutExpired:
         pass
@@ -511,7 +527,9 @@ def wait_for_cdp_ready(port, timeout=CHROME_TIMEOUT_SECONDS):
             if resp.status == 200:
                 data = json.loads(resp.read().decode("utf-8"))
                 for target in data:
-                    if target.get("type") == "page" and "about:blank" in target.get("url", ""):
+                    if target.get("type") == "page" and "about:blank" in target.get(
+                        "url", ""
+                    ):
                         return target["webSocketDebuggerUrl"]
                 if data:
                     for target in data:
@@ -584,7 +602,9 @@ def validate_diagnostics(diag, state_name):
 
     if diag.get("selectedBackend") != "webgl":
         raise RuntimeError(
-            "State {} backend not webgl: {}".format(state_name, diag.get("selectedBackend"))
+            "State {} backend not webgl: {}".format(
+                state_name, diag.get("selectedBackend")
+            )
         )
 
     for key, expected in COMMON_EXPECTATIONS.items():
@@ -612,6 +632,7 @@ def validate_diagnostics(diag, state_name):
 # ---------------------------------------------------------------------------
 # Single-state capture via CDP
 # ---------------------------------------------------------------------------
+
 
 def capture_state_cdp(chrome_bin, url, state_name):
     proc = None
@@ -659,10 +680,13 @@ def capture_state_cdp(chrome_bin, url, state_name):
             ready_marker_found = False
             while time.time() - ready_start < READY_POLL_TIMEOUT_MS / 1000.0:
                 try:
-                    result = ws.send("Runtime.evaluate", {
-                        "expression": "document.documentElement.dataset.visualPacketReady",
-                        "returnByValue": True,
-                    })
+                    result = ws.send(
+                        "Runtime.evaluate",
+                        {
+                            "expression": "document.documentElement.dataset.visualPacketReady",
+                            "returnByValue": True,
+                        },
+                    )
                     resp = ws.wait_for_response(result, timeout=5)
                     value = resp.get("result", {}).get("result", {}).get("value")
                     if value == "true":
@@ -679,8 +703,10 @@ def capture_state_cdp(chrome_bin, url, state_name):
                     )
                 )
 
-            diag_result = ws.send("Runtime.evaluate", {
-                "expression": """
+            diag_result = ws.send(
+                "Runtime.evaluate",
+                {
+                    "expression": """
                     (function() {
                         const el = document.getElementById('diagnostics');
                         if (!el) return JSON.stringify({error: 'diagnostics element missing'});
@@ -691,8 +717,9 @@ def capture_state_cdp(chrome_bin, url, state_name):
                         }
                     })()
                 """,
-                "returnByValue": True,
-            })
+                    "returnByValue": True,
+                },
+            )
             diag_resp = ws.wait_for_response(diag_result, timeout=10)
             diag_text = diag_resp.get("result", {}).get("result", {}).get("value", "")
 
@@ -711,11 +738,14 @@ def capture_state_cdp(chrome_bin, url, state_name):
             time.sleep(COMPOSITOR_SETTLE_MS / 1000.0)
 
             # Request Page.captureScreenshot (required by capture architecture)
-            ss_request_id = ws.send("Page.captureScreenshot", {
-                "format": "png",
-                "fromSurface": True,
-                "captureBeyondViewport": False,
-            })
+            ss_request_id = ws.send(
+                "Page.captureScreenshot",
+                {
+                    "format": "png",
+                    "fromSurface": True,
+                    "captureBeyondViewport": False,
+                },
+            )
             ws.wait_for_response(ss_request_id, timeout=30)
 
             # Use canvas toDataURL for reliable screenshot capture
@@ -733,19 +763,22 @@ def capture_state_cdp(chrome_bin, url, state_name):
                     return null;
                 }
             })()"""
-            
-            canvas_result = ws.send("Runtime.evaluate", {
-                "expression": canvas_expr,
-                "returnByValue": True,
-            })
+
+            canvas_result = ws.send(
+                "Runtime.evaluate",
+                {
+                    "expression": canvas_expr,
+                    "returnByValue": True,
+                },
+            )
             canvas_resp = ws.wait_for_response(canvas_result, timeout=30)
             data_url = canvas_resp.get("result", {}).get("result", {}).get("value")
-            
+
             if not data_url or not data_url.startswith("data:image/png;base64,"):
                 raise RuntimeError(
                     "State {} canvas dataURL not found or invalid".format(state_name)
                 )
-            
+
             # Decode base64 data
             b64_data = data_url.split(",", 1)[1]
             png_bytes = base64.b64decode(b64_data)
@@ -765,9 +798,11 @@ def capture_state_cdp(chrome_bin, url, state_name):
             file_sha = sha256_of_bytes(png_bytes)
             pix_sha = pixel_sha256(rgba)
 
-            print("  Screenshot PASS for state {}: {}x{}, file_sha={}, pixel_sha={}".format(
-                state_name, width, height, file_sha[:16], pix_sha[:16]
-            ))
+            print(
+                "  Screenshot PASS for state {}: {}x{}, file_sha={}, pixel_sha={}".format(
+                    state_name, width, height, file_sha[:16], pix_sha[:16]
+                )
+            )
 
             return {
                 "png_bytes": png_bytes,
@@ -796,6 +831,7 @@ def capture_state_cdp(chrome_bin, url, state_name):
 # Main
 # ---------------------------------------------------------------------------
 
+
 def main():
     args = parse_args()
     output_dir = args.output_dir or OUTPUT_DIR
@@ -810,7 +846,10 @@ def main():
     for prod_file in PRODUCTION_FILES:
         prod_path = REPO_ROOT / prod_file
         if not prod_path.exists():
-            print("BLOCKED: Production file missing: {}".format(prod_file), file=sys.stderr)
+            print(
+                "BLOCKED: Production file missing: {}".format(prod_file),
+                file=sys.stderr,
+            )
             return 1
 
     before_hashes = {}
@@ -840,36 +879,44 @@ def main():
             png_path = temp_capture_dir / "{}.png".format(state_name)
             png_path.write_bytes(result["png_bytes"])
 
-            captures.append({
-                "state": state_name,
-                "file": "{}.png".format(state_name),
-                "fileSha256": result["file_sha256"],
-                "pixelSha256": result["pixel_sha256"],
-                "byteSize": len(result["png_bytes"]),
-                "pixelWidth": result["width"],
-                "pixelHeight": result["height"],
-                "activeRopeId": result["diagnostics"].get("activeRopeId"),
-                "completedCount": result["diagnostics"].get("completedCount"),
-                "complete": result["diagnostics"].get("complete"),
-                "reliefStage": result["diagnostics"].get("reliefStage"),
-                "externalOriginRequestCount": result["diagnostics"].get("externalOriginRequestCount", 0),
-                "referenceImageRequestCount": result["diagnostics"].get("referenceImageRequestCount", 0),
-                "uncaughtErrorCount": result["diagnostics"].get("uncaughtErrorCount", 0),
-                "unhandledRejectionCount": result["diagnostics"].get("unhandledRejectionCount", 0),
-                "securityPolicyViolationCount": result["diagnostics"].get("securityPolicyViolationCount", 0),
-            })
+            captures.append(
+                {
+                    "state": state_name,
+                    "file": "{}.png".format(state_name),
+                    "fileSha256": result["file_sha256"],
+                    "pixelSha256": result["pixel_sha256"],
+                    "byteSize": len(result["png_bytes"]),
+                    "pixelWidth": result["width"],
+                    "pixelHeight": result["height"],
+                    "activeRopeId": result["diagnostics"].get("activeRopeId"),
+                    "completedCount": result["diagnostics"].get("completedCount"),
+                    "complete": result["diagnostics"].get("complete"),
+                    "reliefStage": result["diagnostics"].get("reliefStage"),
+                    "externalOriginRequestCount": result["diagnostics"].get(
+                        "externalOriginRequestCount", 0
+                    ),
+                    "referenceImageRequestCount": result["diagnostics"].get(
+                        "referenceImageRequestCount", 0
+                    ),
+                    "uncaughtErrorCount": result["diagnostics"].get(
+                        "uncaughtErrorCount", 0
+                    ),
+                    "unhandledRejectionCount": result["diagnostics"].get(
+                        "unhandledRejectionCount", 0
+                    ),
+                    "securityPolicyViolationCount": result["diagnostics"].get(
+                        "securityPolicyViolationCount", 0
+                    ),
+                }
+            )
 
         file_shas = [c["fileSha256"] for c in captures]
         pixel_shas = [c["pixelSha256"] for c in captures]
 
         if len(set(file_shas)) != 4:
-            raise RuntimeError(
-                "File SHA-256s not distinct: {}".format(file_shas)
-            )
+            raise RuntimeError("File SHA-256s not distinct: {}".format(file_shas))
         if len(set(pixel_shas)) != 4:
-            raise RuntimeError(
-                "Pixel SHA-256s not distinct: {}".format(pixel_shas)
-            )
+            raise RuntimeError("Pixel SHA-256s not distinct: {}".format(pixel_shas))
 
         single_html_sha = sha256_of(REPO_ROOT / "games" / "ocean-rescue" / "index.html")
 

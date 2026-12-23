@@ -28,18 +28,30 @@ def resolve_chrome():
 
 def validate_package():
     package = json.loads(
-        (REPO_ROOT / "games/ocean-rescue/source/package.json").read_text(encoding="utf-8")
+        (REPO_ROOT / "games/ocean-rescue/source/package.json").read_text(
+            encoding="utf-8"
+        )
     )
     lock = json.loads(
-        (REPO_ROOT / "games/ocean-rescue/source/package-lock.json").read_text(encoding="utf-8")
+        (REPO_ROOT / "games/ocean-rescue/source/package-lock.json").read_text(
+            encoding="utf-8"
+        )
     )
-    assert package["dependencies"]["pixi.js"] == "8.19.0", "package.json pixi.js != 8.19.0"
-    assert lock["packages"]["node_modules/pixi.js"]["version"] == "8.19.0", "lock pixi.js != 8.19.0"
+    assert package["dependencies"]["pixi.js"] == "8.19.0", (
+        "package.json pixi.js != 8.19.0"
+    )
+    assert lock["packages"]["node_modules/pixi.js"]["version"] == "8.19.0", (
+        "lock pixi.js != 8.19.0"
+    )
 
-    installed_json = REPO_ROOT / "games/ocean-rescue/source/node_modules/pixi.js/package.json"
+    installed_json = (
+        REPO_ROOT / "games/ocean-rescue/source/node_modules/pixi.js/package.json"
+    )
     assert installed_json.is_file(), "installed pixi.js package is missing"
     installed = json.loads(installed_json.read_text(encoding="utf-8"))
-    assert installed["version"] == "8.19.0", f"installed pixi.js != 8.19.0 (got {installed.get('version')})"
+    assert installed["version"] == "8.19.0", (
+        f"installed pixi.js != 8.19.0 (got {installed.get('version')})"
+    )
 
     return True
 
@@ -113,9 +125,19 @@ def run_case(case_id, port, chrome_bin, disable_webgl=False, timeout=20):
             process.kill()
             stdout, stderr = process.communicate()
             if '"complete": true' not in stdout:
-                return {"caseId": case_id, "error": "timeout", "complete": False, "raw": (stderr or "") + (stdout or "")}
+                return {
+                    "caseId": case_id,
+                    "error": "timeout",
+                    "complete": False,
+                    "raw": (stderr or "") + (stdout or ""),
+                }
     except OSError as exc:
-        return {"caseId": case_id, "error": f"chrome launch: {exc}", "complete": False, "raw": ""}
+        return {
+            "caseId": case_id,
+            "error": f"chrome launch: {exc}",
+            "complete": False,
+            "raw": "",
+        }
     finally:
         shutil.rmtree(user_data, ignore_errors=True)
 
@@ -124,11 +146,21 @@ def run_case(case_id, port, chrome_bin, disable_webgl=False, timeout=20):
     try:
         diag_match = output.find('"schemaVersion"')
         if diag_match == -1:
-            return {"caseId": case_id, "error": "no diagnostics found", "complete": False, "raw": output[-2000:]}
+            return {
+                "caseId": case_id,
+                "error": "no diagnostics found",
+                "complete": False,
+                "raw": output[-2000:],
+            }
 
         json_start = output.rfind("{", 0, diag_match)
         if json_start == -1:
-            return {"caseId": case_id, "error": "invalid diagnostics JSON", "complete": False, "raw": output[-2000:]}
+            return {
+                "caseId": case_id,
+                "error": "invalid diagnostics JSON",
+                "complete": False,
+                "raw": output[-2000:],
+            }
 
         depth = 0
         json_end = -1
@@ -143,11 +175,21 @@ def run_case(case_id, port, chrome_bin, disable_webgl=False, timeout=20):
                     break
 
         if json_end == -1:
-            return {"caseId": case_id, "error": "unmatched braces in diagnostics", "complete": False, "raw": output[-2000:]}
+            return {
+                "caseId": case_id,
+                "error": "unmatched braces in diagnostics",
+                "complete": False,
+                "raw": output[-2000:],
+            }
 
-        diag = json.loads(output[json_start:json_end + 1])
+        diag = json.loads(output[json_start : json_end + 1])
     except json.JSONDecodeError as e:
-        return {"caseId": case_id, "error": f"json parse: {e}", "complete": False, "raw": output[-2000:]}
+        return {
+            "caseId": case_id,
+            "error": f"json parse: {e}",
+            "complete": False,
+            "raw": output[-2000:],
+        }
 
     return diag
 
@@ -161,18 +203,66 @@ def assert_case(diag, case_id, expect_canvas, webgl_must_be_unavailable=False):
 
     checks = [
         ("pixiVersion", diag.get("pixiVersion") == "8.19.0", "pixiVersion != 8.19.0"),
-        ("caseId", diag.get("caseId") == case_id, f"caseId mismatch: expected {case_id}, got {diag.get('caseId')}"),
-        ("applicationCount", diag.get("applicationCount") == 1, f"applicationCount != 1 (got {diag.get('applicationCount')})"),
-        ("rendererCount", diag.get("rendererCount") == 1, f"rendererCount != 1 (got {diag.get('rendererCount')})"),
-        ("canvasCount", diag.get("canvasCount") == 1, f"canvasCount != 1 (got {diag.get('canvasCount')})"),
-        ("stageChildCount", diag.get("stageChildCount", 0) >= 1, f"stageChildCount < 1 (got {diag.get('stageChildCount')})"),
-        ("initializationSucceeded", diag.get("initializationSucceeded") is True, "initializationSucceeded != true"),
-        ("renderSucceeded", diag.get("renderSucceeded") is True, "renderSucceeded != true"),
-        ("destroySucceeded", diag.get("destroySucceeded") is True, "destroySucceeded != true"),
-        ("uncaughtErrorCount", diag.get("uncaughtErrorCount") == 0, f"uncaughtErrorCount != 0 (got {diag.get('uncaughtErrorCount')})"),
-        ("unhandledRejectionCount", diag.get("unhandledRejectionCount") == 0, f"unhandledRejectionCount != 0 (got {diag.get('unhandledRejectionCount')})"),
-        ("externalOriginRequestCount", diag.get("externalOriginRequestCount") == 0, "externalOriginRequestCount != 0"),
-        ("securityPolicyViolationCount", diag.get("securityPolicyViolationCount") == 0, f"securityPolicyViolationCount != 0 (got {diag.get('securityPolicyViolationCount')})"),
+        (
+            "caseId",
+            diag.get("caseId") == case_id,
+            f"caseId mismatch: expected {case_id}, got {diag.get('caseId')}",
+        ),
+        (
+            "applicationCount",
+            diag.get("applicationCount") == 1,
+            f"applicationCount != 1 (got {diag.get('applicationCount')})",
+        ),
+        (
+            "rendererCount",
+            diag.get("rendererCount") == 1,
+            f"rendererCount != 1 (got {diag.get('rendererCount')})",
+        ),
+        (
+            "canvasCount",
+            diag.get("canvasCount") == 1,
+            f"canvasCount != 1 (got {diag.get('canvasCount')})",
+        ),
+        (
+            "stageChildCount",
+            diag.get("stageChildCount", 0) >= 1,
+            f"stageChildCount < 1 (got {diag.get('stageChildCount')})",
+        ),
+        (
+            "initializationSucceeded",
+            diag.get("initializationSucceeded") is True,
+            "initializationSucceeded != true",
+        ),
+        (
+            "renderSucceeded",
+            diag.get("renderSucceeded") is True,
+            "renderSucceeded != true",
+        ),
+        (
+            "destroySucceeded",
+            diag.get("destroySucceeded") is True,
+            "destroySucceeded != true",
+        ),
+        (
+            "uncaughtErrorCount",
+            diag.get("uncaughtErrorCount") == 0,
+            f"uncaughtErrorCount != 0 (got {diag.get('uncaughtErrorCount')})",
+        ),
+        (
+            "unhandledRejectionCount",
+            diag.get("unhandledRejectionCount") == 0,
+            f"unhandledRejectionCount != 0 (got {diag.get('unhandledRejectionCount')})",
+        ),
+        (
+            "externalOriginRequestCount",
+            diag.get("externalOriginRequestCount") == 0,
+            "externalOriginRequestCount != 0",
+        ),
+        (
+            "securityPolicyViolationCount",
+            diag.get("securityPolicyViolationCount") == 0,
+            f"securityPolicyViolationCount != 0 (got {diag.get('securityPolicyViolationCount')})",
+        ),
         ("error", diag.get("error") is None, f"error is not null: {diag.get('error')}"),
     ]
 
@@ -186,20 +276,35 @@ def assert_case(diag, case_id, expect_canvas, webgl_must_be_unavailable=False):
         "forced-canvas": "canvas",
     }
     if diag.get("requestedPreference") != expected_preferences[case_id]:
-        return False, f"requestedPreference mismatch: got {diag.get('requestedPreference')}"
+        return (
+            False,
+            f"requestedPreference mismatch: got {diag.get('requestedPreference')}",
+        )
 
     if webgl_must_be_unavailable:
         if diag.get("webglPreflightAvailable") is not False:
-            return False, f"webglPreflightAvailable must be false, got {diag.get('webglPreflightAvailable')}"
+            return (
+                False,
+                f"webglPreflightAvailable must be false, got {diag.get('webglPreflightAvailable')}",
+            )
         if diag.get("selectedBackend") != "canvas":
-            return False, f"selectedBackend must be canvas, got {diag.get('selectedBackend')}"
+            return (
+                False,
+                f"selectedBackend must be canvas, got {diag.get('selectedBackend')}",
+            )
     elif expect_canvas:
         if diag.get("selectedBackend") != "canvas":
-            return False, f"selectedBackend must be canvas, got {diag.get('selectedBackend')}"
+            return (
+                False,
+                f"selectedBackend must be canvas, got {diag.get('selectedBackend')}",
+            )
     else:
         expected_backend = "webgl" if diag.get("webglPreflightAvailable") else "canvas"
         if diag.get("selectedBackend") != expected_backend:
-            return False, f"selectedBackend must follow preflight ({expected_backend}), got {diag.get('selectedBackend')}"
+            return (
+                False,
+                f"selectedBackend must follow preflight ({expected_backend}), got {diag.get('selectedBackend')}",
+            )
 
     return True, "PASS"
 
@@ -243,14 +348,18 @@ def main():
             destroy_ok = diag.get("destroySucceeded", "?")
             ext = diag.get("externalOriginRequestCount", "?")
 
-            ok, msg = assert_case(diag, case_id, expect_canvas, webgl_must_be_unavailable)
+            ok, msg = assert_case(
+                diag, case_id, expect_canvas, webgl_must_be_unavailable
+            )
             result_str = "PASS" if ok else f"FAIL: {msg}"
 
-            print(f"  [{result_str}] case={case_id} "
-                  f"preflight={preflight}({preflight_kind}) "
-                  f"backend={backend} "
-                  f"app={app_count} rndr={renderer_count} cvs={canvas_count} "
-                  f"render={render_ok} destroy={destroy_ok} ext={ext}")
+            print(
+                f"  [{result_str}] case={case_id} "
+                f"preflight={preflight}({preflight_kind}) "
+                f"backend={backend} "
+                f"app={app_count} rndr={renderer_count} cvs={canvas_count} "
+                f"render={render_ok} destroy={destroy_ok} ext={ext}"
+            )
 
             if not ok:
                 if diag.get("raw"):

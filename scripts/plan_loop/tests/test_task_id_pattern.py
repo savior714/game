@@ -22,26 +22,26 @@ class TestTaskIDPatternRegex(unittest.TestCase):
         for task_id in valid_ids:
             self.assertTrue(
                 TASK_ID_PATTERN.match(task_id),
-                f"{task_id} should match TASK_ID_PATTERN"
+                f"{task_id} should match TASK_ID_PATTERN",
             )
 
     def test_invalid_task_id_patterns(self):
         """Invalid patterns should NOT match."""
         invalid_ids = [
-            "[TBD]",           # No dash
-            "[TODO]",          # No dash
-            "[PLAN-12]",       # Only 2 digits
-            "[P-123]",         # Only 1 letter
-            "[PLAN-ABC]",      # No digits
-            "[plan-001]",      # Lowercase
-            "[PLAN001]",       # No dash
-            "[Plan-001]",      # Mixed case
+            "[TBD]",  # No dash
+            "[TODO]",  # No dash
+            "[PLAN-12]",  # Only 2 digits
+            "[P-123]",  # Only 1 letter
+            "[PLAN-ABC]",  # No digits
+            "[plan-001]",  # Lowercase
+            "[PLAN001]",  # No dash
+            "[Plan-001]",  # Mixed case
         ]
 
         for task_id in invalid_ids:
             self.assertFalse(
                 TASK_ID_PATTERN.match(task_id),
-                f"{task_id} should NOT match TASK_ID_PATTERN"
+                f"{task_id} should NOT match TASK_ID_PATTERN",
             )
 
     def test_placeholder_patterns_not_matched(self):
@@ -58,7 +58,7 @@ class TestTaskIDPatternRegex(unittest.TestCase):
         for placeholder in placeholders:
             self.assertFalse(
                 TASK_ID_PATTERN.match(placeholder),
-                f"{placeholder} should NOT match TASK_ID_PATTERN"
+                f"{placeholder} should NOT match TASK_ID_PATTERN",
             )
 
 

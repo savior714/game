@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Stack inference and bundle helper utilities for plan preread manifest generation."""
+
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -26,6 +27,8 @@ def infer_stack_labels(paths: Sequence[str], text: str) -> list[str]:
     return labels or ["(경로에서 스택 신호 미확인 — Impact Scope·Target 보강 권장)"]
 
 
-def _actionable_missing(must_read: Sequence[dict[str, object]]) -> list[dict[str, object]]:
+def _actionable_missing(
+    must_read: Sequence[dict[str, object]],
+) -> list[dict[str, object]]:
     """Missing entries that require user-visible follow-up in plans."""
     return [e for e in must_read if not e.get("installed")]

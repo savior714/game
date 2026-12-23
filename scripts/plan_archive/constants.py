@@ -29,12 +29,14 @@ CHECK_SKIP_PATH_PARTS = (
 )
 
 # Blueprint/워크플로 템플릿용 플레이스홀더 — 실제 파일이 아님 (plans-index check 제외)
-TEMPLATE_PLAN_PLACEHOLDER_BASENAMES = frozenset({
-    "PLAN_xxx.md",
-    "PLAN_XYZ.md",
-    "PLAN_x.md",
-    "PLAN_discover_implement_dead_code_queue.md",
-})
+TEMPLATE_PLAN_PLACEHOLDER_BASENAMES = frozenset(
+    {
+        "PLAN_xxx.md",
+        "PLAN_XYZ.md",
+        "PLAN_x.md",
+        "PLAN_discover_implement_dead_code_queue.md",
+    }
+)
 
 # docs/plans/<basename> 참조 패턴
 PLAN_REF_PATTERN = re.compile(
@@ -46,7 +48,19 @@ PLAN_REF_PATTERN = re.compile(
 )
 
 # 스캔할 확장자
-TEXT_SUFFIXES = {".md", ".mdx", ".mjs", ".js", ".ts", ".tsx", ".py", ".html", ".json", ".yml", ".yaml"}
+TEXT_SUFFIXES = {
+    ".md",
+    ".mdx",
+    ".mjs",
+    ".js",
+    ".ts",
+    ".tsx",
+    ".py",
+    ".html",
+    ".json",
+    ".yml",
+    ".yaml",
+}
 SKIP_DIRS = {
     ".git",
     "node_modules",

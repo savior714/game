@@ -39,12 +39,18 @@ def rewrite_plan_links(content: str, path_map: dict[str, str]) -> str:
         else:
             archive_map[base] = rel
 
-    out = rewrite_to_archive(content, archive_map, to_archive=True) if archive_map else content
+    out = (
+        rewrite_to_archive(content, archive_map, to_archive=True)
+        if archive_map
+        else content
+    )
     for base, target in sorted(legacy_pairs, key=lambda x: -len(x[0])):
         out = out.replace(f"docs/plans/{base}", target)
         out = out.replace(f"/plans/{base}", f"/{target}")
         if target.startswith("docs/archive/plans/"):
-            out = out.replace(f"../plans/{base}", "../archive/plans/" + canonical_plan_basename(base))
+            out = out.replace(
+                f"../plans/{base}", "../archive/plans/" + canonical_plan_basename(base)
+            )
     return out
 
 
@@ -114,7 +120,9 @@ def rewrite_to_archive(
     return out
 
 
-def patch_repo_references(path_map: dict[str, str], *, to_archive: bool, dry_run: bool) -> int:
+def patch_repo_references(
+    path_map: dict[str, str], *, to_archive: bool, dry_run: bool
+) -> int:
     changed = 0
     for path in iter_text_files(REPO_ROOT):
         if path.resolve() == ARCHIVE_SCRIPT.resolve():

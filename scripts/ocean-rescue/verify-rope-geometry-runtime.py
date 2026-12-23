@@ -434,9 +434,7 @@ def geometry_checks(diag, allow_red, checks):
             base_center_raw = (inactive_r1[0].get("visibleFootprint") or {}).get(
                 "trimAwareCenter"
             )
-            pulse_center_raw = (ar.get("visibleFootprint") or {}).get(
-                "trimAwareCenter"
-            )
+            pulse_center_raw = (ar.get("visibleFootprint") or {}).get("trimAwareCenter")
             if isinstance(base_center_raw, dict) and isinstance(pulse_center_raw, dict):
                 base_center = cast(dict[str, object], base_center_raw)
                 pulse_center = cast(dict[str, object], pulse_center_raw)

@@ -10,6 +10,7 @@ Override: ROUTE_MANIFEST_PATH, ROUTE_SESSION_KEY, ROUTE_AGENT_ID.
 
 This module re-exports all public API from split submodules for backward compatibility.
 """
+
 from __future__ import annotations
 
 # -- Bundle helpers ----------------------------------------------------------

@@ -149,4 +149,5 @@ def fixer_apply_fixes(
 ) -> list[DiffResult]:
     """Helper to apply fix results (imported to avoid circular dep)."""
     from scripts.agent.orchestration.fixer import apply_fixes
+
     return apply_fixes(fix_instructions, raw_outputs)

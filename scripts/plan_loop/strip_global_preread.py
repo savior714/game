@@ -62,8 +62,9 @@ def main(argv: list[str] | None = None) -> int:
             if path.name in {"README.md", "ROADMAP.md"}:
                 continue
             text = path.read_text(encoding="utf-8")
-            if "### 📌 Global Pre-read" not in text and not ORPHAN_GLOBAL_PATH_RE.search(
-                text
+            if (
+                "### 📌 Global Pre-read" not in text
+                and not ORPHAN_GLOBAL_PATH_RE.search(text)
             ):
                 continue
             new_text, count = strip_global_preread(text)

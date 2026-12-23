@@ -217,8 +217,12 @@ class FeedbackWriter:
     def generate_summary(self) -> dict:
         """Generate a summary of feedback entries."""
         done_count = sum(1 for e in self._feedback_entries if e.new_status == "done")
-        failed_count = sum(1 for e in self._feedback_entries if e.new_status == "failed")
-        blocked_count = sum(1 for e in self._feedback_entries if e.new_status == "blocked")
+        failed_count = sum(
+            1 for e in self._feedback_entries if e.new_status == "failed"
+        )
+        blocked_count = sum(
+            1 for e in self._feedback_entries if e.new_status == "blocked"
+        )
 
         return {
             "total": len(self._feedback_entries),
@@ -230,9 +234,7 @@ class FeedbackWriter:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="Write feedback back to plan files."
-    )
+    parser = argparse.ArgumentParser(description="Write feedback back to plan files.")
     parser.add_argument(
         "plan_file",
         type=Path,

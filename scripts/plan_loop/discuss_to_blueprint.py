@@ -4,6 +4,7 @@ DISCUSS_*.md의 4섹션 고정 구조를 파싱하고, TEMPLATE_blueprint.md +
 REQUIRED_SECTIONS 상수를 참조하여 Blueprint 골격을 생성한다.
 plan-lint 구조 오류를 원천 차단하기 위해 필수 섹션 순서를 보장한다.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -28,6 +29,7 @@ DISCUSS_SECTIONS = [
 @dataclass
 class DiscussNote:
     """DISCUSS 노트의 파싱 결과."""
+
     title: str = ""
     status: str = ""
     created: str = ""
@@ -90,7 +92,9 @@ def parse_discuss(path: Path) -> DiscussNote:
     frontmatter = _parse_frontmatter(content)
 
     note = DiscussNote(
-        title=content.split("#", 1)[-1].split("\n")[0].strip() if "#" in content else "Unknown",
+        title=content.split("#", 1)[-1].split("\n")[0].strip()
+        if "#" in content
+        else "Unknown",
         status=frontmatter.get("status", "discussing"),
         created=frontmatter.get("created", ""),
         scope=frontmatter.get("scope", ""),
@@ -109,7 +113,7 @@ def parse_discuss(path: Path) -> DiscussNote:
 
 def generate_blueprint_skeleton(note: DiscussNote) -> str:
     """DISCUSS 합의를 반영한 Blueprint 골격 마크다운을 반환.
-    
+
     DISCUSS의 4섹션을 Blueprint 업무 요약과 Diagnosis 등에 매핑하고,
     REQUIRED_SECTIONS 순서에 맞춰 12개 필수 섹션을 생성한다.
     """
@@ -142,7 +146,7 @@ def generate_blueprint_skeleton(note: DiscussNote) -> str:
 
 ### 개요
 
-{개요 or 'DISCUSS 합의를 기반으로 한 작업'}
+{개요 or "DISCUSS 합의를 기반으로 한 작업"}
 
 ### staff·경영에서 바뀌는 점
 
@@ -280,11 +284,19 @@ def main():
         description="DISCUSS 노트에서 Blueprint 골격을 자동 생성합니다 (TEM-279)."
     )
     parser.add_argument("discuss_file", type=Path, help="DISCUSS_*.md 파일 경로")
-    parser.add_argument("--output", type=Path, default=None, help="출력 파일 경로 (생략 시 docs/plans/PLAN_<slug>.md)")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="출력 파일 경로 (생략 시 docs/plans/PLAN_<slug>.md)",
+    )
     args = parser.parse_args()
 
     if not args.discuss_file.exists():
-        print(f"Error: DISCUSS 파일이 존재하지 않습니다: {args.discuss_file}", file=sys.stderr)
+        print(
+            f"Error: DISCUSS 파일이 존재하지 않습니다: {args.discuss_file}",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     # 파싱

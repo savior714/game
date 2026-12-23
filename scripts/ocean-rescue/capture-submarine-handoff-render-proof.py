@@ -151,7 +151,9 @@ def decode_png_to_rgba(png_bytes: bytes):
             if chunk_data[12] != 0:
                 raise ValueError("Interlaced PNG not supported")
             if bit_depth != 8:
-                raise ValueError("Bit depth {} not supported (expected 8)".format(bit_depth))
+                raise ValueError(
+                    "Bit depth {} not supported (expected 8)".format(bit_depth)
+                )
             if color_type not in (2, 6):
                 raise ValueError(
                     "Color type {} not supported (expected 2 or 6)".format(color_type)
@@ -214,7 +216,9 @@ def decode_png_to_rgba(png_bytes: bytes):
                 for c in range(4):
                     left = out_row[(x - 1) * 4 + c] if x > 0 else 0
                     up = prev_row[x * 4 + c]
-                    out_row[x * 4 + c] = (out_row[x * 4 + c] + ((left + up) >> 1)) & 0xFF
+                    out_row[x * 4 + c] = (
+                        out_row[x * 4 + c] + ((left + up) >> 1)
+                    ) & 0xFF
         elif filter_type == 4:
             for x in range(width):
                 for c in range(4):
@@ -304,16 +308,16 @@ def compute_lineage(repo_root: pathlib.Path, args) -> dict:
     approval = load_json(approval_path)
     manifest = load_json(manifest_path)
 
-    submarine = next(
-        (a for a in packet["assets"] if a.get("alias") == ALIAS), None
-    )
+    submarine = next((a for a in packet["assets"] if a.get("alias") == ALIAS), None)
 
     lineage = {
         "inboxSvgSha256": sha256_file(svg_path),
         "structureReportSha256": sha256_file(structure_path),
         "structureReportSvgSha256": load_json(structure_path).get("svgSha256"),
         "canonicalSourceSha256": sha256_file(canonical_path),
-        "artPacketAssetSourceSha256": submarine.get("sourceSha256") if submarine else None,
+        "artPacketAssetSourceSha256": submarine.get("sourceSha256")
+        if submarine
+        else None,
         "artPacketSha256": sha256_file(packet_path),
         "artApprovalSha256": sha256_file(approval_path),
         "artApprovalArtPacketSha256": approval.get("artPacketSha256"),
@@ -379,8 +383,7 @@ def lineage_checks(lineage: dict) -> list[dict]:
     )
     check(
         "sourceSetMatchesApprovalAndAtlas",
-        lineage["artApprovalSourceSetSha256"]
-        == lineage["atlasSourceSetSha256"]
+        lineage["artApprovalSourceSetSha256"] == lineage["atlasSourceSetSha256"]
         and lineage["atlasSourceSetSha256"] is not None,
         "approval.sourceSet={} atlas.sourceSet={}".format(
             (lineage["artApprovalSourceSetSha256"] or "")[:12],
@@ -522,7 +525,9 @@ def render_svg_to_png(svg_path: pathlib.Path, width: int, height: int) -> bytes:
         if os.path.isdir(lib_path):
             existing = os.environ.get("DYLD_LIBRARY_PATH", "")
             if lib_path not in existing.split(":"):
-                os.environ["DYLD_LIBRARY_PATH"] = lib_path + ((":" + existing) if existing else "")
+                os.environ["DYLD_LIBRARY_PATH"] = lib_path + (
+                    (":" + existing) if existing else ""
+                )
             break
     import cairosvg
 
@@ -574,7 +579,10 @@ def analyze_isolated_png(png_bytes: bytes, expected_w: int, expected_h: int) -> 
 
 def check_isolated(analysis: dict) -> tuple[bool, list[str]]:
     reasons = []
-    if analysis["width"] != analysis["expectedWidth"] or analysis["height"] != analysis["expectedHeight"]:
+    if (
+        analysis["width"] != analysis["expectedWidth"]
+        or analysis["height"] != analysis["expectedHeight"]
+    ):
         reasons.append(
             "dimension mismatch: {}x{} != {}x{}".format(
                 analysis["width"],
@@ -587,7 +595,10 @@ def check_isolated(analysis: dict) -> tuple[bool, list[str]]:
         reasons.append("no alpha channel")
     if analysis["visibleAlphaBounds"] is None:
         reasons.append("no visible alpha bounds")
-    elif analysis["visibleAlphaBounds"]["width"] <= 0 or analysis["visibleAlphaBounds"]["height"] <= 0:
+    elif (
+        analysis["visibleAlphaBounds"]["width"] <= 0
+        or analysis["visibleAlphaBounds"]["height"] <= 0
+    ):
         reasons.append("empty visible bounds")
     if analysis["alphaMax"] == 0:
         reasons.append("completely transparent raster")
@@ -809,7 +820,9 @@ def run_in_context_capture(
         pg.click("#ocean-rescue-gup-launch")
         pg.wait_for_selector("#ocean-rescue-launch:not([hidden])", timeout=10000)
         pg.click("#ocean-rescue-launch-skip")
-        pg.wait_for_selector("#ocean-rescue-root[data-travel-scene=active]", timeout=15000)
+        pg.wait_for_selector(
+            "#ocean-rescue-root[data-travel-scene=active]", timeout=15000
+        )
 
         deadline = time.time() + 10
         while time.time() < deadline:
@@ -822,7 +835,9 @@ def run_in_context_capture(
         collected = pg.evaluate(COLLECT_SCRIPT)
 
         canvas = pg.locator("#ocean-rescue-canvas")
-        canvas.screenshot(path="{}/canvas-run-{}.png".format(tempfile.gettempdir(), run_index))
+        canvas.screenshot(
+            path="{}/canvas-run-{}.png".format(tempfile.gettempdir(), run_index)
+        )
         png_bytes = pathlib.Path(
             "{}/canvas-run-{}.png".format(tempfile.gettempdir(), run_index)
         ).read_bytes()
@@ -833,7 +848,11 @@ def run_in_context_capture(
         reference = sorted(
             u
             for u in set(requests)
-            if ("/docs/reference/ocean-rescue/" in u or "reference-visual-" in u or "/artifacts/ocean-rescue/reference-" in u)
+            if (
+                "/docs/reference/ocean-rescue/" in u
+                or "reference-visual-" in u
+                or "/artifacts/ocean-rescue/reference-" in u
+            )
             and u.startswith(base)
         )
 
@@ -914,9 +933,13 @@ def check_capture_state(result: dict) -> tuple[bool, list[str]]:
     if result["screenshot"]["width"] != 1280 or result["screenshot"]["height"] != 720:
         reasons.append("screenshot dimensions != 1280x720")
     if result["externalOriginRequestCount"] != 0:
-        reasons.append("external-origin requests != 0: {}".format(result["externalRequests"]))
+        reasons.append(
+            "external-origin requests != 0: {}".format(result["externalRequests"])
+        )
     if result["referenceImageRequestCount"] != 0:
-        reasons.append("reference-image requests != 0: {}".format(result["referenceRequests"]))
+        reasons.append(
+            "reference-image requests != 0: {}".format(result["referenceRequests"])
+        )
     if result["pageErrorCount"] != 0:
         reasons.append("page errors != 0: {}".format(result["pageErrors"]))
     if result["consoleErrorCount"] != 0:
@@ -958,11 +981,16 @@ def check_sprite_identity(result: dict) -> tuple[bool, list[str]]:
         reasons.append("texture defaultAnchor != [0.5, 0.55]")
     if sprite:
         anchor = sprite.get("anchor")
-        if anchor is None or abs(anchor["x"] - PIVOT[0]) > 1e-6 or abs(anchor["y"] - PIVOT[1]) > 1e-6:
+        if (
+            anchor is None
+            or abs(anchor["x"] - PIVOT[0]) > 1e-6
+            or abs(anchor["y"] - PIVOT[1]) > 1e-6
+        ):
             reasons.append("sprite anchor != [0.5, 0.55]")
-        if abs(sprite.get("scaleX", 0) - RUNTIME_SCALE[0]) > 1e-6 or abs(
-            sprite.get("scaleY", 0) - RUNTIME_SCALE[1]
-        ) > 1e-6:
+        if (
+            abs(sprite.get("scaleX", 0) - RUNTIME_SCALE[0]) > 1e-6
+            or abs(sprite.get("scaleY", 0) - RUNTIME_SCALE[1]) > 1e-6
+        ):
             reasons.append("sprite scale != [1.1, 1.1]")
         if not (isFinite_num(sprite.get("x")) and isFinite_num(sprite.get("y"))):
             reasons.append("sprite position not finite")
@@ -972,7 +1000,11 @@ def check_sprite_identity(result: dict) -> tuple[bool, list[str]]:
 
 
 def isFinite_num(value):
-    return isinstance(value, (int, float)) and value == value and abs(value) != float("inf")
+    return (
+        isinstance(value, (int, float))
+        and value == value
+        and abs(value) != float("inf")
+    )
 
 
 def compare_runs(run1: dict, run2: dict) -> tuple[bool, list[str]]:
@@ -1018,7 +1050,10 @@ def compare_runs(run1: dict, run2: dict) -> tuple[bool, list[str]]:
         reasons.append("sprite scale differs")
     if run1["terrain"] != run2["terrain"]:
         reasons.append("terrain state differs")
-    if run1["impactRootVisible"] != run2["impactRootVisible"] or run1["overlayVisible"] != run2["overlayVisible"]:
+    if (
+        run1["impactRootVisible"] != run2["impactRootVisible"]
+        or run1["overlayVisible"] != run2["overlayVisible"]
+    ):
         reasons.append("impact/overlay visibility differs")
     for counter in (
         "externalOriginRequestCount",
@@ -1056,16 +1091,22 @@ def build_manifest(
                 "viewport": r["logicalViewport"],
                 "deviceScaleFactor": r["deviceScaleFactor"],
                 "spriteLabel": r["sprite"]["label"] if r["sprite"] else None,
-                "spriteType": "PIXI.Sprite" if r["sprite"] and r["sprite"]["isSprite"] else None,
+                "spriteType": "PIXI.Sprite"
+                if r["sprite"] and r["sprite"]["isSprite"]
+                else None,
                 "textureLabel": r["texture"]["label"],
                 "textureFrame": r["texture"]["frame"],
                 "textureSourceSize": r["texture"]["orig"],
                 "textureResolution": r["texture"]["resolution"],
                 "spriteAnchor": r["sprite"]["anchor"] if r["sprite"] else None,
                 "spriteScale": (
-                    [r["sprite"]["scaleX"], r["sprite"]["scaleY"]] if r["sprite"] else None
+                    [r["sprite"]["scaleX"], r["sprite"]["scaleY"]]
+                    if r["sprite"]
+                    else None
                 ),
-                "spritePosition": [r["sprite"]["x"], r["sprite"]["y"]] if r["sprite"] else None,
+                "spritePosition": [r["sprite"]["x"], r["sprite"]["y"]]
+                if r["sprite"]
+                else None,
                 "travelSceneState": r["diag"].get("data-travel-scene"),
                 "animationState": r["diag"].get("data-travel-scene-animation"),
                 "collisionCount": r["terrain"]["collisionCount"],
@@ -1076,9 +1117,15 @@ def build_manifest(
                 "submarineFlashVisible": r["overlayVisible"],
                 "obstacleDiagnostics": {
                     "renderer": r["diag"].get("data-travel-scene-obstacle-renderer"),
-                    "boundaryMode": r["diag"].get("data-travel-scene-obstacle-boundary-mode"),
-                    "placeholderCount": r["diag"].get("data-travel-scene-placeholder-obstacle-count"),
-                    "nonfiniteCount": r["diag"].get("data-travel-scene-nonfinite-obstacle-count"),
+                    "boundaryMode": r["diag"].get(
+                        "data-travel-scene-obstacle-boundary-mode"
+                    ),
+                    "placeholderCount": r["diag"].get(
+                        "data-travel-scene-placeholder-obstacle-count"
+                    ),
+                    "nonfiniteCount": r["diag"].get(
+                        "data-travel-scene-nonfinite-obstacle-count"
+                    ),
                     "impactMode": r["diag"].get("data-travel-scene-impact-mode"),
                 },
                 "externalOriginRequestCount": r["externalOriginRequestCount"],
@@ -1129,7 +1176,9 @@ def build_manifest(
         "artApprovalPath": args.art_approval,
         "artApprovalSha256": lineage["artApprovalSha256"],
         "atlasManifestPath": args.atlas_manifest,
-        "atlasManifestSha256": sha256_file(resolve_path(repo_root, args.atlas_manifest)),
+        "atlasManifestSha256": sha256_file(
+            resolve_path(repo_root, args.atlas_manifest)
+        ),
         "sceneAtlasJsonSha256": lineage["sceneAtlasJsonSha256"],
         "sceneAtlasPngSha256": lineage["sceneAtlasPngSha256"],
         "renderAssetsSha256": lineage["renderAssetsSha256"],
@@ -1156,7 +1205,9 @@ def build_manifest(
     }
 
 
-def build_report(args, lineage, lineage_checks, isolated, runs, verdict, rejection_reasons) -> str:
+def build_report(
+    args, lineage, lineage_checks, isolated, runs, verdict, rejection_reasons
+) -> str:
     lines = []
     add = lines.append
 
@@ -1167,21 +1218,51 @@ def build_report(args, lineage, lineage_checks, isolated, runs, verdict, rejecti
     add("")
     add("## 1. Input lineage")
     add("")
-    add("- Brief SHA-256: `{}`".format(sha256_file(resolve_path(args.repo_root, args.brief))))
+    add(
+        "- Brief SHA-256: `{}`".format(
+            sha256_file(resolve_path(args.repo_root, args.brief))
+        )
+    )
     add("- Inbox SVG SHA-256: `{}`".format(lineage["inboxSvgSha256"]))
     add("- Inbox SVG working-copy path: `{}`".format(args.svg))
-    add("- Inbox SVG canonical-checkout path: `{}`".format(args.inbox_canonical_path or args.svg))
-    add("- Structure report SVG SHA-256: `{}`".format(lineage["structureReportSvgSha256"]))
+    add(
+        "- Inbox SVG canonical-checkout path: `{}`".format(
+            args.inbox_canonical_path or args.svg
+        )
+    )
+    add(
+        "- Structure report SVG SHA-256: `{}`".format(
+            lineage["structureReportSvgSha256"]
+        )
+    )
     add("- Canonical source SHA-256: `{}`".format(lineage["canonicalSourceSha256"]))
-    add("- Art-packet `scene.submarine.sourceSha256`: `{}`".format(lineage["artPacketAssetSourceSha256"]))
-    add("- Candidate == canonical: `{}`".format(lineage["inboxSvgSha256"] == lineage["canonicalSourceSha256"]))
-    add("- Candidate == art-packet source SHA: `{}`".format(lineage["inboxSvgSha256"] == lineage["artPacketAssetSourceSha256"]))
+    add(
+        "- Art-packet `scene.submarine.sourceSha256`: `{}`".format(
+            lineage["artPacketAssetSourceSha256"]
+        )
+    )
+    add(
+        "- Candidate == canonical: `{}`".format(
+            lineage["inboxSvgSha256"] == lineage["canonicalSourceSha256"]
+        )
+    )
+    add(
+        "- Candidate == art-packet source SHA: `{}`".format(
+            lineage["inboxSvgSha256"] == lineage["artPacketAssetSourceSha256"]
+        )
+    )
     add("")
     add("## 2. Preexisting out-of-order canonicalization")
     add("")
-    add("- This asset was canonicalized before this proof (commit `{}`).".format(PREEXISTING_CANONICALIZATION_COMMIT))
+    add(
+        "- This asset was canonicalized before this proof (commit `{}`).".format(
+            PREEXISTING_CANONICALIZATION_COMMIT
+        )
+    )
     add("- Structure gate commit: `{}`".format(STRUCTURE_GATE_COMMIT))
-    add("- The preexisting approval metadata is recorded as preexisting state and is not re-justified here.")
+    add(
+        "- The preexisting approval metadata is recorded as preexisting state and is not re-justified here."
+    )
     add("")
     add("## 3. Structure PASS binding")
     add("")
@@ -1200,22 +1281,45 @@ def build_report(args, lineage, lineage_checks, isolated, runs, verdict, rejecti
     add("## 5. Atlas/runtime lineage")
     add("")
     add("- Art packet SHA-256: `{}`".format(lineage["artPacketSha256"]))
-    add("- Art approval `artPacketSha256`: `{}`".format(lineage["artApprovalArtPacketSha256"]))
-    add("- Atlas manifest `sourcePacketSha256`: `{}`".format(lineage["atlasSourcePacketSha256"]))
-    add("- Atlas manifest `sourceSetSha256`: `{}`".format(lineage["atlasSourceSetSha256"]))
+    add(
+        "- Art approval `artPacketSha256`: `{}`".format(
+            lineage["artApprovalArtPacketSha256"]
+        )
+    )
+    add(
+        "- Atlas manifest `sourcePacketSha256`: `{}`".format(
+            lineage["atlasSourcePacketSha256"]
+        )
+    )
+    add(
+        "- Atlas manifest `sourceSetSha256`: `{}`".format(
+            lineage["atlasSourceSetSha256"]
+        )
+    )
     add("- Scene atlas JSON SHA-256: `{}`".format(lineage["sceneAtlasJsonSha256"]))
     add("- Scene atlas PNG SHA-256: `{}`".format(lineage["sceneAtlasPngSha256"]))
-    add("- Render-assets.generated.js SHA-256: `{}`".format(lineage["renderAssetsSha256"]))
+    add(
+        "- Render-assets.generated.js SHA-256: `{}`".format(
+            lineage["renderAssetsSha256"]
+        )
+    )
     add("- Single HTML SHA-256: `{}`".format(lineage["singleHtmlSha256"]))
-    add("- Existing validators: `validate_art_approval`, `validate_atlases`, `validate_pixi_vendor` all passed.")
+    add(
+        "- Existing validators: `validate_art_approval`, `validate_atlases`, `validate_pixi_vendor` all passed."
+    )
     add("")
     add("## 6. Isolated proof findings")
     add("")
     for name, analysis in (("1x", isolated["1x"]), ("2x", isolated["2x"])):
         ok, reasons = check_isolated(analysis)
-        add("- Isolated {}: {}x{} pixel SHA `{}`".format(
-            name, analysis["width"], analysis["height"], analysis["pixelSha256"][:16]
-        ))
+        add(
+            "- Isolated {}: {}x{} pixel SHA `{}`".format(
+                name,
+                analysis["width"],
+                analysis["height"],
+                analysis["pixelSha256"][:16],
+            )
+        )
         add("  - Visible alpha bounds: {}".format(analysis["visibleAlphaBounds"]))
         add("  - Alpha channel present: {}".format(analysis["alphaPresent"]))
         add("  - Check verdict: {}".format("PASS" if ok else "FAIL"))
@@ -1228,14 +1332,22 @@ def build_report(args, lineage, lineage_checks, isolated, runs, verdict, rejecti
     for r in runs:
         state_ok, state_reasons = check_capture_state(r)
         sprite_ok, sprite_reasons = check_sprite_identity(r)
-        add("- Run {}: backend={} sprite={} texture={} frame={}".format(
-            r["runIndex"], r["rendererBackend"],
-            r["sprite"]["label"] if r["sprite"] else None,
-            r["texture"]["label"], r["texture"]["frame"]
-        ))
+        add(
+            "- Run {}: backend={} sprite={} texture={} frame={}".format(
+                r["runIndex"],
+                r["rendererBackend"],
+                r["sprite"]["label"] if r["sprite"] else None,
+                r["texture"]["label"],
+                r["texture"]["frame"],
+            )
+        )
         add("  - Capture state: {}".format("PASS" if state_ok else "FAIL"))
         add("  - Sprite identity: {}".format("PASS" if sprite_ok else "FAIL"))
-        add("  - Screenshot pixel SHA-256: `{}`".format(r["screenshot"]["pixelSha256"][:16]))
+        add(
+            "  - Screenshot pixel SHA-256: `{}`".format(
+                r["screenshot"]["pixelSha256"][:16]
+            )
+        )
         if state_reasons:
             for reason in state_reasons:
                 add("  - REJECT: {}".format(reason))
@@ -1248,22 +1360,32 @@ def build_report(args, lineage, lineage_checks, isolated, runs, verdict, rejecti
     add("- Terrain collision count: 0 across runs")
     add("- Terrain collision active: false")
     add("- Impact mode: contact-burst-v1, impact active: false, phase: idle")
-    add("- `travel-collision-impact-root` and `travel-submarine-impact-flash` invisible")
+    add(
+        "- `travel-collision-impact-root` and `travel-submarine-impact-flash` invisible"
+    )
     add("")
     add("## 9. Error/network findings")
     add("")
     for r in runs:
-        add("- Run {}: external={} reference={} pageErrors={} consoleErrors={} unhandled={} csp={}".format(
-            r["runIndex"], r["externalOriginRequestCount"], r["referenceImageRequestCount"],
-            r["pageErrorCount"], r["consoleErrorCount"], r["unhandledRejectionCount"],
-            r["securityPolicyViolationCount"]
-        ))
+        add(
+            "- Run {}: external={} reference={} pageErrors={} consoleErrors={} unhandled={} csp={}".format(
+                r["runIndex"],
+                r["externalOriginRequestCount"],
+                r["referenceImageRequestCount"],
+                r["pageErrorCount"],
+                r["consoleErrorCount"],
+                r["unhandledRejectionCount"],
+                r["securityPolicyViolationCount"],
+            )
+        )
     add("")
     add("## 10. Proof limitations")
     add("")
-    add("- The deterministic freeze uses the public `OceanRescue.TravelScene.pause()` and "
+    add(
+        "- The deterministic freeze uses the public `OceanRescue.TravelScene.pause()` and "
         "`OceanRescue.Travel.stop()` runtime namespaces at the moment the travel scene becomes "
-        "active; the product DOM flow (mission -> GUP -> launch -> skip) is driven normally.")
+        "active; the product DOM flow (mission -> GUP -> launch -> skip) is driven normally."
+    )
     add("- Screenshot determinism was verified across two independent runs.")
     add("")
     add("## 11. Final verdict")
@@ -1336,7 +1458,9 @@ def run_existing_validators(repo_root: pathlib.Path) -> list[dict]:
                 "name": name,
                 "ok": proc.returncode == 0,
                 "returncode": proc.returncode,
-                "stdout": (proc.stdout or "").strip().splitlines()[-1:] if proc.stdout else [],
+                "stdout": (proc.stdout or "").strip().splitlines()[-1:]
+                if proc.stdout
+                else [],
                 "stderr": proc.stderr[-400:] if proc.stderr else "",
             }
         )
@@ -1353,7 +1477,9 @@ def parse_args(argv=None):
         description="Submarine post-canonical render proof harness."
     )
     parser.add_argument("--brief", required=True)
-    parser.add_argument("--svg", required=True, help="Inbox SVG candidate (or mirrored copy)")
+    parser.add_argument(
+        "--svg", required=True, help="Inbox SVG candidate (or mirrored copy)"
+    )
     parser.add_argument(
         "--inbox-canonical-path",
         default=None,
@@ -1363,14 +1489,34 @@ def parse_args(argv=None):
     parser.add_argument("--canonical-source", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--repo-root", default=None)
-    parser.add_argument("--art-packet", default="games/ocean-rescue/source/assets/source/art-packet.json")
-    parser.add_argument("--art-approval", default="games/ocean-rescue/source/assets/source/art-approval.json")
-    parser.add_argument("--atlas-manifest", default="games/ocean-rescue/source/assets/generated/atlas-manifest.json")
-    parser.add_argument("--scene-atlas-json", default="games/ocean-rescue/source/assets/generated/scene/scene-0.json")
-    parser.add_argument("--scene-atlas-png", default="games/ocean-rescue/source/assets/generated/scene/scene-0.png")
-    parser.add_argument("--render-assets", default="games/ocean-rescue/source/src/render-assets.generated.js")
+    parser.add_argument(
+        "--art-packet",
+        default="games/ocean-rescue/source/assets/source/art-packet.json",
+    )
+    parser.add_argument(
+        "--art-approval",
+        default="games/ocean-rescue/source/assets/source/art-approval.json",
+    )
+    parser.add_argument(
+        "--atlas-manifest",
+        default="games/ocean-rescue/source/assets/generated/atlas-manifest.json",
+    )
+    parser.add_argument(
+        "--scene-atlas-json",
+        default="games/ocean-rescue/source/assets/generated/scene/scene-0.json",
+    )
+    parser.add_argument(
+        "--scene-atlas-png",
+        default="games/ocean-rescue/source/assets/generated/scene/scene-0.png",
+    )
+    parser.add_argument(
+        "--render-assets",
+        default="games/ocean-rescue/source/src/render-assets.generated.js",
+    )
     parser.add_argument("--single-html", default="games/ocean-rescue/index.html")
-    parser.add_argument("--build-manifest", default="games/ocean-rescue/source/src/build-manifest.json")
+    parser.add_argument(
+        "--build-manifest", default="games/ocean-rescue/source/src/build-manifest.json"
+    )
     return parser.parse_args(argv)
 
 
@@ -1454,7 +1600,9 @@ def main(argv=None):
 
     capture_ok = all(check_capture_state(r)[0] for r in runs)
     sprite_ok = all(check_sprite_identity(r)[0] for r in runs)
-    determinism_ok, determinism_reasons = compare_runs(runs[0], runs[1]) if len(runs) == 2 else (False, ["missing runs"])
+    determinism_ok, determinism_reasons = (
+        compare_runs(runs[0], runs[1]) if len(runs) == 2 else (False, ["missing runs"])
+    )
 
     rejection_reasons = []
     if not isolated_ok:
@@ -1462,13 +1610,19 @@ def main(argv=None):
     if not capture_ok:
         for r in runs:
             _, reasons = check_capture_state(r)
-            rejection_reasons.extend("run{}: {}".format(r["runIndex"], x) for x in reasons)
+            rejection_reasons.extend(
+                "run{}: {}".format(r["runIndex"], x) for x in reasons
+            )
     if not sprite_ok:
         for r in runs:
             _, reasons = check_sprite_identity(r)
-            rejection_reasons.extend("run{}: {}".format(r["runIndex"], x) for x in reasons)
+            rejection_reasons.extend(
+                "run{}: {}".format(r["runIndex"], x) for x in reasons
+            )
     if not determinism_ok:
-        rejection_reasons.extend("determinism: {}".format(x) for x in determinism_reasons)
+        rejection_reasons.extend(
+            "determinism: {}".format(x) for x in determinism_reasons
+        )
 
     if rejection_reasons:
         verdict = "RENDER_REJECTED"
@@ -1477,7 +1631,9 @@ def main(argv=None):
 
     # ---- Persist screenshots + manifest + report ----
     for r in runs:
-        src = pathlib.Path("{}/canvas-run-{}.png".format(tempfile.gettempdir(), r["runIndex"]))
+        src = pathlib.Path(
+            "{}/canvas-run-{}.png".format(tempfile.gettempdir(), r["runIndex"])
+        )
         dst = output_dir / ("travel-context-webgl-run-{}.png".format(r["runIndex"]))
         if src.exists():
             shutil.move(str(src), str(dst))

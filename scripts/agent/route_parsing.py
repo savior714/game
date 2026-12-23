@@ -1,4 +1,5 @@
 """Parse CONTEXT_ROUTING markdown and project skill JSON."""
+
 from __future__ import annotations
 
 import json
@@ -16,6 +17,7 @@ class ProjectSkillRouting(TypedDict, total=False):
     priority: list[str]
     path_routes: list[dict[str, Any]]
     intent_routes: list[dict[str, Any]]
+
 
 _PROJECT_SKILL_PATH = re.compile(
     r"(\.agents/skills/[\w./-]+/SKILL\.md)",
@@ -68,8 +70,6 @@ def strip_pattern_annotation(pattern: str) -> str:
 def extract_project_skill_paths(cell: str) -> List[str]:
     """`.agents/skills/.../SKILL.md` paths from a routing table cell."""
     return [m.group(1) for m in _PROJECT_SKILL_PATH.finditer(cell.replace("`", ""))]
-
-
 
 
 def parse_context_routing_md(file_path: str = ROUTING_FILE) -> List[Tuple[str, str]]:
@@ -182,5 +182,11 @@ def get_always_load_rules(file_path: str = ROUTING_FILE) -> List[str]:
 def load_project_skill_routing(repo_root: Path) -> ProjectSkillRouting:
     path = repo_root / PROJECT_SKILL_ROUTING_FILE
     if not path.is_file():
-        return {"version": "0", "cap": 5, "priority": [], "path_routes": [], "intent_routes": []}
+        return {
+            "version": "0",
+            "cap": 5,
+            "priority": [],
+            "path_routes": [],
+            "intent_routes": [],
+        }
     return json.loads(path.read_text(encoding="utf-8"))

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Strip MCP-related instructions from blueprint markdown (archive cleanup)."""
+
 from __future__ import annotations
 
 import argparse
@@ -60,9 +61,13 @@ def fix_file(path: Path, *, dry_run: bool = False) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("paths", nargs="+", type=Path, help="Blueprint files or directories")
+    parser.add_argument(
+        "paths", nargs="+", type=Path, help="Blueprint files or directories"
+    )
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--glob", default="**/*.md", help="Glob when path is a directory")
+    parser.add_argument(
+        "--glob", default="**/*.md", help="Glob when path is a directory"
+    )
     args = parser.parse_args()
 
     targets: list[Path] = []

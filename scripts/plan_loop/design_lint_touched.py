@@ -26,24 +26,24 @@ _REPO = Path(__file__).resolve().parents[2]
 
 # inline style: fontSize: "14px", width: "60px", height: "520px", padding: "6px 12px"
 _RE_INLINE_PX = re.compile(
-    r'(?:fontSize|width|height|minWidth|maxWidth|minHeight|maxHeight'
-    r'|padding|paddingTop|paddingRight|paddingBottom|paddingLeft'
-    r'|margin|marginTop|marginRight|marginBottom|marginLeft'
-    r'|gap|lineHeight|borderWidth|top|right|bottom|left'
-    r'|flexBasis)'
+    r"(?:fontSize|width|height|minWidth|maxWidth|minHeight|maxHeight"
+    r"|padding|paddingTop|paddingRight|paddingBottom|paddingLeft"
+    r"|margin|marginTop|marginRight|marginBottom|marginLeft"
+    r"|gap|lineHeight|borderWidth|top|right|bottom|left"
+    r"|flexBasis)"
     r'\s*:\s*["\'](\d+(?:\.\d+)?)px["\']',
 )
 
 # CSS property: width: 60px;, height: 316px;
 _RE_CSS_PX = re.compile(
-    r'(?:width|height|minWidth|maxWidth|minHeight|maxHeight'
-    r'|padding|margin|gap|lineHeight|borderWidth'
-    r'|top|right|bottom|left|flexBasis)'
-    r'\s*:\s*(\d+(?:\.\d+)?)px\s*;',
+    r"(?:width|height|minWidth|maxWidth|minHeight|maxHeight"
+    r"|padding|margin|gap|lineHeight|borderWidth"
+    r"|top|right|bottom|left|flexBasis)"
+    r"\s*:\s*(\d+(?:\.\d+)?)px\s*;",
 )
 
 # hex color: #3b82f6, #f97316, #22c55e (3~8 hex digit)
-_RE_HEX_COLOR = re.compile(r'#[0-9a-fA-F]{3,8}\b')
+_RE_HEX_COLOR = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 
 # pt unit (typography token 위반)
 _RE_PT = re.compile(r'["\'](\d+(?:\.\d+)?)pt["\']')
@@ -73,15 +73,13 @@ _HEADER_SSOT_TOKEN = "deskActionBarOutlineButtonClass"
 
 # ── 예외 주석 체크 ─────────────────────────────────────────────────
 
-_RE_DISABLE_INLINE = re.compile(r'//\s*design-lint-disable')
-_RE_DISABLE_BLOCK = re.compile(r'/\*.*?design-lint-disable.*?\*/', re.DOTALL)
+_RE_DISABLE_INLINE = re.compile(r"//\s*design-lint-disable")
+_RE_DISABLE_BLOCK = re.compile(r"/\*.*?design-lint-disable.*?\*/", re.DOTALL)
 
 
 def _line_has_disable_comment(line: str) -> bool:
     """라인에 design-lint-disable 주석이 있으면 True."""
-    return bool(_RE_DISABLE_INLINE.search(line)) or bool(
-        _RE_DISABLE_BLOCK.search(line)
-    )
+    return bool(_RE_DISABLE_INLINE.search(line)) or bool(_RE_DISABLE_BLOCK.search(line))
 
 
 # ── 파일 스캔 ──────────────────────────────────────────────────────
@@ -124,7 +122,9 @@ def _git_touched_frontend_files(repo_root: Path) -> list[Path]:
             text=True,
             timeout=10,
         )
-        files: list[str] = result.stdout.strip().splitlines() if result.stdout.strip() else []
+        files: list[str] = (
+            result.stdout.strip().splitlines() if result.stdout.strip() else []
+        )
 
         # unstaged changes
         result2 = subprocess.run(
@@ -134,7 +134,9 @@ def _git_touched_frontend_files(repo_root: Path) -> list[Path]:
             text=True,
             timeout=10,
         )
-        files.extend(result2.stdout.strip().splitlines() if result2.stdout.strip() else [])
+        files.extend(
+            result2.stdout.strip().splitlines() if result2.stdout.strip() else []
+        )
 
         # untracked
         result3 = subprocess.run(
@@ -144,7 +146,9 @@ def _git_touched_frontend_files(repo_root: Path) -> list[Path]:
             text=True,
             timeout=10,
         )
-        files.extend(result3.stdout.strip().splitlines() if result3.stdout.strip() else [])
+        files.extend(
+            result3.stdout.strip().splitlines() if result3.stdout.strip() else []
+        )
 
     except (FileNotFoundError, subprocess.TimeoutExpired):
         # git unavailable — 전체 프론트엔드 디렉토리 스캔
@@ -239,7 +243,7 @@ def _scan_file(path: Path) -> list[tuple[int, str, str]]:
             if "var(" in line:
                 continue
             # rgba / hsl 함수 내 색상은 제외
-            if re.search(r'(?:rgba|hsla|hsl)\s*\(', line):
+            if re.search(r"(?:rgba|hsla|hsl)\s*\(", line):
                 continue
             issues.append((i, "hardcoded-hex", hex_val))
 
@@ -257,6 +261,7 @@ def _scan_file(path: Path) -> list[tuple[int, str, str]]:
 
 
 # ── 메인 ───────────────────────────────────────────────────────────
+
 
 def design_lint_touched(
     repo_root: Path | None = None,

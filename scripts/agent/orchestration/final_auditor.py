@@ -41,15 +41,14 @@ def final_audit(
     """
     # Check task completion
     failed_tasks = [
-        dr for dr in task_results
+        dr
+        for dr in task_results
         if dr.status in (TaskStatus.FAILED, TaskStatus.BLOCKED)
     ]
 
     # Check remaining blocking issues
     total_findings = sum(len(ar.findings) for ar in audit_reports)
-    blocking_remaining = sum(
-        ar.high_count for ar in audit_reports
-    )
+    blocking_remaining = sum(ar.high_count for ar in audit_reports)
 
     # Determine overall status
     if failed_tasks:
@@ -60,9 +59,7 @@ def final_audit(
         ]
     elif blocking_remaining > 0:
         status = OrchestrationStatus.IN_PROGRESS
-        summary_parts = [
-            f"{blocking_remaining} blocking issue(s) remain"
-        ]
+        summary_parts = [f"{blocking_remaining} blocking issue(s) remain"]
     elif success_criteria:
         # Verify success criteria (basic check — actual verification is runtime)
         all_met = True

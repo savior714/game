@@ -96,7 +96,9 @@ def main() -> int:
                 parts = args.lines.split("-", 1)
                 lines_range = (int(parts[0]), int(parts[1]))
             except (ValueError, IndexError):
-                print(f"❌ Invalid --lines format: '{args.lines}'. Use START-END (e.g. '10-30').")
+                print(
+                    f"❌ Invalid --lines format: '{args.lines}'. Use START-END (e.g. '10-30')."
+                )
                 return 1
         return apply_lock(args.lock, args.file, args.spec, lines_range)
 

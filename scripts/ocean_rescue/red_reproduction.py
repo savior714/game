@@ -51,7 +51,7 @@ def main() -> int:
     )
     if snapshot_match:
         body = snapshot_match.group(1)
-        keys = re.findall(r'(\w+):', body)
+        keys = re.findall(r"(\w+):", body)
         if "distance" in keys:
             print(f"{FAIL} Terrain.getSnapshot() exposes 'distance' (unexpected)")
         else:
@@ -73,10 +73,15 @@ def main() -> int:
             # Simulate: obstacle.worldX - undefined = NaN
             world_x = 1200
             terrain_distance = None  # undefined in JS
-            screen_x = world_x - (terrain_distance if terrain_distance is not None else float("nan"))
+            screen_x = world_x - (
+                terrain_distance if terrain_distance is not None else float("nan")
+            )
             import math
+
             is_nan = math.isnan(screen_x)
-            print(f"  Simulated: screenX = {world_x} - undefined = {'NaN' if is_nan else screen_x}")
+            print(
+                f"  Simulated: screenX = {world_x} - undefined = {'NaN' if is_nan else screen_x}"
+            )
             if is_nan:
                 print(f"{FAIL} RESULT: obstacle screenX is NaN (obstacles invisible)")
             else:
@@ -108,9 +113,21 @@ def main() -> int:
         aliases_raw = required_aliases_match.group(1)
         aliases = re.findall(r'"([^"]+)"', aliases_raw)
         terrain_kinds = [
-            "coral-column", "reef-arch", "coral-rock", "kelp-rock", "reef-spire",
-            "sand-rock", "shell-ledge", "low-reef", "rock-stack", "sand-pillar",
-            "canyon-wall", "rock-spire", "canyon-ledge", "boulder-stack", "canyon-pillar",
+            "coral-column",
+            "reef-arch",
+            "coral-rock",
+            "kelp-rock",
+            "reef-spire",
+            "sand-rock",
+            "shell-ledge",
+            "low-reef",
+            "rock-stack",
+            "sand-pillar",
+            "canyon-wall",
+            "rock-spire",
+            "canyon-ledge",
+            "boulder-stack",
+            "canyon-pillar",
         ]
         alias_prefixes = set()
         for a in aliases:
@@ -140,7 +157,9 @@ def main() -> int:
             print(f"{PASS} sync() receives both travelSnap and terrainSnap")
 
     # --- 6. Terrain Layouts obstacle kinds ---
-    layouts_match = re.search(r"var Layouts\s*=\s*freeze\(\{(.*?)\}\);", terrain_src, re.DOTALL)
+    layouts_match = re.search(
+        r"var Layouts\s*=\s*freeze\(\{(.*?)\}\);", terrain_src, re.DOTALL
+    )
     if layouts_match:
         layouts_body = layouts_match.group(1)
         kind_matches = re.findall(r'"(\w+-\w+)"', layouts_body)
@@ -150,7 +169,7 @@ def main() -> int:
             print(f"    - {k}")
 
     # --- Summary ---
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     if errors:
         print(f"{FAIL} RED REPRODUCTION: {len(errors)} structural error(s)")
         for e in errors:

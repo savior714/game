@@ -47,7 +47,9 @@ def check_korean_encoding(diff_result: DiffResult) -> list[AuditFinding]:
             AuditFinding(
                 category=AuditCategory.KOREAN_ENCODING,
                 severity=AuditSeverity.MEDIUM,
-                file_path=diff_result.files_modified[0] if diff_result.files_modified else "",
+                file_path=diff_result.files_modified[0]
+                if diff_result.files_modified
+                else "",
                 description="Korean text detected in diff — verify edit tool was not used directly with Korean content",
                 evidence=f"Diff summary contains Korean characters: {diff_result.diff_summary[:100]}",
                 suggested_fix="Use bash + cat << 'EOF' or python3 -c for Korean content changes",
@@ -66,7 +68,9 @@ def check_query_selector_uniqueness(diff_result: DiffResult) -> list[AuditFindin
     if diff_result.status != TaskStatus.DONE:
         return findings
 
-    html_js_files = [f for f in diff_result.files_modified if f.endswith((".html", ".js"))]
+    html_js_files = [
+        f for f in diff_result.files_modified if f.endswith((".html", ".js"))
+    ]
     if not html_js_files:
         return findings
 
@@ -85,7 +89,7 @@ def check_query_selector_uniqueness(diff_result: DiffResult) -> list[AuditFindin
             pass
         for match in short_text_pattern.finditer(line):
             text = match.group(1)
-            if text not in ('', ' ', 'class', 'id', 'data-'):
+            if text not in ("", " ", "class", "id", "data-"):
                 text_counts[text] = text_counts.get(text, 0) + 1
 
     for text, count in text_counts.items():
@@ -122,8 +126,7 @@ def check_context_route_gate(diff_result: DiffResult) -> list[AuditFinding]:
         "context route",
     ]
     has_route_evidence = any(
-        rm.lower() in diff_result.diff_summary.lower()
-        for rm in route_mentions
+        rm.lower() in diff_result.diff_summary.lower() for rm in route_mentions
     )
 
     if not has_route_evidence and diff_result.files_modified:
@@ -165,7 +168,9 @@ def check_partial_edit_rules(diff_result: DiffResult) -> list[AuditFinding]:
                 AuditFinding(
                     category=AuditCategory.PARTIAL_EDIT_RULES,
                     severity=AuditSeverity.MEDIUM,
-                    file_path=diff_result.files_modified[0] if diff_result.files_modified else "",
+                    file_path=diff_result.files_modified[0]
+                    if diff_result.files_modified
+                    else "",
                     description=f"Edit tool reported: '{pattern}' — possible identical old/new pair",
                     evidence=diff_result.diff_summary[:200],
                     suggested_fix="Verify oldString != newString before calling edit tool; re-read disk for exact content",

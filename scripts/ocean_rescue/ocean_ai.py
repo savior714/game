@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Deterministic, fail-closed Ocean Rescue <-> AI Studio handoff CLI."""
+
 from __future__ import annotations
 
 import argparse
@@ -33,9 +34,18 @@ PROTECTED = {
     "games/ocean-rescue/source/src/missions.js",
 }
 BAD_NEW_NAMES = {
-    "package.json", "package-lock.json", "npm-shrinkwrap.json", "yarn.lock",
-    "bun.lock", "bun.lockb", "pnpm-lock.yaml", "tsconfig.json",
-    "vite.config.ts", "vite.config.js", "App.tsx", "main.tsx",
+    "package.json",
+    "package-lock.json",
+    "npm-shrinkwrap.json",
+    "yarn.lock",
+    "bun.lock",
+    "bun.lockb",
+    "pnpm-lock.yaml",
+    "tsconfig.json",
+    "vite.config.ts",
+    "vite.config.js",
+    "App.tsx",
+    "main.tsx",
 }
 SECRET_SUFFIXES = (".pem", ".key", ".p12", ".pfx")
 
@@ -80,8 +90,10 @@ def repo_file(path):
 def secret_like(path):
     for part in (p.lower() for p in PurePosixPath(path).parts):
         if (
-            part.startswith(".env") or part.endswith(".env")
-            or part.startswith("secret") or part.startswith("credential")
+            part.startswith(".env")
+            or part.endswith(".env")
+            or part.startswith("secret")
+            or part.startswith("credential")
             or part in {"id_rsa", "id_ed25519"}
             or part.endswith(SECRET_SUFFIXES)
         ):
@@ -107,7 +119,10 @@ def validate_path(path, role):
 
 def normalize_spec(data):
     required = {
-        "task_id", "goal", "acceptance_criteria", "mutable_paths",
+        "task_id",
+        "goal",
+        "acceptance_criteria",
+        "mutable_paths",
         "read_only_paths",
     }
     missing = required - set(data)
@@ -124,13 +139,23 @@ def normalize_spec(data):
         "task_id": data["task_id"],
         "goal": data["goal"],
         "acceptance_criteria": list(data["acceptance_criteria"]),
-        "mutable_paths": sorted(validate_path(p, "MUTABLE") for p in data["mutable_paths"]),
-        "read_only_paths": sorted(validate_path(p, "READ_ONLY") for p in data["read_only_paths"]),
-        "allow_new_under": sorted(canonical(p) for p in data.get("allow_new_under", [])),
-        "guidance_paths": sorted(validate_path(p, "GUIDANCE") for p in data.get("guidance_paths", [])),
+        "mutable_paths": sorted(
+            validate_path(p, "MUTABLE") for p in data["mutable_paths"]
+        ),
+        "read_only_paths": sorted(
+            validate_path(p, "READ_ONLY") for p in data["read_only_paths"]
+        ),
+        "allow_new_under": sorted(
+            canonical(p) for p in data.get("allow_new_under", [])
+        ),
+        "guidance_paths": sorted(
+            validate_path(p, "GUIDANCE") for p in data.get("guidance_paths", [])
+        ),
         "verification_commands": [list(cmd) for cmd in commands],
     }
-    roles = [set(spec[k]) for k in ("mutable_paths", "read_only_paths", "guidance_paths")]
+    roles = [
+        set(spec[k]) for k in ("mutable_paths", "read_only_paths", "guidance_paths")
+    ]
     if roles[0] & roles[1] or roles[0] & roles[2] or roles[1] & roles[2]:
         raise ValueError("Path may appear in only one MUTABLE/READ_ONLY/GUIDANCE role")
     for path in spec["allow_new_under"]:
@@ -182,8 +207,10 @@ def identity(base, spec, files):
         "spec": spec,
         "files": [
             {
-                "path": f["path"], "role": f["role"],
-                "byteLength": f["byte_length"], "sha256": f["sha256"],
+                "path": f["path"],
+                "role": f["role"],
+                "byteLength": f["byte_length"],
+                "sha256": f["sha256"],
                 "encoding": f["encoding"],
             }
             for f in files
@@ -199,21 +226,37 @@ def packet_id(base, spec, files):
 def flatpack(manifest, files):
     spec = manifest["spec"]
     out = [
-        "=" * 60, "OCEAN RESCUE AI STUDIO HANDOFF PACKET", "=" * 60, "",
-        "## START/EXECUTION CONTRACT", "",
+        "=" * 60,
+        "OCEAN RESCUE AI STUDIO HANDOFF PACKET",
+        "=" * 60,
+        "",
+        "## START/EXECUTION CONTRACT",
+        "",
         "You are the primary designer/implementer for this bounded playable vertical slice.",
         "Preserve the existing browser/PixiJS/Vite architecture; do not scaffold React or another app.",
-        "", "## CURRENT TASK GOAL", "", spec["goal"], "",
-        "## ACCEPTANCE CRITERIA", "",
+        "",
+        "## CURRENT TASK GOAL",
+        "",
+        spec["goal"],
+        "",
+        "## ACCEPTANCE CRITERIA",
+        "",
     ]
     out.extend(f"{i}. {c}" for i, c in enumerate(spec["acceptance_criteria"], 1))
     out += [
-        "", "## PROTECTED SURFACES", "",
+        "",
+        "## PROTECTED SURFACES",
+        "",
         "Protected surfaces are proposal-only: pointer normalization; global phase transitions; progression persistence/schema; package/dependency/toolchain; Vite/build/standalone packaging; AidenGame outside this slice.",
         "If needed, return BOUNDARY_CHANGE_PROPOSAL instead of silently modifying them.",
-        "", "## INCLUDED FILE MANIFEST", "",
-        f"Base SHA: {manifest['baseSha']}", f"Packet ID: {manifest['packetId']}",
-        f"Source commit time: {manifest['createdAt']}", f"File count: {len(files)}", "",
+        "",
+        "## INCLUDED FILE MANIFEST",
+        "",
+        f"Base SHA: {manifest['baseSha']}",
+        f"Packet ID: {manifest['packetId']}",
+        f"Source commit time: {manifest['createdAt']}",
+        f"File count: {len(files)}",
+        "",
     ]
     out.extend(
         f"- {f['path']} [{f['role']}] {f['byte_length']} bytes SHA256={f['sha256']}"
@@ -223,23 +266,32 @@ def flatpack(manifest, files):
     for f in files:
         out += [
             f"--- FILE: {f['path']} [{f['role']}] ---",
-            f"ENCODING: {f['encoding']}", f"SHA256: {f['sha256']}",
-            f"BYTES: {f['byte_length']}", "CONTENT:", f["content"],
-            "--- END FILE ---", "",
+            f"ENCODING: {f['encoding']}",
+            f"SHA256: {f['sha256']}",
+            f"BYTES: {f['byte_length']}",
+            "CONTENT:",
+            f["content"],
+            "--- END FILE ---",
+            "",
         ]
     receipt = json.dumps(
         {"packetId": manifest["packetId"], "base": manifest["baseSha"]},
         separators=(",", ":"),
     )
     out += [
-        "## RESULT ZIP CONTRACT", "",
+        "## RESULT ZIP CONTRACT",
+        "",
         "Preserve MUTABLE and READ_ONLY repository-relative paths exactly.",
         "GUIDANCE is reference-only and MUST NOT be emitted into the result ZIP.",
         "Do not add package/toolchain/build or React/Next.js/Phaser/Godot/Unity/Tauri/backend scaffolding.",
         "The project root MUST contain .ocean-rescue-ai-receipt.json with:",
         receipt,
         "Optionally include .ocean-rescue-ai-changes.json for CHANGED / VERIFIED / KNOWN_LIMITATIONS / BOUNDARY_CHANGE_PROPOSAL.",
-        "", "=" * 60, "END OF PACKET", "=" * 60, "",
+        "",
+        "=" * 60,
+        "END OF PACKET",
+        "=" * 60,
+        "",
     ]
     return "\n".join(out)
 
@@ -253,7 +305,10 @@ def prepare(args):
         files = collect(spec)
         packet = packet_id(base, spec, files)
         manifest = {
-            "packetId": packet, "baseSha": base, "createdAt": created, "spec": spec,
+            "packetId": packet,
+            "baseSha": base,
+            "createdAt": created,
+            "spec": spec,
             "files": [{k: v for k, v in f.items() if k != "content"} for f in files],
         }
         out = Path(args.out).resolve()
@@ -263,7 +318,14 @@ def prepare(args):
             encoding="utf-8",
         )
         (out / "packet.txt").write_text(flatpack(manifest, files), encoding="utf-8")
-    except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, subprocess.CalledProcessError) as exc:
+    except (
+        OSError,
+        ValueError,
+        TypeError,
+        KeyError,
+        json.JSONDecodeError,
+        subprocess.CalledProcessError,
+    ) as exc:
         return fail(str(exc))
     print(f"Prepared packet: {packet}\nBase SHA: {base}\nOutput: {out}")
     return 0
@@ -297,7 +359,9 @@ def inspect_zip(path):
             if PurePosixPath(norm).name == ".ocean-rescue-ai-receipt.json":
                 receipts.append(norm)
         if len(receipts) != 1:
-            raise ValueError(f"Expected exactly one receipt file, found {len(receipts)}")
+            raise ValueError(
+                f"Expected exactly one receipt file, found {len(receipts)}"
+            )
         receipt_path = receipts[0]
         parent = PurePosixPath(receipt_path).parent.as_posix()
         prefix = "" if parent == "." else parent + "/"
@@ -312,11 +376,12 @@ def inspect_zip(path):
             if prefix:
                 if not norm.startswith(prefix):
                     raise ValueError(f"ZIP file exists outside candidate root: {norm}")
-                rel = norm[len(prefix):]
+                rel = norm[len(prefix) :]
             else:
                 rel = norm
             if PurePosixPath(rel).name in {
-                ".ocean-rescue-ai-receipt.json", ".ocean-rescue-ai-changes.json"
+                ".ocean-rescue-ai-receipt.json",
+                ".ocean-rescue-ai-changes.json",
             }:
                 continue
             rel = canonical(rel)
@@ -334,14 +399,22 @@ def validate_manifest(manifest):
     if len({f["path"] for f in files}) != len(files):
         raise ValueError("Manifest contains duplicate file paths")
     expected_roles = {}
-    for role, key in (("MUTABLE", "mutable_paths"), ("READ_ONLY", "read_only_paths"), ("GUIDANCE", "guidance_paths")):
+    for role, key in (
+        ("MUTABLE", "mutable_paths"),
+        ("READ_ONLY", "read_only_paths"),
+        ("GUIDANCE", "guidance_paths"),
+    ):
         expected_roles.update({p: role for p in spec[key]})
     if set(expected_roles) != {f["path"] for f in files}:
         raise ValueError("Manifest file set does not match spec")
     if any(expected_roles[f["path"]] != f["role"] for f in files):
         raise ValueError("Manifest file role does not match spec")
     expected = digest(
-        json.dumps(identity(manifest["baseSha"], spec, files), sort_keys=True, separators=(",", ":")).encode()
+        json.dumps(
+            identity(manifest["baseSha"], spec, files),
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
     )[:16]
     if manifest["packetId"] != expected:
         raise ValueError("Manifest packetId does not match manifest contents")
@@ -361,7 +434,10 @@ def run_verify(commands):
         except (OSError, subprocess.TimeoutExpired) as exc:
             return False, f"Command error: {command}: {exc}"
         if result.returncode:
-            return False, f"Command failed: {' '.join(command)}\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
+            return (
+                False,
+                f"Command failed: {' '.join(command)}\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}",
+            )
     return True, ""
 
 
@@ -372,7 +448,9 @@ def ingest(args):
         return fail(f"Manifest validation failed: {exc}")
     current = git("rev-parse", "HEAD")
     if current != manifest.get("baseSha"):
-        return fail(f"Current HEAD ({current}) != manifest base ({manifest.get('baseSha')})")
+        return fail(
+            f"Current HEAD ({current}) != manifest base ({manifest.get('baseSha')})"
+        )
     try:
         spec = validate_manifest(manifest)
     except (ValueError, TypeError, KeyError) as exc:
@@ -387,9 +465,13 @@ def ingest(args):
     except (OSError, ValueError, zipfile.BadZipFile) as exc:
         return fail(f"ZIP validation failed: {exc}")
     if receipt.get("packetId") != manifest["packetId"]:
-        return fail(f"Receipt packetId mismatch: {receipt.get('packetId')} != {manifest['packetId']}")
+        return fail(
+            f"Receipt packetId mismatch: {receipt.get('packetId')} != {manifest['packetId']}"
+        )
     if receipt.get("base") != manifest["baseSha"]:
-        return fail(f"Receipt base mismatch: {receipt.get('base')} != {manifest['baseSha']}")
+        return fail(
+            f"Receipt base mismatch: {receipt.get('base')} != {manifest['baseSha']}"
+        )
     mutable = set(spec["mutable_paths"])
     read_only = set(spec["read_only_paths"])
     guidance = set(spec["guidance_paths"])
@@ -399,7 +481,9 @@ def ingest(args):
     try:
         for rel, data in candidate.items():
             if rel in guidance:
-                raise ValueError(f"GUIDANCE file must not be emitted in candidate: {rel}")
+                raise ValueError(
+                    f"GUIDANCE file must not be emitted in candidate: {rel}"
+                )
             if rel in PROTECTED:
                 target = ROOT / rel
                 if not target.exists() or target.read_bytes() != data:
@@ -414,11 +498,17 @@ def ingest(args):
                 if PurePosixPath(rel).name in BAD_NEW_NAMES:
                     raise ValueError(f"Unexpected scaffold/toolchain file: {rel}")
                 if (ROOT / rel).exists():
-                    raise ValueError(f"Existing file under allow-new requires MUTABLE role: {rel}")
+                    raise ValueError(
+                        f"Existing file under allow-new requires MUTABLE role: {rel}"
+                    )
             else:
                 raise ValueError(f"Unexpected file in candidate: {rel}")
             entry = originals.get(rel)
-            if entry and entry["role"] == "READ_ONLY" and digest(data) != entry["sha256"]:
+            if (
+                entry
+                and entry["role"] == "READ_ONLY"
+                and digest(data) != entry["sha256"]
+            ):
                 raise ValueError(f"READ_ONLY file hash mismatch: {rel}")
             pending.append((ROOT / rel, data))
     except (OSError, ValueError) as exc:

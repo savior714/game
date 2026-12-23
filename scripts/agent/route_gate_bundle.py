@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Bundle helper functions for Context Route Gate session manifest."""
+
 from __future__ import annotations
 
 from collections.abc import Mapping, MutableMapping, Sequence
@@ -86,7 +87,9 @@ def _required_paths_from_bundle(
     return required
 
 
-def _mark_bundle_complete(bundle: MutableMapping[str, Any], *, include_detail: bool = False) -> None:
+def _mark_bundle_complete(
+    bundle: MutableMapping[str, Any], *, include_detail: bool = False
+) -> None:
     required = set(_required_paths_from_bundle(bundle, include_detail=include_detail))
     reads = _bundle_read_paths(bundle)
     bundle["complete"] = required.issubset(reads) if required else True

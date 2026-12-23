@@ -47,6 +47,7 @@ _BAD_PATTERNS = [
     r"완료 시 기입",
 ]
 
+
 def is_conclusion_placeholder(value: str) -> bool:
     normalized = value.strip()
     if not normalized:
@@ -58,6 +59,7 @@ def is_conclusion_placeholder(value: str) -> bool:
         if re.search(pattern, normalized):
             return True
     return False
+
 
 PLACEHOLDER = "[완료 시 기입]"
 KOREAN_PLACEHOLDER = "[해결 건수/잔여 건수 요약]"
@@ -101,7 +103,7 @@ def extract_dod_verify_specs(plan_path: Path) -> list[tuple[str, str]]:
     """Extract backticked commands from the DoD section to be run as verify specs."""
     plan_text = plan_path.read_text(encoding="utf-8")
     lines = plan_text.splitlines()
-    
+
     in_dod = False
     specs = []
     for line in lines:
@@ -110,13 +112,22 @@ def extract_dod_verify_specs(plan_path: Path) -> list[tuple[str, str]]:
             continue
         if in_dod and re.match(r"^##\s", line):
             break
-            
+
         if in_dod:
             if re.match(r"^\s*[-*]\s+|\s*\d+\.\s+", line):
                 matches = re.findall(r"`([^`]+)`", line)
                 for cmd in matches:
                     cmd = cmd.strip()
-                    prefixes = ("just ", "pytest ", "pnpm ", "npm ", "yarn ", "python3 ", "uv run ", "playwright ")
+                    prefixes = (
+                        "just ",
+                        "pytest ",
+                        "pnpm ",
+                        "npm ",
+                        "yarn ",
+                        "python3 ",
+                        "uv run ",
+                        "playwright ",
+                    )
                     if cmd.startswith(prefixes):
                         # Treat DoD commands as running from repo root
                         specs.append(("cwd", cmd))
@@ -129,7 +140,12 @@ def _line_declares_finished_status(line: str) -> bool:
 
 def _line_declares_incomplete_status(line: str) -> bool:
     """Returns True if line declares an incomplete task status."""
-    for status in ("Status: todo", "Status: running", "Status: blocked", "Status: failed"):
+    for status in (
+        "Status: todo",
+        "Status: running",
+        "Status: blocked",
+        "Status: failed",
+    ):
         if status in line:
             return True
     return False
@@ -155,7 +171,9 @@ def check_all_tasks_done(lines: list[str]) -> list[str]:
 
     if incomplete_tasks:
         for lineno in incomplete_tasks[:5]:  # 최대 5개만 표시
-            issues.append(f"line {lineno}: incomplete task (Status: todo/running/blocked/failed)")
+            issues.append(
+                f"line {lineno}: incomplete task (Status: todo/running/blocked/failed)"
+            )
         if len(incomplete_tasks) > 5:
             issues.append(f"... and {len(incomplete_tasks) - 5} more incomplete tasks")
 
@@ -178,9 +196,13 @@ def check_done_has_conclusion(lines: list[str]) -> list[str]:
         window = lines[idx : min(idx + 30, len(lines))]
         conclusion_line = next((w for w in window if "Conclusion" in w), "")
         if not conclusion_line:
-            issues.append(f"line {idx + 1}: finished-status task without Conclusion field")
+            issues.append(
+                f"line {idx + 1}: finished-status task without Conclusion field"
+            )
             continue
-        value = conclusion_line.split(":", 1)[1].strip() if ":" in conclusion_line else ""
+        value = (
+            conclusion_line.split(":", 1)[1].strip() if ":" in conclusion_line else ""
+        )
         if not value or is_conclusion_placeholder(value):
             issues.append(
                 f"line {idx + 1}: finished-status task has empty/placeholder Conclusion"
@@ -188,7 +210,9 @@ def check_done_has_conclusion(lines: list[str]) -> list[str]:
     return issues
 
 
-def check_plan_technical_goals_implementation(repo_root: Path, plan_path: Path) -> list[str]:
+def check_plan_technical_goals_implementation(
+    repo_root: Path, plan_path: Path
+) -> list[str]:
     """: Plan 의 기술적 목표와 실제 코드 구현 불일치 검증.
 
     Plan 에 명시된 기술적 목표 (예: "VitalsChart 컴포넌트 구현") 가 실제로
@@ -214,7 +238,9 @@ def check_plan_technical_goals_implementation(repo_root: Path, plan_path: Path) 
 
     for idx, line in enumerate(lines):
         # Task 블록 시작 감지 (예: "- **Task 1**: ..." 또는 "### Task 1")
-        if re.match(r"^\s*[-#]\s*\*?Task\s*\d+\*?:?\s*", line) or re.match(r"^\s*-+\s*$", line):
+        if re.match(r"^\s*[-#]\s*\*?Task\s*\d+\*?:?\s*", line) or re.match(
+            r"^\s*-+\s*$", line
+        ):
             if current_task_start is not None and current_goal:
                 task_blocks.append((current_task_start, " ".join(current_goal).strip()))
             current_task_start = idx
@@ -254,8 +280,19 @@ def check_plan_technical_goals_implementation(repo_root: Path, plan_path: Path) 
             # 파일 존재 여부 확인 (여러 패턴 시도)
             possible_paths = [
                 repo_root / "apps" / "renderer" / "src" / "components" / target,
-                repo_root / "apps" / "renderer" / "src" / "components" / f"{target}.tsx",
-                repo_root / "apps" / "renderer" / "src" / "components" / target / f"{target}.tsx",
+                repo_root
+                / "apps"
+                / "renderer"
+                / "src"
+                / "components"
+                / f"{target}.tsx",
+                repo_root
+                / "apps"
+                / "renderer"
+                / "src"
+                / "components"
+                / target
+                / f"{target}.tsx",
                 repo_root / "tests" / "unit" / target,
                 repo_root / "tests" / "unit" / f"{target}.test.tsx",
                 repo_root / "tests" / "unit" / target / f"{target}.test.tsx",
@@ -275,7 +312,11 @@ def check_plan_technical_goals_implementation(repo_root: Path, plan_path: Path) 
                     repo_root / "tests" / "unit" / f"{target}.test.tsx",
                     repo_root / "tests" / "unit" / target / f"{target}.test.tsx",
                     repo_root / "tests" / "unit" / f"{target}.test.ts",
-                    repo_root / "apps" / "renderer" / "__tests__" / f"{target}.test.tsx",
+                    repo_root
+                    / "apps"
+                    / "renderer"
+                    / "__tests__"
+                    / f"{target}.test.tsx",
                 ]
                 for path in test_paths:
                     if path.exists():
@@ -291,7 +332,9 @@ def check_plan_technical_goals_implementation(repo_root: Path, plan_path: Path) 
     return issues
 
 
-def run_verify_commands(repo_root: Path, specs: list[tuple[str, str]]) -> list[VerifyResult]:
+def run_verify_commands(
+    repo_root: Path, specs: list[tuple[str, str]]
+) -> list[VerifyResult]:
     results: list[VerifyResult] = []
     for cwd, command in specs:
         # "cwd"는 special keyword — 현재 레포지토리 루트를 의미함
@@ -301,7 +344,12 @@ def run_verify_commands(repo_root: Path, specs: list[tuple[str, str]]) -> list[V
             run_cwd = (repo_root / cwd).resolve()
         if not run_cwd.exists():
             results.append(
-                VerifyResult(cwd=cwd, command=command, exit_code=2, output=f"cwd not found: {run_cwd}")
+                VerifyResult(
+                    cwd=cwd,
+                    command=command,
+                    exit_code=2,
+                    output=f"cwd not found: {run_cwd}",
+                )
             )
             continue
         proc = subprocess.run(
@@ -314,12 +362,19 @@ def run_verify_commands(repo_root: Path, specs: list[tuple[str, str]]) -> list[V
         )
         output = (proc.stdout or "") + (proc.stderr or "")
         results.append(
-            VerifyResult(cwd=cwd, command=command, exit_code=proc.returncode, output=output.strip())
+            VerifyResult(
+                cwd=cwd,
+                command=command,
+                exit_code=proc.returncode,
+                output=output.strip(),
+            )
         )
     return results
 
 
-def write_report(path: Path, *, plan: str, issues: list[str], verify_results: list[VerifyResult]) -> None:
+def write_report(
+    path: Path, *, plan: str, issues: list[str], verify_results: list[VerifyResult]
+) -> None:
     payload = {
         "plan": plan,
         "status": "pass" if not issues else "fail",
@@ -339,7 +394,9 @@ def write_report(path: Path, *, plan: str, issues: list[str], verify_results: li
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Gate completion for plan documents.")
-    parser.add_argument("--plan", required=True, type=Path, help="Path to target plan markdown")
+    parser.add_argument(
+        "--plan", required=True, type=Path, help="Path to target plan markdown"
+    )
     parser.add_argument(
         "--verify",
         default="",
@@ -363,7 +420,9 @@ def main() -> int:
     if plan_arg.startswith("plan="):
         plan_arg = plan_arg.split("=", 1)[1]
     plan_path_raw = Path(plan_arg)
-    plan_path = plan_path_raw if plan_path_raw.is_absolute() else (repo_root / plan_path_raw)
+    plan_path = (
+        plan_path_raw if plan_path_raw.is_absolute() else (repo_root / plan_path_raw)
+    )
     if not plan_path.exists():
         print(f"[FAIL] plan file not found: {plan_path}")
         return 1
@@ -386,7 +445,7 @@ def main() -> int:
     if verify_arg.startswith("verify="):
         verify_arg = verify_arg.split("=", 1)[1]
     verify_specs = parse_verify_specs(verify_arg)
-    
+
     # Automatically add DoD verify specs
     dod_specs = extract_dod_verify_specs(plan_path)
     verify_specs.extend(dod_specs)

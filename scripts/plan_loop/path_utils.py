@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Path extraction utilities for plan preread manifest generation."""
+
 from __future__ import annotations
 
 import re
@@ -7,7 +8,9 @@ from pathlib import Path
 
 from scripts.agent.route_context import normalize_repo_rel
 
-SECTION_HEADING = "## \U0001f9ed Context Pre-read Gate (\uc2e4\ud589 \uc804 \ud544\uc218)"
+SECTION_HEADING = (
+    "## \U0001f9ed Context Pre-read Gate (\uc2e4\ud589 \uc804 \ud544\uc218)"
+)
 SECTION_RE = re.compile(
     rf"^{re.escape(SECTION_HEADING)}\s*\n"
     rf"(?:.*?\n)*?"

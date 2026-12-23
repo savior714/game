@@ -111,7 +111,9 @@ warnings only → exit 1
 class TestPlanLintCliWarnings(unittest.TestCase):
     def test_fixture_is_warnings_only_at_linter_level(self) -> None:
         path = Path("docs/plans/archive/PLAN_test_cli_warnings_only.md")
-        issues, warnings = lint_plan_text(_warnings_only_blueprint_body(), file_path=path)
+        issues, warnings = lint_plan_text(
+            _warnings_only_blueprint_body(), file_path=path
+        )
         self.assertEqual(issues, [], issues)
         self.assertTrue(
             any("checkbox format" in w for w in warnings),

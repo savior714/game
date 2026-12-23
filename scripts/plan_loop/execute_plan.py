@@ -168,20 +168,29 @@ def _execute_task(task: TaskRecord) -> ExecutionLog:
         return log
 
 
-def _write_jsonl_log(log: ExecutionLog, writeback_path: str, report_dir: Path = _DEFAULT_REPORT_DIR) -> None:
+def _write_jsonl_log(
+    log: ExecutionLog, writeback_path: str, report_dir: Path = _DEFAULT_REPORT_DIR
+) -> None:
     """Append execution log as JSONL entry."""
     report_dir.mkdir(parents=True, exist_ok=True)
-    log_file = Path(writeback_path) if writeback_path else report_dir / "execution.jsonl"
+    log_file = (
+        Path(writeback_path) if writeback_path else report_dir / "execution.jsonl"
+    )
     with open(log_file, "a", encoding="utf-8") as f:
-        f.write(json.dumps({
-            "task_id": log.task_id,
-            "step_index": log.step_index,
-            "started_at": log.started_at,
-            "finished_at": log.finished_at,
-            "exit_code": log.exit_code,
-            "error": log.error,
-            "writeback_path": log.writeback_path,
-        }) + "\n")
+        f.write(
+            json.dumps(
+                {
+                    "task_id": log.task_id,
+                    "step_index": log.step_index,
+                    "started_at": log.started_at,
+                    "finished_at": log.finished_at,
+                    "exit_code": log.exit_code,
+                    "error": log.error,
+                    "writeback_path": log.writeback_path,
+                }
+            )
+            + "\n"
+        )
 
 
 def execute_plan(
@@ -324,7 +333,12 @@ def main() -> int:
         print(f"[ERROR] Plan file not found: {args.plan_file}")
         return 1
 
-    result = execute_plan(args.plan_file, dry_run=args.dry_run, max_steps=args.max_steps, report_dir=report_dir)
+    result = execute_plan(
+        args.plan_file,
+        dry_run=args.dry_run,
+        max_steps=args.max_steps,
+        report_dir=report_dir,
+    )
     print(f"\n[RESULT] Status: {result.get('status', 'unknown')}")
 
     details = result.get("details")

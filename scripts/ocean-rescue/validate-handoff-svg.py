@@ -764,10 +764,7 @@ def _check_face_base(
             continue
         low = eid.lower()
         for feature in enforced:
-            if any(
-                token in low
-                for token in FACE_FEATURE_ID_PATTERNS.get(feature, ())
-            ):
+            if any(token in low for token in FACE_FEATURE_ID_PATTERNS.get(feature, ())):
                 fixed_ids.append(f"{eid} (fixed {feature})")
                 break
     fixed_ids = _dedup_ordered(fixed_ids)
@@ -892,57 +889,61 @@ def _write_markdown(path: Path, report: dict) -> None:
             f"- Geometry-level assertion: "
             f"{report['faceBaseContract'].get('geometryLevelAssertion', False)}",
         ]
-    lines = [
-        "# Ocean Rescue — Handoff SVG Structure Report",
-        "",
-        f"- Task ID: {report['taskId']}",
-        f"- Verdict: {verdict}",
-        "",
-        "## Asset identity",
-        f"- Asset ID: {report['assetId']}",
-        f"- Runtime alias: {report['alias']}",
-        f"- Canonical target path: {report['canonicalTargetPath']}",
-        f"- Expected viewBox: {report['viewBoxExpected']}",
-        f"- Required groups: {', '.join(report['requiredGroupsExpected'])}",
-        "",
-        "## Input hashes",
-        f"- Brief path: {report['briefPath']}",
-        f"- Brief SHA-256: {report['briefSha256']}",
-        f"- Inbox SVG path: {report['svgPath']}",
-        f"- Inbox SVG SHA-256: {report['svgSha256']}",
-        "",
-        "## Gate A — Intake identity",
-        f"- Asset ID: {report['assetId']}",
-        f"- Runtime alias: {report['alias']}",
-        f"- Canonical target path: {report['canonicalTargetPath']}",
-        f"- Expected viewBox: {report['viewBoxExpected']}",
-        "",
-        "## Gate B — XML and SVG structure",
-        f"- viewBox actual: {report['viewBoxActual'] or '(missing)'}",
-        f"- Required groups found: {_join_or_none(report['requiredGroupsFound'])}",
-        f"- Missing required groups: {_join_or_none(report['missingRequiredGroups'])}",
-        f"- Empty required groups: {_join_or_none(report['emptyRequiredGroups'])}",
-        f"- Duplicate IDs: {_join_or_none(report['duplicateIds'])}",
-        f"- Unresolved references: {_join_or_none(report['unresolvedReferences'])}",
-        f"- External dependencies: {_join_or_none(report['externalReferences'])}",
-        f"- Forbidden elements: {_join_or_none(report['forbiddenElements'])}",
-        f"- Forbidden attributes: {_join_or_none(report['forbiddenAttributes'])}",
-        f"- Non-finite numeric values: {_join_or_none(report['nonFiniteFindings'])}",
-        f"- Transparent background: {report['backgroundTransparencyPass']}",
-        "",
-    ] + face_lines + [
-        "## Warnings",
-        _join_or_none(report["warnings"]),
-        "",
-        "## Final verdict",
-        verdict,
-        "",
-        "## Rejection reasons",
-        _join_or_none(report["rejectionReasons"]),
-        "",
-        "## Next permitted action",
-        next_action,
-    ]
+    lines = (
+        [
+            "# Ocean Rescue — Handoff SVG Structure Report",
+            "",
+            f"- Task ID: {report['taskId']}",
+            f"- Verdict: {verdict}",
+            "",
+            "## Asset identity",
+            f"- Asset ID: {report['assetId']}",
+            f"- Runtime alias: {report['alias']}",
+            f"- Canonical target path: {report['canonicalTargetPath']}",
+            f"- Expected viewBox: {report['viewBoxExpected']}",
+            f"- Required groups: {', '.join(report['requiredGroupsExpected'])}",
+            "",
+            "## Input hashes",
+            f"- Brief path: {report['briefPath']}",
+            f"- Brief SHA-256: {report['briefSha256']}",
+            f"- Inbox SVG path: {report['svgPath']}",
+            f"- Inbox SVG SHA-256: {report['svgSha256']}",
+            "",
+            "## Gate A — Intake identity",
+            f"- Asset ID: {report['assetId']}",
+            f"- Runtime alias: {report['alias']}",
+            f"- Canonical target path: {report['canonicalTargetPath']}",
+            f"- Expected viewBox: {report['viewBoxExpected']}",
+            "",
+            "## Gate B — XML and SVG structure",
+            f"- viewBox actual: {report['viewBoxActual'] or '(missing)'}",
+            f"- Required groups found: {_join_or_none(report['requiredGroupsFound'])}",
+            f"- Missing required groups: {_join_or_none(report['missingRequiredGroups'])}",
+            f"- Empty required groups: {_join_or_none(report['emptyRequiredGroups'])}",
+            f"- Duplicate IDs: {_join_or_none(report['duplicateIds'])}",
+            f"- Unresolved references: {_join_or_none(report['unresolvedReferences'])}",
+            f"- External dependencies: {_join_or_none(report['externalReferences'])}",
+            f"- Forbidden elements: {_join_or_none(report['forbiddenElements'])}",
+            f"- Forbidden attributes: {_join_or_none(report['forbiddenAttributes'])}",
+            f"- Non-finite numeric values: {_join_or_none(report['nonFiniteFindings'])}",
+            f"- Transparent background: {report['backgroundTransparencyPass']}",
+            "",
+        ]
+        + face_lines
+        + [
+            "## Warnings",
+            _join_or_none(report["warnings"]),
+            "",
+            "## Final verdict",
+            verdict,
+            "",
+            "## Rejection reasons",
+            _join_or_none(report["rejectionReasons"]),
+            "",
+            "## Next permitted action",
+            next_action,
+        ]
+    )
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

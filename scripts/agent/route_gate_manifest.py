@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Manifest I/O for Context Route Gate session manifest."""
+
 from __future__ import annotations
 
 import json
@@ -96,7 +97,10 @@ def _mutate_manifest(
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
         path.write_text(
-            json.dumps(empty_manifest(repo_root=repo_root), ensure_ascii=False, indent=2) + "\n",
+            json.dumps(
+                empty_manifest(repo_root=repo_root), ensure_ascii=False, indent=2
+            )
+            + "\n",
             encoding="utf-8",
         )
 

@@ -49,6 +49,7 @@ class LiveSyncVerificationError(RuntimeError):
     the rollback checks into a fail-open path against real production user data.
     """
 
+
 SYNC_KEYS = (
     "study_rewards",
     "aiden_math_stats",
@@ -180,7 +181,9 @@ def _patch_row(
     if status == 204:
         row = _read_row(token, user_id, key)
         if row is None:
-            raise LiveSyncVerificationError(f"patch for {key} returned no row to verify")
+            raise LiveSyncVerificationError(
+                f"patch for {key} returned no row to verify"
+            )
         return row
     if not isinstance(body, list) or len(body) != 1:
         raise LiveSyncVerificationError(f"patch response invalid for {key}: {body}")
@@ -391,9 +394,7 @@ def main() -> None:
 
     probe_ms = int(time.time() * 1000)
     expected = _probe_payloads(probe_ms)
-    probe_updated_at = dt.datetime.fromtimestamp(
-        probe_ms / 1000, tz=dt.UTC
-    ).isoformat()
+    probe_updated_at = dt.datetime.fromtimestamp(probe_ms / 1000, tz=dt.UTC).isoformat()
 
     mutated_keys: list[str] = []
     try:
@@ -410,7 +411,9 @@ def main() -> None:
         for key in SYNC_KEYS:
             row = _read_row(access_token, user_id, key)
             if row is None:
-                raise LiveSyncVerificationError(f"exact read-back returned no row for {key}")
+                raise LiveSyncVerificationError(
+                    f"exact read-back returned no row for {key}"
+                )
             if row["payload"] != expected[key]:
                 raise LiveSyncVerificationError(f"exact read-back failed for {key}")
         print("PASS: live PostgREST write + exact read-back for 5 core sync rows")
@@ -422,7 +425,9 @@ def main() -> None:
             email=email,
             expected=expected,
         )
-        print("PASS: fresh browser restored all 5 rows through auth-changed default sync")
+        print(
+            "PASS: fresh browser restored all 5 rows through auth-changed default sync"
+        )
     finally:
         if mutated_keys:
             restore_failures: list[str] = []
@@ -447,7 +452,9 @@ def main() -> None:
                 raise LiveSyncVerificationError(
                     "LIVE TEST DATA RESTORE FAILED: " + "; ".join(restore_failures)
                 )
-            print("PASS: original payloads and updated_at values restored (verified by read-back)")
+            print(
+                "PASS: original payloads and updated_at values restored (verified by read-back)"
+            )
 
 
 if __name__ == "__main__":

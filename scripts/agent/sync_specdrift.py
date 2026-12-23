@@ -63,9 +63,7 @@ ROUTE_HINTS: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
     ),
     (
         re.compile(r"apps/renderer/(next\.config|src/proxy|src/middleware|src/app/)"),
-        (
-            "docs/specs/technical/SPEC_TECH_frontend_layout_architecture.md",
-        ),
+        ("docs/specs/technical/SPEC_TECH_frontend_layout_architecture.md",),
     ),
 )
 
@@ -253,10 +251,16 @@ def auto_fix_suggested_drift(candidates: list[str]) -> int:
             for i, line in enumerate(lines):
                 if "## Claim" in line or "**Claim**" in line:
                     # Check if there's already a drift note
-                    has_drift = any("drift" in line.lower() or "sync" in line.lower() for line in lines[i:i+5])
+                    has_drift = any(
+                        "drift" in line.lower() or "sync" in line.lower()
+                        for line in lines[i : i + 5]
+                    )
                     if not has_drift:
                         indent = len(line) - len(line.lstrip())
-                        lines.insert(i + 1, f"{' ' * indent}- Auto-synced by `sync --fix` on {today}")
+                        lines.insert(
+                            i + 1,
+                            f"{' ' * indent}- Auto-synced by `sync --fix` on {today}",
+                        )
                         updated = True
                     break
 

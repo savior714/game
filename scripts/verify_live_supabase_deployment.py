@@ -420,16 +420,22 @@ def run_live_verification(email: str, password: str) -> None:
     assert status == 200 and reg_26.get("status") == "REGISTERED_NEW", (
         f"26-item REGISTERED_NEW failed: {reg_26}"
     )
-    assert reg_26.get("itemCount") == 26, f"Expected 26 items, got {reg_26.get('itemCount')}"
+    assert reg_26.get("itemCount") == 26, (
+        f"Expected 26 items, got {reg_26.get('itemCount')}"
+    )
     assert reg_26["revision"] == 1
-    print("✓ 26-item candidate registered on new test date without count confirmation: REGISTERED_NEW (rev 1, itemCount 26)")
+    print(
+        "✓ 26-item candidate registered on new test date without count confirmation: REGISTERED_NEW (rev 1, itemCount 26)"
+    )
 
     # Verify read-back preserves all 26 items
     status, read_back = http_req(
         f"/rest/v1/rpc/get_current_weekly_english_set?p_agent_token={agent_token}",
         method="GET",
     )
-    assert status == 200 and read_back.get("status") == "OK", f"Read-back failed: {read_back}"
+    assert status == 200 and read_back.get("status") == "OK", (
+        f"Read-back failed: {read_back}"
+    )
     rb_items = read_back.get("data", {}).get("canonical", {}).get("items", [])
     assert len(rb_items) == 26, f"Expected 26 items in read-back, got {len(rb_items)}"
     print("✓ 26 items preserved in canonical read-back without truncation")

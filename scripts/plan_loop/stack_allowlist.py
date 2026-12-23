@@ -10,7 +10,13 @@ import re
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-_SPEC_PATH = _REPO_ROOT / "docs" / "specs" / "technical" / "guide_SPEC_TECH_stack_upgrade_enforcement.md"
+_SPEC_PATH = (
+    _REPO_ROOT
+    / "docs"
+    / "specs"
+    / "technical"
+    / "guide_SPEC_TECH_stack_upgrade_enforcement.md"
+)
 
 
 def _parse_allowlist_from_spec(spec_path: Path) -> set[str]:
@@ -124,8 +130,13 @@ def get_denylist() -> dict[str, str]:
         denylist[forbidden] = alternative
 
     # Also parse lines without markdown formatting: "name -> alternative"
-    for match in re.finditer(r"^[-•]\s+`([^`]+)`\s*->\s*([^*\n]+)", section_text, re.MULTILINE):
-        forbidden, alternative = match.group(1).strip(), match.group(2).strip().strip("*")
+    for match in re.finditer(
+        r"^[-•]\s+`([^`]+)`\s*->\s*([^*\n]+)", section_text, re.MULTILINE
+    ):
+        forbidden, alternative = (
+            match.group(1).strip(),
+            match.group(2).strip().strip("*"),
+        )
         if forbidden not in denylist:
             denylist[forbidden] = alternative
 

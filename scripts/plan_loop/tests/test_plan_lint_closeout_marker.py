@@ -4,7 +4,7 @@ from scripts.plan_loop.plan_lint import lint_plan_text
 
 
 def _blueprint_with_conclusion(conclusion: str) -> str:
-  return f"""<!-- Language: ko -->
+    return f"""<!-- Language: ko -->
 # 🗺️ Project Blueprint: 테스트
 ## 문서 메타
 - **SSOT Check**: ok
@@ -62,26 +62,26 @@ just route docs/plans/PLAN_test.md --json
 
 
 class TestPlanLintCloseoutMarker(unittest.TestCase):
-  def test_done_conclusion_without_marker_fails(self):
-    issues, _ = lint_plan_text(
-      _blueprint_with_conclusion("[PASS] 파일 업데이트와 검증을 완료했다.")
-    )
-    self.assertTrue(
-      any("closed-by:plan-task-close" in issue for issue in issues),
-      issues,
-    )
+    def test_done_conclusion_without_marker_fails(self):
+        issues, _ = lint_plan_text(
+            _blueprint_with_conclusion("[PASS] 파일 업데이트와 검증을 완료했다.")
+        )
+        self.assertTrue(
+            any("closed-by:plan-task-close" in issue for issue in issues),
+            issues,
+        )
 
-  def test_done_conclusion_with_marker_passes(self):
-    issues, _ = lint_plan_text(
-      _blueprint_with_conclusion(
-        "[PASS] 파일 업데이트와 검증을 완료했다. [closed-by:plan-task-close]"
-      )
-    )
-    self.assertFalse(
-      any("closed-by:plan-task-close" in issue for issue in issues),
-      issues,
-    )
+    def test_done_conclusion_with_marker_passes(self):
+        issues, _ = lint_plan_text(
+            _blueprint_with_conclusion(
+                "[PASS] 파일 업데이트와 검증을 완료했다. [closed-by:plan-task-close]"
+            )
+        )
+        self.assertFalse(
+            any("closed-by:plan-task-close" in issue for issue in issues),
+            issues,
+        )
 
 
 if __name__ == "__main__":
-  unittest.main()
+    unittest.main()

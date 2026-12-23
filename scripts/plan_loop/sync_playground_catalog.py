@@ -17,8 +17,24 @@ from pathlib import Path
 
 _REPO = Path(__file__).resolve().parents[2]
 _RENDERER_SRC = _REPO / "apps" / "renderer" / "src"
-_OUT = _REPO / "apps" / "renderer" / "src" / "app" / "component-preview" / "catalog.auto.generated.tsx"
-_MANUAL_OUT = _REPO / "apps" / "renderer" / "src" / "app" / "component-preview" / "sidecars.manual.generated.tsx"
+_OUT = (
+    _REPO
+    / "apps"
+    / "renderer"
+    / "src"
+    / "app"
+    / "component-preview"
+    / "catalog.auto.generated.tsx"
+)
+_MANUAL_OUT = (
+    _REPO
+    / "apps"
+    / "renderer"
+    / "src"
+    / "app"
+    / "component-preview"
+    / "sidecars.manual.generated.tsx"
+)
 
 _SCAN_ROOTS = ("components", "features", "app")
 
@@ -189,7 +205,12 @@ def _parse_prop_fields(body: str) -> list[tuple[str, str, bool]]:
     fields: list[tuple[str, str, bool]] = []
     for raw_line in body.splitlines():
         line = raw_line.strip()
-        if not line or line.startswith("//") or line.startswith("*") or line.startswith("..."):
+        if (
+            not line
+            or line.startswith("//")
+            or line.startswith("*")
+            or line.startswith("...")
+        ):
             continue
         line = line.removesuffix(",").removesuffix(";")
         optional = "?" in line.split(":")[0]
@@ -200,14 +221,18 @@ def _parse_prop_fields(body: str) -> list[tuple[str, str, bool]]:
     return fields
 
 
-def _required_props_from_interface(content: str, iface_name: str) -> list[tuple[str, str]]:
+def _required_props_from_interface(
+    content: str, iface_name: str
+) -> list[tuple[str, str]]:
     body = _extract_interface_body(content, iface_name)
     if body is None:
         return []
     return [(n, t) for n, t, opt in _parse_prop_fields(body) if not opt]
 
 
-def _required_props_for_component(content: str, component: str) -> list[tuple[str, str]]:
+def _required_props_for_component(
+    content: str, component: str
+) -> list[tuple[str, str]]:
     expected_iface = f"{component}Props"
     required: list[tuple[str, str]] = []
 
@@ -222,7 +247,9 @@ def _required_props_for_component(content: str, component: str) -> list[tuple[st
 
     inline = _RE_EXPORT_INLINE_PROPS.search(content)
     if inline and inline.group(1) == component:
-        required.extend((n, t) for n, t, opt in _parse_prop_fields(inline.group(3)) if not opt)
+        required.extend(
+            (n, t) for n, t, opt in _parse_prop_fields(inline.group(3)) if not opt
+        )
 
     typed = _RE_EXPORT_TYPED_PROPS.search(content)
     if typed and typed.group(1) == component:
@@ -299,7 +326,11 @@ def _mock_prop_expr(name: str, typ: str) -> str | None:
         return '"preview"'
     if name.endswith("Id") or name == "id":
         return '"preview"'
-    if typ_clean.startswith("Record<") or typ_clean.startswith("Map<") or "record<string" in typ_lower:
+    if (
+        typ_clean.startswith("Record<")
+        or typ_clean.startswith("Map<")
+        or "record<string" in typ_lower
+    ):
         return "{}"
     if "dispatch" in typ_lower or "setstateaction" in typ_lower:
         return "() => {}"
@@ -372,7 +403,9 @@ def _discover() -> list[ComponentCandidate]:
             if export_name in seen_names:
                 continue
             seen_names.add(export_name)
-            render_mode, mock_props_jsx, mock_children_jsx = _analyze_render_mode(content, export_name)
+            render_mode, mock_props_jsx, mock_children_jsx = _analyze_render_mode(
+                content, export_name
+            )
             found.append(
                 ComponentCandidate(
                     name=export_name,
@@ -387,7 +420,9 @@ def _discover() -> list[ComponentCandidate]:
     return found
 
 
-def _group_by_page(candidates: list[ComponentCandidate]) -> dict[str, list[ComponentCandidate]]:
+def _group_by_page(
+    candidates: list[ComponentCandidate],
+) -> dict[str, list[ComponentCandidate]]:
     grouped: dict[str, list[ComponentCandidate]] = {}
     for item in candidates:
         grouped.setdefault(item.page, []).append(item)
@@ -412,7 +447,9 @@ def _render_entry(item: ComponentCandidate) -> str:
     else:
         props = f" {item.mock_props_jsx}" if item.mock_props_jsx else ""
         if item.mock_children_jsx:
-            component_tag = f"<{item.name}{props}>{item.mock_children_jsx}</{item.name}>"
+            component_tag = (
+                f"<{item.name}{props}>{item.mock_children_jsx}</{item.name}>"
+            )
         else:
             component_tag = f"<{item.name}{props} />"
         if _uses_playground_modal_frame(item):
@@ -444,10 +481,14 @@ def _render_entry(item: ComponentCandidate) -> str:
 
 
 def _emit_fixed(candidates: list[ComponentCandidate]) -> str:
-    sidecar_blocks = [_render_entry(c) for c in sorted(candidates, key=lambda x: (x.page, x.name))]
+    sidecar_blocks = [
+        _render_entry(c) for c in sorted(candidates, key=lambda x: (x.page, x.name))
+    ]
 
     live = [c for c in candidates if c.render_mode in ("bare", "mock")]
-    import_pairs = sorted({(c.import_path, c.name) for c in live}, key=lambda pair: pair[1])
+    import_pairs = sorted(
+        {(c.import_path, c.name) for c in live}, key=lambda pair: pair[1]
+    )
     import_lines = [f'import {{ {name} }} from "{path}"' for path, name in import_pairs]
 
     return (
@@ -490,7 +531,10 @@ def _emit_manual_sidecars(paths: list[Path]) -> str:
         'import type { PlaygroundSidecarExport } from "./playgroundSidecar"\n'
     )
     if not paths:
-        return header + "\nexport const manualPlaygroundSidecars: PlaygroundSidecarExport[] = []\n"
+        return (
+            header
+            + "\nexport const manualPlaygroundSidecars: PlaygroundSidecarExport[] = []\n"
+        )
 
     import_lines: list[str] = []
     aliases: list[str] = []
@@ -513,8 +557,12 @@ def _emit_manual_sidecars(paths: list[Path]) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Regenerate component-preview auto catalog")
-    parser.add_argument("--check", action="store_true", help="Fail if catalog would change")
+    parser = argparse.ArgumentParser(
+        description="Regenerate component-preview auto catalog"
+    )
+    parser.add_argument(
+        "--check", action="store_true", help="Fail if catalog would change"
+    )
     args = parser.parse_args()
 
     candidates = _discover()
@@ -525,10 +573,19 @@ def main() -> int:
     if args.check:
         stale = False
         if not _OUT.exists() or _OUT.read_text(encoding="utf-8") != auto_output:
-            print("catalog.auto.generated.tsx is stale — run just playground-sync", file=sys.stderr)
+            print(
+                "catalog.auto.generated.tsx is stale — run just playground-sync",
+                file=sys.stderr,
+            )
             stale = True
-        if not _MANUAL_OUT.exists() or _MANUAL_OUT.read_text(encoding="utf-8") != manual_output:
-            print("sidecars.manual.generated.tsx is stale — run just playground-sync", file=sys.stderr)
+        if (
+            not _MANUAL_OUT.exists()
+            or _MANUAL_OUT.read_text(encoding="utf-8") != manual_output
+        ):
+            print(
+                "sidecars.manual.generated.tsx is stale — run just playground-sync",
+                file=sys.stderr,
+            )
             stale = True
         if stale:
             return 1

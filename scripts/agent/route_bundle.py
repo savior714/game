@@ -1,4 +1,5 @@
 """Assemble route bundles and must_read checklists for agents."""
+
 from __future__ import annotations
 
 import re
@@ -55,7 +56,9 @@ def _strip_rule_annotation(rule: str) -> str:
     return re.sub(r"\s+\([^)]*\)\s*$", "", s).strip()
 
 
-def resolve_rule_tokens_to_paths(rule_tokens: Iterable[str], repo_root: Path) -> List[str]:
+def resolve_rule_tokens_to_paths(
+    rule_tokens: Iterable[str], repo_root: Path
+) -> List[str]:
     """Map CONTEXT_ROUTING rule column tokens to repo-relative file paths."""
     paths: List[str] = []
     seen: Set[str] = set()
@@ -195,8 +198,12 @@ def get_route_bundle(
         "rules": rules,
         "project_skills": project_list,
         "project_meta": project_meta,
-        "project_install_paths": {s: str(project_skill_path(root, s)) for s in project_list},
-        "project_installed": {s: project_skill_path(root, s).is_file() for s in project_list},
+        "project_install_paths": {
+            s: str(project_skill_path(root, s)) for s in project_list
+        },
+        "project_installed": {
+            s: project_skill_path(root, s).is_file() for s in project_list
+        },
         "must_read": must_read,
         "must_read_paths": [e["path"] for e in must_read if e["installed"]],
         "missing_paths": missing,

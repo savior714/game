@@ -79,8 +79,11 @@ class TestGoalConjunctionValidation(unittest.TestCase):
         content = _build_minimal_blueprint("fix lint 및 add tests")
         issues, _warnings = lint_plan_text(content)
         self.assertTrue(
-            any("atomic" in issue.lower() and "conjunction" in issue.lower() for issue in issues),
-            f"Goal with '및' should be rejected. Issues: {issues}"
+            any(
+                "atomic" in issue.lower() and "conjunction" in issue.lower()
+                for issue in issues
+            ),
+            f"Goal with '및' should be rejected. Issues: {issues}",
         )
 
     def test_forbidden_conjunction_geuri_do_detected(self):
@@ -88,8 +91,11 @@ class TestGoalConjunctionValidation(unittest.TestCase):
         content = _build_minimal_blueprint("refactor code 그리고 add documentation")
         issues, _warnings = lint_plan_text(content)
         self.assertTrue(
-            any("atomic" in issue.lower() and "conjunction" in issue.lower() for issue in issues),
-            f"Goal with '그리고' should be rejected. Issues: {issues}"
+            any(
+                "atomic" in issue.lower() and "conjunction" in issue.lower()
+                for issue in issues
+            ),
+            f"Goal with '그리고' should be rejected. Issues: {issues}",
         )
 
     def test_forbidden_conjunction_ttohum_detected(self):
@@ -97,8 +103,11 @@ class TestGoalConjunctionValidation(unittest.TestCase):
         content = _build_minimal_blueprint("update API 또한 add integration tests")
         issues, _warnings = lint_plan_text(content)
         self.assertTrue(
-            any("atomic" in issue.lower() and "conjunction" in issue.lower() for issue in issues),
-            f"Goal with '또한' should be rejected. Issues: {issues}"
+            any(
+                "atomic" in issue.lower() and "conjunction" in issue.lower()
+                for issue in issues
+            ),
+            f"Goal with '또한' should be rejected. Issues: {issues}",
         )
 
     def test_atomic_goal_without_conjunctions_passes(self):
@@ -144,8 +153,11 @@ class TestGoalConjunctionValidation(unittest.TestCase):
 """
         issues, _warnings = lint_plan_text(content)
         self.assertFalse(
-            any("atomic" in issue.lower() and "conjunction" in issue.lower() for issue in issues),
-            f"Atomic Goal should pass. Issues: {issues}"
+            any(
+                "atomic" in issue.lower() and "conjunction" in issue.lower()
+                for issue in issues
+            ),
+            f"Atomic Goal should pass. Issues: {issues}",
         )
 
     def test_valid_goal_with_comma_passes(self):
@@ -191,8 +203,11 @@ class TestGoalConjunctionValidation(unittest.TestCase):
 """
         issues, _warnings = lint_plan_text(content)
         self.assertFalse(
-            any("atomic" in issue.lower() and "conjunction" in issue.lower() for issue in issues),
-            f"Goal with comma should pass. Issues: {issues}"
+            any(
+                "atomic" in issue.lower() and "conjunction" in issue.lower()
+                for issue in issues
+            ),
+            f"Goal with comma should pass. Issues: {issues}",
         )
 
 

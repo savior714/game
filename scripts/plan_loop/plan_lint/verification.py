@@ -29,7 +29,9 @@ def _is_bracket_slot_placeholder(normalized: str) -> bool:
         return False
     if UPPERCASE_BRACKET_PLACEHOLDER_RE.fullmatch(normalized):
         return True
-    if normalized in CANONICAL_TODO_CONCLUSION_SLOTS or _is_unfilled_csf_hint(normalized):
+    if normalized in CANONICAL_TODO_CONCLUSION_SLOTS or _is_unfilled_csf_hint(
+        normalized
+    ):
         return True
     inner = normalized[1:-1]
     if len(inner) >= 25:
@@ -45,7 +47,9 @@ def _check_korean_first(text: str) -> list[str]:
     if not matches:
         return []
     unique = sorted(set(matches))
-    return [f"한자 혼용 감지 ({', '.join(unique)}) — `<!-- Language: ko -->` 파일은 한국어 사용"]
+    return [
+        f"한자 혼용 감지 ({', '.join(unique)}) — `<!-- Language: ko -->` 파일은 한국어 사용"
+    ]
 
 
 def _is_placeholder_value(value: str) -> bool:
@@ -133,6 +137,7 @@ def _lint_preread_gate(content: str) -> list[str]:
 
 def _extract_target_paths(target: str) -> list[str]:
     """Extract discrete repo paths from Target."""
+
     def _split_chunk(chunk: str) -> list[str]:
         return [p.strip() for p in re.split(r"[,·]|\s+", chunk) if p.strip()]
 
@@ -180,9 +185,7 @@ def _validate_goal_atomicity_conjunctions(goal_text: str) -> list[str]:
 
     for conj in forbidden_conjunctions:
         if re.search(rf"\s+{conj}\s+", goal_text):
-            issues.append(
-                f"Goal must be atomic. Found forbidden conjunction: '{conj}'"
-            )
+            issues.append(f"Goal must be atomic. Found forbidden conjunction: '{conj}'")
 
     return issues
 

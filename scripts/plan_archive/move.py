@@ -77,7 +77,9 @@ def cmd_archive(
         path_map[base] = rel
 
         if dry_run:
-            print(f"[dry-run] mv {src.relative_to(REPO_ROOT)} -> {dst.relative_to(REPO_ROOT)} ({rel.split('/')[0]}/)")
+            print(
+                f"[dry-run] mv {src.relative_to(REPO_ROOT)} -> {dst.relative_to(REPO_ROOT)} ({rel.split('/')[0]}/)"
+            )
         else:
             # [Archive-Ready] Pre-flight Check — plan_lint.py 가 있으면 실행
             lint_script = REPO_ROOT / "scripts" / "plan_loop" / "plan_lint.py"
@@ -157,7 +159,9 @@ def cmd_unarchive(names: list[str], dry_run: bool) -> int:
             print(f"오류: 대상이 이미 plans 루트에 존재: {dst}", file=sys.stderr)
             return 1
         if dry_run:
-            print(f"[dry-run] mv {src.relative_to(REPO_ROOT)} -> {dst.relative_to(REPO_ROOT)}")
+            print(
+                f"[dry-run] mv {src.relative_to(REPO_ROOT)} -> {dst.relative_to(REPO_ROOT)}"
+            )
         else:
             shutil.move(str(src), str(dst))
             print(f"복귀: {src.relative_to(REPO_ROOT)} -> {dst.relative_to(REPO_ROOT)}")

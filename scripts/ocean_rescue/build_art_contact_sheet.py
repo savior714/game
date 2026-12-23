@@ -20,21 +20,38 @@ def build_contact_sheet(source_root: Path) -> str:
     packet_path = source_root / "art-packet.json"
     packet = json.loads(packet_path.read_text(encoding="utf-8"))
 
-    assets_by_bundle: dict[str, list[dict]] = {"characters": [], "scene": [], "effects-ui": []}
+    assets_by_bundle: dict[str, list[dict]] = {
+        "characters": [],
+        "scene": [],
+        "effects-ui": [],
+    }
     for asset in packet["assets"]:
         assets_by_bundle[asset["bundle"]].append(asset)
 
     bundle_order = ["characters", "scene", "effects-ui"]
     role_order = {
         "characters": [
-            "otter.head", "otter.torso", "otter.arm.near", "otter.arm.far", "otter.tail",
-            "otter.eyes.open", "otter.eyes.closed",
-            "otter.mouth.neutral", "otter.mouth.concern", "otter.mouth.smile",
-            "turtle.worried", "turtle.free",
+            "otter.head",
+            "otter.torso",
+            "otter.arm.near",
+            "otter.arm.far",
+            "otter.tail",
+            "otter.eyes.open",
+            "otter.eyes.closed",
+            "otter.mouth.neutral",
+            "otter.mouth.concern",
+            "otter.mouth.smile",
+            "turtle.worried",
+            "turtle.free",
         ],
         "scene": [
-            "scene.submarine", "scene.water.far", "scene.reef.mid",
-            "scene.coral.foreground", "scene.seaweed-loop.01", "scene.seaweed-loop.02", "scene.seaweed-loop.03",
+            "scene.submarine",
+            "scene.water.far",
+            "scene.reef.mid",
+            "scene.coral.foreground",
+            "scene.seaweed-loop.01",
+            "scene.seaweed-loop.02",
+            "scene.seaweed-loop.03",
         ],
         "effects-ui": ["ui.drag-arrow", "fx.success-burst"],
     }
@@ -61,13 +78,13 @@ def build_contact_sheet(source_root: Path) -> str:
             sha_prefix = asset["sourceSha256"][:12]
             card = f'''<div class="card">
   <div class="preview-full">
-    <img src="data:image/svg+xml;base64,{svg_b64}" alt="{asset['alias']}" width="{w}" height="{h}"/>
+    <img src="data:image/svg+xml;base64,{svg_b64}" alt="{asset["alias"]}" width="{w}" height="{h}"/>
   </div>
   <div class="preview-quarter">
-    <img src="data:image/svg+xml;base64,{svg_b64}" alt="{asset['alias']}" width="{w // 4}" height="{h // 4}"/>
+    <img src="data:image/svg+xml;base64,{svg_b64}" alt="{asset["alias"]}" width="{w // 4}" height="{h // 4}"/>
   </div>
   <div class="card-info">
-    <span class="alias">{asset['alias']}</span>
+    <span class="alias">{asset["alias"]}</span>
     <span class="meta">{w}x{h} pivot=[{px},{py}] sha={sha_prefix}</span>
   </div>
 </div>'''
@@ -76,7 +93,7 @@ def build_contact_sheet(source_root: Path) -> str:
 
     cards_block = "\n".join(cards_html)
 
-    return f'''<!DOCTYPE html>
+    return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -98,15 +115,18 @@ def build_contact_sheet(source_root: Path) -> str:
 </head>
 <body>
 <h1>Ocean Rescue — Proof Art Contact Sheet</h1>
-<div class="subtitle">schemaVersion: {packet['schemaVersion']} | viewport: {packet['logicalViewport'][0]}x{packet['logicalViewport'][1]} | rasterScale: {packet['declaredRasterScale']}x | palette: {packet['paletteVersion']} | assets: {len(packet['assets'])}</div>
+<div class="subtitle">schemaVersion: {packet["schemaVersion"]} | viewport: {packet["logicalViewport"][0]}x{packet["logicalViewport"][1]} | rasterScale: {packet["declaredRasterScale"]}x | palette: {packet["paletteVersion"]} | assets: {len(packet["assets"])}</div>
 {cards_block}
 </body>
-</html>'''
+</html>"""
 
 
 def main() -> None:
     if len(sys.argv) < 2:
-        print("Usage: build_art_contact_sheet.py <source_root> [--output <path>]", file=sys.stderr)
+        print(
+            "Usage: build_art_contact_sheet.py <source_root> [--output <path>]",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     source_root = Path(sys.argv[1])

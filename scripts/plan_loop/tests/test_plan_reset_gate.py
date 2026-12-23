@@ -16,7 +16,9 @@ class TestPlanResetGate(unittest.TestCase):
             validate_approval("short")
 
     def test_valid_inputs_pass(self) -> None:
-        plan = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8")
+        plan = tempfile.NamedTemporaryFile(
+            "w", suffix=".md", delete=False, encoding="utf-8"
+        )
         plan.write(
             """# Test Blueprint
 

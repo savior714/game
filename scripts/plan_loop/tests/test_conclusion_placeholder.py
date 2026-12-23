@@ -8,11 +8,15 @@ class TestConclusionPlaceholderDetection(unittest.TestCase):
 
     def test_pass_marker_allowed(self):
         """[PASS] 로 시작하면 통과 — 실제 Conclusion 값."""
-        self.assertFalse(_is_conclusion_placeholder("[PASS] tests/api/test_foo.py 생성."))
+        self.assertFalse(
+            _is_conclusion_placeholder("[PASS] tests/api/test_foo.py 생성.")
+        )
 
     def test_fail_marker_allowed(self):
         """[FAIL] 로 시작하면 통과."""
-        self.assertFalse(_is_conclusion_placeholder("[FAIL] waiting에 encounter_id 누락."))
+        self.assertFalse(
+            _is_conclusion_placeholder("[FAIL] waiting에 encounter_id 누락.")
+        )
 
     def test_skip_marker_allowed(self):
         """[SKIP] 로 시작하면 통과."""
@@ -34,7 +38,9 @@ class TestConclusionPlaceholderDetection(unittest.TestCase):
 
     def test_korean_placeholder_still_flagged(self):
         """[판정 — 비개발자용 요약...] 은 여전히 placeholder."""
-        self.assertTrue(_is_conclusion_placeholder("[판정 — 비개발자용 요약. 검증 결과]"))
+        self.assertTrue(
+            _is_conclusion_placeholder("[판정 — 비개발자용 요약. 검증 결과]")
+        )
 
     def test_empty_is_placeholder(self):
         """빈 문자열은 placeholder."""
@@ -50,7 +56,9 @@ class TestConclusionPlaceholderDetection(unittest.TestCase):
 
     def test_korean_fail_marker_allowed(self):
         """[실패] 로 시작하면 통과."""
-        self.assertFalse(_is_conclusion_placeholder("[실패] waiting에 encounter_id 누락."))
+        self.assertFalse(
+            _is_conclusion_placeholder("[실패] waiting에 encounter_id 누락.")
+        )
 
     def test_korean_abort_marker_allowed(self):
         """[중단] 로 시작하면 통과."""

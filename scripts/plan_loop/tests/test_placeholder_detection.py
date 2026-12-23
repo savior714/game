@@ -51,7 +51,7 @@ Sketch...
         # Should NOT have placeholder errors for [PLAN-001] or [LINT-001]
         self.assertFalse(
             any("placeholder" in issue.lower() for issue in issues),
-            f"Task ID [LINT-001] should not be flagged as placeholder. Issues: {issues}"
+            f"Task ID [LINT-001] should not be flagged as placeholder. Issues: {issues}",
         )
 
     def test_plan_link_in_goal_not_flagged(self):
@@ -99,7 +99,7 @@ Sketch...
         # Should NOT have placeholder errors
         self.assertFalse(
             any("placeholder" in issue.lower() for issue in issues),
-            f"[PLAN-001] reference should not be flagged. Issues: {issues}"
+            f"[PLAN-001] reference should not be flagged. Issues: {issues}",
         )
 
     def test_various_task_id_formats_not_flagged(self):
@@ -157,7 +157,7 @@ Sketch...
             issues, _warnings = lint_plan_text(content)
             self.assertFalse(
                 any("placeholder" in issue.lower() for issue in issues),
-                f"Task ID {task_id} should not be flagged as placeholder. Issues: {issues}"
+                f"Task ID {task_id} should not be flagged as placeholder. Issues: {issues}",
             )
 
     def test_actual_placeholder_still_detected(self):
@@ -229,8 +229,11 @@ just route -- --json
         issues, _warnings = lint_plan_text(content)
         # [TBD] is in doc meta, not task field - check for missing/empty error
         self.assertTrue(
-            any("placeholder" in issue.lower() or "missing/empty" in issue.lower() for issue in issues),
-            f"[TBD] should still be flagged as placeholder. Issues: {issues}"
+            any(
+                "placeholder" in issue.lower() or "missing/empty" in issue.lower()
+                for issue in issues
+            ),
+            f"[TBD] should still be flagged as placeholder. Issues: {issues}",
         )
 
 

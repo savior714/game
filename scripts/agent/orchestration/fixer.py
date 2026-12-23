@@ -68,12 +68,14 @@ def build_fix_requests(reports: list[AuditReport]) -> list[dict]:
             if f.suggested_fix:
                 prompt_lines.append(f"     Fix: {f.suggested_fix}")
 
-        result.append({
-            "task_id": task_id,
-            "file_path": file_path,
-            "findings": findings,
-            "prompt": "\n".join(prompt_lines),
-        })
+        result.append(
+            {
+                "task_id": task_id,
+                "file_path": file_path,
+                "findings": findings,
+                "prompt": "\n".join(prompt_lines),
+            }
+        )
 
     return result
 
@@ -99,17 +101,21 @@ def apply_fixes(
         has_error = raw.get("error", False)
 
         if has_error:
-            results.append(DiffResult(
-                task_id=task_id,
-                status=TaskStatus.FAILED,
-                error=output_text.strip(),
-            ))
+            results.append(
+                DiffResult(
+                    task_id=task_id,
+                    status=TaskStatus.FAILED,
+                    error=output_text.strip(),
+                )
+            )
         else:
-            results.append(DiffResult(
-                task_id=task_id,
-                status=TaskStatus.DONE,
-                diff_summary=output_text.strip()[:500],
-            ))
+            results.append(
+                DiffResult(
+                    task_id=task_id,
+                    status=TaskStatus.DONE,
+                    diff_summary=output_text.strip()[:500],
+                )
+            )
 
     return results
 

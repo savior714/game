@@ -1,4 +1,5 @@
 """Map edit paths to error_patterns detail/*.md for route must_read."""
+
 from __future__ import annotations
 
 from pathlib import Path

@@ -57,7 +57,9 @@ def git_bytes(commit: str, repo_path: Path) -> bytes:
         # the same bytes live under the legacy path.
         legacy_prefix = "games/ocean-rescue/source/"
         if repo_path.as_posix().startswith(legacy_prefix):
-            legacy_path = "domains/ocean-rescue/" + repo_path.as_posix()[len(legacy_prefix):]
+            legacy_path = (
+                "domains/ocean-rescue/" + repo_path.as_posix()[len(legacy_prefix) :]
+            )
             legacy = subprocess.run(
                 ["git", "-C", str(REPO_ROOT), "show", f"{commit}:{legacy_path}"],
                 capture_output=True,
@@ -171,8 +173,7 @@ def validate_all_approved(packet: dict[str, Any]) -> None:
     for asset in packet["assets"]:
         if asset.get("approvalState") != "approved":
             fail(
-                f"Asset {asset['alias']} is not approved: "
-                f"{asset.get('approvalState')}"
+                f"Asset {asset['alias']} is not approved: {asset.get('approvalState')}"
             )
 
 
@@ -204,9 +205,7 @@ def validate_source_set_sha(
         )
 
 
-def validate_approved_commit(
-    packet: dict[str, Any], record: dict[str, Any]
-) -> None:
+def validate_approved_commit(packet: dict[str, Any], record: dict[str, Any]) -> None:
     predecessor = str(record.get("requiredPredecessor", ""))
     if not FULL_COMMIT_RE.fullmatch(predecessor):
         fail(
@@ -226,16 +225,11 @@ def validate_approved_commit(
         capture_output=True,
     )
     if exists.returncode != 0:
-        fail(
-            "reapproval required: requiredPredecessor is not an available Git commit"
-        )
+        fail("reapproval required: requiredPredecessor is not an available Git commit")
 
     approved_packet_bytes = git_bytes(predecessor, CANONICAL_PACKET)
     if sha256_bytes(approved_packet_bytes) != record.get("artPacketSha256"):
-        fail(
-            "reapproval required: the approved commit contains a different "
-            "art packet"
-        )
+        fail("reapproval required: the approved commit contains a different art packet")
 
     approved_contact_bytes = git_bytes(predecessor, CANONICAL_CONTACT_SHEET)
     if sha256_bytes(approved_contact_bytes) != record.get("contactSheetSha256"):

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Git-touched paths eligible for route-gate-check (turn-end / CI)."""
+
 # ruff: noqa: S607
 from __future__ import annotations
 

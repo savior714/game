@@ -1,4 +1,5 @@
 """Estimate and cap route bundle context size (token budget gate)."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -62,7 +63,11 @@ def apply_budget_to_must_read(
     Returns (trimmed_must_read, budget_report).
     """
     if budget_tokens <= 0:
-        return list(must_read), {"total_tokens": 0, "deferred": [], "within_budget": True}
+        return list(must_read), {
+            "total_tokens": 0,
+            "deferred": [],
+            "within_budget": True,
+        }
 
     kept: list[dict[str, Any]] = []
     deferred: list[str] = []

@@ -10,7 +10,8 @@ def _minimal_blueprint_body(
     with_scope: bool,
     scope_text: str | None = None,
 ) -> str:
-    contract = """
+    contract = (
+        """
 ## Agent Completion Contract
 
 || 허용 | 금지 |
@@ -18,7 +19,10 @@ def _minimal_blueprint_body(
 | Conclusion 갱신 | 선행 Task 건너뛰기 |
 
 **Task 완료 정의**: Verify → Conclusion → done → plan-lint.
-""" if with_contract else ""
+"""
+        if with_contract
+        else ""
+    )
     if scope_text is not None:
         scope = f"{scope_text}\n\n" if scope_text else ""
     elif with_scope:
@@ -147,10 +151,7 @@ class TestActiveRootBlueprintGovernance(unittest.TestCase):
             with self.subTest(body=body[:80]):
                 issues, _ = lint_plan_text(body, file_path=path)
                 self.assertTrue(
-                    any(
-                        "Conclusion" in i and "plan-lint" in i
-                        for i in issues
-                    ),
+                    any("Conclusion" in i and "plan-lint" in i for i in issues),
                     issues,
                 )
 

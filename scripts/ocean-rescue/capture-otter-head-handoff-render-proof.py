@@ -940,11 +940,16 @@ def check_capture_state(result: dict) -> tuple[bool, list[str]]:
     return (not reasons, reasons)
 
 
-def validate_face_state(name: str, state_result: dict[str, Any]) -> tuple[bool, list[str]]:
+def validate_face_state(
+    name: str, state_result: dict[str, Any]
+) -> tuple[bool, list[str]]:
     expected = {s["name"]: s for s in FACE_STATES}[name]
     reasons = []
     rotation = state_result.get("headRotation")
-    if rotation is not None and abs(float(rotation) - float(expected["rotation"])) > 1e-6:
+    if (
+        rotation is not None
+        and abs(float(rotation) - float(expected["rotation"])) > 1e-6
+    ):
         reasons.append(
             "{} head rotation {} != {}".format(name, rotation, expected["rotation"])
         )

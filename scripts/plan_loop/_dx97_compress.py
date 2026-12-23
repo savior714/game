@@ -1,4 +1,5 @@
 """Apply DX97-A bundle prereads + trim sections (run once)."""
+
 from __future__ import annotations
 
 import re
@@ -20,7 +21,11 @@ def extract_target(action_line: str) -> str:
     if m:
         return m.group(1).strip()
     m2 = re.search(r"\*\*Target\*\*:\s*([^\n]+)", action_line)
-    return m2.group(1).strip().split("|")[0].strip() if m2 else "docs/plans/archive/frontend/PLAN_diagnosis_widget_domain_deepening.md"
+    return (
+        m2.group(1).strip().split("|")[0].strip()
+        if m2
+        else "docs/plans/archive/frontend/PLAN_diagnosis_widget_domain_deepening.md"
+    )
 
 
 def compress_prereads_line_based(text: str) -> str:

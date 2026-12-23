@@ -27,9 +27,9 @@
 
 2026-08의 Core Quiz reliability 안정화 문서는 리셋으로 삭제되어 git history에만 있다. 동일 신뢰성 결함의 회귀 판단은 `tests/`의 회귀 시험이 소유한다.
 
-## 4. Active feature reference: Ocean Rescue
+## 4. Ocean Rescue 문서 참고
 
-Ocean Rescue는 **학습 목표 완료 후 이용하는 active reward-game product**다. 다만 현재 기본 개발 priority는 수학 mastery/adaptive loop이므로 Ocean Rescue 내부의 과거 WP/runbook이 자동으로 다음 작업이 되지는 않는다. 제품 PRD와 rendering·architecture spec은 리셋에서 삭제되었으므로, 게임 내부 동작 판단은 현재 코드·시험과 아래 남아 있는 참고 문서로 한다.
+Ocean Rescue의 제품 지위와 현재 우선순위는 [`AGENTS.md`](../AGENTS.md)의 제품 판단 절이 소유한다. 제품 PRD와 rendering·architecture spec은 리셋에서 삭제되었으므로, 게임 내부 동작 판단은 현재 코드·시험과 아래 남아 있는 참고 문서로 한다.
 
 | 문서 | 역할 | 분류 |
 |---|---|---|
@@ -43,7 +43,7 @@ Ocean Rescue는 **학습 목표 완료 후 이용하는 active reward-game produ
 
 | 문서 | 상태 | 재개 조건 |
 |---|---|---|
-| [`SPACE_EXPLORER_PLAN.md`](SPACE_EXPLORER_PLAN.md) | `PAUSED_REFERENCE_ONLY` | 사용자가 제품 방향에서 Space Explorer 재개를 명시적으로 결정할 때 |
+| [`SPACE_EXPLORER_PLAN.md`](SPACE_EXPLORER_PLAN.md) | `PAUSED_REFERENCE_ONLY` | [`AGENTS.md`](../AGENTS.md) 제품 판단 절에서 재개가 결정될 때 |
 
 Space Explorer의 존재나 과거 plan만으로 신규 기능을 시작하지 않는다.
 
@@ -66,7 +66,7 @@ Space Explorer의 존재나 과거 plan만으로 신규 기능을 시작하지 �
 
 ## 8. 계획과 상태 기록 규칙
 
-- 제품의 큰 방향과 dependency sequence는 `AGENTS.md`의 제품 판단 절만 소유한다.
+- 제품의 큰 방향과 dependency sequence는 `AGENTS.md`의 제품 판단 절만 소유한다. 다른 문서는 같은 내용을 요약하지 않고 참조만 한다.
 - atomic 다음 작업, 진행률, 완료 이력은 정본 문서에 누적하지 않는다.
 - 상태 전용 plan/evidence 파일을 새로 만들지 않는다.
 - runbook은 해당 범위가 명시적으로 선택된 경우만 읽는다.

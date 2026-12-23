@@ -1,8 +1,8 @@
-# AidenGame — canonical document
+# AidenGame — 정본 문서
 
-This file is the only governing document. Old harness documents were removed in the 2026 reset; git history preserves them.
+이 파일은 유일한 정본 문서입니다. 2026 리셋에서 예전 하네스 문서들을 지웠고, 원문은 git history에 남아 있습니다.
 
-## 제품 판단 (한국어)
+## 제품 판단
 
 - 1차 사용자는 초등 전 학년 어린이입니다. 성공 우선순위는 ①부모 도움 없이 핵심 학습 흐름을 혼자 끝낼 수 있는가 ②아이가 자발적으로 다시 들어오는가 ③세부 기술의 숙달이 누적되는가 입니다.
 - 기준 기기는 Galaxy Tab급 태블릿이며 가로 화면 중심으로 만듭니다. 세로 화면과 분할 화면에서도 핵심 흐름이 막히지 않아야 합니다.
@@ -16,17 +16,17 @@ This file is the only governing document. Old harness documents were removed in 
 - 유료 도구·서비스·자산은 쓰지 않습니다. 버전은 기본 도구와 런타임은 최신 호환 버전을 쓰되, 빌드 재현성이 필요한 Ocean Rescue 툴체인(pnpm·node·pixi.js·vite·typescript)과 Python 개발 의존성은 저장소의 pin 파일과 Justfile 레시피가 정한 고정 버전을 따릅니다. 생성 파일은 직접 고칠 수 있습니다.
 - 아이 화면에는 약점 수치와 숙달 비율을 직접 보이지 않습니다. 오늘 목표와 긍정적 진행을 먼저 보여 줍니다.
 
-## Rules (English)
+## 실행 규칙
 
-1. Work from the current user goal. The agent decides order inside scope. Large changes run sequentially; small independent changes may run in parallel in isolated workspaces based on `origin/main`.
-2. Ask a human only before dangerous or irreversible actions: deletion, publishing, secret or authority changes, history rewrites. Never force-push, never use `--no-verify`, never silence failures with broad ignores.
-3. Preserve foreign and dirty state. Never overwrite work you did not start.
-4. Verify by risk. Small changes: focused run. Large or deploy-touching changes: lint, typecheck, focused tests, and browser or build proof as applicable. Report `PASS` or `BLOCKED` with evidence actually executed.
-5. Publish by fast-forward to `main` only after verification, through `python3 scripts/git/publish.py` (fast-forward only; refuses a dirty tree, a moved `main`, or a failing `just lint`). If `main` moved, reapply on the latest `main` and rerun affected proof.
-6. Layout: `learning/` holds subjects, auth client, reward, and sync client. `games/<name>/` holds the standalone artifact `index.html`; a game that needs a build also keeps its `source/` (today `games/ocean-rescue/` and `games/astro-voxel-math/` keep a `source/` build, while `games/electricity|magnet|bubble|marble/` are single-artifact games). `server/` holds account and sync only. `shared/` holds common domain and UI code.
-7. Run commands directly; there is no single entrypoint. Examples:
+1. 현재 사용자 목표에서 출발합니다. 범위 안의 순서는 에이전트가 정합니다. 큰 변경은 차례로 하고, 작고 독립적인 변경은 `origin/main`을 기준으로 격리된 workspace에서 병렬로 진행해도 됩니다.
+2. 위험하거나 되돌릴 수 없는 작업 전에만 사람에게 묻습니다: 삭제, 게시, 비밀 값·권한 변경, 이력 다시 쓰기. 강제 푸시는 하지 않고, `--no-verify`를 쓰지 않고, 실패를 넓은 범위의 무시로 숨기지 않습니다.
+3. 다른 작업의 변경과 커밋되지 않은 작업 트리 상태를 보존합니다. 내가 시작하지 않은 작업을 덮어쓰지 않습니다.
+4. 위험도에 따라 검증합니다. 작은 변경은 focused 실행. 크거나 배포에 닿는 변경은 린트, 타입 검사, focused 시험, 그리고 해당되면 브라우저나 빌드 증거까지. 실제로 실행한 증거와 함께 `PASS` 또는 `BLOCKED`로 보고합니다.
+5. 검증을 마친 뒤에만 `python3 scripts/git/publish.py`를 통해 `main`에 빨리 감기로 게시합니다. `main`이 움직였으면 최신 `main` 위에 다시 얹고 영향을 받은 검증을 다시 돌립니다.
+6. 배치: `learning/`은 과목, 인증 클라이언트, 보상, 동기화 클라이언트를 담습니다. `games/<name>/`은 standalone artifact `index.html`을 담고, 빌드가 필요한 게임은 `source/`도 함께 둡니다. `server/`는 계정과 동기화만 담습니다. `shared/`는 공통 도메인과 UI 코드를 담습니다.
+7. 명령은 직접 실행합니다. 하나로 모인 진입점은 없습니다. 예시:
    - `uv run pytest tests/<focused> -q`
-   - `just lint` (decided 2026-12-23): ruff check with rules `E4,E7,E9,F,B` and `ruff format --check` over `tests scripts tools`; Biome lint over `learning games shared` and root JS, excluding `vendor/`, `*.min.js` and game `source/`. Biome errors block; Biome warnings are reported only.
-8. Static client and server deploy separately. The server owns accounts, sessions, and sync only; it does not own learning decisions, runtime AI, or content generation.
-9. Secrets stay out of the repository. Child-facing screens require a confirmed server session and fail closed when the session cannot be confirmed (client gate: `learning/auth/auth-gate.js`).
-10. Project skills live in `.opencode/skills/`. When the user invokes `grill-with-docs` (or says "grill with docs" / "문서와 함께 그릴링"), read and follow `.opencode/skills/grill-with-docs/SKILL.md`: ask one decision at a time, grounded in the repository, and write every settled decision into the owning document, contract or code in the same turn.
+   - `just lint` (린트 기준은 이 명령이 정본입니다)
+8. 정적 클라이언트와 서버는 따로 배포합니다.
+9. 비밀 값은 저장소에 두지 않습니다. 아이가 보는 화면은 확인된 서버 세션이 필요하고, 세션을 확인할 수 없으면 차단합니다(fail closed). 클라이언트 차단 장치는 `learning/auth/auth-gate.js`입니다.
+10. 프로젝트 스킬은 `.opencode/skills/`에 있습니다. `grill-with-docs`(또는 "grill with docs", "문서와 함께 그릴링")를 부르면 `.opencode/skills/grill-with-docs/SKILL.md`를 읽고 따릅니다.

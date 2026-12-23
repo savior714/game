@@ -1,17 +1,22 @@
 // 태양계 3D 탐험대 — 앱 엔트리
-// 상태, 카메라 연출, UI, 상호작용, 렌더 루프를 연결한다.
+// 상태, 카메라 연출, 탐사 진행, UI, 상호작용, 렌더 루프를 연결한다.
 
 import * as THREE from "three";
 
+import { createAudio } from "./audio.js";
+import { TOUR_STOPS, findPoint } from "./content.js";
 import { createUiController } from "./controls.js";
-import { DEFAULT_SPEED_ID } from "./data.js";
+import { DEFAULT_SPEED_ID, OBSERVE_SPEED_ID } from "./data.js";
 import { attachSceneInteractions } from "./interactions.js";
+import { applyEvent, clearProgress, createProgress, hasFound, loadProgress, saveProgress } from "./progress.js";
 import { createSolarScene } from "./renderer.js";
+import { daysSinceJ2000 } from "./simulation.js";
 import { createAppState } from "./state.js";
 import {
   advanceSimulation,
   clearFollow,
   resetToToday,
+  setDays,
   setFollow,
   setSpeed,
   stepDays as advanceDays,
@@ -20,10 +25,17 @@ import {
   toggleOrbits,
   togglePaused,
 } from "./state.js";
-import { speedLabel } from "./simulation.js";
+import { createThumbnails } from "./thumbnails.js";
 
-const MAX_ORBIT_RADIUS = 172;
-const OVERVIEW_ELEVATION = 0.62;
+/** 전체보기에서 가로 폭에 맞추는 궤도 반지름(해왕성 바깥). */
+const OVERVIEW_RADIUS = 168;
+const OVERVIEW_ELEVATION = (33 * Math.PI) / 180;
+const INTRO_BODY = "saturn";
+const SETTINGS_KEY = "aiden_space_explorer_settings_v1";
+const TRAVEL_SAVE_SECONDS = 2;
+/** 읽는 속도에 맞춘 투어 장면 길이(초). */
+const TOUR_BASE_SECONDS = 5;
+const TOUR_SECONDS_PER_LETTER = 0.13;
 
 const state = createAppState();
 const canvas = document.getElementById("space-canvas");
@@ -39,6 +51,70 @@ let lowPerformanceWindows = 0;
 let lastFrameTime = performance.now();
 let ready = false;
 let viewShiftKey = "";
+let progress = createProgress();
+let settings = { sound: true, voice: false };
+let travelDays = 0;
+let travelTimer = 0;
+let tour = null;
+/** 가까이 가기 전 속도. 전체보기로 돌아오면 되돌린다. */
+let overviewSpeedId = null;
+let storyOpen = false;
+let interacting = false;
+
+state.mode = "intro";
+
+function storage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(storage()?.getItem(SETTINGS_KEY) ?? "null");
+    return { sound: saved?.sound !== false, voice: saved?.voice === true };
+  } catch {
+    return { sound: true, voice: false };
+  }
+}
+
+function saveSettings() {
+  try {
+    storage()?.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    /* 저장하지 못해도 이번 화면에서는 그대로 적용된다. */
+  }
+}
+
+settings = loadSettings();
+progress = storage() ? loadProgress(storage()) : createProgress();
+const audio = createAudio({ enabled: settings.sound });
+
+function speak(text) {
+  window.AidenReadAloud?.speak(text);
+}
+
+function stopSpeaking() {
+  window.AidenReadAloud?.cancel();
+}
+
+/** 탐사 행동을 기록하고 미션·등급 알림까지 처리한다. */
+function track(event) {
+  const result = applyEvent(progress, event);
+  if (!result.changed) return result;
+  if (storage()) saveProgress(storage(), progress);
+  ui.syncProgress(progress);
+  if (result.mission) {
+    audio.play("celebrate");
+    ui.toast({ kind: "mission", title: "미션 완료! +20점", text: result.mission.title });
+  }
+  if (result.rankUp) {
+    ui.toast({ kind: "badge", title: "등급이 올랐어요", text: `이제 '${result.rankUp.name}'예요!` });
+  }
+  return result;
+}
 
 function syncViewShift() {
   if (!scene) return;
@@ -46,13 +122,19 @@ function syncViewShift() {
   const wide = window.innerWidth > 980;
   const focused = Boolean(state.followId);
   // 모바일: 하단 시트 위로 장면을 올린다. 와이드: 우측 정보 카드 왼쪽으로 장면을 민다.
-  const shift = !focused
-    ? { x: 0, y: 0 }
-    : narrow
-      ? { x: 0, y: 0.12 }
-      : wide
-        ? { x: 0.085, y: 0.015 }
-        : { x: 0, y: 0.02 };
+  const portrait = window.innerHeight > window.innerWidth;
+  const shift =
+    state.mode === "intro"
+      ? portrait
+        ? { x: 0, y: 0.16 }
+        : { x: -0.2, y: 0 }
+      : !focused || state.mode === "tour"
+        ? { x: 0, y: focused ? 0.04 : 0 }
+        : narrow || (portrait && !wide)
+          ? { x: 0, y: narrow ? 0.21 : 0.24 }
+          : wide
+            ? { x: 0.12, y: 0.02 }
+            : { x: 0.17, y: 0.02 };
   const key = `${shift.x.toFixed(3)}:${shift.y.toFixed(3)}`;
   if (key === viewShiftKey) return;
   viewShiftKey = key;
@@ -65,6 +147,9 @@ const poleScratch = new THREE.Vector3();
 const sunFacingScratch = new THREE.Vector3();
 const tangentScratch = new THREE.Vector3();
 const scratchTarget = new THREE.Vector3();
+const pointPosition = new THREE.Vector3();
+const pointNormal = new THREE.Vector3();
+const stepRotation = new THREE.Quaternion();
 
 function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -74,78 +159,287 @@ function overviewPosition() {
   if (!scene) return new THREE.Vector3(0, 150, 250);
   const camera = scene.camera;
   const tanVertical = Math.tan((camera.fov * Math.PI) / 360);
-  const horizontal = Math.max(0.5, Math.min(2.6, camera.aspect || 1));
-  // 원형 궤도가 화면 가로 폭의 88% 안에 들어오도록 거리를 정한다.
-  const fitted = MAX_ORBIT_RADIUS / (0.44 * tanVertical * horizontal);
-  // 세로 화면에서는 너무 멀어지지 않도록 상한을 둔다.
-  const distance = Math.max(230, Math.min(560, fitted));
-  return new THREE.Vector3(0, distance * OVERVIEW_ELEVATION * 0.62, distance * 0.79);
+  const tanHorizontal = tanVertical * (camera.aspect || 1);
+  // 카메라에 가까운 궤도 앞쪽이 더 크게 보이는 것까지 넣어 가로 폭에 맞춘다.
+  const fitted = OVERVIEW_RADIUS * Math.sqrt(1 / (tanHorizontal * tanHorizontal) + 1) * 1.02;
+  // 세로 화면에서는 안쪽 행성이 점이 되지 않도록 바깥 궤도 일부를 화면 밖에 둔다.
+  const distance = Math.max(230, Math.min(520, fitted));
+  return new THREE.Vector3(
+    0,
+    distance * Math.sin(OVERVIEW_ELEVATION),
+    distance * Math.cos(OVERVIEW_ELEVATION),
+  );
+}
+
+/** 천체를 중심으로 도는 카메라 이동. 방향은 구면으로 보간해 천체를 뚫고 지나가지 않는다. */
+function flyToOffset(body, toOffset, duration) {
+  const fromOffset = scene.camera.position.clone().sub(body.position);
+  cameraTween = {
+    kind: "focus",
+    fromLength: fromOffset.length(),
+    toLength: toOffset.length(),
+    fromDirection: fromOffset.normalize(),
+    rotation: new THREE.Quaternion().setFromUnitVectors(fromOffset, toOffset.clone().normalize()),
+    fromTarget: scene.controls.target.clone().sub(body.position),
+    elapsed: 0,
+    duration: reducedMotion ? 0.02 : duration,
+  };
+  followPrevious.copy(body.position);
+}
+
+function viewingDistance(body) {
+  const base = body.data.focusDistance ?? Math.max(body.radius * 4.2, 6);
+  // 좁은 화면에서는 천체가 화면을 가득 채우지 않도록 조금 더 멀리서 본다.
+  const { aspect } = scene.camera;
+  const ringRoom = body.data.ringTexture ? 1.22 : 1;
+  return base * ringRoom * (aspect < 1 ? 1.65 : aspect < 1.4 ? 1.1 : 1);
+}
+
+/** 낮과 밤의 경계가 화면에 남도록 태양 쪽에서 비껴선 자리. */
+function framingOffset(id, body) {
+  const pole = scene.getBodyPole(id, poleScratch);
+  const sunDirection = body.position.lengthSq() > 1e-6
+    ? sunFacingScratch.copy(body.position).multiplyScalar(-1).normalize()
+    : sunFacingScratch.set(0, 0.35, 1).normalize();
+  const tangent = tangentScratch.crossVectors(sunDirection, pole);
+  if (tangent.lengthSq() < 1e-3) tangent.set(0, 0, 1);
+  tangent.normalize();
+  const poleWeight = body.data.ringTexture ? 0.42 : 0.26;
+  return scratchOffset
+    .copy(sunDirection)
+    .multiplyScalar(1)
+    .addScaledVector(tangent, 1.15)
+    .addScaledVector(pole, poleWeight)
+    .normalize()
+    .multiplyScalar(viewingDistance(body))
+    .clone();
+}
+
+function followBody(id, duration) {
+  const body = scene.getBody(id);
+  setFollow(state, id);
+  scene.setOrbitHighlight(id, { focused: true });
+  scene.setFocusMode(true, id);
+  if (overviewSpeedId === null) {
+    overviewSpeedId = state.speedId;
+    const wasPaused = state.paused;
+    setSpeed(state, OBSERVE_SPEED_ID);
+    state.paused = wasPaused;
+  }
+  flyToOffset(body, framingOffset(id, body), duration);
+  syncViewShift();
+  ui.syncTime();
+  return body;
+}
+
+function flyToOverview(duration) {
+  clearFollow(state);
+  scene.controls.minDistance = 3.2;
+  scene.setFocusMode(false);
+  scene.setOrbitHighlight(null);
+  if (overviewSpeedId !== null) {
+    const wasPaused = state.paused;
+    // 가까이 있는 동안 직접 바꾼 속도는 존중한다.
+    if (state.speedId === OBSERVE_SPEED_ID) setSpeed(state, overviewSpeedId);
+    state.paused = wasPaused;
+    overviewSpeedId = null;
+  }
+  cameraTween = {
+    kind: "overview",
+    fromPosition: scene.camera.position.clone(),
+    fromTarget: scene.controls.target.clone(),
+    toPosition: overviewPosition(),
+    toTarget: new THREE.Vector3(0, 0, 0),
+    elapsed: 0,
+    duration: reducedMotion ? 0.02 : duration,
+  };
+  syncViewShift();
+  ui.syncTime();
+}
+
+function showTourStop() {
+  const stop = TOUR_STOPS[tour.index];
+  followBody(stop.body, 2.6);
+  tour.elapsed = 0;
+  tour.duration = TOUR_BASE_SECONDS + stop.text.length * TOUR_SECONDS_PER_LETTER;
+  ui.showTour({ index: tour.index, total: TOUR_STOPS.length, text: stop.text, paused: tour.paused });
+  audio.play("travel");
+  if (settings.voice) speak(stop.text);
 }
 
 const actions = {
+  /** 시작 화면에서 탐험 화면으로 넘어간다. */
+  begin() {
+    if (!scene || state.mode !== "intro") return;
+    audio.start();
+    state.mode = "explore";
+    flyToOverview(3.2);
+    canvas.focus({ preventScroll: true });
+    ui.announce("태양계 탐험을 시작해요. 행성을 눌러 가까이에서 관찰해 보세요.");
+  },
+
   focusBody(id) {
-    if (!scene || !ready) return;
-    const body = scene.getBody(id);
-    if (!body) return;
-
-    setFollow(state, id);
-    scene.setOrbitHighlight(id);
-
-    const baseDistance = body.data.focusDistance ?? Math.max(body.radius * 4.2, 6);
-    // 작은 화면에서는 천체가 화면을 가득 채우지 않도록 조금 더 멀리서 본다.
-    const viewportScale = scene.camera.aspect < 1 ? 1.35 : scene.camera.aspect < 1.4 ? 1.08 : 1;
-    const distance = baseDistance * viewportScale;
-
-    // 자전축을 기준으로 적도면에 가까운 시점을 만든다.
-    // 고리가 있는 행성은 거의 적도면에서 봐야 고리가 얇은 띠로 보인다.
-    const pole = scene.getBodyPole(id, poleScratch);
-    const sunDirection = body.position.lengthSq() > 1e-6
-      ? sunFacingScratch.copy(body.position).multiplyScalar(-1).normalize()
-      : sunFacingScratch.set(0, 1, 0);
-    // 적도면 안에서 태양 방향에 수직인 축. 카메라를 그 축으로 비껴 둔다.
-    const tangent = tangentScratch.crossVectors(sunDirection, pole);
-    if (tangent.lengthSq() < 1e-3) tangent.set(0, 0, 1);
-    tangent.normalize();
-    // 0.55 : 0.8 비율이면 태양 쪽에서 55°쯤 비껴선 위치가 되어
-    // 낮/밤 경계가 화면에 남는다.
-    const poleWeight = body.data.ringTexture ? 0.16 : 0.26;
-    scratchOffset
-      .copy(sunDirection)
-      .multiplyScalar(0.92)
-      .addScaledVector(tangent, 1.32)
-      .addScaledVector(pole, poleWeight)
-      .normalize()
-      .multiplyScalar(distance);
-
-    cameraTween = {
-      kind: "focus",
-      fromOffset: scene.camera.position.clone().sub(body.position),
-      toOffset: scratchOffset.clone(),
-      elapsed: 0,
-      duration: reducedMotion ? 0.02 : 1.05,
-    };
-    followPrevious.copy(body.position);
+    if (!scene || !ready || !scene.getBody(id)) return;
+    actions.returnToExplore();
+    if (state.mode !== "explore") return;
+    actions.closeStory();
+    const body = followBody(id, 1.7);
+    audio.play("travel");
     ui.showDetail(body.data);
-    syncViewShift();
+    track({ type: "visit", body: id });
   },
 
   overview() {
-    if (!scene) return;
-    clearFollow(state);
-    scene.controls.minDistance = 3.2;
-    scene.setOrbitHighlight(null);
+    if (!scene || state.mode !== "explore") return;
+    actions.closeStory();
+    flyToOverview(1.6);
     ui.hideDetail();
-    cameraTween = {
-      kind: "overview",
-      fromPosition: scene.camera.position.clone(),
-      fromTarget: scene.controls.target.clone(),
-      toPosition: overviewPosition(),
-      toTarget: new THREE.Vector3(0, 0, 0),
-      elapsed: 0,
-      duration: reducedMotion ? 0.02 : 1.15,
-    };
-    syncViewShift();
     ui.announce("태양계 전체 보기로 돌아왔어요.");
+  },
+
+  /** 탐사 포인트가 정면에 오도록 천체 둘레를 돈다. */
+  facePoint(bodyId, pointId) {
+    const point = findPoint(bodyId, pointId);
+    const body = scene?.getBody(bodyId);
+    if (!point || !body || state.followId !== bodyId) return;
+    scene.getPointPosition(bodyId, point, pointPosition, pointNormal);
+    if (point.ring) pointNormal.addScaledVector(scene.getBodyPole(bodyId, poleScratch), 0.8).normalize();
+    flyToOffset(body, pointNormal.clone().multiplyScalar(viewingDistance(body)), 1.3);
+  },
+
+  /** 탐사 포인트를 눌렀을 때. 시간을 잠시 붙잡아 포인트가 돌아가 버리지 않게 한다. */
+  discover(bodyId, pointId) {
+    const point = findPoint(bodyId, pointId);
+    if (!point || state.mode !== "explore") return;
+    const isNew = !hasFound(progress, bodyId, pointId);
+    storyOpen = true;
+    actions.facePoint(bodyId, pointId);
+    if (isNew) audio.play("discover");
+    track({ type: "discover", body: bodyId, point: pointId });
+    ui.showStory(bodyId, point, { isNew });
+    if (settings.voice) speak(`${point.title}. ${point.story}`);
+  },
+
+  closeStory() {
+    storyOpen = false;
+    stopSpeaking();
+    ui.showInfo();
+  },
+
+  startQuiz(bodyId) {
+    stopSpeaking();
+    storyOpen = true;
+    ui.showQuiz(bodyId);
+  },
+
+  completeQuiz(bodyId) {
+    const { changed } = track({ type: "badge", body: bodyId });
+    audio.play("celebrate");
+    ui.showBadge(scene.getBody(bodyId).data, changed);
+  },
+
+  /** 투어나 크기 비교 중이면 정리하고 탐험 상태로 돌아온다. */
+  returnToExplore() {
+    if (state.mode === "tour") actions.stopTour({ stay: true });
+    if (state.mode === "compare") actions.closeCompare();
+  },
+
+  startTour() {
+    if (!scene || !ready) return;
+    actions.returnToExplore();
+    if (state.mode !== "explore") return;
+    actions.closeStory();
+    ui.hideDetail();
+    state.mode = "tour";
+    tour = { index: 0, elapsed: 0, duration: 1, paused: false };
+    showTourStop();
+  },
+
+  stepTour(step) {
+    if (!tour) return;
+    const next = tour.index + step;
+    if (next < 0) return;
+    if (next >= TOUR_STOPS.length) {
+      actions.stopTour();
+      track({ type: "tour" });
+      return;
+    }
+    tour.index = next;
+    showTourStop();
+  },
+
+  toggleTourPause() {
+    if (!tour) return;
+    tour.paused = !tour.paused;
+    if (tour.paused) stopSpeaking();
+    ui.showTour({
+      index: tour.index,
+      total: TOUR_STOPS.length,
+      text: TOUR_STOPS[tour.index].text,
+      paused: tour.paused,
+    });
+  },
+
+  stopTour({ stay = false } = {}) {
+    if (!tour) return;
+    tour = null;
+    stopSpeaking();
+    state.mode = "explore";
+    ui.hideTour();
+    if (!stay) flyToOverview(2);
+  },
+
+  openCompare() {
+    if (!scene || !ready || state.mode === "compare") return;
+    if (state.mode === "tour") actions.stopTour();
+    if (state.mode !== "explore") return;
+    actions.closeStory();
+    state.mode = "compare";
+    scene.setCompareActive(true);
+    ui.showCompare(true);
+    actions.setCompare("pair", ui.compareSelection);
+  },
+
+  setCompare(kind, selection) {
+    if (kind === "pair") {
+      scene.compare.setPair(...selection);
+      track({ type: "compare", bodies: [...selection] });
+    } else {
+      scene.compare.setLineup();
+    }
+    ui.syncCompare(kind);
+    scene.compare.setInsets(ui.compareInsets());
+  },
+
+  closeCompare() {
+    if (state.mode !== "compare") return;
+    state.mode = "explore";
+    scene.setCompareActive(false);
+    ui.showCompare(false);
+  },
+
+  read(text) {
+    speak(text);
+  },
+
+  playSound(name) {
+    audio.play(name);
+  },
+
+  toggleSetting(key) {
+    settings[key] = !settings[key];
+    if (key === "sound") audio.setEnabled(settings.sound);
+    if (key === "voice" && !settings.voice) stopSpeaking();
+    saveSettings();
+    ui.syncToggles(settings);
+  },
+
+  resetProgress() {
+    if (storage()) clearProgress(storage());
+    progress = createProgress();
+    travelDays = 0;
+    ui.syncProgress(progress);
+    ui.announce("탐험 기록을 지웠어요. 처음부터 다시 시작해요.");
   },
 
   togglePause() {
@@ -157,19 +451,25 @@ const actions = {
   setSpeed(presetId) {
     setSpeed(state, presetId);
     ui.syncTime();
-    ui.announce(`시간 속도를 ${speedLabel(state.daysPerSecond)}로 바꿨어요.`);
+    ui.announce("시간 속도를 바꿨어요.");
   },
 
   stepDays(delta) {
     advanceDays(state, delta);
     ui.syncTime();
-    ui.announce(delta > 0 ? "10일 뒤로 이동했어요." : "10일 전으로 이동했어요.");
+    ui.announce(`${Math.abs(delta)}일 ${delta > 0 ? "뒤" : "전"} 날짜로 이동했어요.`);
   },
 
   goToday() {
     resetToToday(state);
     ui.syncTime();
     ui.announce("오늘 날짜로 돌아왔어요.");
+  },
+
+  goToDate(isoDate) {
+    setDays(state, daysSinceJ2000(`${isoDate}T12:00:00Z`));
+    ui.syncTime();
+    ui.toast({ kind: "calendar", title: "시간 여행 도착!", text: "그날의 행성 자리를 살펴보세요." });
   },
 
   toggleOrbits() {
@@ -209,9 +509,12 @@ function updateCamera(dt) {
         cameraTween = null;
         return;
       }
-      const offset = cameraTween.fromOffset.clone().lerp(cameraTween.toOffset, eased);
-      camera.position.copy(body.position).add(offset);
-      controls.target.copy(body.position);
+      stepRotation.identity().slerp(cameraTween.rotation, eased);
+      // 거리는 비율로 줄여야 멀리서 다가올 때 끝이 급하지 않다.
+      const length = cameraTween.fromLength * (cameraTween.toLength / cameraTween.fromLength) ** eased;
+      scratchTarget.copy(cameraTween.fromDirection).applyQuaternion(stepRotation).multiplyScalar(length);
+      camera.position.copy(body.position).add(scratchTarget);
+      controls.target.copy(body.position).addScaledVector(cameraTween.fromTarget, (1 - eased) ** 2);
       followPrevious.copy(body.position);
     } else {
       camera.position.lerpVectors(cameraTween.fromPosition, cameraTween.toPosition, eased);
@@ -235,8 +538,9 @@ function updateCamera(dt) {
   }
 }
 
+/** 느린 기기에서는 빛 번짐을 끄고, 그래도 느리면 해상도를 한 번 더 낮춘다. */
 function monitorPerformance(dt) {
-  if (!state.effects || reducedMotion) return;
+  if (reducedMotion && !state.effects) return;
   performanceWindow.elapsed += dt;
   performanceWindow.frames += 1;
   if (performanceWindow.elapsed < 1.4) return;
@@ -251,11 +555,46 @@ function monitorPerformance(dt) {
   }
 
   if (lowPerformanceWindows >= 3) {
-    actions.toggleEffects();
-    scene?.setPixelRatioCap(1.25);
-    ui.announce("화면이 부드러워지도록 빛 번짐 효과를 자동으로 줄였어요.");
     lowPerformanceWindows = 0;
+    if (state.effects) {
+      actions.toggleEffects();
+      scene?.setPixelRatioCap(1.25);
+      ui.announce("화면이 부드러워지도록 빛 번짐 효과를 자동으로 줄였어요.");
+    } else {
+      scene?.setPixelRatioCap(1);
+    }
   }
+}
+
+function updateTour(dt) {
+  if (!tour || tour.paused) return;
+  tour.elapsed += dt;
+  ui.setTourProgress(Math.min(1, tour.elapsed / tour.duration));
+  if (tour.elapsed >= tour.duration) actions.stepTour(1);
+}
+
+/** 흘러간 시간을 모아 두었다가 한 번에 기록한다. */
+function trackTravel(days, dt) {
+  travelDays += days;
+  travelTimer += dt;
+  if (travelTimer < TRAVEL_SAVE_SECONDS) return;
+  travelTimer = 0;
+  if (travelDays >= 1) {
+    track({ type: "travel", days: travelDays });
+    travelDays = 0;
+  }
+}
+
+function updateExploration(dt) {
+  const before = state.days;
+  if (!storyOpen) advanceSimulation(state, dt);
+  if (state.mode === "explore") trackTravel(state.days - before, dt);
+  scene.update(state.days, state.paused ? 0 : dt, { focused: Boolean(state.followId), hold: storyOpen });
+  updateTour(dt);
+  updateCamera(dt);
+  // 시작 화면에서는 토성 둘레를 천천히 돈다.
+  scene.controls.autoRotate = !reducedMotion && !interacting && (state.mode === "intro" || state.mode === "tour");
+  scene.controls.update(dt);
 }
 
 function frame(now) {
@@ -263,11 +602,10 @@ function frame(now) {
   lastFrameTime = now;
 
   if (scene && !document.hidden) {
-    advanceSimulation(state, dt);
-    scene.update(state.days, state.paused ? 0 : dt);
-    updateCamera(dt);
-    scene.controls.update();
+    if (state.mode === "compare") scene.compare.update(dt);
+    else updateExploration(dt);
     scene.render();
+    state.cameraMoving = cameraTween !== null;
     ui.updateLabels(scene);
     monitorPerformance(dt);
 
@@ -289,14 +627,16 @@ function bindKeyboard() {
     if (typing) return;
 
     if (event.key === "Escape") {
-      if (ui?.isHelpOpen()) {
-        ui.closeHelp();
-      } else if (state.followId) {
-        actions.overview();
-      }
+      // 열린 대화 상자는 브라우저가 Esc로 닫는다.
+      if (ui.isDialogOpen()) return;
+      if (state.mode === "compare") actions.closeCompare();
+      else if (state.mode === "tour") actions.stopTour();
+      else if (storyOpen) actions.closeStory();
+      else if (state.followId) actions.overview();
       return;
     }
 
+    if (state.mode !== "explore" || ui.isDialogOpen()) return;
     if (tag === "BUTTON" || tag === "A") return;
 
     if (event.code === "Space") {
@@ -318,7 +658,11 @@ function bindResize() {
     scene.resize();
     viewShiftKey = "";
     syncViewShift();
-    if (!state.followId && !cameraTween) {
+    if (state.mode === "compare") scene.compare.setInsets(ui.compareInsets());
+    if (state.followId) {
+      const body = scene.getBody(state.followId);
+      if (!cameraTween) flyToOffset(body, framingOffset(state.followId, body), 0.4);
+    } else if (!cameraTween) {
       scene.camera.position.copy(overviewPosition());
       scene.controls.target.set(0, 0, 0);
       scene.controls.update();
@@ -360,9 +704,18 @@ async function boot() {
   scene.setOrbitsVisible(state.showOrbits);
   scene.setBloomEnabled(state.effects);
 
-  scene.camera.position.copy(overviewPosition());
-  scene.controls.target.set(0, 0, 0);
+  // 시작 화면은 토성 곁에서 열린다.
+  const introBody = scene.getBody(INTRO_BODY);
+  setFollow(state, INTRO_BODY);
+  scene.setOrbitHighlight(INTRO_BODY, { focused: true });
+  scene.setFocusMode(true);
+  scene.camera.position.copy(introBody.position).add(framingOffset(INTRO_BODY, introBody));
+  scene.controls.target.copy(introBody.position);
+  followPrevious.copy(introBody.position);
+  scene.controls.autoRotateSpeed = 0.35;
   scene.controls.update();
+  syncViewShift();
+  ui.setThumbnails(createThumbnails(scene.maps));
 
   const minimumLoadingTime = 520;
   const elapsed = performance.now() - loadingStartedAt;
@@ -370,21 +723,25 @@ async function boot() {
     await new Promise((resolve) => window.setTimeout(resolve, minimumLoadingTime - elapsed));
   }
 
+  ui.syncProgress(progress);
   ui.finishLoading();
   ui.syncTime();
-  ui.syncToggles();
+  ui.syncToggles(settings);
   bindResize();
   bindKeyboard();
-
-  ui.announce("태양계 탐험 준비 완료! 행성을 눌러 가까이에서 관찰해 보세요.");
 
   interactions = attachSceneInteractions({
     canvas,
     camera: scene.camera,
     controls: scene.controls,
     raycast: (event) => scene.raycastFromEvent(event),
-    onPick: (id) => actions.focusBody(id),
-    onHover: (id) => scene.setOrbitHighlight(id ?? state.followId),
+    onPick: (id) => {
+      // 크기 비교 중에는 화면에 보이지 않는 탐험 장면을 누른 셈이 된다.
+      if (state.mode !== "compare") actions.focusBody(id);
+    },
+    onHover: (id) => {
+      if (!state.followId) scene.setOrbitHighlight(id);
+    },
     onUserInteract: () => {
       cameraTween = null;
     },
@@ -392,10 +749,16 @@ async function boot() {
 
   scene.controls.addEventListener("start", () => {
     cameraTween = null;
+    interacting = true;
   });
+  scene.controls.addEventListener("end", () => {
+    interacting = false;
+  });
+  scene.controls.enabled = true;
 
   document.addEventListener("visibilitychange", () => {
     lastFrameTime = performance.now();
+    if (document.hidden) stopSpeaking();
   });
 
   ready = true;
@@ -408,6 +771,7 @@ async function boot() {
     scene,
     ui,
     actions,
+    getProgress: () => progress,
     speedPreset: DEFAULT_SPEED_ID,
     detach: () => interactions?.detach(),
   };

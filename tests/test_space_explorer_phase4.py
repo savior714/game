@@ -1,6 +1,7 @@
 """태양계 3D 탐험대 — 실제 텍스처 자산 계약.
 
-행성 표면은 절차적 캔버스가 아니라 실제 촬영/공개 텍스처를 쓴다.
+행성과 달 표면은 실제 촬영/공개 텍스처를 쓴다.
+배포할 수 있는 지도가 없는 위성·명왕성·은하수는 scripts/space/generate_textures.py가 만든다.
 자산 경로가 틀리거나 파일이 사라지면 화면에 대체 텍스처만 뜨므로 여기서 막는다.
 """
 
@@ -34,7 +35,14 @@ REQUIRED_TEXTURES = (
     "neptune.jpg",
     "moon.jpg",
     "moon_bump.jpg",
-    "galaxy_starfield.jpg",
+    "milky_way.jpg",
+    "io.jpg",
+    "europa.jpg",
+    "ganymede.jpg",
+    "callisto.jpg",
+    "titan.jpg",
+    "triton.jpg",
+    "pluto.jpg",
 )
 
 

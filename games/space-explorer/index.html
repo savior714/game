@@ -4,14 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>태양계 3D 탐험대 | AIDEN GAME LABS</title>
-  <meta name="description" content="실제 행성 텍스처로 공전과 자전을 관찰하는 3D 태양계 시뮬레이션">
+  <meta name="description" content="태양에서 명왕성까지 직접 날아가 탐사하고 배지를 모으는 어린이 3D 태양계 탐험">
   <meta name="theme-color" content="#03060f">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Noto+Sans+KR:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./space-explorer.css">
+  <link rel="preload" href="./assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../shared/ui/hud.css">
   <link rel="stylesheet" href="../../shared/ui/home-button.css">
+  <link rel="stylesheet" href="./space-explorer.css">
   <script type="importmap">
     {
       "imports": {
@@ -38,109 +36,232 @@
           <span class="ag-home-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>
           <span class="ag-home-btn__label">홈</span>
         </a>
-        <a class="ag-hud__brand brand" href="../../index.html" aria-label="AIDEN GAME LABS · 놀이터 홈">
-          <span class="ag-hud__brand-dot brand-icon" aria-hidden="true">🚀</span>
+        <a class="ag-hud__brand" href="../../index.html" aria-label="AIDEN GAME LABS · 놀이터 홈">
+          <span class="ag-hud__brand-dot" aria-hidden="true"></span>
           <span class="ag-hud__brand-home" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>
-          <span class="ag-hud__brand-word" style="color:#d7ff00; letter-spacing:0.12em; font-size:0.71rem;">AIDEN GAME LABS</span>
+          <span class="ag-hud__brand-word">AIDEN GAME LABS</span>
           <span class="ag-hud__brand-ver">v2.0</span>
         </a>
         <span class="ag-hud__divider" aria-hidden="true"></span>
-        <span class="ag-hud__subject"><span class="ag-hud__subject-emoji" aria-hidden="true">🪐</span> 태양계 탐험대</span>
-      </div>
-      <div class="ag-hud__status-row status-row">
-        <span id="date-display" class="ag-hud__badge badge">📅 불러오는 중</span>
-        <span id="speed-badge" class="ag-hud__badge ag-hud__badge--accent badge accent">1일 / 초</span>
+        <span class="ag-hud__subject">태양계 탐험대</span>
       </div>
       <div class="ag-hud__right top-actions">
-        <button id="orbits-btn" type="button" class="ag-hud__ghost-btn icon-btn" aria-pressed="true" title="행성 궤도선 보기">
-          <span aria-hidden="true">🪐</span><span class="btn-label">궤도선</span>
+        <button id="tour-btn" type="button" class="ag-hud__ghost-btn hud-btn" aria-label="우주 투어 시작">
+          <span data-icon="tour" aria-hidden="true"></span><span class="btn-label">우주 투어</span>
         </button>
-        <button id="labels-btn" type="button" class="ag-hud__ghost-btn icon-btn" aria-pressed="true" title="이름표 보기">
-          <span aria-hidden="true">🏷️</span><span class="btn-label">이름표</span>
+        <button id="compare-btn" type="button" class="ag-hud__ghost-btn hud-btn" aria-label="크기 비교 열기">
+          <span data-icon="compare" aria-hidden="true"></span><span class="btn-label">크기 비교</span>
         </button>
-        <button id="effects-btn" type="button" class="ag-hud__ghost-btn icon-btn" aria-pressed="true" title="빛 번짐 효과">
-          <span aria-hidden="true">✨</span><span class="btn-label">효과</span>
+        <button id="codex-btn" type="button" class="ag-hud__ghost-btn hud-btn" aria-label="탐험 도감 열기">
+          <span data-icon="codex" aria-hidden="true"></span><span class="btn-label">탐험 도감</span>
+          <span id="codex-count" class="hud-count">0/17</span>
         </button>
-        <button id="help-btn" type="button" class="ag-hud__ghost-btn icon-btn" title="조작 가이드">
-          <span aria-hidden="true">📖</span><span class="btn-label">가이드</span>
+        <button id="settings-btn" type="button" class="ag-hud__ghost-btn hud-btn hud-btn--icon" aria-label="설정 열기">
+          <span data-icon="settings" aria-hidden="true"></span>
         </button>
       </div>
     </header>
 
-    <button id="overview-btn" class="overview-btn hidden" type="button">🌌 태양계 전체보기</button>
+    <div class="left-rail">
+      <button id="overview-btn" class="overview-btn hidden" type="button">
+        <span data-icon="system" aria-hidden="true"></span>태양계 전체보기
+      </button>
+      <section id="mission-card" class="mission panel" aria-label="지금 미션">
+        <button id="mission-toggle" class="mission__head" type="button" aria-expanded="true" aria-controls="mission-body">
+          <span class="mission__icon" data-icon="mission" aria-hidden="true"></span>
+          <span class="mission__titles">
+            <span id="mission-step" class="mission__step">미션 1</span>
+            <strong id="mission-title"></strong>
+          </span>
+          <span class="mission__chevron" data-icon="next" aria-hidden="true"></span>
+        </button>
+        <div id="mission-body" class="mission__body">
+          <p id="mission-brief"></p>
+          <div id="mission-meter" class="meter hidden"><span class="meter__fill"></span></div>
+          <p id="mission-hint" class="mission__hint hidden"></p>
+          <button id="mission-hint-btn" class="text-btn" type="button">
+            <span data-icon="hint" aria-hidden="true"></span>힌트 보기
+          </button>
+        </div>
+      </section>
+    </div>
 
-    <aside id="detail-card" class="detail glass hidden" aria-label="천체 정보">
-      <button id="detail-close" class="close-btn" type="button" aria-label="천체 정보 닫기">×</button>
-      <div class="detail-hero">
+    <aside id="detail-card" class="detail panel hidden" aria-label="천체 정보">
+      <header class="detail__header">
         <div id="detail-preview" class="detail-preview">
-          <img id="detail-preview-image" class="detail-preview-image" alt="" width="88" height="88">
-          <span id="detail-preview-icon" class="detail-preview-icon" aria-hidden="true">🌍</span>
+          <img id="detail-preview-image" alt="" width="72" height="72">
         </div>
         <div class="detail-heading">
-          <span id="detail-category" class="category">암석형 행성</span>
-          <h1 id="detail-name">지구</h1>
-          <span id="detail-en" class="detail-en">Earth</span>
+          <span id="detail-category" class="category"></span>
+          <h1><span id="detail-name"></span> <span id="detail-en" class="detail-en" lang="en"></span></h1>
         </div>
+        <button id="detail-close" class="icon-btn" type="button" aria-label="천체 정보 닫기"><span data-icon="close" aria-hidden="true"></span></button>
+      </header>
+
+      <div id="detail-info" class="detail__view">
+        <p id="detail-highlight" class="highlight"></p>
+        <section aria-labelledby="points-title">
+          <h2 id="points-title">탐사 포인트 <span id="points-count" class="count"></span></h2>
+          <div id="detail-points" class="point-list"></div>
+          <button id="quiz-btn" class="primary-btn" type="button"></button>
+        </section>
+        <section id="detail-moons-section" aria-labelledby="moons-title">
+          <h2 id="moons-title">큰 위성</h2>
+          <div id="detail-moons" class="chip-row"></div>
+        </section>
+        <div id="detail-stats" class="stats"></div>
+        <p id="detail-weight" class="weight-note"></p>
+        <section aria-labelledby="overview-title">
+          <h2 id="overview-title">어떤 곳일까요?
+            <button id="detail-read" class="text-btn" type="button"><span data-icon="voice" aria-hidden="true"></span>읽어 주기</button>
+          </h2>
+          <p id="detail-overview" class="overview"></p>
+          <ul id="detail-facts" class="facts"></ul>
+        </section>
       </div>
-      <p id="detail-highlight" class="highlight"></p>
-      <p id="detail-overview" class="overview"></p>
-      <div id="detail-stats" class="stats"></div>
-      <h2>💡 신기한 우주 비밀</h2>
-      <ul id="detail-facts" class="facts"></ul>
-      <p class="detail-hint">🖱️ 행성을 드래그해 이리저리 돌려 보세요.</p>
+      <div id="detail-story" class="detail__view hidden"></div>
+      <div id="detail-quiz" class="detail__view hidden"></div>
     </aside>
 
     <div class="bottom-suite">
-      <nav id="planet-ribbon" class="planet-ribbon glass" aria-label="천체 빠른 이동"></nav>
-      <div class="time-controls glass" role="group" aria-label="시간 조작">
-        <button id="prev-day-btn" type="button" title="10일 전으로">◀ 10일</button>
-        <button id="pause-btn" class="primary" type="button" aria-pressed="false">⏸ 일시정지</button>
-        <button id="today-btn" type="button" title="오늘 날짜로">📅 오늘</button>
-        <span class="separator" aria-hidden="true"></span>
-        <span id="speed-controls" class="speed-controls"></span>
-        <span class="separator" aria-hidden="true"></span>
-        <button id="next-day-btn" type="button" title="10일 뒤로">10일 ▶</button>
+      <nav id="planet-ribbon" class="planet-ribbon panel" aria-label="천체 빠른 이동"></nav>
+      <div class="time-controls panel" role="group" aria-label="시간 조작">
+        <button id="pause-btn" class="icon-btn icon-btn--accent" type="button" aria-pressed="false" aria-label="시간 멈추기"></button>
+        <div class="time-group">
+          <button id="prev-day-btn" class="icon-btn" type="button" aria-label="10일 전으로"><span data-icon="back" aria-hidden="true"></span></button>
+          <button id="date-btn" class="date-btn" type="button" aria-label="날짜 바꾸기">
+            <span class="field-label">날짜</span>
+            <span id="date-display">불러오는 중</span>
+          </button>
+          <button id="next-day-btn" class="icon-btn" type="button" aria-label="10일 뒤로"><span data-icon="next" aria-hidden="true"></span></button>
+        </div>
+        <div id="speed-controls" class="time-group speed-controls">
+          <button class="icon-btn" type="button" data-step="-1" aria-label="시간을 더 느리게"><span data-icon="minus" aria-hidden="true"></span></button>
+          <span class="speed-readout">
+            <span class="field-label">시간 속도</span>
+            <span id="speed-badge">1초에 1일</span>
+          </span>
+          <button class="icon-btn" type="button" data-step="1" aria-label="시간을 더 빠르게"><span data-icon="plus" aria-hidden="true"></span></button>
+        </div>
       </div>
-      <p class="scale-note">🔭 관찰하기 쉽도록 행성 크기와 궤도 거리는 실제 비율과 다르게 조정했습니다.</p>
     </div>
 
-    <section id="loading-screen" class="loading-screen" aria-live="polite">
-      <div class="loading-sun" aria-hidden="true"><span class="loading-planet"></span></div>
-      <p class="loading-title">태양계를 준비하고 있어요</p>
-      <div class="loading-track"><span id="loading-bar" class="loading-bar"></span></div>
-      <p id="loading-label" class="loading-label">행성 텍스처 불러오는 중 · <strong id="loading-percent">0%</strong></p>
-      <a class="loading-home-link" href="../../index.html">🏠 놀이터 홈으로</a>
+    <section id="tour-bar" class="tour panel hidden" aria-label="우주 투어">
+      <div class="tour__text">
+        <span id="tour-step" class="category"></span>
+        <p id="tour-caption" aria-live="polite"></p>
+        <div class="meter"><span id="tour-progress" class="meter__fill"></span></div>
+      </div>
+      <div class="tour__buttons">
+        <button id="tour-prev" class="icon-btn" type="button" aria-label="이전 천체"><span data-icon="back" aria-hidden="true"></span></button>
+        <button id="tour-pause" class="icon-btn icon-btn--accent" type="button" aria-label="투어 멈추기"></button>
+        <button id="tour-next" class="icon-btn" type="button" aria-label="다음 천체"><span data-icon="next" aria-hidden="true"></span></button>
+        <button id="tour-stop" class="ghost-btn" type="button">투어 끝내기</button>
+      </div>
     </section>
 
-    <div id="fatal-error" class="fatal-error hidden" role="alert">
-      <h2>🚀 우주선 점검 중</h2>
-      <p id="fatal-error-message">3D 화면을 불러오지 못했어요. 새로고침을 눌러 다시 시도해 주세요.</p>
-      <button type="button" id="reload-btn">🔄 새로고침</button>
-      <a class="fatal-error-home" href="../../index.html">🏠 홈으로 돌아가기</a>
-    </div>
+    <section id="compare-view" class="compare hidden" aria-label="크기 비교">
+      <div id="compare-labels" aria-hidden="true"></div>
+      <div class="compare__panel panel">
+        <div class="compare__top">
+          <div class="segmented" role="group" aria-label="비교 방법">
+            <button id="compare-pair" type="button" aria-pressed="true">둘을 비교</button>
+            <button id="compare-lineup" type="button" aria-pressed="false">한 줄로 세우기</button>
+          </div>
+          <button id="compare-close" class="ghost-btn" type="button"><span data-icon="close" aria-hidden="true"></span>돌아가기</button>
+        </div>
+        <p class="compare__result" aria-live="polite"><strong id="compare-headline"></strong><span id="compare-detail"></span></p>
+        <div id="compare-picker" class="compare__picker"></div>
+      </div>
+    </section>
 
-    <div id="help-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
-      <div class="modal-card glass">
-        <button id="help-close" class="close-btn" type="button" aria-label="가이드 닫기">×</button>
-        <h2 id="help-title">🚀 태양계 3D 탐험 가이드</h2>
-        <div class="guide-row"><span aria-hidden="true">👆</span><p><strong>행성 터치·클릭</strong><br>행성을 누르면 카메라가 가까이 날아가고 정보를 보여 줘요.</p></div>
-        <div class="guide-row"><span aria-hidden="true">🔄</span><p><strong>드래그</strong><br>태양계를 360° 돌려 보세요. 행성 옆에서 돌리면 표면을 관찰할 수 있어요.</p></div>
-        <div class="guide-row"><span aria-hidden="true">🤏</span><p><strong>핀치로 확대/축소</strong><br>두 손가락을 벌리거나 줄여서 행성 표면까지 다가가 보세요.</p></div>
-        <div class="guide-row"><span aria-hidden="true">⌨️</span><p><strong>키보드</strong><br><kbd>+</kbd> / <kbd>-</kbd> 확대·축소, <kbd>Space</kbd> 일시정지, <kbd>Esc</kbd> 전체보기로 돌아가기.</p></div>
-        <div class="guide-row"><span aria-hidden="true">⏱️</span><p><strong>시간 여행</strong><br>속도를 바꾸거나 ±10일로 행성의 위치 변화를 비교해 보세요.</p></div>
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+    <dialog id="codex-modal" class="modal modal--wide" aria-labelledby="codex-title">
+      <header class="modal__header">
+        <h2 id="codex-title">탐험 도감</h2>
+        <button class="icon-btn" type="button" data-close aria-label="도감 닫기"><span data-icon="close" aria-hidden="true"></span></button>
+      </header>
+      <div id="codex-body" class="modal__body"></div>
+    </dialog>
+
+    <dialog id="date-modal" class="modal" aria-labelledby="date-title">
+      <header class="modal__header">
+        <h2 id="date-title">시간 여행</h2>
+        <button class="icon-btn" type="button" data-close aria-label="시간 여행 닫기"><span data-icon="close" aria-hidden="true"></span></button>
+      </header>
+      <form id="date-form" class="modal__body" method="dialog">
+        <label for="date-input">가 보고 싶은 날을 골라요. 내가 태어난 날에는 행성들이 어디 있었을까요?</label>
+        <input id="date-input" type="date" min="1900-01-01" max="2100-12-31" required>
+        <div class="modal__actions">
+          <button id="today-btn" class="ghost-btn" type="button">오늘로 돌아가기</button>
+          <button id="date-go" class="primary-btn" type="submit">이 날로 이동</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="settings-modal" class="modal" aria-labelledby="settings-title">
+      <header class="modal__header">
+        <h2 id="settings-title">설정</h2>
+        <button class="icon-btn" type="button" data-close aria-label="설정 닫기"><span data-icon="close" aria-hidden="true"></span></button>
+      </header>
+      <div class="modal__body settings">
+        <button id="sound-btn" class="switch" type="button" aria-pressed="true"><span data-icon="sound" aria-hidden="true"></span><span><strong>소리</strong>배경음과 효과음</span></button>
+        <button id="voice-btn" class="switch" type="button" aria-pressed="false"><span data-icon="voice" aria-hidden="true"></span><span><strong>자동으로 읽어 주기</strong>이야기와 투어 해설을 목소리로 들어요</span></button>
+        <button id="orbits-btn" class="switch" type="button" aria-pressed="true"><span data-icon="orbit" aria-hidden="true"></span><span><strong>궤도선</strong>행성이 지나는 길</span></button>
+        <button id="labels-btn" class="switch" type="button" aria-pressed="true"><span data-icon="label" aria-hidden="true"></span><span><strong>이름표</strong>천체 이름 표시</span></button>
+        <button id="effects-btn" class="switch" type="button" aria-pressed="true"><span data-icon="effects" aria-hidden="true"></span><span><strong>빛 번짐 효과</strong>끄면 화면이 더 부드럽게 움직여요</span></button>
+        <button id="help-btn" class="ghost-btn" type="button"><span data-icon="help" aria-hidden="true"></span>조작 가이드 보기</button>
+        <button id="reset-btn" class="text-btn text-btn--danger" type="button">탐험 기록 지우기</button>
+      </div>
+    </dialog>
+
+    <dialog id="help-modal" class="modal" aria-labelledby="help-title">
+      <header class="modal__header">
+        <h2 id="help-title">조작 가이드</h2>
+        <button id="help-close" class="icon-btn" type="button" data-close aria-label="가이드 닫기"><span data-icon="close" aria-hidden="true"></span></button>
+      </header>
+      <div class="modal__body">
+        <div class="guide-row"><span data-icon="touch" aria-hidden="true"></span><p><strong>천체 누르기</strong>누르면 가까이 날아가요. 반짝이는 동그라미를 누르면 숨은 이야기가 나와요.</p></div>
+        <div class="guide-row"><span data-icon="rotate" aria-hidden="true"></span><p><strong>드래그</strong>한 손가락으로 돌려 보세요. 뒷면에도 탐사 포인트가 있어요.</p></div>
+        <div class="guide-row"><span data-icon="zoom" aria-hidden="true"></span><p><strong>핀치로 확대/축소</strong>두 손가락을 벌리거나 모아요. 마우스는 휠을 돌려요.</p></div>
+        <div class="guide-row"><span data-icon="clock" aria-hidden="true"></span><p><strong>시간 여행</strong>아래 시계로 시간을 빠르게 흘리거나 날짜를 골라요.</p></div>
+        <div class="guide-row"><span data-icon="keyboard" aria-hidden="true"></span><p><strong>키보드</strong><kbd>+</kbd> <kbd>-</kbd> 확대·축소, <kbd>Space</kbd> 시간 멈춤, <kbd>←</kbd> <kbd>→</kbd> 하루씩 이동, <kbd>Esc</kbd> 전체보기</p></div>
+        <p class="scale-note">관찰하기 쉽도록 탐험 화면의 천체 크기와 거리는 실제와 다르게 그렸어요. 진짜 크기는 '크기 비교'에서 볼 수 있어요. 명왕성과 목성·토성·해왕성의 위성 표면은 상상을 더해 그린 그림이에요.</p>
         <p class="credits">
           행성·달 텍스처: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Solar System Scope</a> (CC BY 4.0) ·
           지구: NASA Blue Marble ·
           태양: NASA SDO ·
-          별 배경: threex.planets ·
           3D 엔진: <a href="https://threejs.org/" target="_blank" rel="noopener noreferrer">three.js</a> (MIT)
         </p>
       </div>
+    </dialog>
+
+    <section id="loading-screen" class="loading-screen">
+      <div class="loading-copy">
+        <p class="loading-eyebrow">AIDEN GAME LABS</p>
+        <p class="loading-title">태양계 3D 탐험대</p>
+        <p id="loading-sub" class="loading-sub">태양에서 명왕성까지, 직접 날아가 비밀을 찾아보세요.</p>
+        <div id="loading-progress" class="loading-progress">
+          <div class="loading-track"><span id="loading-bar" class="loading-bar"></span></div>
+          <p id="loading-label" class="loading-label">우주를 준비하고 있어요 <strong id="loading-percent">0%</strong></p>
+        </div>
+        <button id="start-btn" class="primary-btn primary-btn--large hidden" type="button">탐험 시작</button>
+        <a class="loading-home-link" href="../../index.html">놀이터 홈으로</a>
+      </div>
+    </section>
+
+    <div id="fatal-error" class="fatal-error hidden" role="alert">
+      <h2>우주선을 점검하고 있어요</h2>
+      <p id="fatal-error-message">3D 화면을 불러오지 못했어요. 새로고침을 눌러 다시 시도해 주세요.</p>
+      <button type="button" id="reload-btn" class="primary-btn">새로고침</button>
+      <a class="fatal-error-home ghost-btn" href="../../index.html">홈으로 돌아가기</a>
     </div>
 
     <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
   </div>
 
+  <script src="../../shared/ui/read-aloud.js"></script>
   <script type="module" src="./main.js"></script>
   <script src="../../shared/ui/fullscreen-toggle.js"></script>
 </body>

@@ -112,6 +112,12 @@ export function visualOrbitPosition(orbit, daysSinceJ2000) {
   return toWorldUnits(eclipticPositionAU(orbit, daysSinceJ2000));
 }
 
+/** 행성이 궤도의 어디쯤 있는지 0..1로 돌려준다. orbitPathPoints의 점 순서와 같은 기준(이심 근점각)이다. */
+export function orbitPhase(orbit, daysSinceJ2000) {
+  const meanAnomaly = degToRad(orbit.m0) + (TAU / orbit.periodDays) * daysSinceJ2000;
+  return normalizeAngle(solveKepler(meanAnomaly, orbit.e)) / TAU;
+}
+
 /** 궤도선을 그리기 위한 장면 좌표 목록. */
 export function orbitPathPoints(orbit, segments = 256) {
   const points = [];

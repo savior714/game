@@ -10,6 +10,7 @@ import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import * as WebGPU from "../vendor/three/build/three.webgpu.min.js";
 import * as TSL from "./tsl.js";
 import { fbm3 } from "./noise.js";
+import { ATMOSPHERE_SCALE } from "../shaders.js";
 
 // r183부터 PostProcessing은 RenderPipeline으로 이름이 바뀌었다(구 이름은 경고만 남김).
 const RenderPipeline = WebGPU.RenderPipeline;
@@ -39,7 +40,10 @@ const {
   pow,
   clamp,
   abs,
-  sin,
+  exp,
+  max,
+  sqrt,
+  vec2,
   pass,
 } = TSL;
 
@@ -70,34 +74,36 @@ export function createSunMaterial(three, map, { intensity = 1.12 } = {}) {
     const p = positionLocal.normalize().mul(2.6);
     const slow = fbm3(
       p
-        .mul(1.6)
+        .mul(1.5)
         .add(vec3(uTime.mul(0.035), uTime.mul(0.02), uTime.mul(-0.03))),
     );
     const detail = fbm3(
       p
-        .mul(4.4)
+        .mul(5.2)
+        .add(slow.mul(1.4))
         .add(vec3(uTime.mul(-0.06), uTime.mul(0.05), uTime.mul(0.04))),
     );
-    const heat = float(0.28).add(float(0.86).mul(slow)).add(float(0.34).mul(detail));
 
-    // SDO 텍스처는 대비용으로만 섞고 발광색은 플라스마 팔레트가 만든다.
-    const textureColor = texture(map, uv().add(vec2(uTime.mul(0.0022), 0))).rgb;
+    const textureColor = texture(map, uv()).rgb;
     const textureLuma = dot(textureColor, vec3(0.2126, 0.7152, 0.0722));
-    const granulation = clamp(heat.mul(float(0.74).add(float(0.38).mul(textureLuma))), 0, 1);
+    const heat = clamp(
+      textureLuma.mul(0.7).add(slow.mul(0.3)).add(detail.mul(0.42)).sub(0.2),
+      0,
+      1,
+    );
 
-    const cool = vec3(0.78, 0.13, 0.015);
-    const warm = vec3(1.0, 0.42, 0.045);
-    const hot = vec3(1.0, 0.74, 0.28);
-    let color = mix(cool, warm, smoothstep(0.02, 0.58, granulation));
-    color = mix(color, hot, smoothstep(0.86, 1.0, granulation));
-    const hotBoost = pow(clamp(granulation.sub(0.45), 0, 1), 3.0).mul(0.75);
-    color = color.add(vec3(1.0, 0.34, 0.03).mul(hotBoost));
+    const cool = vec3(0.62, 0.075, 0.006);
+    const warm = vec3(1.0, 0.3, 0.02);
+    const hot = vec3(1.0, 0.66, 0.2);
+    let color = mix(cool, warm, smoothstep(0.12, 0.46, heat));
+    color = mix(color, hot, smoothstep(0.46, 0.8, heat));
+    color = color.add(vec3(1.0, 0.82, 0.5).mul(pow(smoothstep(0.7, 1.0, heat), 2.0)).mul(0.9));
 
-    // 림(채층) 효과
+    // 가장자리 채층
     const viewDir = normalize(cameraPosition.sub(positionWorld));
-    const limb = pow(clamp(float(1).sub(abs(dot(normalWorld, viewDir))), 0, 1), 2.4);
-    color = color.mul(float(1).add(limb.mul(0.85)));
-    color = color.add(vec3(1.0, 0.62, 0.16).mul(pow(limb, 3.0)).mul(0.6));
+    const limb = pow(clamp(float(1).sub(abs(dot(normalWorld, viewDir))), 0, 1), 2.6);
+    color = color.mul(float(0.92).add(limb.mul(0.5)));
+    color = color.add(vec3(1.0, 0.46, 0.1).mul(pow(limb, 2.4)).mul(0.9));
 
     return vec4(color.mul(uIntensity), 1.0);
   })();
@@ -111,7 +117,7 @@ export function createSunMaterial(three, map, { intensity = 1.12 } = {}) {
 export function createEarthMaterial(three, maps) {
   const sunDirection = uniform(new three.Vector3(1, 0, 0));
   const nightIntensity = uniform(1.35);
-  const specularStrength = uniform(0.32);
+  const specularStrength = uniform(0.17);
 
   const fragmentNode = Fn(() => {
     const geometricNormal = normalWorld;
@@ -147,7 +153,7 @@ export function createEarthMaterial(three, maps) {
     const ocean = smoothstep(0.18, 0.72, specularMask.r);
 
     const halfVector = normalize(lightDir.add(viewDir));
-    const specular = pow(clamp(dot(normal, halfVector), 0, 1), 120)
+    const specular = pow(clamp(dot(normal, halfVector), 0, 1), 46)
       .mul(ocean)
       .mul(specularStrength);
 
@@ -212,29 +218,30 @@ export function createAtmosphereMaterial(three, color, {
   const uPlanetRadius = uniform(planetRadius);
 
   const fragmentNode = Fn(() => {
-    const viewDir = normalize(cameraPosition.sub(positionWorld));
-    const fresnel = pow(clamp(float(1).sub(dot(normalWorld, viewDir)), 0, 1), 3.0);
+    const ray = normalize(positionWorld.sub(cameraPosition));
+    const toCenter = planetCenter.sub(cameraPosition);
+    const along = dot(toCenter, ray);
+    const impact = length(cross(toCenter, ray));
+    const edge = impact.div(uPlanetRadius);
 
-    const cameraToCenter = planetCenter.sub(cameraPosition);
-    const rayDirection = normalize(positionWorld.sub(cameraPosition));
-    const impact = length(cross(cameraToCenter, rayDirection));
-    const outsidePlanet = smoothstep(
-      uPlanetRadius.mul(0.995),
-      uPlanetRadius.mul(1.02),
-      impact,
+    const halo = exp(edge.sub(1).div(0.036).negate()).mul(0.72).mul(
+      float(1).sub(smoothstep(1.06, ATMOSPHERE_SCALE, edge)),
     );
+    const haze = pow(clamp(edge, 0, 1), 9.0).mul(0.5);
+    const density = TSL.select(edge.greaterThan(1), halo, haze);
 
-    const sunFacing = clamp(
-      dot(normalWorld, normalize(sunDirection)).mul(0.75).add(0.35),
-      0,
-      1,
+    const depth = sqrt(
+      max(0, uPlanetRadius.mul(uPlanetRadius).sub(impact.mul(impact))),
     );
+    const lit = normalize(
+      cameraPosition.add(ray.mul(along.sub(depth))).sub(planetCenter),
+    );
+    const sunFacing = smoothstep(-0.34, 0.55, dot(lit, normalize(sunDirection)));
 
-    const color = glowColor
-      .mul(fresnel)
+    const color = mix(glowColor, vec3(1, 1, 1), density.mul(0.18))
+      .mul(density)
       .mul(uStrength)
-      .mul(sunFacing)
-      .mul(outsidePlanet);
+      .mul(sunFacing);
     return vec4(color, 1.0);
   })();
 
@@ -279,14 +286,9 @@ export function createRingMaterial(three, map, { opacity = 0.95, planetRadius = 
       float(1),
     );
 
-    const brightness = float(0.42).add(float(0.58).mul(shadowValue));
-    const color = ring.rgb.mul(brightness);
-    return vec4(
-      color,
-      ring.a
-        .mul(ringOpacity)
-        .mul(float(0.55).add(float(0.45).mul(shadowValue))),
-    );
+    const brightness = float(0.05).add(float(1.12).mul(shadowValue));
+    const color = ring.rgb.mul(vec3(1.06, 1.0, 0.9)).mul(brightness);
+    return vec4(color, ring.a.mul(ringOpacity));
   })();
 
   const material = new three.MeshBasicNodeMaterial({

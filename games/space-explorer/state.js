@@ -41,6 +41,17 @@ export function setSpeed(state, presetId) {
   return state;
 }
 
+/** 지금 속도에서 한 단계 느리거나 빠른 프리셋. 끝이면 null. */
+export function neighborSpeed(state, step) {
+  const index = SPEED_PRESETS.findIndex((preset) => preset.id === state.speedId);
+  return SPEED_PRESETS[index + step] ?? null;
+}
+
+export function setDays(state, days) {
+  if (Number.isFinite(days)) state.days = days;
+  return state;
+}
+
 export function togglePaused(state) {
   state.paused = !state.paused;
   return state;

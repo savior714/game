@@ -27,7 +27,7 @@ def test_texture_loader_reports_progress_and_falls_back() -> None:
     assert "function createFallbackTexture(body, renderer)" in textures
     assert "new THREE.TextureLoader()" in textures
     assert (
-        "texture.colorSpace = COLOR_MAPS.has(name) ? THREE.SRGBColorSpace : THREE.NoColorSpace;"
+        "texture.colorSpace = DATA_MAPS.has(name) ? THREE.NoColorSpace : THREE.SRGBColorSpace;"
         in textures
     )
     assert (

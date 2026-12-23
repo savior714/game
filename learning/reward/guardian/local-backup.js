@@ -44,6 +44,7 @@
     'aiden_electricity_lab_v1',
     'aiden_magnet_lab_v1',
     'astrovoxel.save.v1',
+    'aiden_space_explorer_v1',
     'bubble_best',
   ]);
 

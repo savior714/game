@@ -18,6 +18,8 @@
 - 레이아웃·테마·애니메이션 확장
 - 구조 이전 또는 공용 엔진 추출
 
+2026-12-23 갱신은 사용자가 직접 요청한 페이지 완성도 개선 한 건을 반영한 것이다. 이 한 건이 상태를 active로 바꾸지는 않는다.
+
 ## 2. Runtime 위치
 
 | 역할 | 경로 |
@@ -30,7 +32,14 @@
 | 렌더링 | `games/space-explorer/renderer.js` |
 | 셰이더/머티리얼 | `games/space-explorer/shaders.js` |
 | 텍스처 로더 | `games/space-explorer/textures.js` |
-| 컨트롤 | `games/space-explorer/controls.js` |
+| 컨트롤·패널·도감·대화 상자 | `games/space-explorer/controls.js` |
+| 이름표·탐사 포인트 배치 | `games/space-explorer/labels.js` |
+| 탐사 포인트·문제·미션·투어 내용 | `games/space-explorer/content.js` |
+| 탐사 기록·미션 판정·등급 | `games/space-explorer/progress.js` |
+| 크기·중력 계산 | `games/space-explorer/physics.js` |
+| 크기 비교 장면 | `games/space-explorer/compare-scene.js` |
+| 합성 배경음·효과음 | `games/space-explorer/audio.js` |
+| 아이콘·천체 초상 | `games/space-explorer/icons.js`, `games/space-explorer/thumbnails.js` |
 | 제스처 | `games/space-explorer/interactions.js` |
 | 행성 텍스처 자산 | `games/space-explorer/assets/textures/` |
 | three.js 번들 | `games/space-explorer/vendor/three/` |
@@ -43,9 +52,20 @@
 - 표면 텍스처는 저장소에 커밋된 실제 촬영·공개 지도(Solar System Scope CC BY 4.0, NASA Blue Marble, NASA SDO)를 쓴다.
 - 지구는 day/night/normal/specular/cloud 5개 레이어를 각각 셰이더로 합성한다.
 - 수성·금성·화성·달은 bump 맵을, 토성은 알파 스트립 고리 텍스처와 행성 그림자를 쓴다.
+- 위성(이오·유로파·가니메데·칼리스토·타이탄·트리톤)·명왕성·은하수 배경은 `scripts/space/generate_textures.py`가 고정 씨앗으로 만든 그림이다. 실제 촬영 지도가 아니라는 점을 화면의 조작 가이드에 밝힌다. 표면 특징의 위치를 바꾸면 `content.js`의 포인트 좌표도 함께 맞춘다.
 - 태양은 NASA SDO 텍스처에 절차적 플라스마 노이즈를 더한다.
 - 텍스처 로딩은 진행률 UI와 대체(fallback) 텍스처를 함께 제공한다.
 - three.js와 애드온은 `vendor/three/`에 고정 번들로 두며 CDN에 의존하지 않는다.
+
+### 2.1.1 탐험 진행 계약
+
+- 화면 상태는 `state.mode`(`intro`·`explore`·`tour`·`compare`) 하나로 구분한다. 상태 전환은 `main.js`의 `actions`만 수행한다.
+- 천체마다 탐사 포인트를 모두 찾으면 도전 문제가 열리고, 문제를 풀면 배지를 받는다. 오답은 감점하지 않는다.
+- 점수·등급·배지는 이 페이지 안에서만 쓰며 보석 경제(`study_rewards`)와 연결하지 않는다.
+- 기록은 `aiden_space_explorer_v1`에 저장하고 계정 동기화·보호자 백업 키 목록에 포함한다. 기록은 늘어나기만 하므로 저장할 때 기존 값과 합친다.
+- 이야기나 문제를 보는 동안에는 시뮬레이션 시간을 붙잡아 포인트가 돌아가 버리지 않게 한다.
+- 탐험 화면의 크기와 거리는 관찰용으로 조정한 값이다. 실제 비율은 `compare-scene.js`가 `radiusKm`으로만 계산한다.
+- 아이콘은 이모지 대신 `icons.js`의 선 아이콘을 쓰고, 조작 버튼은 44px 이상을 유지한다.
 
 ### 2.2 Dino Escape 3D (공룡 추격 탈출)
 

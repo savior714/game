@@ -2,29 +2,15 @@
 // 행성 표면/범프/야간/구름/고리 텍스처를 한 번에 불러오고 진행률을 보고한다.
 
 import * as THREE from "three";
-import { MOONS, PLANETS, SKY_TEXTURE, SUN, TEXTURE_BASE } from "./data.js";
+import { ALL_BODIES, SKY_TEXTURE, TEXTURE_BASE } from "./data.js";
 
-/** 색상 텍스처(알베도)와 데이터 텍스처(범프/노멀/스페큘러)의 색 공간을 구분한다. */
-const COLOR_MAPS = new Set([
-  "sun.jpg",
-  "mercury.jpg",
-  "venus.jpg",
-  "earth_day.jpg",
-  "earth_night.jpg",
-  "earth_clouds.png",
-  "mars.jpg",
-  "jupiter.jpg",
-  "saturn.jpg",
-  "uranus.jpg",
-  "neptune.jpg",
-  "moon.jpg",
-  "saturn_ring_alpha.png",
-  "galaxy_starfield.jpg",
-]);
+/** 요철·법선·반사 지도는 색이 아니라 수치이므로 색 공간 변환을 하지 않는다. */
+const DATA_MAP_FIELDS = ["bumpTexture", "normalTexture", "specularTexture"];
+const DATA_MAPS = new Set(ALL_BODIES.flatMap((body) => DATA_MAP_FIELDS.map((field) => body[field]).filter(Boolean)));
 
 function collectTextureNames() {
   const names = new Set();
-  for (const body of [SUN, ...PLANETS, ...MOONS]) {
+  for (const body of ALL_BODIES) {
     if (body.texture) names.add(body.texture);
     if (body.bumpTexture) names.add(body.bumpTexture);
     if (body.nightTexture) names.add(body.nightTexture);
@@ -80,8 +66,9 @@ export function createTextureLibrary(renderer, onProgress = () => {}) {
   let loaded = 0;
 
   function configure(texture, name) {
-    texture.colorSpace = COLOR_MAPS.has(name) ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    texture.anisotropy = maxAnisotropy;
+    texture.colorSpace = DATA_MAPS.has(name) ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+    // 고리 지도는 한 줄만 읽으므로 비등방 필터를 쓰면 촘촘한 띠가 자글거린다.
+    texture.anisotropy = name.includes("ring") ? 1 : maxAnisotropy;
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.ClampToEdgeWrapping;
     texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -119,7 +106,7 @@ export function createTextureLibrary(renderer, onProgress = () => {}) {
   async function loadAll() {
     const entries = await Promise.all(
       names.map((name) => {
-        const body = [...PLANETS, ...MOONS, SUN].find(
+        const body = ALL_BODIES.find(
           (candidate) =>
             candidate.texture === name ||
             candidate.bumpTexture === name ||

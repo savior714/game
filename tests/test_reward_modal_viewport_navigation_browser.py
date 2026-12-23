@@ -106,7 +106,9 @@ def test_reward_entry_opens_shared_admission_dialog(server, browser, action, vie
 @pytest.mark.browser
 def test_admission_dialog_closes_without_leaving_the_page(server, browser):
     """입장 확인은 Escape로 닫히고 페이지는 그대로 남는다."""
-    context = browser.new_context(viewport={"width": 1024, "height": 768}, locale="ko-KR")
+    context = browser.new_context(
+        viewport={"width": 1024, "height": 768}, locale="ko-KR"
+    )
     page = context.new_page()
     try:
         page.goto(f"{server}/index.html")

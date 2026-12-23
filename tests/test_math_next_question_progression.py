@@ -131,7 +131,7 @@ def test_stats_controls_open_close_reset_and_backdrop(
     page.once("dialog", accept_reset)
     page.locator("#reset-stats-btn").click()
 
-    expect(status).to_have_text('시작해 볼까요? 🌱')
+    expect(status).to_have_text("시작해 볼까요? 🌱")
     assert dialog_messages == ["누적 기록을 모두 지울까요?"]
     stored_attempts = page.evaluate(
         "JSON.parse(localStorage.getItem(STATS_KEY))['+'].levels[0].attempts"

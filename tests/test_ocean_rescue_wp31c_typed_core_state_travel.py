@@ -1550,7 +1550,9 @@ def test_browser_state_travel_flow() -> None:
                 if page.evaluate(
                     "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot(); return !!d && d.active; }"
                 ):
-                    page.evaluate("() => document.getElementById('ocean-rescue-travel-scan').click()")
+                    page.evaluate(
+                        "() => document.getElementById('ocean-rescue-travel-scan').click()"
+                    )
                     assert _run_raf_until(
                         page,
                         "() => OceanRescue.SeaTurtleDiscovery.getSnapshot().readyForRescue === true",

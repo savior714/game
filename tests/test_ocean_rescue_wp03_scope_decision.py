@@ -20,7 +20,10 @@ def test_release_smoke_and_performance_harness_have_distinct_roles() -> None:
     # release acceptance와 성능 측정은 다른 역할이다.
     assert "release acceptance로 확인한다" in section
     assert "canonical numeric FPS SLA는 현재 고정하지 않는다" in section
-    assert "reproducible performance harness는 실제 필요/측정 가설이 생길 때 별도 작업으로 수행한다" in section
+    assert (
+        "reproducible performance harness는 실제 필요/측정 가설이 생길 때 별도 작업으로 수행한다"
+        in section
+    )
 
 
 def test_target_device_policy_is_product_contract_not_schedule_state() -> None:

@@ -50,9 +50,12 @@ MERGE_HARNESS = r"""
 })();
 """
 
-ENGINE_PROLOGUE = PROLOGUE + """
+ENGINE_PROLOGUE = (
+    PROLOGUE
+    + """
 window.SyncEngine = { pushStats: (key, payload) => { window.__pushed = { key, payload }; } };
 """
+)
 
 ENGINE_HARNESS = r"""
 (function () {
@@ -76,7 +79,9 @@ ENGINE_HARNESS = r"""
 
 
 def _run_node(sources: list[str]) -> dict:
-    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+    with tempfile.NamedTemporaryFile(
+        "w", suffix=".js", delete=False, encoding="utf-8"
+    ) as f:
         f.write("\n".join(sources))
         script_path = f.name
     try:
@@ -89,24 +94,32 @@ def _run_node(sources: list[str]) -> dict:
     finally:
         Path(script_path).unlink(missing_ok=True)
     if proc.returncode != 0:
-        raise RuntimeError(f"weekly results harness failed:\n{proc.stdout}\n{proc.stderr}")
+        raise RuntimeError(
+            f"weekly results harness failed:\n{proc.stdout}\n{proc.stderr}"
+        )
     return json.loads(proc.stdout.strip().splitlines()[-1])
 
 
 def _merge_report() -> dict:
-    return _run_node([
-        PROLOGUE,
-        (ROOT / "learning/sync/sync-engine.js").read_text(encoding="utf-8"),
-        MERGE_HARNESS,
-    ])
+    return _run_node(
+        [
+            PROLOGUE,
+            (ROOT / "learning/sync/sync-engine.js").read_text(encoding="utf-8"),
+            MERGE_HARNESS,
+        ]
+    )
 
 
 def _engine_report() -> dict:
-    return _run_node([
-        ENGINE_PROLOGUE,
-        (ROOT / "learning/english/weekly-test/weekly-test-engine.js").read_text(encoding="utf-8"),
-        ENGINE_HARNESS,
-    ])
+    return _run_node(
+        [
+            ENGINE_PROLOGUE,
+            (ROOT / "learning/english/weekly-test/weekly-test-engine.js").read_text(
+                encoding="utf-8"
+            ),
+            ENGINE_HARNESS,
+        ]
+    )
 
 
 def test_results_merge_unions_sets_and_keeps_newest_first() -> None:

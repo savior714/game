@@ -474,7 +474,9 @@ def collect_evidence(
     if page.evaluate(
         "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot(); return !!d && d.active; }"
     ):
-        page.evaluate("() => document.getElementById('ocean-rescue-travel-scan').click()")
+        page.evaluate(
+            "() => document.getElementById('ocean-rescue-travel-scan').click()"
+        )
         page.wait_for_function(
             "() => OceanRescue.SeaTurtleDiscovery.getSnapshot().readyForRescue === true",
             timeout=15000,

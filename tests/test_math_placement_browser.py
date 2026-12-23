@@ -93,7 +93,9 @@ def test_first_run_placement_sets_start_skill_and_starts_game(math_page) -> None
     expect(page.locator("#placement-screen")).to_be_hidden()
 
     page.wait_for_selector("#answer-buttons .answer-btn", timeout=5000)
-    record = json.loads(page.evaluate("() => localStorage.getItem('aiden_math_placement_v1')"))
+    record = json.loads(
+        page.evaluate("() => localStorage.getItem('aiden_math_placement_v1')")
+    )
     assert record["skipped"] is False
     assert record["startSkillId"] == "math.add.within_10"
 
@@ -114,7 +116,9 @@ def test_first_run_placement_can_be_skipped(math_page) -> None:
     expect(page.locator("#placement-screen")).to_be_hidden()
 
     page.wait_for_selector("#answer-buttons .answer-btn", timeout=5000)
-    record = json.loads(page.evaluate("() => localStorage.getItem('aiden_math_placement_v1')"))
+    record = json.loads(
+        page.evaluate("() => localStorage.getItem('aiden_math_placement_v1')")
+    )
     assert record["skipped"] is True
     assert record["startSkillId"] is None
 

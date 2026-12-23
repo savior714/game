@@ -116,7 +116,9 @@ def test_guardian_can_change_the_daily_play_limit(static_server: str) -> None:
         assert saved["minutes"] == 60
         expect(page.locator("#play-limit-current")).to_have_text("60분")
         expect(page.locator("#play-limit-60")).to_have_attribute("aria-pressed", "true")
-        expect(page.locator("#play-limit-30")).to_have_attribute("aria-pressed", "false")
+        expect(page.locator("#play-limit-30")).to_have_attribute(
+            "aria-pressed", "false"
+        )
 
         assert page_errors == []
 
@@ -137,7 +139,9 @@ def test_guardian_pin_locks_the_page_after_setup(static_server: str) -> None:
         page_errors: list[str] = []
         alerts: list[str] = []
         page.on("pageerror", lambda error: page_errors.append(str(error)))
-        page.on("dialog", lambda dialog: (alerts.append(dialog.message), dialog.accept()))
+        page.on(
+            "dialog", lambda dialog: (alerts.append(dialog.message), dialog.accept())
+        )
 
         page.goto(f"{static_server}/learning/reward/guardian/index.html")
 
@@ -228,12 +232,23 @@ def test_guardian_subject_summary_shows_topic_accuracy(static_server: str) -> No
         page_errors: list[str] = []
         page.on("pageerror", lambda error: page_errors.append(str(error)))
 
-        stats = json.dumps({
-            "spelling": {"levels": {"0": {"attempts": 4, "correct": 3, "totalTime": 10}}, "weaknesses": {}},
-            "reading": {"levels": {"0": {"attempts": 2, "correct": 2, "totalTime": 4}}, "weaknesses": {}},
-            "_updated_at": 1,
-        }, ensure_ascii=False)
-        page.add_init_script(f"localStorage.setItem('aiden_korean_stats', {json.dumps(stats)});")
+        stats = json.dumps(
+            {
+                "spelling": {
+                    "levels": {"0": {"attempts": 4, "correct": 3, "totalTime": 10}},
+                    "weaknesses": {},
+                },
+                "reading": {
+                    "levels": {"0": {"attempts": 2, "correct": 2, "totalTime": 4}},
+                    "weaknesses": {},
+                },
+                "_updated_at": 1,
+            },
+            ensure_ascii=False,
+        )
+        page.add_init_script(
+            f"localStorage.setItem('aiden_korean_stats', {json.dumps(stats)});"
+        )
 
         page.goto(f"{static_server}/learning/reward/guardian/index.html")
         page.wait_for_selector("#tab-korean", state="visible", timeout=5000)

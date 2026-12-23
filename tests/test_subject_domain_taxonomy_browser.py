@@ -13,8 +13,18 @@ from playwright.sync_api import sync_playwright
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 CASES = [
-    ("korean", "learning/korean/index.html", "learning/korean/data/words.json", "aiden_korean_stats"),
-    ("science", "learning/science/index.html", "learning/science/data/questions.json", "aiden_science_stats"),
+    (
+        "korean",
+        "learning/korean/index.html",
+        "learning/korean/data/words.json",
+        "aiden_korean_stats",
+    ),
+    (
+        "science",
+        "learning/science/index.html",
+        "learning/science/data/questions.json",
+        "aiden_science_stats",
+    ),
 ]
 
 
@@ -66,15 +76,19 @@ def test_subject_domains_come_from_data_and_legacy_records_survive(
     pg, page_errors = page
     data_file = REPO_ROOT / data_path
     extended = json.loads(data_file.read_text(encoding="utf-8"))
-    extended["test_topic"] = [["새 주제 시험 문제", "정답", ["정답", "다른 답"], 1, "test_tag"]]
+    extended["test_topic"] = [
+        ["새 주제 시험 문제", "정답", ["정답", "다른 답"], 1, "test_tag"]
+    ]
 
     # 목록에서 빠진 옛 주제의 기록을 심어 둔다.
-    seed = json.dumps({
-        "retired_topic": {
-            "levels": {"0": {"attempts": 4, "correct": 3, "totalTime": 10}},
-            "weaknesses": {"old": {"attempts": 4, "correct": 3}},
+    seed = json.dumps(
+        {
+            "retired_topic": {
+                "levels": {"0": {"attempts": 4, "correct": 3, "totalTime": 10}},
+                "weaknesses": {"old": {"attempts": 4, "correct": 3}},
+            }
         }
-    })
+    )
     pg.add_init_script(f"localStorage.setItem('{stats_key}', {json.dumps(seed)});")
     pg.route(
         f"**/data/{data_file.name}",
@@ -95,7 +109,11 @@ def test_subject_domains_come_from_data_and_legacy_records_survive(
     pg.wait_for_selector("#next-btn", state="visible", timeout=5000)
 
     saved = json.loads(pg.evaluate(f"() => localStorage.getItem('{stats_key}')"))
-    assert "test_topic" in saved, f"{subject}: 데이터의 새 주제가 통계에 만들어지지 않았습니다."
-    assert "retired_topic" in saved, f"{subject}: 목록에서 빠진 주제의 옛 기록이 사라졌습니다."
+    assert "test_topic" in saved, (
+        f"{subject}: 데이터의 새 주제가 통계에 만들어지지 않았습니다."
+    )
+    assert "retired_topic" in saved, (
+        f"{subject}: 목록에서 빠진 주제의 옛 기록이 사라졌습니다."
+    )
     assert saved["retired_topic"]["levels"]["0"]["attempts"] == 4
     assert page_errors == []

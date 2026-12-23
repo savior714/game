@@ -61,7 +61,9 @@ def _run_report() -> dict:
         (ROOT / "learning/sync/sync-engine.js").read_text(encoding="utf-8"),
         HARNESS,
     ]
-    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+    with tempfile.NamedTemporaryFile(
+        "w", suffix=".js", delete=False, encoding="utf-8"
+    ) as f:
         f.write("\n".join(sources))
         script_path = f.name
     try:
@@ -74,7 +76,9 @@ def _run_report() -> dict:
     finally:
         Path(script_path).unlink(missing_ok=True)
     if proc.returncode != 0:
-        raise RuntimeError(f"game progress sync harness failed:\n{proc.stdout}\n{proc.stderr}")
+        raise RuntimeError(
+            f"game progress sync harness failed:\n{proc.stdout}\n{proc.stderr}"
+        )
     return json.loads(proc.stdout.strip().splitlines()[-1])
 
 

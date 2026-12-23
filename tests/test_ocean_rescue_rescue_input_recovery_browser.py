@@ -106,7 +106,9 @@ def _advance_travel_to_arrival(page: Page) -> None:
         "() => { const d = OceanRescue.SeaTurtleDiscovery && OceanRescue.SeaTurtleDiscovery.getSnapshot(); return !!d && d.active; }"
     )
     if discovery_active:
-        page.evaluate("() => document.getElementById('ocean-rescue-travel-scan').click()")
+        page.evaluate(
+            "() => document.getElementById('ocean-rescue-travel-scan').click()"
+        )
         page.wait_for_function(
             "() => OceanRescue.SeaTurtleDiscovery.getSnapshot().readyForRescue === true",
             timeout=15000,

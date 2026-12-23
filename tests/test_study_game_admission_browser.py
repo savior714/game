@@ -18,6 +18,7 @@ GAMES = {
     "dino": "games/space-explorer/dino-escape.html",
     "marble": "games/marble/index.html",
     "bubble": "games/bubble/index.html",
+    "magnet": "games/magnet/index.html",
     "ocean-rescue": "games/ocean-rescue/index.html",
 }
 SUBJECTS = {

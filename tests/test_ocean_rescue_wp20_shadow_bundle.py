@@ -32,6 +32,7 @@ import threading
 from http.server import SimpleHTTPRequestHandler
 from pathlib import Path
 
+import pytest
 from playwright.sync_api import sync_playwright
 
 TESTS_DIR = Path(__file__).resolve().parent
@@ -100,6 +101,21 @@ PHASE3_EVIDENCE = (
 WP20_IMPLEMENTATION_BASE = "5b2e7c880146cec14568daef72d30a41406fc0fc"
 WP20_IMPLEMENTATION_COMMIT = "33f3d43d7e7c83bcddda9edbfdebfe2934f5f33b"
 
+CANONICAL_DIST_DIR = DIST_DIR
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _isolated_dist(tmp_path_factory: pytest.TempPathFactory):
+    """Give this module its own temporary dist for every shadow build."""
+    global DIST_DIR
+    isolated_dist = tmp_path_factory.mktemp("ocean-wp20-dist")
+    DIST_DIR = isolated_dist
+    try:
+        yield isolated_dist
+    finally:
+        DIST_DIR = CANONICAL_DIST_DIR
+        shutil.rmtree(isolated_dist, ignore_errors=True)
+
 
 def _load_manifest() -> dict:
     return json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -135,6 +151,9 @@ def _run_shadow_build() -> subprocess.CompletedProcess[str]:
             "build",
             "--config",
             "vite.shadow.config.ts",
+            "--outDir",
+            str(DIST_DIR),
+            "--emptyOutDir",
         ],
         cwd=str(DOMAIN_DIR),
         capture_output=True,
@@ -219,7 +238,7 @@ def test_shadow_config_does_not_import_pixi_package() -> None:
 
 
 def test_shadow_output_is_git_ignored() -> None:
-    candidate = DIST_DIR / BUNDLE_FILE
+    candidate = CANONICAL_DIST_DIR / BUNDLE_FILE
     result = subprocess.run(
         ["git", "check-ignore", "-q", str(candidate)],
         cwd=str(REPO_ROOT),
@@ -491,15 +510,18 @@ def test_two_clean_shadow_builds_are_byte_identical(tmp_path: Path) -> None:
 
 
 class ShadowServerFixture:
-    def __init__(self) -> None:
+    def __init__(self, directory: Path) -> None:
+        self.directory = directory
         self.server: socketserver.TCPServer | None = None
         self.thread: threading.Thread | None = None
         self.base_url = ""
 
     def start(self) -> str:
+        directory = str(self.directory)
+
         class QuietHandler(SimpleHTTPRequestHandler):
             def __init__(self, *args, **kwargs):
-                super().__init__(*args, directory=str(DOMAIN_DIR), **kwargs)
+                super().__init__(*args, directory=directory, **kwargs)
 
             def log_message(self, format: str, *args) -> None:
                 return
@@ -546,9 +568,18 @@ def _shadow_document_evidence(page) -> dict:
     )
 
 
-def test_shadow_browser_parity() -> None:
+def test_shadow_browser_parity(tmp_path: Path) -> None:
     _clean_shadow_build()
-    with ShadowServerFixture() as server:
+    serving_root = tmp_path / "serve"
+    serving_root.mkdir()
+    for child in DOMAIN_DIR.iterdir():
+        if child.name == "dist":
+            continue
+        (serving_root / child.name).symlink_to(
+            child, target_is_directory=child.is_dir()
+        )
+    (serving_root / "dist").symlink_to(DIST_DIR, target_is_directory=True)
+    with ShadowServerFixture(serving_root) as server:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(
                 headless=True,

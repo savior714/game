@@ -16,32 +16,48 @@ PROD_BUNDLE = DIST_DIR / "ocean-rescue-app.js"
 PROD_METADATA = DIST_DIR / "production-bundle-metadata.json"
 
 
-@pytest.fixture(scope="session", autouse=True)
-def production_bundle():
-    """Build the canonical Vite production bundle once per test session."""
-    if DIST_DIR.exists():
-        shutil.rmtree(DIST_DIR)
-    result = subprocess.run(
-        [
-            "corepack",
-            "pnpm",
-            "exec",
-            "vite",
-            "build",
-            "--config",
-            "vite.production.config.ts",
-        ],
-        cwd=str(OCEAN_DIR),
-        capture_output=True,
-        text=True,
-    )
-    assert result.returncode == 0, (
-        f"Vite production build failed (exit {result.returncode}): {result.stderr}"
-    )
-    assert PROD_BUNDLE.exists(), f"Production bundle not found: {PROD_BUNDLE}"
-    assert PROD_METADATA.exists(), f"Production metadata not found: {PROD_METADATA}"
-    yield
-    shutil.rmtree(DIST_DIR, ignore_errors=True)
+@pytest.fixture(scope="module", autouse=True)
+def production_bundle(tmp_path_factory: pytest.TempPathFactory):
+    """Build the canonical Vite production bundle once per module.
+
+    The module owns a temporary dist so it never deletes or rebuilds the
+    session-shared production bundle of ``ocean_production_bundle``.
+    """
+    global DIST_DIR, PROD_BUNDLE, PROD_METADATA
+    canonical_dist = DIST_DIR
+    isolated_dist = tmp_path_factory.mktemp("ocean-artifact-drift-dist")
+    DIST_DIR = isolated_dist
+    PROD_BUNDLE = isolated_dist / "ocean-rescue-app.js"
+    PROD_METADATA = isolated_dist / "production-bundle-metadata.json"
+    try:
+        result = subprocess.run(
+            [
+                "corepack",
+                "pnpm",
+                "exec",
+                "vite",
+                "build",
+                "--config",
+                "vite.production.config.ts",
+                "--outDir",
+                str(DIST_DIR),
+                "--emptyOutDir",
+            ],
+            cwd=str(OCEAN_DIR),
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode == 0, (
+            f"Vite production build failed (exit {result.returncode}): {result.stderr}"
+        )
+        assert PROD_BUNDLE.exists(), f"Production bundle not found: {PROD_BUNDLE}"
+        assert PROD_METADATA.exists(), f"Production metadata not found: {PROD_METADATA}"
+        yield isolated_dist
+    finally:
+        DIST_DIR = canonical_dist
+        PROD_BUNDLE = canonical_dist / "ocean-rescue-app.js"
+        PROD_METADATA = canonical_dist / "production-bundle-metadata.json"
+        shutil.rmtree(isolated_dist, ignore_errors=True)
 
 
 def _build(output_path: Path) -> subprocess.CompletedProcess:

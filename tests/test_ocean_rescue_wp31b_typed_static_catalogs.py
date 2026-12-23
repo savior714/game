@@ -60,6 +60,7 @@ import sys
 import textwrap
 from pathlib import Path
 
+import pytest
 from playwright.sync_api import sync_playwright
 
 TESTS_DIR = Path(__file__).resolve().parent
@@ -108,6 +109,20 @@ ADAPTER_PATHS = {
 NODE_BIN: str = shutil.which("node") or ""
 if not NODE_BIN:
     raise RuntimeError("Node executable not found on PATH")
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _isolated_dist(tmp_path_factory: pytest.TempPathFactory):
+    """Give this module its own temporary dist for every Vite build."""
+    global DIST_DIR
+    canonical_dist = DIST_DIR
+    isolated_dist = tmp_path_factory.mktemp("ocean-wp31b-dist")
+    DIST_DIR = isolated_dist
+    try:
+        yield isolated_dist
+    finally:
+        DIST_DIR = canonical_dist
+        shutil.rmtree(isolated_dist, ignore_errors=True)
 
 
 def _sha256_bytes(content: bytes) -> str:
@@ -1015,6 +1030,9 @@ def _run_vite_build(config: str) -> subprocess.CompletedProcess[str]:
             "build",
             "--config",
             config,
+            "--outDir",
+            str(DIST_DIR),
+            "--emptyOutDir",
         ],
         cwd=str(OCEAN_DIR),
         capture_output=True,

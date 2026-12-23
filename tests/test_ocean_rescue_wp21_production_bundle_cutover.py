@@ -141,6 +141,9 @@ def _run_vite_build(config: str) -> subprocess.CompletedProcess[str]:
             "build",
             "--config",
             config,
+            "--outDir",
+            str(DIST_DIR),
+            "--emptyOutDir",
         ],
         cwd=str(OCEAN_DIR),
         capture_output=True,
@@ -221,12 +224,23 @@ def _build_legacy_canonical() -> subprocess.CompletedProcess[str]:
     )
 
 
-@pytest.fixture(scope="session", autouse=True)
-def production_bundle():
-    """Build the canonical production bundle once per session."""
-    _clean_production_bundle()
-    yield
-    shutil.rmtree(DIST_DIR, ignore_errors=True)
+@pytest.fixture(scope="module", autouse=True)
+def production_bundle(tmp_path_factory: pytest.TempPathFactory):
+    """Build the canonical production bundle once per module.
+
+    The module owns a temporary dist so it never deletes or rebuilds the
+    session-shared production bundle of ``ocean_production_bundle``.
+    """
+    global DIST_DIR
+    canonical_dist = DIST_DIR
+    isolated_dist = tmp_path_factory.mktemp("ocean-wp21-dist")
+    DIST_DIR = isolated_dist
+    try:
+        _clean_production_bundle()
+        yield isolated_dist
+    finally:
+        DIST_DIR = canonical_dist
+        shutil.rmtree(isolated_dist, ignore_errors=True)
 
 
 # --- static contract ---

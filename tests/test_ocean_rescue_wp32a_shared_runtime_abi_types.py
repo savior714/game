@@ -53,6 +53,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OCEAN_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source"
 SRC_DIR = OCEAN_DIR / "src"
@@ -103,6 +105,20 @@ FORBIDDEN_TOKENS = (
 )
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _isolated_dist(tmp_path_factory: pytest.TempPathFactory):
+    """Give this module its own temporary dist for every Vite build."""
+    global DIST_DIR
+    canonical_dist = DIST_DIR
+    isolated_dist = tmp_path_factory.mktemp("ocean-wp32a-dist")
+    DIST_DIR = isolated_dist
+    try:
+        yield isolated_dist
+    finally:
+        DIST_DIR = canonical_dist
+        shutil.rmtree(isolated_dist, ignore_errors=True)
+
+
 def _sha256_path(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -123,6 +139,9 @@ def _run_vite_build(config: str) -> subprocess.CompletedProcess[str]:
             "build",
             "--config",
             config,
+            "--outDir",
+            str(DIST_DIR),
+            "--emptyOutDir",
         ],
         cwd=str(OCEAN_DIR),
         capture_output=True,

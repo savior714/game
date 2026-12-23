@@ -21,6 +21,7 @@ import "./travel-scene.js";
 import "./crab-scene.js";
 import "./young-whale.js";
 import "./mission-success.js";
+import "../audio.js";
 import "../play-allowance.js";
 import "../app.js";
 

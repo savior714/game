@@ -10,15 +10,15 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OCEAN_RESCUE_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source"
-APP_JS = OCEAN_RESCUE_DIR / "src" / "app.js"
+AUDIO_JS = OCEAN_RESCUE_DIR / "src" / "audio.js"
 INDEX_HTML = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
 TEMPLATE_HTML = OCEAN_RESCUE_DIR / "src" / "index.template.html"
 PAUSE_CONTROLLER_TS = OCEAN_RESCUE_DIR / "src" / "controllers" / "pause-timer-resume.ts"
 
 
 def test_audio_system_exports_and_methods() -> None:
-    assert APP_JS.exists(), "app.js must exist in src/"
-    content = APP_JS.read_text(encoding="utf-8")
+    assert AUDIO_JS.exists(), "audio.js must exist in src/"
+    content = AUDIO_JS.read_text(encoding="utf-8")
 
     expected_methods = [
         "prime",

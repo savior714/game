@@ -51,6 +51,7 @@ CANONICAL_SOURCE_FILES = [
     "crab-scene.js",
     "young-whale.js",
     "mission-success.js",
+    "audio.js",
     "app.js",
 ]
 
@@ -163,6 +164,11 @@ class TestManifest:
                 "depends_on": [],
             },
             {
+                "file": "audio.js",
+                "namespace": "OceanRescue.Audio",
+                "depends_on": [],
+            },
+            {
                 "file": "app.js",
                 "namespace": "OceanRescue.App",
                 "depends_on": [
@@ -182,6 +188,7 @@ class TestManifest:
                     "OceanRescue.Crab",
                     "OceanRescue.YoungWhale",
                     "OceanRescue.MissionSuccess",
+                    "OceanRescue.Audio",
                 ],
             },
         ]
@@ -211,7 +218,7 @@ class TestManifest:
             (SOURCE_ROOT / "build-manifest.legacy.json").read_text(encoding="utf-8")
         )
         assert set(legacy.keys()) == {"template", "styles", "scripts", "assets"}
-        assert len(legacy["scripts"]) == 20
+        assert len(legacy["scripts"]) == 21
         actual_scripts = [
             {
                 "file": entry["file"],

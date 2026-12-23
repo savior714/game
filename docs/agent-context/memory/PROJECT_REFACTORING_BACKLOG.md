@@ -6,4 +6,10 @@
 - (없음)
 
 ## Done
+- Ocean Rescue `app.js` 모듈 분리 (첫 조각: 오디오·음성)
+  - `app.js`의 오디오·음성 구현(옮기기 전 22–479줄, 약 458줄)을 `src/audio.js`(classic 모듈, `window.OceanRescue.Audio`)로 순수 이동했다. `esm/app.js`는 side-effect로 불러오고, legacy manifest에 `OceanRescue.Audio` 항목을 더했으며, `app.js`는 `window.OceanRescue.Audio` 별칭만 둔다.
+  - 시험 쪽은 위치·개수 계약만 새 구조에 맞췄다(오디오 시험 경로, legacy 스크립트 21개, 대화 하네스의 `audio.js` 실행).
+  - 검증: `just lint`, `typecheck-ocean-rescue`, `just test`(1,589 통과, 커밋 전 `ai_handoff` 11건은 깨끗한 작업 트리 요구로 실패), 제품 산출물 재빌드와 drift 확인, `wp21` 산출물 시험 21건 통과.
+
+## Done
 - (없음)

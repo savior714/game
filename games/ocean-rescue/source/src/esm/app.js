@@ -22,6 +22,7 @@ import "./crab-scene.js";
 import "./young-whale.js";
 import "./mission-success.js";
 import "../audio.js";
+import "../mission-flow.js";
 import "../play-allowance.js";
 import "../app.js";
 

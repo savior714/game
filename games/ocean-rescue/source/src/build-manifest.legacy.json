@@ -122,6 +122,17 @@
       "depends_on": []
     },
     {
+      "file": "mission-flow.js",
+      "namespace": "OceanRescue.MissionFlow",
+      "depends_on": [
+        "OceanRescue.State",
+        "OceanRescue.Missions",
+        "OceanRescue.Gups",
+        "OceanRescue.Launch",
+        "OceanRescue.Audio"
+      ]
+    },
+    {
       "file": "app.js",
       "namespace": "OceanRescue.App",
       "depends_on": [
@@ -141,7 +152,8 @@
         "OceanRescue.Crab",
         "OceanRescue.YoungWhale",
         "OceanRescue.MissionSuccess",
-        "OceanRescue.Audio"
+        "OceanRescue.Audio",
+        "OceanRescue.MissionFlow"
       ]
     }
   ],

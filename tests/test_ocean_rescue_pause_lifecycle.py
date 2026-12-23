@@ -35,6 +35,7 @@ _SOURCES = textwrap.dedent(
     const CRAB_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/crab.js", "utf8");
     const YOUNG_WHALE_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/young-whale.js", "utf8");
     const POINTER_INPUT_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/pointer-input.js", "utf8");
+    const MISSION_FLOW_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/mission-flow.js", "utf8");
     const APP_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/app.js", "utf8");
 
     function plain(value) {
@@ -321,6 +322,7 @@ _SOURCES = textwrap.dedent(
       vm.runInContext(CRAB_SOURCE, sandbox, { filename: "crab.js" });
       vm.runInContext(YOUNG_WHALE_SOURCE, sandbox, { filename: "young-whale.js" });
       vm.runInContext(POINTER_INPUT_SOURCE, sandbox, { filename: "pointer-input.js" });
+      vm.runInContext(MISSION_FLOW_SOURCE, sandbox, { filename: "mission-flow.js" });
       vm.runInContext(APP_SOURCE, sandbox, { filename: "app.js" });
       const O = sandbox.window.OceanRescue;
       return { timers, frames, State: O.State, Travel: O.Travel, SeaTurtle: O.SeaTurtle,

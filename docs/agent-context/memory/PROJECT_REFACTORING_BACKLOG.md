@@ -30,3 +30,7 @@
   - 게 상호작용 함수 24개와 게 전용 상태 5개를 `src/crab-interaction.js`(`window.OceanRescue.CrabInteraction`)로 옮겼다. 게 포인터 상태는 모듈이 소유하고, 공용부는 `isPointerTracked`·`hasPointer`·`releasePointer`·`shutdownPointer`를 부른다.
   - 시험 쪽은 하네스 9개의 스크립트 목록과 legacy 스크립트 개수(26개) 계약만 새 구조에 맞췄다.
   - 검증: `just lint`, `typecheck-ocean-rescue`, `just test`, 제품 산출물 재빌드와 drift 확인, `wp21` 산출물 시험.
+- Ocean Rescue `app.js` 모듈 분리 (7번째 조각: 해수 고래 상호작용)
+  - 고래 상호작용 함수 21개와 고래 전용 상태 4개를 `src/young-whale-interaction.js`(`window.OceanRescue.YoungWhaleInteraction`)로 순수 이동했다(이동 전 본문과 비교해 의도한 host 치환만 있음). 고래 포인터 상태는 모듈이 소유하고, 공용 구명 포인터 핸들러 9곳은 `isPointerTracked`·`hasPointer`·`releasePointer`·`shutdownPointer`와 `handleYoungWhalePointerDown`·`routeYoungWhaleFeedback`·`updateYoungWhaleRootMarkers` 등 모듈 내보내기를 부른다.
+  - 시험 쪽은 하네스 9개의 스크립트 목록과 legacy 스크립트 개수(27개) 계약, scaffold 매니페스트 계약을 새 구조에 맞췄다. 함께 거북·게 분리 이후 손상돼 있던 `wp32b`의 포인터 핸들러 위치 단언(옮긴 함수를 app.js에서 찾던 것)을 세 모듈 위치를 보도록 고쳤다.
+  - 검증: `just lint`, `typecheck-ocean-rescue`, `just test`(1,589 통과; 커밋 전 `ai_handoff` 11건은 깨끗한 작업 트리 요구로 실패), 제품 산출물 재빌드와 drift 확인, `wp21` 산출물 시험 20건 + 브라우저 parity, 고래 브라우저 세션·네이티브 포인터 캡처 시험.

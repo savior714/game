@@ -82,6 +82,18 @@
   var hasCrabPointer = CrabInteraction && CrabInteraction.hasPointer;
   var releaseCrabPointer = CrabInteraction && CrabInteraction.releasePointer;
   var shutdownCrabPointer = CrabInteraction && CrabInteraction.shutdownPointer;
+
+  var YoungWhaleInteraction = window.OceanRescue.YoungWhaleInteraction || null;
+  var startYoungWhaleInteraction = YoungWhaleInteraction && YoungWhaleInteraction.startYoungWhaleInteraction;
+  var handleYoungWhalePointerDown = YoungWhaleInteraction && YoungWhaleInteraction.handleYoungWhalePointerDown;
+  var routeYoungWhaleFeedback = YoungWhaleInteraction && YoungWhaleInteraction.routeYoungWhaleFeedback;
+  var clearYoungWhaleFeedbackTimer = YoungWhaleInteraction && YoungWhaleInteraction.clearYoungWhaleFeedbackTimer;
+  var youngWhaleDebrisById = YoungWhaleInteraction && YoungWhaleInteraction.youngWhaleDebrisById;
+  var updateYoungWhaleRootMarkers = YoungWhaleInteraction && YoungWhaleInteraction.updateYoungWhaleRootMarkers;
+  var isYoungWhalePointerTracked = YoungWhaleInteraction && YoungWhaleInteraction.isPointerTracked;
+  var hasYoungWhalePointer = YoungWhaleInteraction && YoungWhaleInteraction.hasPointer;
+  var releaseYoungWhalePointer = YoungWhaleInteraction && YoungWhaleInteraction.releasePointer;
+  var shutdownYoungWhalePointer = YoungWhaleInteraction && YoungWhaleInteraction.shutdownPointer;
   var Drawing = window.OceanRescue.Drawing || null;
   var renderSeaTurtleFrame = Drawing && Drawing.renderSeaTurtleFrame;
   var renderLegacySeaTurtleFrame = Drawing && Drawing.renderLegacySeaTurtleFrame;
@@ -139,6 +151,23 @@
     });
   }
 
+  if (YoungWhaleInteraction) {
+    YoungWhaleInteraction.init({
+      getActiveRescueSequence: function () { return activeRescueSequence; },
+      schedulePauseableTimer: scheduleWithRegistry,
+      unregisterPauseableTimer: unregisterPauseableTimer,
+      syncPauseButton: syncPauseButton,
+      hideAssistHand: hideAssistHand,
+      updateAssistVisuals: updateAssistVisuals,
+      resolveVisibleInputCanvas: resolveVisibleInputCanvas,
+      resolvePaintContext: resolvePaintContext,
+      bindRescuePointerInput: bindRescuePointerInput,
+      hideRescueSpeech: hideRescueSpeech,
+      startMissionSuccessPresentation: startMissionSuccessPresentation,
+      renderYoungWhaleFrame: renderYoungWhaleFrame
+    });
+  }
+
   var Admission = window.OceanRescue.Admission || null;
   var checkAdmission = Admission && Admission.checkAdmission;
   var flushPlayUsage = Admission && Admission.flushPlayUsage;
@@ -172,12 +201,6 @@
   var rescueInputBound = false;
 
   var seaTurtleInputBound = false;
-
-
-  var youngWhaleTimerId = null;
-  var youngWhaleFeedbackSequence = null;
-  var youngWhalePointerId = null;
-  var youngWhalePointerCaptureEl = null;
 
   var missionSuccessSequenceCounter = 0;
   var activeMissionSuccessSequence = null;
@@ -1489,39 +1512,6 @@
 
 
 
-  function startYoungWhaleInteraction(sequence) {
-    if (!sequence || typeof sequence !== "object") {
-      return false;
-    }
-    if (!YoungWhale) {
-      return false;
-    }
-    if (sequence.missionId !== YoungWhale.MissionId) {
-      return false;
-    }
-    var snapshot = State.getSnapshot();
-    if (snapshot.phase !== State.Phases.RESCUE_ACTIVE) {
-      return false;
-    }
-    var canvas = resolveVisibleInputCanvas();
-    var context = resolvePaintContext();
-    var overlay = document.getElementById("ocean-rescue-rescue-overlay");
-    if (!canvas || !context || !overlay) {
-      return false;
-    }
-    YoungWhale.start();
-    bindRescuePointerInput(canvas);
-    renderYoungWhaleFrame();
-    var progress = document.getElementById("ocean-rescue-rescue-progress");
-    if (progress) {
-      progress.textContent = "Debris 1 of 3";
-    }
-    updateYoungWhaleInstruction();
-    hideAssistHand();
-    updateYoungWhaleRootMarkers();
-    return true;
-  }
-
   function bindRescuePointerInput(canvas) {
     if (seaTurtleInputBound) {
       return;
@@ -1573,7 +1563,7 @@
       return;
     }
     if (YoungWhale && activeRescueSequence.missionId === YoungWhale.MissionId) {
-      if (youngWhalePointerId !== null && event.pointerId === youngWhalePointerId) {
+      if (isYoungWhalePointerTracked(event.pointerId)) {
         onRescuePointerCancel(event);
       }
     }
@@ -1618,7 +1608,7 @@
       if (!youngWhale.active) {
         return false;
       }
-      if (youngWhalePointerId !== null) {
+      if (hasYoungWhalePointer()) {
         return false;
       }
     } else {
@@ -1666,13 +1656,7 @@
         return false;
       }
     } else if (YoungWhale && missionId === YoungWhale.MissionId) {
-      if (youngWhalePointerId === null) {
-        return false;
-      }
-      if (typeof event.pointerId !== "number" || !isFinite(event.pointerId)) {
-        return false;
-      }
-      if (event.pointerId !== youngWhalePointerId) {
+      if (!isYoungWhalePointerTracked(event.pointerId)) {
         return false;
       }
     } else {
@@ -1689,17 +1673,6 @@
 
   function mapRescueCoordinates(event) {
     return PointerInput.mapRescuePoint(event, resolveVisibleInputCanvas());
-  }
-
-
-
-  function releaseYoungWhalePointerCapture(pointerId) {
-    if (
-      youngWhalePointerCaptureEl &&
-      typeof youngWhalePointerCaptureEl.releasePointerCapture === "function"
-    ) {
-      youngWhalePointerCaptureEl.releasePointerCapture(pointerId);
-    }
   }
 
   function onRescuePointerDown(event) {
@@ -1721,31 +1694,6 @@
     }
     if (YoungWhale && missionId === YoungWhale.MissionId) {
       handleYoungWhalePointerDown(event, mapped);
-    }
-  }
-
-
-
-  function handleYoungWhalePointerDown(event, mapped) {
-    if (!YoungWhale.pointerDown(event.pointerId, mapped.x, mapped.y)) {
-      return;
-    }
-    youngWhalePointerId = event.pointerId;
-    youngWhalePointerCaptureEl = document.getElementById("ocean-rescue-canvas");
-    if (
-      youngWhalePointerCaptureEl &&
-      typeof youngWhalePointerCaptureEl.setPointerCapture === "function"
-    ) {
-      youngWhalePointerCaptureEl.setPointerCapture(event.pointerId);
-    }
-    hideAssistHand();
-    renderYoungWhaleFrame(mapped.x, mapped.y);
-    updateYoungWhaleRootMarkers();
-    if (typeof event.preventDefault === "function") {
-      event.preventDefault();
-    }
-    if (typeof event.stopPropagation === "function") {
-      event.stopPropagation();
     }
   }
 
@@ -1849,9 +1797,7 @@
       } else {
         YoungWhale.pointerCancel(event.pointerId);
       }
-      releaseYoungWhalePointerCapture(event.pointerId);
-      youngWhalePointerId = null;
-      youngWhalePointerCaptureEl = null;
+      releaseYoungWhalePointer(event.pointerId);
       if (result && result.accepted) {
         renderYoungWhaleFrame(
           mapped === null ? null : mapped.x,
@@ -1895,19 +1841,11 @@
       if (!YoungWhale || missionId !== YoungWhale.MissionId) {
         return;
       }
-      if (youngWhalePointerId === null) {
-        return;
-      }
-      if (typeof event.pointerId !== "number" || !isFinite(event.pointerId)) {
-        return;
-      }
-      if (event.pointerId !== youngWhalePointerId) {
+      if (!isYoungWhalePointerTracked(event.pointerId)) {
         return;
       }
       YoungWhale.pointerCancel(event.pointerId);
-      releaseYoungWhalePointerCapture(event.pointerId);
-      youngWhalePointerId = null;
-      youngWhalePointerCaptureEl = null;
+      releaseYoungWhalePointer(event.pointerId);
       renderYoungWhaleFrame();
       updateYoungWhaleRootMarkers();
       return;
@@ -1989,395 +1927,6 @@
     } else {
       hideAssistHand();
     }
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  function routeYoungWhaleFeedback(result) {
-    if (!result || typeof result !== "object") {
-      return;
-    }
-    if (result.accepted !== true) {
-      return;
-    }
-    if (result.outcome === "success") {
-      beginYoungWhaleSuccessFeedback(result.debrisId);
-      return;
-    }
-    if (result.outcome === "failure") {
-      beginYoungWhaleFailureFeedback(result.debrisId);
-    }
-  }
-
-  function clearYoungWhaleFeedbackTimer() {
-    if (youngWhaleTimerId === null) {
-      return;
-    }
-    if (typeof window.clearTimeout === "function") {
-      window.clearTimeout(youngWhaleTimerId);
-    }
-    youngWhaleTimerId = null;
-    unregisterPauseableTimer("young-whale-feedback");
-  }
-
-  function rescheduleYoungWhaleFeedbackTimer(durationMs) {
-    if (!youngWhaleFeedbackSequence) {
-      return;
-    }
-    youngWhaleTimerId = scheduleWithRegistry("young-whale-feedback", durationMs, function () {
-      completeYoungWhaleFeedback(youngWhaleFeedbackSequence);
-    });
-  }
-
-  function youngWhaleDebrisById(debrisId) {
-    if (!YoungWhale) {
-      return null;
-    }
-    for (var i = 0; i < YoungWhale.Debris.length; i += 1) {
-      if (YoungWhale.Debris[i].id === debrisId) {
-        return YoungWhale.Debris[i];
-      }
-    }
-    return null;
-  }
-
-
-  function youngWhaleDebrisOrderIndexById(debrisId) {
-    for (var i = 0; i < YoungWhale.Debris.length; i += 1) {
-      if (YoungWhale.Debris[i].id === debrisId) {
-        return i;
-      }
-    }
-    return -1;
-  }
-
-  function setYoungWhaleDialogue(debrisId) {
-    var index = youngWhaleDebrisOrderIndexById(debrisId);
-    if (index < 0 || index >= YoungWhale.Dialogues.length) {
-      return;
-    }
-    var dialogue = YoungWhale.Dialogues[index];
-    var progress = document.getElementById("ocean-rescue-rescue-progress");
-    if (progress) {
-      progress.textContent = dialogue;
-    }
-    var status = document.getElementById("ocean-rescue-status");
-    if (status) {
-      status.textContent = dialogue;
-    }
-  }
-
-  function updateYoungWhaleInstruction() {
-    if (!YoungWhale) {
-      return;
-    }
-    var instruction = document.getElementById("ocean-rescue-rescue-instruction");
-    if (!instruction) {
-      return;
-    }
-    var snapshot = YoungWhale.getSnapshot();
-    var text = null;
-    if (snapshot.stage === "connection") {
-      text = YoungWhale.Instructions.connection;
-    } else if (snapshot.stage === "towing") {
-      text = YoungWhale.Instructions.towing;
-    }
-    if (text !== null) {
-      instruction.textContent = text;
-    }
-  }
-
-  function applyYoungWhaleClass(token, active) {
-    var overlay = document.getElementById("ocean-rescue-rescue-overlay");
-    if (!overlay) {
-      return;
-    }
-    if (
-      typeof overlay.classList === "object" &&
-      typeof overlay.classList.add === "function" &&
-      typeof overlay.classList.remove === "function"
-    ) {
-      if (active) {
-        overlay.classList.add(token);
-      } else {
-        overlay.classList.remove(token);
-      }
-      return;
-    }
-    var names = String(overlay.className || "").split(/\s+/);
-    var index = names.indexOf(token);
-    if (active && index === -1) {
-      names.push(token);
-    }
-    if (!active && index !== -1) {
-      names.splice(index, 1);
-    }
-    overlay.className = names.join(" ").trim();
-  }
-
-  function applyYoungWhaleSuccessVisual() {
-    applyYoungWhaleClass("ocean-rescue-young-whale-success", true);
-  }
-
-  function clearYoungWhaleSuccessVisual() {
-    applyYoungWhaleClass("ocean-rescue-young-whale-success", false);
-  }
-
-  function applyYoungWhaleFailureVisual() {
-    applyYoungWhaleClass("ocean-rescue-young-whale-failure", true);
-  }
-
-  function clearYoungWhaleFailureVisual() {
-    applyYoungWhaleClass("ocean-rescue-young-whale-failure", false);
-  }
-
-  function updateYoungWhaleRootMarkers() {
-    var root = document.getElementById("ocean-rescue-root");
-    if (!root) {
-      return;
-    }
-    if (!YoungWhale) {
-      return;
-    }
-    var snapshot = YoungWhale.getSnapshot();
-    root.setAttribute(
-      "data-young-whale-active",
-      snapshot.active ? "true" : "false"
-    );
-    root.setAttribute(
-      "data-young-whale-debris-id",
-      snapshot.activeDebrisId === null ? "" : snapshot.activeDebrisId
-    );
-    root.setAttribute(
-      "data-young-whale-stage",
-      snapshot.stage === null ? "" : snapshot.stage
-    );
-    root.setAttribute(
-      "data-young-whale-completed-count",
-      String(snapshot.completedDebrisIds.length)
-    );
-    root.setAttribute(
-      "data-young-whale-help-level",
-      String(snapshot.helpLevel)
-    );
-    root.setAttribute(
-      "data-young-whale-feedback",
-      snapshot.feedback === null ? "none" : snapshot.feedback
-    );
-    root.setAttribute(
-      "data-young-whale-connected",
-      snapshot.connected ? "true" : "false"
-    );
-    root.setAttribute(
-      "data-young-whale-complete",
-      snapshot.complete ? "true" : "false"
-    );
-  }
-
-  function beginYoungWhaleSuccessFeedback(debrisId) {
-    clearYoungWhaleFeedbackTimer();
-    applyYoungWhaleSuccessVisual();
-    var root = document.getElementById("ocean-rescue-root");
-    if (root) {
-      root.setAttribute("data-young-whale-feedback", "success");
-    }
-    var snapshot = YoungWhale.getSnapshot();
-    if (snapshot.stage === "towing") {
-      setYoungWhaleDialogue(debrisId);
-      if (Audio) {
-        if (typeof window !== "undefined" && typeof window.setTimeout === "function") {
-          window.setTimeout(function () {
-            if (typeof Audio.playWhaleCall === "function") {
-              Audio.playWhaleCall();
-            }
-            if (typeof Audio.playSuccess === "function") {
-              Audio.playSuccess();
-            }
-            var index = youngWhaleDebrisOrderIndexById(debrisId);
-            if (index >= 0 && index < YoungWhale.Dialogues.length && typeof Audio.speak === "function") {
-              Audio.speak(YoungWhale.Dialogues[index], { companion: "barnacles" });
-            }
-          }, 0);
-        } else {
-          if (typeof Audio.playWhaleCall === "function") {
-            Audio.playWhaleCall();
-          }
-          if (typeof Audio.playSuccess === "function") {
-            Audio.playSuccess();
-          }
-        }
-      }
-    } else {
-      if (Audio && typeof Audio.playConnect === "function") {
-        if (typeof window !== "undefined" && typeof window.setTimeout === "function") {
-          window.setTimeout(function () {
-            Audio.playConnect();
-          }, 0);
-        } else {
-          Audio.playConnect();
-        }
-      }
-    }
-    youngWhaleFeedbackSequence = {
-      sequenceId:
-        activeRescueSequence === null ? null : activeRescueSequence.sequenceId,
-      debrisId: debrisId,
-      stage: snapshot.stage,
-      kind: "success"
-    };
-    youngWhaleTimerId = scheduleWithRegistry("young-whale-feedback", YoungWhale.Constants.successFeedbackMs, function () {
-      completeYoungWhaleFeedback(youngWhaleFeedbackSequence);
-    });
-  }
-
-  function beginYoungWhaleFailureFeedback(debrisId) {
-    clearYoungWhaleFeedbackTimer();
-    applyYoungWhaleFailureVisual();
-    var root = document.getElementById("ocean-rescue-root");
-    if (root) {
-      root.setAttribute("data-young-whale-feedback", "failure");
-    }
-    var debris = youngWhaleDebrisById(debrisId);
-    var progress = document.getElementById("ocean-rescue-rescue-progress");
-    var snapshot = YoungWhale.getSnapshot();
-    if (progress && debris) {
-      if (snapshot.stage === "towing") {
-        progress.textContent = "Try towing debris " + debris.order + " again";
-      } else {
-        progress.textContent =
-          "Try connecting debris " + debris.order + " again";
-      }
-    }
-    if (Audio && typeof Audio.playWrong === "function") {
-      Audio.playWrong();
-    }
-    youngWhaleFeedbackSequence = {
-      sequenceId:
-        activeRescueSequence === null ? null : activeRescueSequence.sequenceId,
-      debrisId: debrisId,
-      stage: snapshot.stage,
-      kind: "failure"
-    };
-    youngWhaleTimerId = scheduleWithRegistry("young-whale-feedback", YoungWhale.Constants.failureFeedbackMs, function () {
-      completeYoungWhaleFeedback(youngWhaleFeedbackSequence);
-    });
-  }
-
-  function completeYoungWhaleFeedback(sequence) {
-    youngWhaleTimerId = null;
-    if (!sequence || typeof sequence !== "object") {
-      return;
-    }
-    if (activeRescueSequence === null) {
-      return;
-    }
-    if (sequence.sequenceId !== activeRescueSequence.sequenceId) {
-      return;
-    }
-    var snapshot = YoungWhale.getSnapshot();
-    if (snapshot.feedback === null) {
-      return;
-    }
-    if (snapshot.feedback !== sequence.kind) {
-      return;
-    }
-    if (snapshot.activeDebrisId !== sequence.debrisId) {
-      return;
-    }
-    if (snapshot.stage !== sequence.stage) {
-      return;
-    }
-    var result = YoungWhale.finishFeedback();
-    if (!result.changed) {
-      return;
-    }
-    if (result.complete) {
-      completeYoungWhaleSuccess();
-      return;
-    }
-    finishYoungWhaleFeedbackVisuals(sequence, result);
-  }
-
-  function finishYoungWhaleFeedbackVisuals(sequence, result) {
-    var snapshot = YoungWhale.getSnapshot();
-    if (sequence.kind === "failure") {
-      clearYoungWhaleFailureVisual();
-      var debris = youngWhaleDebrisById(snapshot.activeDebrisId);
-      var progress = document.getElementById("ocean-rescue-rescue-progress");
-      if (progress && debris) {
-        progress.textContent = "Debris " + debris.order + " of 3";
-      }
-      updateYoungWhaleInstruction();
-      updateAssistVisuals(snapshot);
-    } else {
-      clearYoungWhaleSuccessVisual();
-      var nextDebris = youngWhaleDebrisById(result.nextDebrisId);
-      var progressEl = document.getElementById("ocean-rescue-rescue-progress");
-      if (progressEl && nextDebris) {
-        progressEl.textContent = "Debris " + nextDebris.order + " of 3";
-      }
-      updateYoungWhaleInstruction();
-      hideAssistHand();
-    }
-    updateYoungWhaleRootMarkers();
-    renderYoungWhaleFrame();
-  }
-
-  function completeYoungWhaleSuccess() {
-    clearYoungWhaleSuccessVisual();
-    hideAssistHand();
-    hideRescueSpeech();
-    var sequence = activeRescueSequence;
-    if (sequence === null) {
-      return;
-    }
-    var token = State.beginTransition(State.Phases.RESCUE_SUCCESS);
-    if (token !== null) {
-      State.completeTransition(token);
-    }
-    var root = document.getElementById("ocean-rescue-root");
-    if (root) {
-      root.setAttribute("data-rescue-phase", "success");
-      root.setAttribute("data-rescue-input", "disabled");
-    }
-    updateYoungWhaleRootMarkers();
-    var progress = document.getElementById("ocean-rescue-rescue-progress");
-    if (progress) {
-      progress.textContent = YoungWhale.Dialogues[2];
-    }
-    var status = document.getElementById("ocean-rescue-status");
-    if (status) {
-      status.textContent = YoungWhale.Dialogues[2];
-    }
-    renderYoungWhaleFrame();
-    startMissionSuccessPresentation(sequence);
-    App.syncPauseButton();
   }
 
   function resolveMissionSuccessElements() {
@@ -2470,15 +2019,7 @@
     clearRenderMarker();
     seaTurtleInputBound = false;
     shutdownCrabPointer();
-    if (
-      youngWhalePointerId !== null &&
-      youngWhalePointerCaptureEl &&
-      typeof youngWhalePointerCaptureEl.releasePointerCapture === "function"
-    ) {
-      youngWhalePointerCaptureEl.releasePointerCapture(youngWhalePointerId);
-    }
-    youngWhalePointerId = null;
-    youngWhalePointerCaptureEl = null;
+    shutdownYoungWhalePointer();
   }
 
   function setMissionSuccessAnimClass(visual, active) {
@@ -2625,15 +2166,7 @@
       cancelForPause();
     }
     shutdownCrabPointer();
-    if (
-      youngWhalePointerId !== null &&
-      youngWhalePointerCaptureEl &&
-      typeof youngWhalePointerCaptureEl.releasePointerCapture === "function"
-    ) {
-      youngWhalePointerCaptureEl.releasePointerCapture(youngWhalePointerId);
-    }
-    youngWhalePointerId = null;
-    youngWhalePointerCaptureEl = null;
+    shutdownYoungWhalePointer();
     if (App && typeof App.pauseTravelRuntime === "function") {
       App.pauseTravelRuntime();
     }

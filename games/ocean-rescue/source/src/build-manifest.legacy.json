@@ -175,6 +175,15 @@
       ]
     },
     {
+      "file": "young-whale-interaction.js",
+      "namespace": "OceanRescue.YoungWhaleInteraction",
+      "depends_on": [
+        "OceanRescue.State",
+        "OceanRescue.YoungWhale",
+        "OceanRescue.Audio"
+      ]
+    },
+    {
       "file": "app.js",
       "namespace": "OceanRescue.App",
       "depends_on": [
@@ -199,7 +208,8 @@
         "OceanRescue.Drawing",
         "OceanRescue.Admission",
         "OceanRescue.SeaTurtleInteraction",
-        "OceanRescue.CrabInteraction"
+        "OceanRescue.CrabInteraction",
+        "OceanRescue.YoungWhaleInteraction"
       ]
     }
   ],

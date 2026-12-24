@@ -349,9 +349,21 @@ def test_app_orchestration_markers_unchanged() -> None:
     up = app.split("function onPointerUp")[1].split("function onPointerCancel")[0]
     assert up.index("Travel.moveDrag") < up.index("Travel.endDrag")
     assert up.index("Travel.tapTo") > up.index("Travel.endDrag")
-    # Mission model pointer method order must be preserved.
-    for fn_name in ("handleSeaTurtlePointerDown", "handleCrabPointerDown"):
-        fn = app.split(f"function {fn_name}")[1].split("\n  function ")[0]
+    # Mission model pointer method order must be preserved. Each mission's
+    # pointer-down handler lives in its extracted interaction module.
+    interaction_sources = {
+        "handleSeaTurtlePointerDown": (SRC_DIR / "sea-turtle-interaction.js").read_text(
+            encoding="utf-8"
+        ),
+        "handleCrabPointerDown": (SRC_DIR / "crab-interaction.js").read_text(
+            encoding="utf-8"
+        ),
+        "handleYoungWhalePointerDown": (
+            SRC_DIR / "young-whale-interaction.js"
+        ).read_text(encoding="utf-8"),
+    }
+    for fn_name, source in interaction_sources.items():
+        fn = source.split(f"function {fn_name}")[1].split("\n  function ")[0]
         assert fn.index(".pointerDown(") < fn.index(".setPointerCapture(")
     sea_up = app.split("function onRescuePointerUp")[1]
     assert sea_up.index("SeaTurtle.pointerUp") < sea_up.index("SeaTurtle.pointerCancel")

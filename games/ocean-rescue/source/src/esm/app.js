@@ -29,6 +29,7 @@ import "../admission.js";
 import "../sea-turtle-interaction.js";
 import "../crab-interaction.js";
 import "../young-whale-interaction.js";
+import "../mission-success-presentation.js";
 import "../app.js";
 
 const registeredApp = window.OceanRescue?.App;

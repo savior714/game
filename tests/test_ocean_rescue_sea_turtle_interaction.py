@@ -41,6 +41,7 @@ _BOOTSTRAP = textwrap.dedent(
     const SEA_TURTLE_INTERACTION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/sea-turtle-interaction.js", "utf8");
     const CRAB_INTERACTION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/crab-interaction.js", "utf8");
     const YOUNG_WHALE_INTERACTION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/young-whale-interaction.js", "utf8");
+    const MISSION_SUCCESS_PRESENTATION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/mission-success-presentation.js", "utf8");
     const APP_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/app.js", "utf8");
 
     function plain(value) {
@@ -517,6 +518,7 @@ _BOOTSTRAP = textwrap.dedent(
       vm.runInContext(SEA_TURTLE_INTERACTION_SOURCE, sandbox, { filename: "sea-turtle-interaction.js" });
       vm.runInContext(CRAB_INTERACTION_SOURCE, sandbox, { filename: "crab-interaction.js" });
       vm.runInContext(YOUNG_WHALE_INTERACTION_SOURCE, sandbox, { filename: "young-whale-interaction.js" });
+      vm.runInContext(MISSION_SUCCESS_PRESENTATION_SOURCE, sandbox, { filename: "mission-success-presentation.js" });
       vm.runInContext(APP_SOURCE, sandbox, { filename: "app.js" });
       const OceanRescue = sandbox.window.OceanRescue;
       return {

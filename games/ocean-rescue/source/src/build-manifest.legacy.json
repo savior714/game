@@ -184,6 +184,18 @@
       ]
     },
     {
+      "file": "mission-success-presentation.js",
+      "namespace": "OceanRescue.MissionSuccessPresentation",
+      "depends_on": [
+        "OceanRescue.State",
+        "OceanRescue.Missions",
+        "OceanRescue.Gups",
+        "OceanRescue.Launch",
+        "OceanRescue.MissionSuccess",
+        "OceanRescue.Audio"
+      ]
+    },
+    {
       "file": "app.js",
       "namespace": "OceanRescue.App",
       "depends_on": [
@@ -209,7 +221,8 @@
         "OceanRescue.Admission",
         "OceanRescue.SeaTurtleInteraction",
         "OceanRescue.CrabInteraction",
-        "OceanRescue.YoungWhaleInteraction"
+        "OceanRescue.YoungWhaleInteraction",
+        "OceanRescue.MissionSuccessPresentation"
       ]
     }
   ],

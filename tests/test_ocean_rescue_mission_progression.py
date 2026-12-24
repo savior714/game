@@ -75,6 +75,7 @@ _APP_BOOTSTRAP = textwrap.dedent(
     const MISSION_FLOW_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/mission-flow.js", "utf8");
     const DRAWING_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/drawing.js", "utf8");
     const ADMISSION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/admission.js", "utf8");
+    const MISSION_SUCCESS_PRESENTATION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/mission-success-presentation.js", "utf8");
     const APP_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/app.js", "utf8");
 
     function makeElement(tagName) {
@@ -184,6 +185,7 @@ _APP_BOOTSTRAP = textwrap.dedent(
       vm.runInContext(MISSION_FLOW_SOURCE, sandbox, { filename: "mission-flow.js" });
       vm.runInContext(DRAWING_SOURCE, sandbox, { filename: "drawing.js" });
       vm.runInContext(ADMISSION_SOURCE, sandbox, { filename: "admission.js" });
+      vm.runInContext(MISSION_SUCCESS_PRESENTATION_SOURCE, sandbox, { filename: "mission-success-presentation.js" });
       vm.runInContext(APP_SOURCE, sandbox, { filename: "app.js" });
       return {
         sandbox,

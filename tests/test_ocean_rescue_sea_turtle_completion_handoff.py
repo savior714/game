@@ -23,6 +23,7 @@ REPO_ROOT = TESTS_DIR.parent
 SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 CONTROLLER = SRC / "controllers" / "sea-turtle-lifecycle.ts"
 APP = SRC / "app.js"
+SEA_TURTLE_INTERACTION = SRC / "sea-turtle-interaction.js"
 
 LOGICAL_WIDTH = 1280
 LOGICAL_HEIGHT = 720
@@ -74,8 +75,12 @@ def test_controller_non_terminal_branch_keeps_feedback_complete() -> None:
 
 
 def test_app_js_implements_on_sea_turtle_interaction_complete() -> None:
-    text = _read(APP)
-    assert "function onSeaTurtleInteractionComplete(" in text
+    # Since the turtle interaction extraction the implementation lives in the
+    # sea-turtle-interaction module; app.js aliases it into the App facade.
+    module_text = _read(SEA_TURTLE_INTERACTION)
+    assert "function onSeaTurtleInteractionComplete(" in module_text
+    app_text = _read(APP)
+    assert "SeaTurtleInteraction.onSeaTurtleInteractionComplete" in app_text
 
 
 def test_app_js_exposes_interaction_complete_in_app_object() -> None:
@@ -84,7 +89,8 @@ def test_app_js_exposes_interaction_complete_in_app_object() -> None:
 
 
 def test_canonical_feedback_callback_does_not_call_complete_success() -> None:
-    text = _read(APP)
+    # The canonical feedback callback lives in the sea-turtle-interaction module.
+    text = _read(SEA_TURTLE_INTERACTION)
     body = text.split("function onSeaTurtleFeedbackComplete")[1].split("function ")[0]
     assert "completeSeaTurtleSuccess()" not in body
 
@@ -98,7 +104,8 @@ def test_controller_does_not_own_rescue_success_or_presentation() -> None:
 
 
 def test_legacy_inline_fallback_terminal_completion_remains() -> None:
-    text = _read(APP)
+    # The legacy inline fallback lives in the sea-turtle-interaction module.
+    text = _read(SEA_TURTLE_INTERACTION)
     legacy_body = text.split("function completeSeaTurtleFeedback")[1].split(
         "function "
     )[0]

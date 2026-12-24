@@ -26,6 +26,7 @@ REPO_ROOT = TESTS_DIR.parent
 SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 CONTROLLER = SRC / "controllers" / "sea-turtle-lifecycle.ts"
 APP = SRC / "app.js"
+SEA_TURTLE_INTERACTION = SRC / "sea-turtle-interaction.js"
 
 LOGICAL_WIDTH = 1280
 LOGICAL_HEIGHT = 720
@@ -116,22 +117,25 @@ def test_controller_stop_session_clears_feedback() -> None:
 
 
 def test_app_js_retains_visual_dialogue_and_handoff() -> None:
-    text = _read(APP)
+    # Visuals, dialogue, and the completion handoff live in the
+    # sea-turtle-interaction module (extracted from app.js).
+    text = _read(SEA_TURTLE_INTERACTION)
     required = (
         "function applySeaTurtleSuccessVisual()",
         "function applySeaTurtleFailureVisual()",
         "function setSeaTurtleDialogue(",
         "function completeSeaTurtleSuccess()",
         "State.beginTransition(State.Phases.RESCUE_SUCCESS)",
-        "startMissionSuccessPresentation(sequence)",
+        "host.startMissionSuccessPresentation(sequence)",
     )
     for token in required:
-        assert token in text, f"app.js must retain host-owned function: {token}"
+        assert token in text, f"sea-turtle-interaction.js must retain: {token}"
 
 
 def test_app_js_delegates_route_feedback_to_controller() -> None:
-    text = _read(APP)
-    assert 'typeof App.beginSeaTurtleFeedback === "function"' in text
+    # The feedback bridge goes through the interaction module's host app.
+    text = _read(SEA_TURTLE_INTERACTION)
+    assert 'typeof host.getApp().beginSeaTurtleFeedback === "function"' in text
 
 
 # ---------------------------------------------------------------------------

@@ -76,6 +76,7 @@ REPO_ROOT = TESTS_DIR.parent
 SRC_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 ESM_APP = SRC_DIR / "esm" / "app.js"
 LEGACY_APP = SRC_DIR / "app.js"
+SEA_TURTLE_INTERACTION = SRC_DIR / "sea-turtle-interaction.js"
 CONTROLLER = SRC_DIR / "controllers" / "sea-turtle-lifecycle.ts"
 LEGACY_MANIFEST = SRC_DIR / "build-manifest.legacy.json"
 
@@ -224,8 +225,13 @@ def test_controller_has_no_crab_or_young_whale():
 
 
 def test_legacy_app_retains_sea_turtle_implementation():
-    """K: legacy app.js must still contain the existing sea-turtle implementation."""
-    text = LEGACY_APP.read_text(encoding="utf-8")
+    """K: the legacy ordered-script lane must still contain the sea-turtle
+    implementation. Since the interaction extraction the lane spans app.js
+    (shared handlers and aliases) plus sea-turtle-interaction.js (the moved
+    implementation)."""
+    text = LEGACY_APP.read_text(encoding="utf-8") + SEA_TURTLE_INTERACTION.read_text(
+        encoding="utf-8"
+    )
     required_patterns = [
         "startSeaTurtleInteraction",
         "handleSeaTurtlePointerDown",
@@ -238,20 +244,23 @@ def test_legacy_app_retains_sea_turtle_implementation():
     ]
     for pattern in required_patterns:
         assert pattern in text, (
-            f"legacy app.js must retain {pattern!r} — "
+            f"legacy lane (app.js + sea-turtle-interaction.js) must retain {pattern!r} — "
             f"sea-turtle behavior has not been migrated yet"
         )
 
 
 def test_legacy_app_delegates_to_controller_when_available():
-    """J: legacy app.js must dispatch sea-turtle through App.* methods when available."""
+    """J: the legacy lane must dispatch sea-turtle through App.* methods when
+    available. The start/down bridges live in sea-turtle-interaction.js via
+    the host app; the move/up/cancel/pause/shutdown bridges stay in app.js."""
+    module_text = SEA_TURTLE_INTERACTION.read_text(encoding="utf-8")
+    assert 'typeof host.getApp().startSeaTurtleSession === "function"' in module_text, (
+        "sea-turtle-interaction.js must delegate start to the host app session"
+    )
+    assert (
+        'typeof host.getApp().startSeaTurtleInteraction === "function"' in module_text
+    ), "sea-turtle-interaction.js must delegate start to the host app interaction"
     text = LEGACY_APP.read_text(encoding="utf-8")
-    assert "App.startSeaTurtleInteraction" in text, (
-        "legacy app.js must delegate start to App.startSeaTurtleInteraction"
-    )
-    assert "App.handleSeaTurtlePointerDown" in text, (
-        "legacy app.js must delegate pointer down to App.handleSeaTurtlePointerDown"
-    )
     assert "App.handleSeaTurtlePointerMove" in text, (
         "legacy app.js must delegate pointer move to App.handleSeaTurtlePointerMove"
     )
@@ -270,13 +279,15 @@ def test_legacy_app_delegates_to_controller_when_available():
 
 
 def test_legacy_app_falls_back_to_original_behavior():
-    """K: legacy app.js must fall back to original behavior when controller is absent."""
-    text = LEGACY_APP.read_text(encoding="utf-8")
+    """K: the legacy lane must fall back to original behavior when the
+    controller is absent. The turtle pointer state lives in
+    sea-turtle-interaction.js (extracted from app.js)."""
+    text = SEA_TURTLE_INTERACTION.read_text(encoding="utf-8")
     assert "seaTurtlePointerId" in text, (
-        "legacy app.js must retain seaTurtlePointerId for fallback path"
+        "sea-turtle-interaction.js must retain seaTurtlePointerId for fallback path"
     )
     assert "seaTurtlePointerCaptureEl" in text, (
-        "legacy app.js must retain seaTurtlePointerCaptureEl for fallback path"
+        "sea-turtle-interaction.js must retain seaTurtlePointerCaptureEl for fallback path"
     )
 
 
@@ -537,8 +548,9 @@ def test_controller_no_feedback_in_app_object():
 
 
 def test_legacy_app_has_feedback_functions():
-    """H: legacy app.js still defines the feedback functions."""
-    text = LEGACY_APP.read_text(encoding="utf-8")
+    """H: the legacy lane still defines the feedback functions — they live in
+    sea-turtle-interaction.js (extracted from app.js)."""
+    text = SEA_TURTLE_INTERACTION.read_text(encoding="utf-8")
     functions = [
         "function beginSeaTurtleSuccessFeedback",
         "function beginSeaTurtleFailureFeedback",
@@ -546,14 +558,15 @@ def test_legacy_app_has_feedback_functions():
         "function completeSeaTurtleSuccess",
     ]
     for fn in functions:
-        assert fn in text, f"legacy app.js must define {fn}"
+        assert fn in text, f"sea-turtle-interaction.js must define {fn}"
 
 
 def test_legacy_app_has_route_sea_turtle_feedback():
-    """H: legacy app.js defines routeSeaTurtleFeedback as a host bridge."""
-    text = LEGACY_APP.read_text(encoding="utf-8")
+    """H: the legacy lane defines routeSeaTurtleFeedback as a host bridge —
+    in sea-turtle-interaction.js (extracted from app.js)."""
+    text = SEA_TURTLE_INTERACTION.read_text(encoding="utf-8")
     assert "function routeSeaTurtleFeedback" in text, (
-        "legacy app.js must define routeSeaTurtleFeedback"
+        "sea-turtle-interaction.js must define routeSeaTurtleFeedback"
     )
 
 

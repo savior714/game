@@ -38,6 +38,9 @@ REPO_ROOT = TESTS_DIR.parent
 SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 CONTROLLER = SRC / "controllers" / "sea-turtle-lifecycle.ts"
 APP = SRC / "app.js"
+SEA_TURTLE_INTERACTION = SRC / "sea-turtle-interaction.js"
+CRAB_INTERACTION = SRC / "crab-interaction.js"
+YOUNG_WHALE_INTERACTION = SRC / "young-whale-interaction.js"
 RUNTIME_ABI = SRC / "contracts" / "runtime-abi.ts"
 JUSTFILE = REPO_ROOT / "Justfile"
 
@@ -286,11 +289,15 @@ def test_controller_does_not_use_any_types() -> None:
 
 
 def test_app_js_delegates_pointer_lifecycle_to_controller() -> None:
-    """app.js delegates pointer lifecycle to controller when available."""
+    """app.js delegates pointer lifecycle to controller when available.
+
+    The pointer-down path goes through the sea-turtle-interaction module
+    directly; the move/up/cancel/pause/shutdown paths keep the App bridge.
+    """
     text = _read(APP)
     delegation_checks = (
+        "handleSeaTurtlePointerDown(event, mapped);",
         'typeof App.isSeaTurtlePointerTracked === "function"',
-        'typeof App.handleSeaTurtlePointerDown === "function"',
         'typeof App.handleSeaTurtlePointerMove === "function"',
         'typeof App.handleSeaTurtlePointerUp === "function"',
         'typeof App.handleSeaTurtlePointerCancel === "function"',
@@ -302,8 +309,9 @@ def test_app_js_delegates_pointer_lifecycle_to_controller() -> None:
 
 
 def test_app_js_retains_ordered_script_fallback_for_pointer() -> None:
-    """app.js retains ordered-script fallback for pointer lifecycle."""
-    text = _read(APP)
+    """The ordered-script fallback for pointer lifecycle lives in the
+    sea-turtle-interaction module (extracted from app.js)."""
+    text = _read(SEA_TURTLE_INTERACTION)
     required = (
         "seaTurtlePointerId = event.pointerId;",
         'seaTurtlePointerCaptureEl = document.getElementById("ocean-rescue-canvas");',
@@ -317,16 +325,17 @@ def test_app_js_retains_ordered_script_fallback_for_pointer() -> None:
 
 
 def test_app_js_retains_feedback_timer_and_ui() -> None:
-    """app.js retains feedback timer, UI, and completion handoff."""
-    text = _read(APP)
+    """Feedback timer, UI, and completion handoff live in the
+    sea-turtle-interaction module (extracted from app.js)."""
+    text = _read(SEA_TURTLE_INTERACTION)
     required = (
         "function beginSeaTurtleSuccessFeedback(ropeId)",
         "function beginSeaTurtleFailureFeedback(ropeId)",
         "function completeSeaTurtleFeedback(sequence)",
-        'scheduleWithRegistry("sea-turtle-feedback"',
+        'host.schedulePauseableTimer("sea-turtle-feedback"',
         "SeaTurtle.finishFeedback()",
         "State.beginTransition(State.Phases.RESCUE_SUCCESS)",
-        "startMissionSuccessPresentation(sequence)",
+        "host.startMissionSuccessPresentation(sequence)",
     )
     for token in required:
         assert token in text
@@ -347,18 +356,24 @@ def test_app_js_retains_shared_listener_and_router() -> None:
 
 
 def test_crab_and_young_whale_unchanged() -> None:
-    """Crab and young-whale pointer handling remains unchanged in app.js."""
-    text = _read(APP)
-    required = (
+    """Crab and young-whale pointer handling lives in their interaction
+    modules (extracted from app.js)."""
+    crab_text = _read(CRAB_INTERACTION)
+    whale_text = _read(YOUNG_WHALE_INTERACTION)
+    crab_required = (
         "function handleCrabPointerDown(event, mapped)",
-        "function handleYoungWhalePointerDown(event, mapped)",
         "crabPointerId = event.pointerId;",
-        "youngWhalePointerId = event.pointerId;",
         "crabPointerCaptureEl.setPointerCapture(event.pointerId)",
+    )
+    whale_required = (
+        "function handleYoungWhalePointerDown(event, mapped)",
+        "youngWhalePointerId = event.pointerId;",
         "youngWhalePointerCaptureEl.setPointerCapture(event.pointerId)",
     )
-    for token in required:
-        assert token in text
+    for token in crab_required:
+        assert token in crab_text, f"crab-interaction.js must retain {token}"
+    for token in whale_required:
+        assert token in whale_text, f"young-whale-interaction.js must retain {token}"
 
 
 # ---------------------------------------------------------------------------

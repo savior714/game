@@ -8,6 +8,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 SCENE = SRC / "sea-turtle-scene.js"
 APP = SRC / "app.js"
+TRAVEL_RUNTIME = SRC / "travel-runtime.js"
 INTERACTION = SRC / "sea-turtle-interaction.js"
 RUNTIME = SRC / "render-runtime.js"
 MANIFEST = SRC / "build-manifest.json"
@@ -288,7 +289,7 @@ def test_app_mounts_before_interaction_and_syncs_after_domain_calls():
     assert "SeaTurtleScene.activate()" in interaction
     assert "SeaTurtleScene.sync(SeaTurtle.getSnapshot(), intent)" in interaction
     assert "RenderRuntime.setLegacyBridgeVisible(false)" in text(SCENE)
-    assert "RenderRuntime.setLegacyBridgeVisible(true)" in source
+    assert "RenderRuntime.setLegacyBridgeVisible(true)" in text(TRAVEL_RUNTIME)
 
 
 def test_app_does_not_use_authored_scene_for_other_missions():

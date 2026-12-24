@@ -40,6 +40,7 @@ if not NODE_BIN:
 
 SRC_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 LEGACY_APP = SRC_DIR / "app.js"
+TRAVEL_RUNTIME = SRC_DIR / "travel-runtime.js"
 TYPED_CONTROLLER = SRC_DIR / "controllers" / "rescue-site-tutorial.ts"
 
 
@@ -67,6 +68,7 @@ _BOOTSTRAP = textwrap.dedent(
     const YOUNG_WHALE_INTERACTION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/young-whale-interaction.js", "utf8");
     const MISSION_SUCCESS_PRESENTATION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/mission-success-presentation.js", "utf8");
     const PAUSE_CONTROLLER_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/pause-controller.js", "utf8");
+    const TRAVEL_RUNTIME_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/travel-runtime.js", "utf8");
     const APP_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/app.js", "utf8");
 
     function plain(value) {
@@ -526,6 +528,7 @@ _BOOTSTRAP = textwrap.dedent(
       vm.runInContext(YOUNG_WHALE_INTERACTION_SOURCE, sandbox, { filename: "young-whale-interaction.js" });
       vm.runInContext(MISSION_SUCCESS_PRESENTATION_SOURCE, sandbox, { filename: "mission-success-presentation.js" });
       vm.runInContext(PAUSE_CONTROLLER_SOURCE, sandbox, { filename: "pause-controller.js" });
+      vm.runInContext(TRAVEL_RUNTIME_SOURCE, sandbox, { filename: "travel-runtime.js" });
       vm.runInContext(APP_SOURCE, sandbox, { filename: "app.js" });
       const OceanRescue = sandbox.window.OceanRescue;
       return {
@@ -872,7 +875,8 @@ def test_typed_controller_only_calls_host_bridges_the_legacy_app_publishes() -> 
 def test_the_travel_loop_hands_the_arrival_over_through_the_public_bridge() -> None:
     """The travel loop must not call a private arrival copy any more."""
     text = LEGACY_APP.read_text(encoding="utf-8")
-    assert "App.handoffTravelArrival()" in text
+    runtime_text = TRAVEL_RUNTIME.read_text(encoding="utf-8")
+    assert "host.getApp().handoffTravelArrival()" in runtime_text
     assert "tryBeginRescueArrival();" not in text.replace(
         "function tryBeginRescueArrival()", ""
     ).replace("return tryBeginRescueArrival", "")

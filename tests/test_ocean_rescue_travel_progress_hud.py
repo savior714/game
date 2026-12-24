@@ -26,6 +26,9 @@ if not NODE_BIN:
 assert NODE_BIN is not None
 
 APP_JS = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "app.js"
+TRAVEL_RUNTIME_JS = (
+    REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "travel-runtime.js"
+)
 TEMPLATE = (
     REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "index.template.html"
 )
@@ -53,6 +56,7 @@ _BOOTSTRAP = textwrap.dedent(
     const YOUNG_WHALE_INTERACTION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/young-whale-interaction.js", "utf8");
     const MISSION_SUCCESS_PRESENTATION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/mission-success-presentation.js", "utf8");
     const PAUSE_CONTROLLER_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/pause-controller.js", "utf8");
+    const TRAVEL_RUNTIME_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/travel-runtime.js", "utf8");
     const APP_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/app.js", "utf8");
 
     function makeClassList() {
@@ -344,6 +348,7 @@ _BOOTSTRAP = textwrap.dedent(
       vm.runInContext(YOUNG_WHALE_INTERACTION_SOURCE, sandbox, { filename: "young-whale-interaction.js" });
       vm.runInContext(MISSION_SUCCESS_PRESENTATION_SOURCE, sandbox, { filename: "mission-success-presentation.js" });
       vm.runInContext(PAUSE_CONTROLLER_SOURCE, sandbox, { filename: "pause-controller.js" });
+      vm.runInContext(TRAVEL_RUNTIME_SOURCE, sandbox, { filename: "travel-runtime.js" });
       vm.runInContext(APP_SOURCE, sandbox, { filename: "app.js" });
       const O = sandbox.window.OceanRescue;
       return { timers, frames, State: O.State, Travel: O.Travel,
@@ -367,6 +372,7 @@ _BOOTSTRAP = textwrap.dedent(
       vm.runInContext(YOUNG_WHALE_INTERACTION_SOURCE, sandbox, { filename: "young-whale-interaction.js" });
       vm.runInContext(MISSION_SUCCESS_PRESENTATION_SOURCE, sandbox, { filename: "mission-success-presentation.js" });
       vm.runInContext(PAUSE_CONTROLLER_SOURCE, sandbox, { filename: "pause-controller.js" });
+      vm.runInContext(TRAVEL_RUNTIME_SOURCE, sandbox, { filename: "travel-runtime.js" });
       vm.runInContext(APP_SOURCE, sandbox, { filename: "app.js" });
       return sandbox.window.OceanRescue.TravelProgress;
     }
@@ -710,22 +716,27 @@ def test_collision_slowdown_coupling() -> None:
 
 def test_source_identity_progress_derived_from_authoritative_contract() -> None:
     app_js = APP_JS.read_text(encoding="utf-8")
+    runtime_js = TRAVEL_RUNTIME_JS.read_text(encoding="utf-8")
     template = TEMPLATE.read_text(encoding="utf-8")
 
-    assert "Rescue.ArrivalDistance" in app_js, (
+    assert "Rescue.ArrivalDistance" in runtime_js, (
         "progress must derive from Rescue.ArrivalDistance"
     )
-    assert "6000" not in app_js, (
-        "progress must not hardcode ArrivalDistance 6000 in app.js"
-    )
-    assert "setInterval" not in app_js, (
-        "progress must not introduce a new interval timer"
-    )
+    for source_name, source_text in (
+        ("app.js", app_js),
+        ("travel-runtime.js", runtime_js),
+    ):
+        assert "6000" not in source_text, (
+            f"progress must not hardcode ArrivalDistance 6000 in {source_name}"
+        )
+        assert "setInterval" not in source_text, (
+            f"progress must not introduce a new interval timer in {source_name}"
+        )
 
-    assert "function syncTravelProgress(travelSnapshot)" in app_js
-    assert "function showTravelProgress(travelSnapshot)" in app_js
-    assert "function hideTravelProgress()" in app_js
-    assert "function computeTravelProgress(travelSnapshot)" in app_js
+    assert "function syncTravelProgress(travelSnapshot)" in runtime_js
+    assert "function showTravelProgress(travelSnapshot)" in runtime_js
+    assert "function hideTravelProgress()" in runtime_js
+    assert "function computeTravelProgress(travelSnapshot)" in runtime_js
     assert "window.OceanRescue.TravelProgress = Object.freeze({" in app_js
 
     for token in (
@@ -734,11 +745,11 @@ def test_source_identity_progress_derived_from_authoritative_contract() -> None:
         "data-travel-progress-distance",
         "data-travel-progress-arrival-distance",
     ):
-        assert token in app_js, f"missing diagnostics attribute {token}"
+        assert token in runtime_js, f"missing diagnostics attribute {token}"
 
     match = re.search(
         r"function computeTravelProgress\(travelSnapshot\) \{([\s\S]*?)\n  \}",
-        app_js,
+        runtime_js,
     )
     assert match is not None, "could not isolate computeTravelProgress body"
     body = match.group(1)

@@ -14,6 +14,7 @@ GENERATED_JS = DOMAIN_SRC / "render-assets.generated.js"
 BUILD_MANIFEST = DOMAIN_SRC / "build-manifest.json"
 LEGACY_MANIFEST = DOMAIN_SRC / "build-manifest.legacy.json"
 APP_JS = DOMAIN_SRC / "app.js"
+TRAVEL_RUNTIME_JS = DOMAIN_SRC / "travel-runtime.js"
 TRAVEL_SCENE_JS = DOMAIN_SRC / "travel-scene.js"
 ESM_DIR = DOMAIN_SRC / "esm"
 ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
@@ -30,6 +31,10 @@ def _load_legacy_manifest():
 
 def _load_app_js():
     return APP_JS.read_text(encoding="utf-8")
+
+
+def _load_travel_runtime_js():
+    return TRAVEL_RUNTIME_JS.read_text(encoding="utf-8")
 
 
 def _load_travel_scene_js():
@@ -114,24 +119,28 @@ def test_travel_scene_requires_required_aliases():
 
 
 def test_app_js_routes_travel_through_travel_scene():
-    """app.js must prepare/activate TravelScene during travel start."""
-    source = _load_app_js()
-    assert "TravelScene" in source, "app.js does not reference TravelScene at all"
-    assert "TravelScene.prepare" in source, "app.js does not call TravelScene.prepare()"
+    """The travel runtime must prepare/activate TravelScene during travel start."""
+    source = _load_travel_runtime_js()
+    assert "TravelScene" in source, (
+        "travel-runtime.js does not reference TravelScene at all"
+    )
+    assert "TravelScene.prepare" in source, (
+        "travel-runtime.js does not call TravelScene.prepare()"
+    )
     assert "TravelScene.activate" in source, (
-        "app.js does not call TravelScene.activate()"
+        "travel-runtime.js does not call TravelScene.activate()"
     )
     assert "TravelScene.sync" in source, (
-        "app.js does not call TravelScene.sync() during the travel frame"
+        "travel-runtime.js does not call TravelScene.sync() during the travel frame"
     )
     assert "TravelScene.exit" in source, (
-        "app.js does not call TravelScene.exit() before rescue transition"
+        "travel-runtime.js does not call TravelScene.exit() before rescue transition"
     )
 
 
 def test_app_js_does_not_enable_legacy_bridge_for_travel():
     """startTravelRuntime must not call setLegacyBridgeVisible(true)."""
-    source = _load_app_js()
+    source = _load_travel_runtime_js()
     start_match = re.search(
         r"function startTravelRuntime\(\) \{([^}]*(?:\{[^}]*\}[^}]*)*)\}",
         source,
@@ -259,15 +268,11 @@ def test_no_network_or_remote_loads_in_travel_scene():
 
 
 def test_rescue_arrival_exits_travel_scene():
-    """beginRescueArrival must call TravelScene.exit() before the rescue transition."""
+    """beginRescueArrival must stop the travel runtime, which exits TravelScene."""
     source = _load_app_js()
+    runtime_source = _load_travel_runtime_js()
     begin_pos = source.find("function beginRescueArrival")
-    exit_pos = source.find("TravelScene.exit")
     assert begin_pos != -1, "Could not locate beginRescueArrival in app.js"
-    assert exit_pos != -1, "Could not locate TravelScene.exit in app.js"
-    assert exit_pos > begin_pos, (
-        "TravelScene.exit() must appear after beginRescueArrival definition"
-    )
     body_start = source.index("{", begin_pos)
     depth = 0
     body_end = body_start
@@ -280,6 +285,9 @@ def test_rescue_arrival_exits_travel_scene():
                 body_end = i
                 break
     body = source[body_start:body_end]
-    assert "App.stopTravelRuntime" in body or "TravelScene.exit" in body, (
-        "beginRescueArrival does not call App.stopTravelRuntime() or TravelScene.exit()"
+    assert "App.stopTravelRuntime" in body, (
+        "beginRescueArrival does not call App.stopTravelRuntime()"
+    )
+    assert "TravelScene.exit" in runtime_source, (
+        "travel-runtime.js does not call TravelScene.exit() when the runtime stops"
     )

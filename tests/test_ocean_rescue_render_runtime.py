@@ -105,11 +105,12 @@ def test_runtime_exposes_input_and_lifecycle_contracts():
 
 def test_app_separates_visible_input_from_paint_surface_and_gates_production_boot():
     source = APP.read_text(encoding="utf-8")
+    runtime_source = (SRC / "travel-runtime.js").read_text(encoding="utf-8")
     assert "function resolveVisibleInputCanvas" in source
     assert "function resolvePaintCanvas" in source
     assert "function resolvePaintContext" in source
     assert "function presentPaintFrame" in source
-    assert "function mapClientYToStage" in source
+    assert "function mapClientYToStage" in runtime_source
     assert "function mapRescueCoordinates" in source
     admission = (SRC / "admission.js").read_text(encoding="utf-8")
     assert "RenderRuntime.boot()" in admission
@@ -124,8 +125,8 @@ def test_app_separates_visible_input_from_paint_surface_and_gates_production_boo
     assert "RenderRuntime.mapClientToLogical" in pointer_source, (
         "pointer module must own the renderer coordinate-mapper call"
     )
-    assert "PointerInput.mapTravelStageY(event, travelCanvas)" in source, (
-        "app must delegate travel mapping to the pointer boundary"
+    assert "PointerInput.mapTravelStageY(event, travelCanvas)" in runtime_source, (
+        "travel runtime must delegate travel mapping to the pointer boundary"
     )
     assert (
         "PointerInput.mapRescuePoint(event, resolveVisibleInputCanvas())" in source

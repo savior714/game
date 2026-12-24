@@ -207,6 +207,20 @@
       ]
     },
     {
+      "file": "travel-runtime.js",
+      "namespace": "OceanRescue.TravelRuntime",
+      "depends_on": [
+        "OceanRescue.State",
+        "OceanRescue.RenderRuntime",
+        "OceanRescue.PointerInput",
+        "OceanRescue.Missions",
+        "OceanRescue.Travel",
+        "OceanRescue.Terrain",
+        "OceanRescue.TravelScene",
+        "OceanRescue.Rescue"
+      ]
+    },
+    {
       "file": "app.js",
       "namespace": "OceanRescue.App",
       "depends_on": [
@@ -234,7 +248,8 @@
         "OceanRescue.CrabInteraction",
         "OceanRescue.YoungWhaleInteraction",
         "OceanRescue.MissionSuccessPresentation",
-        "OceanRescue.PauseController"
+        "OceanRescue.PauseController",
+        "OceanRescue.TravelRuntime"
       ]
     }
   ],

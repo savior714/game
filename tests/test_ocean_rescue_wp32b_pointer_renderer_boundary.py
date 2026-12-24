@@ -85,6 +85,7 @@ POINTER_RUNTIME = SRC_DIR / "pointer-input.js"
 POINTER_ADAPTER = ESM_DIR / "pointer-input.js"
 RENDER_ADAPTER = ESM_DIR / "render-runtime.js"
 APP = SRC_DIR / "app.js"
+TRAVEL_RUNTIME = SRC_DIR / "travel-runtime.js"
 ESM_APP = ESM_DIR / "app.js"
 ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
 SEA_TURTLE_SCENE = SRC_DIR / "sea-turtle-scene.js"
@@ -318,8 +319,9 @@ def test_app_inline_pointer_intent_literals_removed() -> None:
 
 
 def test_app_delegates_mapping_functions() -> None:
+    runtime = TRAVEL_RUNTIME.read_text(encoding="utf-8")
     app = APP.read_text(encoding="utf-8")
-    body = app.split("function mapClientYToStage")[1].split("\n  }", 1)[0]
+    body = runtime.split("function mapClientYToStage")[1].split("\n  }", 1)[0]
     assert body.count("PointerInput.mapTravelStageY") == 1, (
         "travel path must delegate exactly once"
     )
@@ -333,20 +335,24 @@ def test_app_delegates_mapping_functions() -> None:
 
 def test_app_orchestration_markers_unchanged() -> None:
     app = APP.read_text(encoding="utf-8")
+    runtime = TRAVEL_RUNTIME.read_text(encoding="utf-8")
     for marker in (
-        "function acceptPointerEvent",
         "function acceptRescuePointerEvent",
         "function isTrackedRescuePointer",
+    ):
+        assert marker in app, f"orchestration marker missing: {marker}"
+    for marker in (
+        "function acceptPointerEvent",
         "Math.abs(event.clientY - pointerStartClientY) < 8",
         "function resetPointerGesture",
         "setPointerCapture",
         "releasePointerCapture",
     ):
-        assert marker in app, f"orchestration marker missing: {marker}"
+        assert marker in runtime, f"travel orchestration marker missing: {marker}"
     # Travel pointer method order must be preserved.
-    move = app.split("function onPointerMove")[1].split("function onPointerUp")[0]
+    move = runtime.split("function onPointerMove")[1].split("function onPointerUp")[0]
     assert move.index("Travel.beginDrag") < move.index("Travel.moveDrag")
-    up = app.split("function onPointerUp")[1].split("function onPointerCancel")[0]
+    up = runtime.split("function onPointerUp")[1].split("function onPointerCancel")[0]
     assert up.index("Travel.moveDrag") < up.index("Travel.endDrag")
     assert up.index("Travel.tapTo") > up.index("Travel.endDrag")
     # Mission model pointer method order must be preserved. Each mission's

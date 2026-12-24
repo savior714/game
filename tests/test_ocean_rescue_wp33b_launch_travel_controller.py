@@ -17,6 +17,7 @@ REPO_ROOT = TESTS_DIR.parent
 SRC_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 ESM_APP = SRC_DIR / "esm" / "app.js"
 LEGACY_APP = SRC_DIR / "app.js"
+PAUSE_CONTROLLER = SRC_DIR / "pause-controller.js"
 LEGACY_MANIFEST = SRC_DIR / "build-manifest.legacy.json"
 CONTROLLER = SRC_DIR / "controllers" / "launch-travel.ts"
 RUNTIME_ABI = SRC_DIR / "contracts" / "runtime-abi.ts"
@@ -293,17 +294,24 @@ def test_canonical_app_installs_controllers_in_order() -> None:
 
 def test_legacy_direct_callers_dispatch_through_installed_app() -> None:
     text = LEGACY_APP.read_text(encoding="utf-8")
+    pause_text = PAUSE_CONTROLLER.read_text(encoding="utf-8")
     required = (
         "App.backToMissionSelect();",
         "App.launchSelectedGup();",
         "App.skipLaunch();",
-        "App.pauseTravelRuntime();",
-        "App.resumeTravelRuntime();",
         "App.stopTravelRuntime();",
-        "App.cancelLaunchRuntime();",
     )
     for marker in required:
         assert marker in text
+    pause_required = (
+        "var app = host.getApp();",
+        "app.pauseTravelRuntime();",
+        "host.resumeTravelRuntime();",
+        "host.stopTravelRuntime();",
+        "host.cancelLaunchRuntime();",
+    )
+    for marker in pause_required:
+        assert marker in pause_text
     assert "schedulePauseableTimer: scheduleWithRegistry" in text
     assert "handoffTravelArrival: handoffTravelArrival" in text
 

@@ -14,6 +14,7 @@ SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 RUNTIME_ABI = SRC / "contracts" / "runtime-abi.ts"
 CONTROLLER = SRC / "controllers" / "sea-turtle-lifecycle.ts"
 APP = SRC / "app.js"
+PAUSE_CONTROLLER = SRC / "pause-controller.js"
 SEA_TURTLE_INTERACTION = SRC / "sea-turtle-interaction.js"
 SEA_TURTLE = SRC / "sea-turtle.js"
 SEA_TURTLE_SCENE = SRC / "sea-turtle-scene.js"
@@ -188,8 +189,9 @@ def test_feedback_timing_and_stale_sequence_guards_remain_in_app_js() -> None:
 
 def test_pause_menu_and_completion_handoff_remain_host_owned() -> None:
     app = _read(APP)
+    pause_controller = _read(PAUSE_CONTROLLER)
     sea_turtle = _read(SEA_TURTLE_INTERACTION)
-    assert "function cancelPausePointerInteractions()" in app
+    assert "function cancelPausePointerInteractions()" in pause_controller
     assert "function shutdownRescueInteractionState()" in app
     assert "SeaTurtle.pauseCancel()" in sea_turtle
     assert "function completeSeaTurtleSuccess()" in sea_turtle
@@ -413,8 +415,9 @@ def test_feedback_scheduling_and_stale_sequence_guard_remain_in_app_js() -> None
 
 def test_pause_menu_cleanup_and_mission_success_handoff_remain_host_owned() -> None:
     app = _read(APP)
+    pause_controller = _read(PAUSE_CONTROLLER)
     sea_turtle = _read(SEA_TURTLE_INTERACTION)
-    assert "function cancelPausePointerInteractions()" in app
+    assert "function cancelPausePointerInteractions()" in pause_controller
     assert "function shutdownRescueInteractionState()" in app
     assert "SeaTurtle.pauseCancel()" in sea_turtle
     assert "function completeSeaTurtleSuccess()" in sea_turtle
@@ -557,16 +560,25 @@ def test_controller_stop_session_triggers_pointer_shutdown() -> None:
 def test_app_js_delegates_pointer_lifecycle_to_controller() -> None:
     """app.js delegates pointer lifecycle to controller when available."""
     text = _read(APP)
+    pause_text = _read(PAUSE_CONTROLLER)
     delegation_checks = (
         'typeof App.isSeaTurtlePointerTracked === "function"',
         'typeof App.handleSeaTurtlePointerMove === "function"',
         'typeof App.handleSeaTurtlePointerUp === "function"',
         'typeof App.handleSeaTurtlePointerCancel === "function"',
-        'typeof App.cancelSeaTurtlePointerForPause === "function"',
         'typeof App.shutdownSeaTurtlePointer === "function"',
     )
     for check in delegation_checks:
         assert check in text, f"app.js must delegate to {check}"
+    assert "getApp: function () { return App; }" in text, (
+        "app.js must hand the live App object to PauseController"
+    )
+    assert "host.getApp()" in pause_text, (
+        "pause-controller.js must resolve the live App through host.getApp()"
+    )
+    assert 'typeof app.cancelSeaTurtlePointerForPause === "function"' in pause_text, (
+        "pause-controller.js must delegate cancel-for-pause to the installed App method"
+    )
     sea_turtle = _read(SEA_TURTLE_INTERACTION)
     assert (
         'typeof host.getApp().handleSeaTurtlePointerDown === "function"' in sea_turtle

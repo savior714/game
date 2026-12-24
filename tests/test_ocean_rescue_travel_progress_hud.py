@@ -52,6 +52,7 @@ _BOOTSTRAP = textwrap.dedent(
     const CRAB_INTERACTION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/crab-interaction.js", "utf8");
     const YOUNG_WHALE_INTERACTION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/young-whale-interaction.js", "utf8");
     const MISSION_SUCCESS_PRESENTATION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/mission-success-presentation.js", "utf8");
+    const PAUSE_CONTROLLER_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/pause-controller.js", "utf8");
     const APP_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/app.js", "utf8");
 
     function makeClassList() {
@@ -342,6 +343,7 @@ _BOOTSTRAP = textwrap.dedent(
       vm.runInContext(CRAB_INTERACTION_SOURCE, sandbox, { filename: "crab-interaction.js" });
       vm.runInContext(YOUNG_WHALE_INTERACTION_SOURCE, sandbox, { filename: "young-whale-interaction.js" });
       vm.runInContext(MISSION_SUCCESS_PRESENTATION_SOURCE, sandbox, { filename: "mission-success-presentation.js" });
+      vm.runInContext(PAUSE_CONTROLLER_SOURCE, sandbox, { filename: "pause-controller.js" });
       vm.runInContext(APP_SOURCE, sandbox, { filename: "app.js" });
       const O = sandbox.window.OceanRescue;
       return { timers, frames, State: O.State, Travel: O.Travel,
@@ -364,6 +366,7 @@ _BOOTSTRAP = textwrap.dedent(
       vm.runInContext(CRAB_INTERACTION_SOURCE, sandbox, { filename: "crab-interaction.js" });
       vm.runInContext(YOUNG_WHALE_INTERACTION_SOURCE, sandbox, { filename: "young-whale-interaction.js" });
       vm.runInContext(MISSION_SUCCESS_PRESENTATION_SOURCE, sandbox, { filename: "mission-success-presentation.js" });
+      vm.runInContext(PAUSE_CONTROLLER_SOURCE, sandbox, { filename: "pause-controller.js" });
       vm.runInContext(APP_SOURCE, sandbox, { filename: "app.js" });
       return sandbox.window.OceanRescue.TravelProgress;
     }

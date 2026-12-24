@@ -196,6 +196,17 @@
       ]
     },
     {
+      "file": "pause-controller.js",
+      "namespace": "OceanRescue.PauseController",
+      "depends_on": [
+        "OceanRescue.State",
+        "OceanRescue.RenderRuntime",
+        "OceanRescue.SeaTurtleScene",
+        "OceanRescue.CrabScene",
+        "OceanRescue.Audio"
+      ]
+    },
+    {
       "file": "app.js",
       "namespace": "OceanRescue.App",
       "depends_on": [
@@ -222,7 +233,8 @@
         "OceanRescue.SeaTurtleInteraction",
         "OceanRescue.CrabInteraction",
         "OceanRescue.YoungWhaleInteraction",
-        "OceanRescue.MissionSuccessPresentation"
+        "OceanRescue.MissionSuccessPresentation",
+        "OceanRescue.PauseController"
       ]
     }
   ],

@@ -161,9 +161,13 @@ def test_app_js_resolves_crab_scene():
 def test_app_js_syncs_crab_scene_on_interactions():
     app_path = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "app.js"
     source = app_path.read_text(encoding="utf-8")
+    pause_path = (
+        REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "pause-controller.js"
+    )
+    pause_source = pause_path.read_text(encoding="utf-8")
     assert "syncCrabScene" in source
-    assert "CrabScene.pause" in source
-    assert "CrabScene.resume" in source
+    assert "CrabScene.pause" in pause_source
+    assert "CrabScene.resume" in pause_source
     assert "CrabScene.exit" in source
 
 

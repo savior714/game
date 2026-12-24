@@ -38,6 +38,7 @@ REPO_ROOT = TESTS_DIR.parent
 SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 CONTROLLER = SRC / "controllers" / "sea-turtle-lifecycle.ts"
 APP = SRC / "app.js"
+PAUSE_CONTROLLER = SRC / "pause-controller.js"
 SEA_TURTLE_INTERACTION = SRC / "sea-turtle-interaction.js"
 CRAB_INTERACTION = SRC / "crab-interaction.js"
 YOUNG_WHALE_INTERACTION = SRC / "young-whale-interaction.js"
@@ -295,17 +296,26 @@ def test_app_js_delegates_pointer_lifecycle_to_controller() -> None:
     directly; the move/up/cancel/pause/shutdown paths keep the App bridge.
     """
     text = _read(APP)
+    pause_text = _read(PAUSE_CONTROLLER)
     delegation_checks = (
         "handleSeaTurtlePointerDown(event, mapped);",
         'typeof App.isSeaTurtlePointerTracked === "function"',
         'typeof App.handleSeaTurtlePointerMove === "function"',
         'typeof App.handleSeaTurtlePointerUp === "function"',
         'typeof App.handleSeaTurtlePointerCancel === "function"',
-        'typeof App.cancelSeaTurtlePointerForPause === "function"',
         'typeof App.shutdownSeaTurtlePointer === "function"',
     )
     for check in delegation_checks:
         assert check in text, f"app.js must delegate to {check}"
+    assert "getApp: function () { return App; }" in text, (
+        "app.js must hand the live App object to PauseController"
+    )
+    assert "host.getApp()" in pause_text, (
+        "pause-controller.js must resolve the live App through host.getApp()"
+    )
+    assert 'typeof app.cancelSeaTurtlePointerForPause === "function"' in pause_text, (
+        "pause-controller.js must delegate cancel-for-pause to the installed App method"
+    )
 
 
 def test_app_js_retains_ordered_script_fallback_for_pointer() -> None:

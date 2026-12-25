@@ -127,6 +127,35 @@
     }
   }
 
+  /**
+   * 드래그 중 종이가 스치는 소리. 접힐수록 필터가 낮아져 "무게가 내려앉는" 느낌.
+   * 손이 움직이는 동안 계속 트리거되면 소란스러우므로 컨트롤러가 간격을 조절한다.
+   */
+  function rustle(intensity) {
+    const ctx = ensureContext();
+    if (!ctx) return;
+    try {
+      const strength = Math.min(1, Math.max(0.1, Number(intensity) || 0.3));
+      const source = ctx.createBufferSource();
+      source.buffer = getNoiseBuffer(ctx);
+      source.playbackRate.value = 0.7 + strength * 0.5;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = 0.7;
+      const now = ctx.currentTime;
+      filter.frequency.setValueAtTime(1600 - strength * 700, now);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.03 + strength * 0.05, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+      source.connect(filter).connect(gain).connect(ctx.destination);
+      source.start(now);
+      source.stop(now + 0.15);
+    } catch (_error) {
+      /* audio is decorative */
+    }
+  }
+
   function error() {
     const ctx = ensureContext();
     if (!ctx) return;
@@ -164,6 +193,7 @@
   return Object.freeze({
     MUTE_KEY,
     fold,
+    rustle,
     success,
     complete,
     error,

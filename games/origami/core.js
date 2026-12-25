@@ -2,11 +2,15 @@
  * Origami game data and deterministic progress contracts.
  * This file is intentionally usable in both the browser and Node tests.
  *
- * Single source of truth for the origami page: model/step copy, palettes,
- * fold geometry (used by the artwork + drag engine), praise lines, and the
- * persisted progress shape. Keep the stored shape stable:
- * { schemaVersion: 1, progress: { boat, crane, plane }, completed: [...],
- *   _updated_at?: number }
+ * 정본 설계:
+ *  • 도안(model) = 종이 모양(sheet) + 접기 순서(steps). 한 단계는 접는 선(crease)과
+ *    그 선의 어느 쪽을 움직일지 알려 주는 기준점(move)만 가진다. 화면의 모양은
+ *    여기서 *파생*되므로 그림과 안내문이 서로 다른 종이를 가리킬 수 없다.
+ *  • direction(화살표·키보드 축)도 기하에서 계산한다. 예전 판처럼 축을 손으로
+ *    적어 두면 도형과 안내가 어긋난다 — plane 3단계가 실제로 그렇게 망가져 있었다.
+ *  • 저장 봉투는 흔들지 않는다. SyncEngine·LocalBackup 이 같은 형태를 읽는다:
+ *    { schemaVersion: 1, progress: { boat, crane, plane }, completed: [...],
+ *      _updated_at?: number }
  */
 ((root, factory) => {
   const api = factory();
@@ -17,166 +21,328 @@
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, () => {
   const STORAGE_KEY = 'aidengame.origami.progression';
-  const DIRECTIONS = Object.freeze({
-    up: Object.freeze({ x: 0, y: -1, label: '위' }),
-    down: Object.freeze({ x: 0, y: 1, label: '아래' }),
-    left: Object.freeze({ x: -1, y: 0, label: '왼쪽' }),
-    right: Object.freeze({ x: 1, y: 0, label: '오른쪽' }),
+  const SCHEMA_VERSION = 1;
+
+  const AXES = Object.freeze({
+    up: Object.freeze({ x: 0, y: -1, label: '위', phrase: '위로' }),
+    down: Object.freeze({ x: 0, y: 1, label: '아래', phrase: '아래로' }),
+    left: Object.freeze({ x: -1, y: 0, label: '왼쪽', phrase: '왼쪽으로' }),
+    right: Object.freeze({ x: 1, y: 0, label: '오른쪽', phrase: '오른쪽으로' }),
   });
 
-  /*
-   * Fold modes describe how the moving flap collapses toward the centre
-   * line during the fold animation and the drag interaction:
-   *   h-bottom / h-top : scaleY around the horizontal centre line
-   *   v-left / v-right : scaleX around the vertical centre line
-   *   v-both           : scaleX, both side flaps collapse to the centre
-   */
-  const FOLD_MODES = Object.freeze([
-    'h-bottom',
-    'h-top',
-    'v-left',
-    'v-right',
-    'v-both',
+  /* 종이 기준 좌표는 viewBox 360×360, 화면 중심 180. */
+  const SHEET = Object.freeze({
+    rect: (x, y, width, height) => Object.freeze([
+      Object.freeze([x, y]),
+      Object.freeze([x + width, y]),
+      Object.freeze([x + width, y + height]),
+      Object.freeze([x, y + height]),
+    ]),
+    diamond: (cx, cy, radius) => Object.freeze([
+      Object.freeze([cx, cy - radius]),
+      Object.freeze([cx + radius, cy]),
+      Object.freeze([cx, cy + radius]),
+      Object.freeze([cx - radius, cy]),
+    ]),
+  });
+
+  const line = (x1, y1, x2, y2) => Object.freeze([
+    Object.freeze([x1, y1]),
+    Object.freeze([x2, y2]),
   ]);
+  const op = (creaseLine, move) => Object.freeze({ crease: creaseLine, move: Object.freeze(move) });
+
+  /**
+   * 두 점을 나란히 놓는 주름 = 두 점을 잇는 선분의 수직 이등분선.
+   * 좌표를 외우지 않으니 "모서리를 이 점에 맞춘다"가 항상 정확히 성립한다.
+   */
+  const meet = (a, b) => {
+    const mx = (a[0] + b[0]) / 2;
+    const my = (a[1] + b[1]) / 2;
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    return line(mx - dy, my + dx, mx + dy, my - dx);
+  };
+
+  /** 꼭짓점에서 두 변 사이 각을 반으로 잇는 주름(기름 접기·깊은 코). */
+  const angle = (vertex, from, to) => {
+    const va = [from[0] - vertex[0], from[1] - vertex[1]];
+    const vb = [to[0] - vertex[0], to[1] - vertex[1]];
+    const la = Math.hypot(va[0], va[1]) || 1;
+    const lb = Math.hypot(vb[0], vb[1]) || 1;
+    let dx = va[0] / la + vb[0] / lb;
+    let dy = va[1] / la + vb[1] / lb;
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len;
+    dy /= len;
+    return line(vertex[0], vertex[1], vertex[0] + dx * 400, vertex[1] + dy * 400);
+  };
+
+  /* ── 배: 신문지로 접는 돛단배 ─────────────────────────────────
+   * 1) 세로로 반 접어 띠 만들기 → 2) 두 윗모서리를 가운데로 내려 돛 세우기 →
+   * 3) 아래 띠를 위로 접어 밑면 덮기 → 4) 양쪽 끝을 안으로 접어 배 모양 잡기.
+   */
+  const BOAT_SHEET = SHEET.rect(95, 44, 170, 272);
+  const BOAT_STEPS = [
+    {
+      title: '종이를 반으로 접어요',
+      instruction: '윗변을 아랫변에 내려 맞춰 접어 주세요.',
+      hint: '종이 위를 긋듯 밀면 한 번에 접혀요.',
+      note: '직사각형 종이로 시작해요.',
+      fold: op(line(95, 180, 265, 180), [180, 90]),
+    },
+    {
+      title: '두 모서리를 가운데로 접어요',
+      instruction: '위쪽 좌우 모서리를 가운데 선을 향해 접어 주세요.',
+      hint: '두 모서리가 가운데 선에서 만나면 돛이 서요.',
+      note: '만나는 지점이 돛대 기준이에요.',
+      fold: [
+        op(meet([95, 180], [180, 265]), [110, 195]),
+        op(meet([265, 180], [180, 265]), [250, 195]),
+      ],
+    },
+    {
+      title: '아래 띠를 위로 접어요',
+      instruction: '아랫부분 띠를 위로 접어 배 밑면을 만들어요.',
+      hint: '띠를 접으면 배가 물을 담을 준비가 돼요.',
+      note: '띠가 좁을수록 날렵한 배가 돼요.',
+      fold: op(line(95, 282, 265, 282), [180, 305]),
+    },
+    {
+      title: '양쪽 끝을 안쪽으로 접어요',
+      instruction: '좌우로 튀어나온 끝을 안쪽으로 접어 주세요.',
+      hint: '끝을 접어 주면 배가 반듯하게 서요.',
+      note: '다음은 아래를 벌려 배를 펼치는 일!',
+      fold: [
+        op(line(128, 176, 128, 320), [98, 300]),
+        op(line(232, 176, 232, 320), [262, 300]),
+      ],
+    },
+  ];
+
+  /* ── 학: 새 기초(base)에서 목·꼬리 세우기 ─────────────────────
+   * 마름모로 세운 정사각형 → 반 접어 삼각형 → 두 밑끝을 꼭짓점으로 올려
+   * 새 기초 → 두 옆끝을 가운데 선으로 → 아랫변을 가운데로 →
+   * 좌우 끝을 위로 접어 목과 꼬리를 세운다.
+   * 마지막 접기가 끝난 평면 모양이 학 실루엣에 가장 가깝다.
+   */
+  const CRANE_SHEET = SHEET.diamond(180, 176, 148);
+  const CRANE_STEPS = [
+    {
+      title: '삼각형으로 반으로 접어요',
+      instruction: '아래 꼭짓점을 위 꼭짓점까지 접어 주세요.',
+      hint: '두 꼭짓점이 만나면 큰 삼각형이 돼요.',
+      note: '정사각형을 마름모로 세워 시작해요.',
+      fold: op(line(32, 176, 328, 176), [180, 300]),
+    },
+    {
+      title: '두 밑끝을 꼭짓점으로 접어요',
+      instruction: '삼각형의 좌우 밑끝을 위 꼭짓점까지 접어 주세요.',
+      hint: '두 끝이 만나면 마름모 모양의 새 기초가 돼요.',
+      note: '학의 몸이 되는 기본이에요.',
+      fold: [
+        op(meet([32, 176], [180, 28]), [70, 150]),
+        op(meet([328, 176], [180, 28]), [290, 150]),
+      ],
+    },
+    {
+      title: '두 옆끝을 가운데 선으로 접어요',
+      instruction: '좌우로 나온 끝을 가운데 선에 맞춰 접어 주세요.',
+      hint: '가늘게 접을수록 몸통이 단단한 학이 돼요.',
+      note: '깃털이 겹쳐 몸통이 두꺼워져요.',
+      fold: [
+        op(angle([180, 28], [106, 102], [180, 176]), [120, 110]),
+        op(angle([180, 28], [254, 102], [180, 176]), [240, 110]),
+      ],
+    },
+    {
+      title: '아래 끝을 접어 몸을 정리해요',
+      instruction: '아래로 나온 끝을 살짝 위로 접어 주세요.',
+      hint: '꼬리 끝을 접어 두면 학이 반듯하게 서요.',
+      note: '이제 날개를 벌려 목을 세울 차례!',
+      fold: op(line(140, 148, 220, 148), [180, 172]),
+    },
+  ];
+
+  /* ── 비행기: 위에서 본 모습이 남는 dart ───────────────────────
+   * 두 윗모서리를 가운데로 → 기울어진 두 변을 다시 가운데로 →
+   * 아랫변을 위로 접어 꼬리 무게 → 좌우 날개 끝을 안으로 접어 활공면 정리.
+   * 기체를 반으로 접는 대신 위에서 본 실루엣을 남겨, 마지막 그림이
+   * 그대로 "비행기"로 읽히도록 한다.
+   */
+  const PLANE_SHEET = SHEET.rect(104, 42, 152, 276);
+  const PLANE_STEPS = [
+    {
+      title: '두 윗모서리를 가운데로 접어요',
+      instruction: '좌우 윗모서리를 가운데 선을 향해 접어 주세요.',
+      hint: '두 모서리가 가운데 선에서 만나면 뾰족한 코가 돼요.',
+      note: '세로로 긴 직사각형 종이예요.',
+      fold: [
+        op(line(180, 42, 104, 118), [120, 60]),
+        op(line(180, 42, 256, 118), [240, 60]),
+      ],
+    },
+    {
+      title: '기울어진 두 변을 다시 가운데로',
+      instruction: '기울어진 좌우 변을 가운데 선에 맞춰 접어 주세요.',
+      hint: '두 번 접을수록 코가 날카로워 멀리 날아요.',
+      note: '가운데 선을 따라 접는 게 포인트!',
+      fold: [
+        op(angle([180, 42], [104, 118], [180, 160]), [118, 132]),
+        op(angle([180, 42], [256, 118], [180, 160]), [242, 132]),
+      ],
+    },
+    {
+      title: '아랫변을 위로 접어 꼬리를 만들어요',
+      instruction: '아랫변을 위로 접어 꼬리 무게를 만들어 주세요.',
+      hint: '꼬리가 무거우면 비행기가 고개를 숙이지 않아요.',
+      note: '띠 폭이 곧 무게 추의 크기예요.',
+      fold: op(line(104, 272, 256, 272), [180, 300]),
+    },
+    {
+      title: '날개 끝을 안쪽으로 접어요',
+      instruction: '좌우로 튀어나온 날개 끝을 안쪽으로 접어 주세요.',
+      hint: '날개 끝을 정리하면 바람을 덜 타고 곧게 날아요.',
+      note: '이제 날개를 벌려 하늘로 날려 보세요!',
+      fold: [
+        op(line(126, 180, 126, 320), [108, 240]),
+        op(line(234, 180, 234, 320), [252, 240]),
+      ],
+    },
+  ];
+
+  /* 매 접기마다 돌아 가는 칭찬 — 같은 말을 연달아 하지 않는다. */
+  const PRAISE = Object.freeze([
+    '잘 접었어요!',
+    '멋져요!',
+    '대단해요!',
+    '정말 잘했어요!',
+    '또 한 접기했어요!',
+    '최고예요!',
+  ]);
+
+  /* 완성 뒤 다음 동작 제안. 아이 손이 멈추지 않게 한 가지만 보여 준다. */
+  const NEXT_TIPS = Object.freeze({
+    boat: '완성한 배를 물에 띄워 보면 더 재밌어요.',
+    crane: '학을 여러 마리 접어 실에 걸면 학다리가 돼요.',
+    plane: '날개 각도를 조금씩 바꿔가며 날려 보세요.',
+  });
 
   const MODELS = Object.freeze([
     {
       id: 'boat',
       name: '배',
       emoji: '⛵',
-      color: '#62c4e8',
-      light: '#e2f7ff',
-      dark: '#247ea8',
-      accent: '#fff4c7',
-      description: '종이를 접어 물에 띄워 봐요.',
-      completion: '예쁜 배가 완성됐어요! 물에 띄워 보세요.',
-      steps: [
-        {
-          title: '종이를 반으로 접어요',
-          instruction: '아래쪽을 위로 밀어 주세요.',
-          hint: '가운데 선에 맞추면 더 예쁘게 접을 수 있어요.',
-          direction: 'up',
-          fold: 'h-bottom',
-        },
-        {
-          title: '양쪽 모서리를 안쪽으로 접어요',
-          instruction: '왼쪽 모서리를 안쪽으로 밀어 주세요.',
-          hint: '탭으로도 접을 수 있어요. 한 단계씩 따라 해 보세요.',
-          direction: 'left',
-          fold: 'v-both',
-        },
-        {
-          title: '아래쪽을 위로 올려요',
-          instruction: '아래쪽을 위로 올려 주세요.',
-          hint: '접은 선이 어긋나도 다시 볼 수 있어요.',
-          direction: 'up',
-          fold: 'h-bottom',
-        },
-        {
-          title: '배 모양으로 펴요',
-          instruction: '오른쪽으로 밀어 배 모양을 만들어 보세요.',
-          hint: '마지막 단계예요. 완성까지 함께 해 볼까요?',
-          direction: 'right',
-          fold: 'v-right',
-        },
-      ],
+      sheet: BOAT_SHEET,
+      sheetLabel: '직사각형 종이',
+      color: '#54b8e6',
+      light: '#a7ddf5',
+      tint: '#e4f6fd',
+      dark: '#2a7ba3',
+      accent: '#ffd9a0',
+      description: '신문지 배처럼 네 접기로 돛을 세워요.',
+      completion: '예쁜 배가 완성됐어요! 물을 떠올려 보세요.',
+      steps: BOAT_STEPS,
     },
     {
       id: 'crane',
       name: '학',
       emoji: '🕊️',
-      color: '#f39ab7',
-      light: '#fff0f5',
-      dark: '#b85c7d',
-      accent: '#ffe9a8',
-      description: '예쁜 학의 날개를 만들어 봐요.',
+      sheet: CRANE_SHEET,
+      sheetLabel: '정사각형 종이',
+      color: '#f2869f',
+      light: '#f9c2d2',
+      tint: '#fde7ee',
+      dark: '#bb567c',
+      accent: '#ffe1a8',
+      description: '학의 기본 모양을 접어 날개를 세워요.',
       completion: '학이 날개를 펴고 완성됐어요!',
-      steps: [
-        {
-          title: '대각선으로 접어요',
-          instruction: '아래쪽을 오른쪽으로 밀어 주세요.',
-          hint: '대각선 선을 따라 밀어 보세요.',
-          direction: 'right',
-          fold: 'v-right',
-        },
-        {
-          title: '양쪽 모서리를 접어요',
-          instruction: '왼쪽 모서리를 안쪽으로 접어 주세요.',
-          hint: '탭으로도 같은 단계를 진행할 수 있어요.',
-          direction: 'left',
-          fold: 'v-both',
-        },
-        {
-          title: '위쪽을 아래로 접어요',
-          instruction: '위쪽을 아래로 밀어 주세요.',
-          hint: '접은 모양을 확인한 뒤 다음 단계로 가요.',
-          direction: 'down',
-          fold: 'h-top',
-        },
-        {
-          title: '날개를 펴요',
-          instruction: '오른쪽으로 밀어 날개를 펴 보세요.',
-          hint: '마지막 단계예요. 예쁜 학이 완성될 거예요.',
-          direction: 'right',
-          fold: 'v-right',
-        },
-      ],
+      steps: CRANE_STEPS,
     },
     {
       id: 'plane',
       name: '비행기',
       emoji: '✈️',
-      color: '#f4c85a',
-      light: '#fff8dc',
-      dark: '#a97618',
+      sheet: PLANE_SHEET,
+      sheetLabel: '직사각형 종이',
+      color: '#f0bc46',
+      light: '#f8dd9d',
+      tint: '#fdf3d8',
+      dark: '#a97b1c',
       accent: '#ef8f68',
-      description: '종이를 접어 하늘로 날려 봐요.',
+      description: '코가 뾰족한 dart 비행기를 접어요.',
       completion: '비행기가 완성됐어요! 하늘로 날려 보세요.',
-      steps: [
-        {
-          title: '종이를 반으로 접어요',
-          instruction: '아래쪽을 위로 밀어 주세요.',
-          hint: '가운데 선에 맞추면 비행기가 곧게 날아요.',
-          direction: 'up',
-          fold: 'h-bottom',
-        },
-        {
-          title: '앞쪽을 안쪽으로 접어요',
-          instruction: '아래쪽을 안쪽으로 접어 주세요.',
-          hint: '탭으로도 접을 수 있어요.',
-          direction: 'down',
-          fold: 'h-top',
-        },
-        {
-          title: '날개를 펴요',
-          instruction: '왼쪽으로 밀어 날개를 펴 보세요.',
-          hint: '날개가 넓어지면 더 멀리 날아갈 거예요.',
-          direction: 'left',
-          fold: 'v-left',
-        },
-        {
-          title: '비행기 모양으로 다듬어요',
-          instruction: '오른쪽으로 밀어 모양을 다듬어 보세요.',
-          hint: '마지막 단계예요. 비행기가 완성될 거예요.',
-          direction: 'right',
-          fold: 'v-right',
-        },
-      ],
+      steps: PLANE_STEPS,
     },
   ].map((model) => Object.freeze({
     ...model,
-    steps: Object.freeze(model.steps.map((step) => Object.freeze(step))),
+    steps: Object.freeze(model.steps.map((step) => Object.freeze({
+      ...step,
+      /* 안내문·화살표 축은 기하에서 계산해 그림과 항상 짝을 이룬다. */
+      fold: normalizeFold(step.fold),
+      direction: foldAxis(step.fold),
+    }))),
   })));
 
-  /* Rotating encouragement lines shown after each successful fold. */
-  const PRAISE = Object.freeze([
-    '잘 접었어요!',
-    '멋져요!',
-    '대단해요!',
-    '정말 잘했어요!',
-    '한 번 더 해 봐요!',
-    '최고예요!',
-  ]);
+  /* ── 접기 기하 헬퍼 ─────────────────────────────────────────── */
+
+  function normalizeFold(foldSpec) {
+    const list = Array.isArray(foldSpec) ? foldSpec : [foldSpec];
+    return Object.freeze(list
+      .filter((item) => item && Array.isArray(item.crease) && item.crease.length === 2
+        && Array.isArray(item.move) && item.move.length === 2)
+      .map((item) => Object.freeze({
+        crease: Object.freeze([
+          Object.freeze([Number(item.crease[0][0]), Number(item.crease[0][1])]),
+          Object.freeze([Number(item.crease[1][0]), Number(item.crease[1][1])]),
+        ]),
+        move: Object.freeze([Number(item.move[0]), Number(item.move[1])]),
+      })));
+  }
+
+  /** 접는 선의 법선 중 기준점 반대편(밀어야 하는 방향)을 고른 부호. */
+  function cross(opSpec, pt) {
+    const [a, b] = opSpec.crease;
+    return (pt[0] - a[0]) * (b[1] - a[1]) - (pt[1] - a[1]) * (b[0] - a[0]);
+  }
+
+  /**
+   * 한 접기(op)를 밀어야 할 단위 벡터.
+   * 기준점에서 접는 선에 수직, 선 반대편으로 향하는 방향이다.
+   */
+  function opVector(opSpec) {
+    const [a, b] = opSpec.crease;
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy) || 1;
+    const towards = cross(opSpec, opSpec.move) > 0 ? -1 : 1;
+    return Object.freeze({
+      x: Number(((dy / len) * towards).toFixed(3)),
+      y: Number(((-dx / len) * towards).toFixed(3)),
+    });
+  }
+
+  /**
+   * 단계 전체의 주된 밀기 방향. 손끝 드래그 판정·화살표·키보드 축이 같은 값을 쓴다.
+   */
+  function foldVector(foldSpec) {
+    const [first] = normalizeFold(foldSpec);
+    if (!first) return Object.freeze({ x: 0, y: -1 });
+    return opVector(first);
+  }
+
+  /** 단계의 접기 하나하나의 방향 (대칭 두 접기를 구분할 때 쓴다). */
+  function foldVectors(foldSpec) {
+    return normalizeFold(foldSpec).map(opVector);
+  }
+
+  function foldAxis(foldSpec) {
+    const vector = foldVector(foldSpec);
+    if (Math.abs(vector.x) >= Math.abs(vector.y)) {
+      return vector.x >= 0 ? 'right' : 'left';
+    }
+    return vector.y >= 0 ? 'down' : 'up';
+  }
 
   function isPlainObject(value) {
     return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -196,9 +362,13 @@
     return model.steps[index];
   }
 
-  function stepCount(modelId) {
+  function getSteps(modelId) {
     const model = getModel(modelId);
-    return model ? model.steps.length : 0;
+    return model ? model.steps : [];
+  }
+
+  function stepCount(modelId) {
+    return getSteps(modelId).length;
   }
 
   function clampCount(value, maximum) {
@@ -208,10 +378,7 @@
   }
 
   /*
-   * Stored shape:
-   * { schemaVersion: 1, progress: { boat: 2, crane: 0, plane: 1 },
-   *   completed: ['boat'], _updated_at: 1735000000000 }
-   * progress is the greatest number of folds completed for each model.
+   * progress 는 "그 도안을 가장 멀리 접은 접기 수". 되감기하면 줄지 않는다.
    */
   function normalizeProgress(value) {
     const input = isPlainObject(value) ? value : {};
@@ -228,7 +395,7 @@
     });
 
     const normalized = {
-      schemaVersion: 1,
+      schemaVersion: SCHEMA_VERSION,
       progress,
       completed: MODELS.filter((model) => completed.has(model.id)).map((model) => model.id),
     };
@@ -254,7 +421,7 @@
       [model.id]: Math.max(current.progress[model.id], count),
     };
     const next = normalizeProgress({
-      schemaVersion: 1,
+      schemaVersion: SCHEMA_VERSION,
       progress,
       completed: current.completed,
     });
@@ -265,19 +432,16 @@
     return next;
   }
 
-  /* Completed models and the furthest fold on every device are retained. */
+  /* 기기 병합: 완성 여부와 기기별 최진접기를 모두 지킨다. */
   function mergeProgress(local, remote) {
     const left = normalizeProgress(local);
     const right = normalizeProgress(remote);
     const progress = {};
     MODELS.forEach((model) => {
-      progress[model.id] = Math.max(
-        left.progress[model.id],
-        right.progress[model.id],
-      );
+      progress[model.id] = Math.max(left.progress[model.id], right.progress[model.id]);
     });
     const merged = normalizeProgress({
-      schemaVersion: 1,
+      schemaVersion: SCHEMA_VERSION,
       progress,
       completed: [...left.completed, ...right.completed],
     });
@@ -286,15 +450,37 @@
     return merged;
   }
 
+  /* 추천: 끝내지 못한 도안 → 가장 덜 접은 순. 전부 끝냈으면 다시 첫 도안. */
+  function suggestNext(progress) {
+    const state = normalizeProgress(progress);
+    const unfinished = MODELS.filter((model) => !state.completed.includes(model.id));
+    const pool = unfinished.length ? unfinished : MODELS;
+    return pool
+      .slice()
+      .sort((a, b) => (state.progress[a.id] || 0) - (state.progress[b.id] || 0)
+        || a.name.localeCompare(b.name))
+      .slice(0, 2)
+      .map((model) => model.id);
+  }
+
   return Object.freeze({
     STORAGE_KEY,
-    DIRECTIONS,
-    FOLD_MODES,
+    SCHEMA_VERSION,
+    AXES,
+    SHEET,
     MODELS,
     PRAISE,
+    NEXT_TIPS,
     getModel,
     getStep,
+    getSteps,
     stepCount,
+    normalizeFold,
+    opVector,
+    foldVector,
+    foldVectors,
+    foldAxis,
+    suggestNext,
     normalizeProgress,
     emptyProgress,
     recordFold,

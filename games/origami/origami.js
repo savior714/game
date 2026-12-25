@@ -1,63 +1,141 @@
-/* Origami page controller: screens, fold engine, feedback, celebration. */
-(() => {
-  const Core = window.OrigamiCore;
-  const Art = window.OrigamiArt;
-  if (!Core) throw new Error('OrigamiCore must be loaded before origami.js');
-  if (!Art) throw new Error('OrigamiArt must be loaded before origami.js');
-  const Sound = window.OrigamiAudio || {
-    fold() {}, success() {}, complete() {}, error() {}, click() {},
+/*
+ * Origami page controller — 화면 전환 · 접기 입력 · 피드백 · 축하.
+ *
+ * 설계를 움직이는 두 가지 규칙:
+ *  1. 드래그 도중에는 innerHTML을 한 번도 쓰지 않는다. 단계 SVG는 한 번 그리고,
+ *     손이 움직이는 동안에는 flap 그룹의 transform 속성만 바꾼다. (매 프레임
+ *     다시 그리는 접근은 태블릿에서 접는 동작이 뚝뚝 끊긴다.)
+ *  2. 단계가 바뀌는 순간은 두 장면을 blend 하지 않는다. 새 장면을 *이전 뷰*로
+ *     먼저 깔고 새 뷰까지 트랜스폼만 트윙한다 — 접힌 종이가 제자리에 앉아 있는
+ *     것처럼 보이면서 DOM은 한 번만 갈린다.
+ */
+((root) => {
+  const Core = root.OrigamiCore;
+  const Art = root.OrigamiArt;
+  const Fold = root.OrigamiFold;
+  if (!Core || !Art || !Fold) throw new Error('origami.js requires OrigamiCore, OrigamiArt, OrigamiFold');
+  const Silent = {
+    fold() {}, success() {}, complete() {}, error() {}, click() {}, rustle() {},
     unlock() {}, setMuted() { return false; }, isMuted() { return false; },
   };
+  const Sound = root.OrigamiAudio || Silent;
+
+  const STEP_MS = 260;
+  const FOLD_MS = 300;
+  const UNFOLD_MS = 240;
+  /** 손가락을 완전히 뗐다고 봐 주는 거리(CSS px). 이보다 적게 움직이면 탭. */
+  const TAP_SLOP = 14;
+  /** 이만큼 접으면 "의사 표시" — 그대로 마무리한다. */
+  const COMMIT_AT = 0.62;
+  /** 되돌려 보내는 기준. 이보다 적게 접었다면 종이를 다시 편다. */
+  const RETURN_AT = 0.24;
+  /** 종이 짧은 변의 이 비율을 밀면 100% 가 된다 — 화면 크기가 바뀌어도 감각이 같다. */
+  const DRAG_TRAVEL = 0.34;
 
   const byId = (id) => document.getElementById(id);
-  const screens = {
-    models: byId('model-screen'),
-    game: byId('game-screen'),
-    completion: byId('completion-screen'),
+  const setText = (id, value) => {
+    const node = byId(id);
+    if (node) node.textContent = value;
   };
-  const modelList = byId('model-list');
-  const paperStage = byId('paper-stage');
-  const foldButton = byId('fold-button');
-  const replayButton = byId('replay-step');
-  const feedback = byId('game-feedback');
-  const progressBar = document.querySelector('.origami-progress');
-  const progressFill = byId('progress-fill');
-  const stepTitle = byId('step-title');
-  const stepDots = byId('step-dots');
-  const directionChip = byId('direction-chip');
-  const soundButton = byId('sound-button');
-  const readButton = byId('read-step');
-  const confettiCanvas = byId('confetti');
+  const els = {
+    screens: {
+      models: byId('model-screen'),
+      game: byId('game-screen'),
+      completion: byId('completion-screen'),
+    },
+    modelList: byId('model-list'),
+    stage: byId('paper-stage'),
+    foldButton: byId('fold-button'),
+    undoButton: byId('undo-step'),
+    replayButton: byId('replay-step'),
+    feedback: byId('game-feedback'),
+    progressBar: document.querySelector('.origami-progress'),
+    progressFill: byId('progress-fill'),
+    stepTitle: byId('step-title'),
+    stepDots: byId('step-dots'),
+    stepNote: byId('step-note'),
+    directionChip: byId('direction-chip'),
+    soundButton: byId('sound-button'),
+    readButton: byId('read-step'),
+    confetti: byId('confetti'),
+    completionArt: byId('completion-art'),
+    resumeNote: byId('resume-note'),
+    nextList: byId('next-models'),
+  };
 
-  const DRAG_FULL_DISTANCE = 110;
-  const DRAG_COMPLETE_THRESHOLD = 0.35;
-  const TAP_DISTANCE = 18;
-  const DIRECTION_ARROW = Object.freeze({
-    up: '↑', down: '↓', left: '←', right: '→',
-  });
-  const DIRECTION_PHRASE = Object.freeze({
-    up: '위로', down: '아래로', left: '왼쪽으로', right: '오른쪽으로',
-  });
+  const state = {
+    saved: Core.emptyProgress(),
+    model: null,
+    step: 0,
+    /* phase: idle | dragging | folding | unfolding | replay | moving */
+    phase: 'idle',
+    progress: 0,
+    view: { scale: 1, x: 0, y: 0 },
+    flaps: [],
+    frame: null,
+    drag: null,
+    timers: [],
+    raf: 0,
+    praiseIndex: 0,
+    rustleAt: 0,
+  };
 
-  let saved = Core.emptyProgress();
-  let currentModel = null;
-  let currentStep = 0;
-  let drag = null;
-  let animating = false;
-  let queuedFolds = 0;
-  let flapScale = 1;
-  let replayTimer = null;
-  let praiseIndex = 0;
-  let initialized = false;
+  /* ── 공통 도우미 ─────────────────────────────────────────────── */
 
   function reducedMotion() {
-    return typeof window.matchMedia === 'function'
-      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return typeof root.matchMedia === 'function'
+      && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
+
+  function clearTimers() {
+    state.timers.forEach((id) => {
+      root.clearTimeout(id);
+    });
+    state.timers = [];
+  }
+
+  function later(fn, ms) {
+    state.timers.push(root.setTimeout(fn, ms));
+  }
+
+  function vibrate(pattern) {
+    try {
+      if (root.navigator && typeof root.navigator.vibrate === 'function') {
+        root.navigator.vibrate(pattern);
+      }
+    } catch (_error) {
+      /* 진동은 장식 — 실패해도 접기에 영향 없다. */
+    }
+  }
+
+  function nextPraise() {
+    const line = Core.PRAISE[state.praiseIndex % Core.PRAISE.length];
+    state.praiseIndex += 1;
+    return line;
+  }
+
+  function axisOf(direction) {
+    return Core.AXES[direction] || Core.AXES.down;
+  }
+
+  /**
+   * 단계마다 손이 가야 할 거리와 축.
+   * 두 끝을 같이 접는 대칭 접기는 어느 방향으로 밀어도 성립하므로 절대로 읽는다.
+   */
+  function dragHint(step) {
+    const vectors = Core.foldVectors(step.fold);
+    const primary = vectors[0] || Core.foldVector(step.fold);
+    /* 두 끝을 안쪽/바깥쪽으로 같이 접는 단계는 어느 방향으로 밀어도 옳다. */
+    const mirrored = vectors.length > 1
+      && vectors.some((vector) => vector.x * primary.x + vector.y * primary.y < -0.5);
+    return { vector: primary, mirrored };
+  }
+
+  /* ── 저장 · 동기화 ──────────────────────────────────────────── */
 
   function readProgress() {
     try {
-      const raw = window.localStorage.getItem(Core.STORAGE_KEY);
+      const raw = root.localStorage.getItem(Core.STORAGE_KEY);
       return Core.normalizeProgress(raw ? JSON.parse(raw) : null);
     } catch (_error) {
       return Core.emptyProgress();
@@ -66,427 +144,552 @@
 
   function persistProgress() {
     const timestamp = Date.now();
-    saved = Core.normalizeProgress({ ...saved, _updated_at: timestamp });
+    state.saved = Core.normalizeProgress({ ...state.saved, _updated_at: timestamp });
     try {
-      window.localStorage.setItem(Core.STORAGE_KEY, JSON.stringify(saved));
+      root.localStorage.setItem(Core.STORAGE_KEY, JSON.stringify(state.saved));
     } catch (_error) {
-      if (feedback) feedback.textContent = '이번에는 저장할 수 없지만 계속 접을 수 있어요.';
+      say('이번에는 저장할 수 없지만 계속 접을 수 있어요.');
     }
-    if (window.SyncEngine && typeof window.SyncEngine.pushStats === 'function') {
-      window.SyncEngine.pushStats(Core.STORAGE_KEY, saved);
+    if (root.SyncEngine && typeof root.SyncEngine.pushStats === 'function') {
+      root.SyncEngine.pushStats(Core.STORAGE_KEY, state.saved);
     }
-    window.dispatchEvent(new CustomEvent('origami-progress-saved', {
-      detail: { storageKey: Core.STORAGE_KEY, progress: saved },
+    root.dispatchEvent(new CustomEvent('origami-progress-saved', {
+      detail: { storageKey: Core.STORAGE_KEY, progress: state.saved },
     }));
   }
 
+  /* ── 화면 전환 ───────────────────────────────────────────────── */
+
   function showScreen(name) {
-    Object.entries(screens).forEach(([screenName, element]) => {
+    Object.entries(els.screens).forEach(([screenName, element]) => {
       if (element) element.hidden = screenName !== name;
     });
     document.body.dataset.screen = name;
   }
 
-  function nextPraise() {
-    const line = Core.PRAISE[praiseIndex % Core.PRAISE.length];
-    praiseIndex += 1;
-    return line;
+  function say(text) {
+    if (els.feedback) els.feedback.textContent = text;
   }
 
-  function vibrate(pattern) {
-    try {
-      if (navigator && typeof navigator.vibrate === 'function') {
-        navigator.vibrate(pattern);
-      }
-    } catch (_error) {
-      /* vibration is decorative */
-    }
-  }
-
-  /* ── Model selection ─────────────────────────────────────────── */
+  /* ── 도안 선택 ───────────────────────────────────────────────── */
 
   function renderModelList() {
-    if (!modelList) return;
-    modelList.replaceChildren();
+    if (!els.modelList) return;
+    els.modelList.replaceChildren();
     Core.MODELS.forEach((model) => {
-      const count = saved.progress[model.id] || 0;
-      const complete = saved.completed.includes(model.id);
+      const count = state.saved.progress[model.id] || 0;
+      const complete = state.saved.completed.includes(model.id);
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = `model-card model-card--${model.id}`;
+      card.className = `model-card model-card--${model.id}${complete ? ' is-complete' : ''}`;
       card.dataset.model = model.id;
-      card.setAttribute('aria-label', `${model.name} 도안 ${complete ? '다시 접기' : count > 0 ? '이어하기' : '시작하기'}`);
+      card.setAttribute('aria-labelledby', `model-card-${model.id}-title`);
+      card.setAttribute('aria-describedby', `model-card-${model.id}-status`);
 
       const art = document.createElement('span');
       art.className = 'model-card__art';
       art.setAttribute('aria-hidden', 'true');
       art.innerHTML = Art.finalArt(model.id, { uid: `card-${model.id}` });
 
+      const tape = document.createElement('span');
+      tape.className = 'model-card__tape';
+      tape.setAttribute('aria-hidden', 'true');
+
       const copy = document.createElement('span');
       copy.className = 'model-card__copy';
-      const emoji = document.createElement('span');
-      emoji.className = 'model-card__emoji';
-      emoji.setAttribute('aria-hidden', 'true');
-      emoji.textContent = model.emoji;
-      const name = document.createElement('strong');
-      name.textContent = model.name;
-      copy.append(emoji, name);
-
+      const title = document.createElement('strong');
+      title.id = `model-card-${model.id}-title`;
+      title.textContent = `${model.emoji} ${model.name}`;
       const description = document.createElement('span');
       description.className = 'model-card__description';
       description.textContent = model.description;
+      copy.append(title, description);
 
-      const dots = document.createElement('span');
-      dots.className = 'model-card__dots';
-      dots.setAttribute('aria-hidden', 'true');
+      const steps = document.createElement('span');
+      steps.className = 'model-card__dots';
+      steps.setAttribute('aria-hidden', 'true');
       model.steps.forEach((_step, index) => {
-        const dot = document.createElement('span');
+        const dot = document.createElement('i');
         dot.className = `model-card__dot${index < count ? ' is-filled' : ''}`;
-        dots.append(dot);
+        steps.append(dot);
       });
 
       const status = document.createElement('span');
+      status.id = `model-card-${model.id}-status`;
       status.className = `model-card__status${complete ? ' is-complete' : ''}`;
       status.textContent = complete
         ? '완성했어요 · 다시 접기'
         : count > 0
-          ? `이어하기 · ${count} / ${model.steps.length}`
-          : '시작하기';
+          ? `이어 접기 · ${count} / ${model.steps.length}`
+          : `${model.steps.length}접기 · 새로 시작`;
+      const action = document.createElement('span');
+      action.className = 'model-card__go';
+      action.setAttribute('aria-hidden', 'true');
+      action.textContent = complete ? '다시' : count > 0 ? '이어하기' : '접기 시작';
 
-      card.append(art, copy, description, dots, status);
+      card.append(tape, art, copy, steps, status, action);
       card.addEventListener('click', () => {
+        Sound.unlock();
         Sound.click();
         startModel(model.id);
       });
-      modelList.append(card);
+      els.modelList.append(card);
     });
   }
 
+  /**
+   * 도안 입장. 완성된 도안은 처음부터, 진행 중인 도안은 서 있는 단계부터.
+   * 저장된 값은 "가장 멀리 접은 곳"이므로 이어 접기 기준점으로 정확하다.
+   */
   function startModel(modelId) {
     const model = Core.getModel(modelId);
     if (!model) return;
-    currentModel = model;
-    queuedFolds = 0;
-    const complete = saved.completed.includes(model.id);
-    currentStep = complete
-      ? 0
-      : Math.min(saved.progress[model.id] || 0, model.steps.length - 1);
-    renderGame();
+    const done = state.saved.completed.includes(modelId);
+    const resume = done ? 0 : Math.min(state.saved.progress[modelId] || 0, model.steps.length - 1);
+    state.model = model;
+    state.step = resume;
+    state.progress = 0;
+    clearTimers();
+    renderStep({ animateView: false });
+    showScreen('game');
+    if (els.resumeNote) {
+      els.resumeNote.hidden = resume === 0;
+      els.resumeNote.textContent = resume > 0
+        ? `${resume + 1}단계에서 이어서 접어요.`
+        : '';
+    }
+    say(resume > 0 ? '여기까지 접혀 있어요. 계속 접어 봐요.' : '종이를 밀어서 접어 봐요.');
+    focusStep();
   }
 
-  /* ── Game screen ─────────────────────────────────────────────── */
+  /* ── 단계 렌더 ───────────────────────────────────────────────── */
+
+  function focusStep() {
+    if (els.stepTitle && typeof els.stepTitle.focus === 'function') {
+      try { els.stepTitle.focus({ preventScroll: true }); } catch (_error) { /* ignore */ }
+    }
+  }
 
   function renderStepDots(total, current) {
-    if (!stepDots) return;
-    stepDots.replaceChildren();
+    if (!els.stepDots) return;
+    els.stepDots.replaceChildren();
     for (let index = 0; index < total; index += 1) {
-      const dot = document.createElement('span');
+      const dot = document.createElement('button');
+      dot.type = 'button';
       dot.className = 'step-dot'
         + (index < current ? ' is-done' : '')
         + (index === current ? ' is-current' : '');
-      stepDots.append(dot);
+      dot.dataset.step = String(index);
+      dot.setAttribute('aria-label', `${index + 1}단계${index < current ? ' (접은 단계)' : index === current ? ' (지금)' : ' (다음)'}`);
+      dot.disabled = index > current;
+      if (index <= current) {
+        dot.addEventListener('click', () => {
+          Sound.click();
+          goToStep(index);
+        });
+      }
+      els.stepDots.append(dot);
     }
   }
 
-  function renderGame() {
-    if (!currentModel) return;
-    const step = currentModel.steps[currentStep];
+  function renderStep(options) {
+    const model = state.model;
+    if (!model) return;
+    const opts = options || {};
+    const step = model.steps[state.step];
     if (!step) return;
-    showScreen('game');
-    byId('model-name').textContent = `${currentModel.name} 도안`;
-    stepTitle.textContent = step.title;
-    byId('step-instruction').textContent = step.instruction;
-    byId('step-hint').textContent = step.hint;
-    byId('step-counter').textContent = `${currentStep + 1} / ${currentModel.steps.length}단계`;
-    renderStepDots(currentModel.steps.length, currentStep);
-    if (directionChip) {
-      directionChip.textContent = `${DIRECTION_ARROW[step.direction] || '↑'} ${DIRECTION_PHRASE[step.direction] || ''} 밀어요`;
+    const total = model.steps.length;
+
+    /* 뷰 트윙의 출발점은 지금 화면의 프레임. */
+    const previousView = opts.fromView || state.view;
+    els.stage.innerHTML = Art.paperArt(model.id, state.step, {
+      uid: `stage-${model.id}-${state.step}`,
+    });
+    state.frame = els.stage.querySelector('.paper-frame');
+    state.flaps = Array.from(els.stage.querySelectorAll('.flap')).map((node) => ({
+      node,
+      crease: {
+        origin: [Number(node.dataset.creaseX), Number(node.dataset.creaseY)],
+        angle: Number(node.dataset.creaseDeg),
+      },
+    }));
+    setFoldProgress(opts.progress === undefined ? 0 : opts.progress);
+
+    els.stage.dataset.model = model.id;
+    els.stage.dataset.step = String(state.step);
+    els.stage.setAttribute('aria-label',
+      `${model.name} ${state.step + 1}단계: ${step.title}. ${axisOf(step.direction).phrase} 밀어 주세요.`);
+
+    setText('model-name', `${model.emoji} ${model.name} 도안`);
+    els.stepTitle.textContent = step.title;
+    setText('step-instruction', step.instruction);
+    setText('step-hint', step.hint);
+    setText('step-counter', `${state.step + 1} / ${total}접기`);
+    if (els.directionChip) {
+      const arrow = { up: '↑', down: '↓', left: '←', right: '→' }[step.direction] || '→';
+      els.directionChip.textContent = `${arrow} ${axisOf(step.direction).phrase} 밀기`;
+      els.directionChip.dataset.axis = step.direction;
     }
-    flapScale = 1;
-    paperStage.innerHTML = Art.paperArt(currentModel.id, currentStep, {
-      uid: `stage-${currentModel.id}-${currentStep}`,
-    });
-    paperStage.setAttribute('aria-label', `${currentModel.name} ${step.title}. 드래그하거나 Enter 키를 눌러 주세요.`);
-    paperStage.dataset.model = currentModel.id;
-    paperStage.dataset.step = String(currentStep);
-    feedback.textContent = '';
-    const percentage = (currentStep / currentModel.steps.length) * 100;
-    progressFill.style.width = `${percentage}%`;
-    progressBar.setAttribute('aria-valuemax', String(currentModel.steps.length));
-    progressBar.setAttribute('aria-valuenow', String(currentStep));
-  }
+    if (els.stepNote) {
+      els.stepNote.textContent = step.note || '';
+      els.stepNote.hidden = !step.note;
+    }
+    renderStepDots(total, state.step);
+    renderProgress();
+    if (els.undoButton) els.undoButton.disabled = state.step === 0;
+    if (els.foldButton) {
+      els.foldButton.textContent = state.step === total - 1 ? '마지막 접기!' : '접기!';
+    }
 
-  function renderCompletion() {
-    if (!currentModel) return;
-    showScreen('completion');
-    byId('completion-art').innerHTML = Art.finalArt(currentModel.id, {
-      uid: `done-${currentModel.id}`,
-    });
-    byId('completion-title').textContent = `${currentModel.name} 완성!`;
-    byId('completion-message').textContent = currentModel.completion;
-    byId('completion-progress').textContent = `${currentModel.steps.length}단계를 모두 접었어요.`;
-    progressFill.style.width = '100%';
-    progressBar.setAttribute('aria-valuenow', String(currentModel.steps.length));
-    Sound.complete();
-    vibrate([30, 40, 30]);
-    celebrate([currentModel.color, currentModel.accent, currentModel.dark, '#ffffff']);
-  }
-
-  /* ── Fold engine ─────────────────────────────────────────────── */
-
-  function flapElements() {
-    const flap = paperStage.querySelector('.flap');
-    const shade = paperStage.querySelector('.flap-shade');
-    return { flap, shade };
-  }
-
-  function applyFlapScale(scale) {
-    flapScale = scale;
-    const { flap, shade } = flapElements();
-    if (!flap) return;
-    const mode = flap.dataset.flapMode || '';
-    const transform = Art.flapTransform(mode, scale);
-    if (transform) {
-      flap.setAttribute('transform', transform);
+    const geometry = Art.stepGeometry(model.id, state.step);
+    const target = geometry ? geometry.view : previousView;
+    if (opts.animateView !== false && !reducedMotion()) {
+      tweenView(previousView, target, STEP_MS);
     } else {
-      flap.removeAttribute('transform');
-    }
-    if (shade) {
-      shade.setAttribute('opacity', String(Math.max(0, Math.min(1, 1 - scale)) * 0.25));
+      applyView(target);
     }
   }
 
-  function animateFlap(fromScale, toScale, duration) {
+  function applyView(view) {
+    state.view = view;
+    if (state.frame) {
+      state.frame.setAttribute('transform',
+        `translate(${Fold.round(view.x)} ${Fold.round(view.y)}) scale(${Fold.round(view.scale, 4)})`);
+    }
+  }
+
+  function tweenView(from, to, ms) {
+    if (state.raf) root.cancelAnimationFrame(state.raf);
+    if (reducedMotion() || ms <= 0) {
+      applyView(to);
+      return;
+    }
+    const startedAt = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - startedAt) / ms);
+      const eased = 1 - (1 - t) ** 3;
+      applyView({
+        scale: from.scale + (to.scale - from.scale) * eased,
+        x: from.x + (to.x - from.x) * eased,
+        y: from.y + (to.y - from.y) * eased,
+      });
+      if (t < 1) state.raf = root.requestAnimationFrame(step);
+      else state.raf = 0;
+    };
+    state.raf = root.requestAnimationFrame(step);
+  }
+
+  /** flap 그룹만 회전시킨다. progress 0 → 펼침, 1 → 완전히 접힘. */
+  function setFoldProgress(progress) {
+    state.progress = Math.min(1, Math.max(0, progress));
+    const lift = Art.flapLift(state.progress);
+    state.flaps.forEach((flap) => {
+      flap.node.setAttribute('transform', Art.flapTransform(flap.crease, state.progress));
+    });
+    if (els.stage) {
+      els.stage.style.setProperty('--fold-lift', Fold.round(lift, 3));
+      els.stage.classList.toggle('is-folding', state.progress > 0.02 && state.progress < 0.98);
+    }
+  }
+
+  function animateProgress(from, to, ms, easing) {
     return new Promise((resolve) => {
-      if (reducedMotion() || duration <= 0) {
-        applyFlapScale(toScale);
+      if (reducedMotion() || ms <= 0) {
+        setFoldProgress(to);
         resolve();
         return;
       }
       const startedAt = performance.now();
-      function frame(now) {
-        const t = Math.min(1, (now - startedAt) / duration);
-        const eased = 1 - (1 - t) ** 3;
-        applyFlapScale(fromScale + (toScale - fromScale) * eased);
+      const curve = easing || ((t) => 1 - (1 - t) ** 3);
+      const frame = (now) => {
+        const t = Math.min(1, (now - startedAt) / ms);
+        setFoldProgress(from + (to - from) * curve(t));
         if (t < 1) {
-          requestAnimationFrame(frame);
+          state.raf = root.requestAnimationFrame(frame);
         } else {
+          state.raf = 0;
           resolve();
         }
-      }
-      requestAnimationFrame(frame);
+      };
+      state.raf = root.requestAnimationFrame(frame);
     });
   }
 
-  function advanceFold() {
-    if (!currentModel || animating || currentStep >= currentModel.steps.length) return;
-    const nextStep = currentStep + 1;
-    saved = Core.recordFold(saved, currentModel.id, nextStep, Date.now());
-    persistProgress();
-    Sound.success();
-    vibrate(15);
-    if (nextStep >= currentModel.steps.length) {
-      currentStep = currentModel.steps.length;
-      renderCompletion();
-      return;
+  /* ── 접기 진행 · 되돌리기 ───────────────────────────────────── */
+
+  function renderProgress() {
+    if (!state.model) return;
+    const total = state.model.steps.length;
+    const done = Math.min(state.step, total);
+    if (els.progressFill) {
+      els.progressFill.style.width = `${Math.round((done / total) * 100)}%`;
     }
-    currentStep = nextStep;
-    renderGame();
-    feedback.textContent = nextPraise();
-    stepTitle.focus({ preventScroll: true });
+    if (els.progressBar) {
+      els.progressBar.setAttribute('aria-valuemax', String(total));
+      els.progressBar.setAttribute('aria-valuenow', String(done));
+      els.progressBar.setAttribute('aria-valuetext', `${done} / ${total} 접기`);
+    }
   }
 
-  async function completeFold(fromScale) {
-    if (!currentModel || currentStep >= currentModel.steps.length) return;
-    if (animating) {
-      // Keep every explicit tap/keyboard request in order, including rapid
-      // taps while the previous paper flap is still moving.
-      queuedFolds += 1;
-      return;
-    }
-    const model = currentModel;
-    const stepIndex = currentStep;
-    animating = true;
+  /**
+   * 이번 접기를 마친다.
+   * flap 을 끝까지 접은 뒤 -> 저장을 기록하고 -> 다음 단계 장면을 같은 자리에서 시작한다.
+   */
+  async function commitFold() {
+    const model = state.model;
+    const stepIndex = state.step;
+    if (!model || state.phase === 'folding' || state.phase === 'moving' || stepIndex >= model.steps.length) return;
+    state.phase = 'folding';
     Sound.fold();
-    await animateFlap(fromScale, 0, 280);
-    if (currentModel !== model || currentStep !== stepIndex) {
-      animating = false;
-      queuedFolds = 0;
+    vibrate(14);
+    await animateProgress(state.progress, 1, FOLD_MS);
+    if (state.model !== model || state.step !== stepIndex) {
+      state.phase = 'idle';
       return;
     }
-    animating = false;
-    advanceFold();
-    if (queuedFolds > 0 && currentModel && currentStep < currentModel.steps.length) {
-      queuedFolds -= 1;
-      void completeFold(1);
-    } else {
-      queuedFolds = 0;
+    const reached = stepIndex + 1;
+    state.saved = Core.recordFold(state.saved, model.id, reached, Date.now());
+    persistProgress();
+    state.phase = 'idle';
+    if (reached >= model.steps.length) {
+      finishModel();
+      return;
     }
+    Sound.success();
+    state.step = reached;
+    renderStep({ fromView: state.view, animateView: true, progress: 0 });
+    say(nextPraise());
+    focusStep();
   }
 
-  async function springBack(fromScale) {
-    if (animating) return;
-    animating = true;
-    await animateFlap(fromScale, 1, 220);
-    animating = false;
+  /** 한 접기 되돌리기: 이전 단계를 "접힌 상태"에서 시작해 펼쳐 보인다. */
+  async function undoFold() {
+    if (!state.model || state.step === 0 || state.phase !== 'idle') return;
+    const previous = state.step - 1;
+    Sound.click();
+    state.phase = 'moving';
+    state.step = previous;
+    renderStep({ fromView: state.view, animateView: false, progress: 1 });
+    await animateProgress(1, 0, UNFOLD_MS, (t) => t * t * (3 - 2 * t));
+    state.phase = 'idle';
+    say('한 접기 되돌렸어요. 다시 밀어 보세요.');
+    focusStep();
   }
 
-  function dragProgress(event) {
-    if (!drag || !currentModel) return null;
-    const step = currentModel.steps[currentStep];
+  function goToStep(index) {
+    if (!state.model || state.phase !== 'idle') return;
+    const target = Math.min(Math.max(0, Number(index) || 0), state.step);
+    if (target === state.step) return;
+    state.step = target;
+    renderStep({ fromView: state.view, animateView: true, progress: 0 });
+    say(`${target + 1}접기로 돌아갔어요.`);
+    focusStep();
+  }
+
+  /** 이 단계의 접기를 천천히 보여 준다 — 밀어보기 전에 한 번 훑어볼 수 있게. */
+  async function replayStep() {
+    const model = state.model;
+    if (!model || state.phase !== 'idle') return;
+    state.phase = 'replay';
+    Sound.click();
+    const step = model.steps[state.step];
+    say(`${step.title} — 이렇게 접혀요.`);
+    els.stage.classList.add('is-replaying');
+    await animateProgress(0, 1, 760, (t) => t * t * (3 - 2 * t));
+    later(async () => {
+      await animateProgress(1, 0, 620, (t) => t * t * (3 - 2 * t));
+      els.stage.classList.remove('is-replaying');
+      state.phase = 'idle';
+      say(step.instruction);
+    }, 420);
+  }
+
+  /* ── 완성 ────────────────────────────────────────────────────── */
+
+  function finishModel() {
+    const model = state.model;
+    if (!model) return;
+    state.step = model.steps.length;
+    renderProgress();
+    if (els.completionArt) {
+      els.completionArt.innerHTML = Art.finalArt(model.id, { uid: `done-${model.id}` });
+    }
+    setText('completion-title', `${model.name} 완성!`);
+    setText('completion-message', model.completion);
+    setText('completion-progress', `${model.steps.length}접기를 모두 마쳤어요.`);
+    setText('completion-tip', Core.NEXT_TIPS[model.id] || '');
+    renderNextList();
+    showScreen('completion');
+    Sound.complete();
+    vibrate([26, 40, 26]);
+    celebrate([model.color, model.light, model.dark, model.accent, '#ffffff']);
+  }
+
+  /** 완성 화면의 "다음 도안" 칩 — 화면을 벗어나지 않고 바로 이어서 접게. */
+  function renderNextList() {
+    if (!els.nextList) return;
+    els.nextList.replaceChildren();
+    Core.suggestNext(state.saved).forEach((modelId) => {
+      const model = Core.getModel(modelId);
+      if (!model) return;
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'next-card';
+      chip.dataset.model = model.id;
+      const art = document.createElement('span');
+      art.className = 'next-card__art';
+      art.setAttribute('aria-hidden', 'true');
+      art.innerHTML = Art.finalArt(model.id, { uid: `next-${model.id}`, shadow: false });
+      const label = document.createElement('span');
+      label.className = 'next-card__label';
+      label.textContent = `${model.emoji} ${model.name}`;
+      const count = state.saved.progress[model.id] || 0;
+      const hint = document.createElement('small');
+      hint.textContent = state.saved.completed.includes(model.id)
+        ? '다시 접기'
+        : count > 0 ? `${count}접기까지 했어요` : '아직 전이에요';
+      chip.append(art, label, hint);
+      chip.addEventListener('click', () => {
+        Sound.click();
+        startModel(model.id);
+      });
+      els.nextList.append(chip);
+    });
+  }
+
+  /* ── 접기 입력 ───────────────────────────────────────────────── */
+
+  /** 화면 위 dragHint 축으로 얼마나 밀었는지 0~1 (대칭 접기는 절대값). */
+  function foldDistance(event) {
+    const step = state.model?.steps[state.step];
     if (!step) return null;
-    const direction = Core.DIRECTIONS[step.direction] || Core.DIRECTIONS.up;
-    const deltaX = event.clientX - drag.x;
-    const deltaY = event.clientY - drag.y;
-    const dot = deltaX * direction.x + deltaY * direction.y;
+    const hint = dragHint(step);
+    const deltaX = event.clientX - state.drag.x;
+    const deltaY = event.clientY - state.drag.y;
+    const projected = deltaX * hint.vector.x + deltaY * hint.vector.y;
+    const travel = (hint.mirrored ? Math.abs(projected) : projected) / travelDistance();
     const distance = Math.hypot(deltaX, deltaY);
-    const progress = Math.max(0, Math.min(1, dot / DRAG_FULL_DISTANCE));
-    return { distance, progress };
+    return { progress: Math.min(1, Math.max(0, travel)), distance, wrongWay: projected < -8 };
+  }
+
+  /** 접을 거리는 지금 종이가 화면에서 얼마나 큰지에서 나온다. */
+  function travelDistance() {
+    const box = els.stage && typeof els.stage.getBoundingClientRect === 'function'
+      ? els.stage.getBoundingClientRect()
+      : { width: 320, height: 320 };
+    const geometry = state.model ? Art.stepGeometry(state.model.id, state.step) : null;
+    const paperSpan = geometry
+      ? Math.min(geometry.box.width, geometry.box.height) * geometry.view.scale
+      : 200;
+    return Math.max(46, (box.width || 320) * DRAG_TRAVEL, paperSpan * DRAG_TRAVEL);
   }
 
   function onPointerDown(event) {
-    if (animating || !currentModel || currentStep >= currentModel.steps.length) return;
+    if (!state.model || state.phase !== 'idle') return;
+    if (state.step >= state.model.steps.length) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    paperStage.classList.add('is-dragging');
     Sound.unlock();
-    if (typeof paperStage.setPointerCapture === 'function') {
-      try { paperStage.setPointerCapture(event.pointerId); } catch (_error) { /* ignore */ }
+    state.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    state.phase = 'dragging';
+    els.stage.classList.add('is-dragging');
+    if (typeof els.stage.setPointerCapture === 'function') {
+      try { els.stage.setPointerCapture(event.pointerId); } catch (_error) { /* ignore */ }
     }
   }
 
   function onPointerMove(event) {
-    if (!drag || event.pointerId !== drag.id) return;
-    const result = dragProgress(event);
+    if (!state.drag || event.pointerId !== state.drag.id) return;
+    const result = foldDistance(event);
     if (!result) return;
-    if (result.progress > 0.02) {
-      applyFlapScale(1 - result.progress);
+    if (result.distance > TAP_SLOP) state.drag.moved = true;
+    setFoldProgress(result.progress);
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (result.progress > 0.05 && now - state.rustleAt > 220) {
+      state.rustleAt = now;
+      if (typeof Sound.rustle === 'function') Sound.rustle(result.progress);
     }
+    els.stage.classList.toggle('is-wrong-way', result.wrongWay && result.progress === 0);
   }
 
-  function onPointerUp(event) {
-    if (!drag || event.pointerId !== drag.id || !currentModel) return;
-    const result = dragProgress(event);
-    const step = currentModel.steps[currentStep];
-    const direction = Core.DIRECTIONS[step.direction] || Core.DIRECTIONS.up;
-    drag = null;
-    paperStage.classList.remove('is-dragging');
-    if (typeof paperStage.hasPointerCapture === 'function'
-      && paperStage.hasPointerCapture(event.pointerId)) {
-      try { paperStage.releasePointerCapture(event.pointerId); } catch (_error) { /* ignore */ }
+  async function onPointerUp(event) {
+    if (!state.drag || event.pointerId !== state.drag.id || !state.model) return;
+    const step = state.model.steps[state.step];
+    const result = foldDistance(event);
+    const tapped = !state.drag.moved;
+    state.drag = null;
+    state.phase = 'idle';
+    els.stage.classList.remove('is-dragging', 'is-wrong-way');
+    if (typeof els.stage.hasPointerCapture === 'function'
+      && els.stage.hasPointerCapture(event.pointerId)) {
+      try { els.stage.releasePointerCapture(event.pointerId); } catch (_error) { /* ignore */ }
     }
-    if (!result) return;
-    if (result.distance < TAP_DISTANCE) {
-      completeFold(1);
-    } else if (result.progress >= DRAG_COMPLETE_THRESHOLD) {
-      completeFold(1 - result.progress);
-    } else {
-      springBack(1 - result.progress);
+    if (!result || !step) return;
+    /* 손가락을 거의 움직이지 않았다면 '접기!' 버튼과 같은 탭으로 본다. */
+    if (tapped || result.distance < TAP_SLOP) {
+      await commitFold();
+      return;
+    }
+    if (result.progress >= COMMIT_AT) {
+      await commitFold();
+      return;
+    }
+    /*중간 지점: 여기까지 접었다가 되돌린다. 손의 노력이 화면에 남아 있어야 한다. */
+    await animateProgress(state.progress, 0, result.progress >= RETURN_AT ? 220 : 140,
+      (t) => 1 - (1 - t) ** 2);
+    if (result.progress > RETURN_AT) {
+      say('거의 다 접었어요. 같은 방향으로 계속 밀어 봐요.');
+      return;
+    }
+    if (result.wrongWay) {
       Sound.error();
-      feedback.textContent = `${step.instruction} ${direction.label} 방향으로 밀어 보세요.`;
+      say(`반대예요. ${axisOf(step.direction).phrase} 밀어 봐요.`);
+      return;
+    }
+    if (result.distance > TAP_SLOP) {
+      Sound.error();
+      say(`${axisOf(step.direction).phrase} 밀어야 접혀요. 다시 한 번!`);
     }
   }
 
   function onPointerCancel() {
-    if (!drag) return;
-    const fromScale = flapScale;
-    drag = null;
-    paperStage.classList.remove('is-dragging');
-    springBack(fromScale);
+    if (!state.drag) return;
+    state.drag = null;
+    state.phase = 'idle';
+    els.stage.classList.remove('is-dragging', 'is-wrong-way');
+    void animateProgress(state.progress, 0, 180);
   }
 
   function onStageKeydown(event) {
-    if (event.target !== paperStage || !currentModel) return;
-    const step = currentModel.steps[currentStep];
+    if (event.target !== els.stage || !state.model) return;
+    const step = state.model.steps[state.step];
     if (!step) return;
-    const arrowMap = {
+    const arrowAxis = {
       ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
-    };
+    }[event.key];
+    const opposite = { up: 'down', down: 'up', left: 'right', right: 'left' };
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      completeFold(1);
-    } else if (arrowMap[event.key] === step.direction) {
+      void commitFold();
+    } else if (arrowAxis && arrowAxis === step.direction) {
       event.preventDefault();
-      completeFold(1);
+      void commitFold();
+    } else if (arrowAxis && opposite[arrowAxis] === step.direction) {
+      event.preventDefault();
+      void undoFold();
+    } else if (event.key === 'Backspace' || event.key === 'Delete') {
+      event.preventDefault();
+      void undoFold();
     }
   }
 
-  /* ── Replay, navigation, celebration ─────────────────────────── */
-
-  function replayStep() {
-    if (!currentModel?.steps[currentStep]) return;
-    window.clearTimeout(replayTimer);
-    paperStage.classList.remove('is-replaying');
-    paperStage.getBoundingClientRect();
-    paperStage.classList.add('is-replaying');
-    Sound.click();
-    feedback.textContent = `${currentModel.steps[currentStep].title}을 다시 볼게요.`;
-    replayTimer = window.setTimeout(() => {
-      paperStage.classList.remove('is-replaying');
-    }, 1400);
-  }
-
-  function backToModels() {
-    currentModel = null;
-    currentStep = 0;
-    drag = null;
-    queuedFolds = 0;
-    renderModelList();
-    showScreen('models');
-  }
-
-  function celebrate(colors) {
-    if (reducedMotion() || !confettiCanvas || !confettiCanvas.getContext) return;
-    const ctx = confettiCanvas.getContext('2d');
-    if (!ctx) return;
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    confettiCanvas.width = width;
-    confettiCanvas.height = height;
-    const palette = colors.filter(Boolean);
-    const particles = Array.from({ length: 90 }, () => ({
-      x: Math.random() * width,
-      y: -20 - Math.random() * height * 0.35,
-      vx: (Math.random() - 0.5) * 2.2,
-      vy: 2 + Math.random() * 3.2,
-      size: 5 + Math.random() * 6,
-      color: palette[Math.floor(Math.random() * palette.length)],
-      rotation: Math.random() * Math.PI,
-      spin: (Math.random() - 0.5) * 0.22,
-    }));
-    const startedAt = performance.now();
-    function frame(now) {
-      const elapsed = now - startedAt;
-      ctx.clearRect(0, 0, width, height);
-      ctx.globalAlpha = elapsed > 2200 ? Math.max(0, 1 - (elapsed - 2200) / 400) : 1;
-      particles.forEach((particle) => {
-        particle.x += particle.vx;
-        particle.y += particle.vy;
-        particle.rotation += particle.spin;
-        ctx.save();
-        ctx.translate(particle.x, particle.y);
-        ctx.rotate(particle.rotation);
-        ctx.fillStyle = particle.color;
-        ctx.fillRect(-particle.size / 2, -particle.size / 2, particle.size, particle.size * 0.62);
-        ctx.restore();
-      });
-      if (elapsed < 2600) {
-        requestAnimationFrame(frame);
-      } else {
-        ctx.clearRect(0, 0, width, height);
-      }
-    }
-    requestAnimationFrame(frame);
-  }
-
-  /* ── Sound toggle + read aloud ───────────────────────────────── */
+  /* ── 소리 · 읽어 주기 ───────────────────────────────────────── */
 
   function renderSoundButton() {
-    if (!soundButton) return;
+    if (!els.soundButton) return;
     const muted = Sound.isMuted();
-    soundButton.setAttribute('aria-pressed', String(!muted));
-    soundButton.setAttribute('aria-label', muted ? '효과음 켜기' : '효과음 끄기');
-    soundButton.textContent = muted ? '🔇 조용히' : '🔊 소리';
+    els.soundButton.setAttribute('aria-pressed', String(!muted));
+    els.soundButton.setAttribute('aria-label', muted ? '효과음 켜기' : '효과음 끄기');
+    els.soundButton.textContent = muted ? '🔇 조용히' : '🔊 소리';
   }
 
   function toggleSound() {
@@ -495,82 +698,160 @@
     if (!Sound.isMuted()) Sound.click();
   }
 
-  function bindReadAloud() {
-    if (!readButton) return;
-    const readText = () => {
-      if (!currentModel?.steps[currentStep]) return '';
-      const step = currentModel.steps[currentStep];
-      return `${step.title} ${step.instruction}`;
-    };
-    if (window.AidenReadAloud && typeof window.AidenReadAloud.bindReadButton === 'function') {
-      window.AidenReadAloud.bindReadButton(readButton, readText);
-    } else {
-      readButton.addEventListener('click', () => {
-        try {
-          if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(readText());
-            utterance.lang = 'ko-KR';
-            window.speechSynthesis.speak(utterance);
-          }
-        } catch (_error) {
-          /* speech is optional */
-        }
-      });
-    }
+  function stepText() {
+    const step = state.model?.steps[state.step];
+    return step ? `${step.title}. ${step.instruction}` : '';
   }
 
-  /* ── Events + init ───────────────────────────────────────────── */
+  function bindReadAloud() {
+    if (!els.readButton) return;
+    if (root.AidenReadAloud && typeof root.AidenReadAloud.bindReadButton === 'function') {
+      root.AidenReadAloud.bindReadButton(els.readButton, stepText);
+      return;
+    }
+    els.readButton.addEventListener('click', () => {
+      try {
+        if ('speechSynthesis' in root) {
+          root.speechSynthesis.cancel();
+          const utterance = new root.SpeechSynthesisUtterance(stepText());
+          utterance.lang = 'ko-KR';
+          root.speechSynthesis.speak(utterance);
+        }
+      } catch (_error) {
+        /* 음성은 선택 기능 */
+      }
+    });
+  }
+
+  /* ── 축하 ────────────────────────────────────────────────────── */
+
+  let confettiRaf = 0;
+
+  function celebrate(colors) {
+    if (reducedMotion() || !els.confetti || !els.confetti.getContext) return;
+    const ctx = els.confetti.getContext('2d');
+    if (!ctx) return;
+    const width = root.innerWidth || 800;
+    const height = root.innerHeight || 600;
+    els.confetti.width = width;
+    els.confetti.height = height;
+    const palette = colors.filter(Boolean);
+    /* 작은 종이를 찢어 뿌린 느낌: 길쭉한 사각형이 회전하며 떨어진다. */
+    const pieces = Array.from({ length: 110 }, () => ({
+      x: Math.random() * width,
+      y: -30 - Math.random() * height * 0.5,
+      vx: (Math.random() - 0.5) * 2.4,
+      vy: 2 + Math.random() * 3.4,
+      width: 5 + Math.random() * 7,
+      height: 8 + Math.random() * 8,
+      color: palette[Math.floor(Math.random() * palette.length)],
+      rotation: Math.random() * Math.PI,
+      spin: (Math.random() - 0.5) * 0.24,
+      sway: Math.random() * Math.PI * 2,
+    }));
+    const startedAt = performance.now();
+    if (confettiRaf) root.cancelAnimationFrame(confettiRaf);
+    const frame = (now) => {
+      const elapsed = now - startedAt;
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalAlpha = elapsed > 2400 ? Math.max(0, 1 - (elapsed - 2400) / 500) : 1;
+      pieces.forEach((piece) => {
+        piece.sway += 0.05;
+        piece.x += piece.vx + Math.sin(piece.sway) * 0.7;
+        piece.y += piece.vy;
+        piece.rotation += piece.spin;
+        ctx.save();
+        ctx.translate(piece.x, piece.y);
+        ctx.rotate(piece.rotation);
+        ctx.fillStyle = piece.color;
+        ctx.fillRect(-piece.width / 2, -piece.height / 2, piece.width, piece.height * 0.55);
+        ctx.restore();
+      });
+      if (elapsed < 2900) {
+        confettiRaf = root.requestAnimationFrame(frame);
+      } else {
+        confettiRaf = 0;
+        ctx.clearRect(0, 0, width, height);
+      }
+    };
+    confettiRaf = root.requestAnimationFrame(frame);
+  }
+
+  /* ── 이벤트 · 초기화 ────────────────────────────────────────── */
+
+  function backToModels() {
+    clearTimers();
+    state.model = null;
+    state.step = 0;
+    state.phase = 'idle';
+    state.drag = null;
+    renderModelList();
+    showScreen('models');
+  }
+
+  function onClick(node, handler) {
+    if (node) node.addEventListener('click', handler);
+  }
 
   function bindEvents() {
-    byId('back-to-models').addEventListener('click', () => {
+    onClick(byId('back-to-models'), () => {
       Sound.click();
       backToModels();
     });
-    byId('choose-another').addEventListener('click', () => {
+    onClick(byId('choose-another'), () => {
       Sound.click();
       backToModels();
     });
-    byId('replay-model').addEventListener('click', () => {
-      if (!currentModel) return;
+    onClick(byId('replay-model'), () => {
+      if (!state.model) return;
       Sound.click();
-      currentStep = 0;
-      renderGame();
+      startModel(state.model.id);
     });
-    foldButton.addEventListener('click', () => completeFold(1));
-    replayButton.addEventListener('click', replayStep);
-    if (soundButton) soundButton.addEventListener('click', toggleSound);
+    onClick(els.foldButton, () => {
+      Sound.unlock();
+      void commitFold();
+    });
+    onClick(els.undoButton, () => void undoFold());
+    onClick(els.replayButton, () => void replayStep());
+    if (els.soundButton) els.soundButton.addEventListener('click', toggleSound);
     bindReadAloud();
-    paperStage.addEventListener('pointerdown', onPointerDown);
-    paperStage.addEventListener('pointermove', onPointerMove);
-    paperStage.addEventListener('pointerup', onPointerUp);
-    paperStage.addEventListener('pointercancel', onPointerCancel);
-    paperStage.addEventListener('keydown', onStageKeydown);
-    window.addEventListener('cloud-sync-complete', () => {
-      saved = readProgress();
+    els.stage.addEventListener('pointerdown', onPointerDown);
+    els.stage.addEventListener('pointermove', onPointerMove);
+    els.stage.addEventListener('pointerup', onPointerUp);
+    els.stage.addEventListener('pointercancel', onPointerCancel);
+    els.stage.addEventListener('keydown', onStageKeydown);
+    root.addEventListener('cloud-sync-complete', () => {
+      state.saved = readProgress();
       renderModelList();
     });
   }
 
+  let initialized = false;
+
   function init() {
     if (initialized) return;
     initialized = true;
-    saved = readProgress();
+    state.saved = readProgress();
     bindEvents();
     renderModelList();
     renderSoundButton();
     showScreen('models');
-    window.OrigamiGame = Object.freeze({
+
+    /* 시험·디버깅용 표면. 아이 화면은 이 객체를 쓰지 않는다. */
+    root.OrigamiGame = Object.freeze({
       storageKey: Core.STORAGE_KEY,
       startModel,
-      fold: advanceFold,
-      replayStep,
+      fold: () => commitFold(),
+      undo: () => undoFold(),
+      replayStep: () => replayStep(),
+      setFoldProgress,
       getState() {
         return {
           screen: document.body.dataset.screen,
-          modelId: currentModel ? currentModel.id : null,
-          step: currentStep,
-          progress: Core.normalizeProgress(saved),
+          modelId: state.model ? state.model.id : null,
+          step: state.step,
+          phase: state.phase,
+          progress: Core.normalizeProgress(state.saved),
         };
       },
     });
@@ -581,4 +862,4 @@
   } else {
     init();
   }
-})();
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -320,7 +320,8 @@ export function createUiController({ state, actions }) {
   // ── 로딩/오류 ───────────────────────────────────────────
   function setLoadingProgress(loaded, total, name) {
     const ratio = total > 0 ? Math.min(1, loaded / total) : 0;
-    elements.loadingBar.style.width = `${Math.round(ratio * 100)}%`;
+    // 진행 링: 둘레 339.29(반지름 54)에서 남는 만큼을 대시오프셋으로 깎는다.
+    elements.loadingBar.style.strokeDashoffset = `${(339.29 * (1 - ratio)).toFixed(2)}`;
     elements.loadingPercent.textContent = `${Math.round(ratio * 100)}%`;
     if (name) {
       elements.loadingLabel.innerHTML = `행성 텍스처 불러오는 중 · <strong>${Math.round(ratio * 100)}%</strong>`;
@@ -328,7 +329,7 @@ export function createUiController({ state, actions }) {
   }
 
   function finishLoading() {
-    elements.loadingBar.style.width = "100%";
+    elements.loadingBar.style.strokeDashoffset = "0";
     elements.loadingPercent.textContent = "100%";
     elements.loadingScreen.classList.add("loading-screen--done");
     window.setTimeout(() => {

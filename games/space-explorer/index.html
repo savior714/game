@@ -103,14 +103,23 @@
     </div>
 
     <section id="loading-screen" class="loading-screen" aria-live="polite">
+      <span class="loading-stars loading-stars--far" aria-hidden="true"></span>
+      <span class="loading-stars loading-stars--mid" aria-hidden="true"></span>
+      <span class="loading-stars loading-stars--near" aria-hidden="true"></span>
+      <span class="loading-comet" aria-hidden="true"></span>
       <div class="loading-orbits" aria-hidden="true">
-        <span class="loading-core"></span>
-        <span class="loading-ring loading-ring--1"><i></i></span>
-        <span class="loading-ring loading-ring--2"><i></i></span>
-        <span class="loading-ring loading-ring--3"><i></i></span>
+        <svg class="loading-ring" viewBox="0 0 120 120">
+          <circle class="loading-ring-track" cx="60" cy="60" r="54"></circle>
+          <circle id="loading-bar" class="loading-bar" cx="60" cy="60" r="54"></circle>
+        </svg>
+        <span class="loading-plane">
+          <span class="loading-core"></span>
+          <span class="loading-orbit loading-orbit--1"><i></i></span>
+          <span class="loading-orbit loading-orbit--2"><i></i></span>
+          <span class="loading-orbit loading-orbit--3"><i></i></span>
+        </span>
       </div>
       <p class="loading-title">태양계를 준비하고 있어요</p>
-      <div class="loading-track"><span id="loading-bar" class="loading-bar"></span></div>
       <p id="loading-label" class="loading-label">행성 텍스처 불러오는 중 · <strong id="loading-percent">0%</strong></p>
       <a class="loading-home-link" href="../../index.html">🏠 놀이터 홈으로</a>
     </section>

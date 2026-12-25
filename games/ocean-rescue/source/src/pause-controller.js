@@ -414,18 +414,6 @@
     }
   }
 
-  function onPauseButtonClick() {
-    enterPause();
-  }
-
-  function onPauseResumeClick() {
-    enterResumeCountdown();
-  }
-
-  function onPauseMenuClick() {
-    exitPauseToMenu();
-  }
-
   root.PauseController = {
     init: init,
     isPauseActive: isPauseActive,
@@ -440,9 +428,6 @@
     enterResumeCountdown: enterResumeCountdown,
     completeResume: completeResume,
     setPauseRootMarkers: setPauseRootMarkers,
-    cancelPausePointerInteractions: cancelPausePointerInteractions,
-    onPauseButtonClick: onPauseButtonClick,
-    onPauseResumeClick: onPauseResumeClick,
-    onPauseMenuClick: onPauseMenuClick
+    cancelPausePointerInteractions: cancelPausePointerInteractions
   };
 })();

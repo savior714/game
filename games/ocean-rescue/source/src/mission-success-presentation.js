@@ -174,33 +174,6 @@
     return true;
   }
 
-
-  function scheduleMissionSuccessTimerById(delayMs) {
-    if (activeMissionSuccessSequence === null) {
-      return;
-    }
-    var sequence = activeMissionSuccessSequence;
-    var stage = sequence.stage;
-    missionSuccessTimerId = host.schedulePauseableTimer("mission-success", delayMs, function () {
-      if (!isMissionSuccessStageValid(sequence, stage)) {
-        return;
-      }
-      advanceMissionSuccessStage(sequence);
-    });
-  }
-
-
-  function advanceMissionSuccessStage(sequence) {
-    if (sequence.stage === "ecology") {
-      enterMissionSuccessNarration1(sequence);
-    } else if (sequence.stage === "narration-1") {
-      enterMissionSuccessNarration2(sequence);
-    } else if (sequence.stage === "narration-2") {
-      enterMissionSuccessCard(sequence);
-    }
-  }
-
-
   function cancelMissionSuccessPresentationForMenu() {
     clearMissionSuccessTimer();
     activeMissionSuccessSequence = null;

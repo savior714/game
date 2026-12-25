@@ -151,11 +151,12 @@ def test_crab_scene_hides_legacy_bridge():
     assert "setLegacyBridgeVisible(true)" in source
 
 
-def test_app_js_resolves_crab_scene():
-    app_path = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "app.js"
-    source = app_path.read_text(encoding="utf-8")
-    assert "CrabScene" in source
-    assert "OceanRescue.CrabScene" in source
+def test_crab_interaction_resolves_crab_scene():
+    crab_interaction_path = (
+        REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "crab-interaction.js"
+    )
+    source = crab_interaction_path.read_text(encoding="utf-8")
+    assert "var CrabScene = root.CrabScene;" in source
 
 
 def test_app_js_syncs_crab_scene_on_interactions():

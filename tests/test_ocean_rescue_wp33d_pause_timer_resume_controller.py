@@ -423,7 +423,6 @@ def test_ownership_exclusions() -> None:
         r"function\s+skipTutorial",
         r"function\s+finalizeTutorial",
         r"function\s+renderMissionSuccess",
-        r"function\s+advanceMissionSuccessStage",
         r"function\s+completeSeaTurtleSuccess",
         r"function\s+completeCrabSuccess",
         r"function\s+completeYoungWhaleSuccess",

@@ -336,20 +336,7 @@ class TestManifest:
                 "depends_on": [
                     "OceanRescue.State",
                     "OceanRescue.RenderRuntime",
-                    "OceanRescue.PointerInput",
                     "OceanRescue.Profile",
-                    "OceanRescue.Missions",
-                    "OceanRescue.Gups",
-                    "OceanRescue.Launch",
-                    "OceanRescue.Travel",
-                    "OceanRescue.Terrain",
-                    "OceanRescue.Rescue",
-                    "OceanRescue.SeaTurtle",
-                    "OceanRescue.SeaTurtleScene",
-                    "OceanRescue.TravelScene",
-                    "OceanRescue.Crab",
-                    "OceanRescue.YoungWhale",
-                    "OceanRescue.MissionSuccess",
                     "OceanRescue.Audio",
                     "OceanRescue.MissionFlow",
                     "OceanRescue.Drawing",
@@ -498,8 +485,6 @@ class TestJavaScript:
         content = APP_JS.read_text(encoding="utf-8")
         assert "OceanRescue.App" in content
         assert "OceanRescue.State" in content
-        assert "OceanRescue.Missions" in content
-        assert "OceanRescue.Gups" in content
 
     @pytest.mark.parametrize(
         "path,forbidden",
@@ -718,19 +703,19 @@ class TestBuild:
         assert "<!-- OCEAN_RESCUE_SCRIPTS -->" not in html
         assert html.count("<script") == script_count
         assert "asset://" not in html
-        state_pos = html.index("OceanRescue.State")
-        profile_pos = html.index("OceanRescue.Profile")
-        missions_pos = html.index("OceanRescue.Missions")
-        gups_pos = html.index("OceanRescue.Gups")
-        launch_pos = html.index("OceanRescue.Launch")
-        travel_pos = html.index("OceanRescue.Travel")
-        terrain_pos = html.index("OceanRescue.Terrain")
-        rescue_pos = html.index("OceanRescue.Rescue")
-        sea_turtle_pos = html.index("OceanRescue.SeaTurtle ")
-        sea_turtle_scene_pos = html.index("OceanRescue.SeaTurtleScene ")
-        crab_pos = html.index("OceanRescue.Crab")
-        young_whale_pos = html.index("OceanRescue.YoungWhale")
-        mission_success_pos = html.index("OceanRescue.MissionSuccess")
+        state_pos = html.index("root.State = freeze(")
+        profile_pos = html.index("root.Profile = freeze(")
+        missions_pos = html.index("root.Missions = freeze(")
+        gups_pos = html.index("root.Gups = freeze(")
+        launch_pos = html.index("root.Launch = freeze(")
+        travel_pos = html.index("root.Travel = freeze(")
+        terrain_pos = html.index("root.Terrain = freeze(")
+        rescue_pos = html.index("root.Rescue = freeze(")
+        sea_turtle_pos = html.index("root.SeaTurtle = freeze(")
+        sea_turtle_scene_pos = html.index("root.SeaTurtleScene = Object.freeze(")
+        crab_pos = html.index("root.Crab = freeze(")
+        young_whale_pos = html.index("root.YoungWhale = freeze(")
+        mission_success_pos = html.index("root.MissionSuccess = freeze(")
         app_pos = html.index("OceanRescue.App")
         assert state_pos < profile_pos, "State script must appear before Profile script"
         assert profile_pos < missions_pos, (

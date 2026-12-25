@@ -1,23 +1,7 @@
 (function () {
   var State = window.OceanRescue.State;
   var RenderRuntime = window.OceanRescue.RenderRuntime || null;
-  var PointerInput = window.OceanRescue.PointerInput;
   var Profile = window.OceanRescue.Profile || null;
-  var Missions = window.OceanRescue.Missions;
-  var Gups = window.OceanRescue.Gups;
-  var Launch = window.OceanRescue.Launch;
-  var Travel = window.OceanRescue.Travel || null;
-  var SeaTurtleDiscovery = window.OceanRescue.SeaTurtleDiscovery || null;
-  var Terrain = window.OceanRescue.Terrain || null;
-  var Rescue = window.OceanRescue.Rescue || null;
-  var SeaTurtle = window.OceanRescue.SeaTurtle || null;
-  var SeaTurtleScene = window.OceanRescue.SeaTurtleScene || null;
-  var Crab = window.OceanRescue.Crab || null;
-  var YoungWhale = window.OceanRescue.YoungWhale || null;
-  var TravelScene = window.OceanRescue.TravelScene || null;
-  var CrabScene = window.OceanRescue.CrabScene || null;
-  var MissionSuccess = window.OceanRescue.MissionSuccess || null;
-  var PlayAllowance = window.OceanRescue.PlayAllowance || null;
   var Audio = window.OceanRescue.Audio;
   var MissionFlow = window.OceanRescue.MissionFlow || null;
   var PauseController = window.OceanRescue.PauseController;

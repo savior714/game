@@ -9,6 +9,7 @@ SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 SCENE = SRC / "sea-turtle-scene.js"
 APP = SRC / "app.js"
 TRAVEL_RUNTIME = SRC / "travel-runtime.js"
+RESCUE_RUNTIME = SRC / "rescue-runtime.js"
 INTERACTION = SRC / "sea-turtle-interaction.js"
 RUNTIME = SRC / "render-runtime.js"
 MANIFEST = SRC / "build-manifest.json"
@@ -294,9 +295,13 @@ def test_app_mounts_before_interaction_and_syncs_after_domain_calls():
 
 def test_app_does_not_use_authored_scene_for_other_missions():
     source = text(APP)
+    rescue_runtime = text(RESCUE_RUNTIME)
     assert "SeaTurtleScene.exit()" in source
     assert "mission.id === SeaTurtle.MissionId" in source
-    assert "activeRescueSequence.missionId === SeaTurtle.MissionId" in source
+    assert (
+        "host.getActiveRescueSequence().missionId === SeaTurtle.MissionId"
+        in rescue_runtime
+    )
 
 
 def test_diagnostics_are_plain_and_include_required_evidence():

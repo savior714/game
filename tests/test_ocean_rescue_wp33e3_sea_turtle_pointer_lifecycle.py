@@ -39,6 +39,7 @@ SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 CONTROLLER = SRC / "controllers" / "sea-turtle-lifecycle.ts"
 APP = SRC / "app.js"
 PAUSE_CONTROLLER = SRC / "pause-controller.js"
+RESCUE_RUNTIME = SRC / "rescue-runtime.js"
 SEA_TURTLE_INTERACTION = SRC / "sea-turtle-interaction.js"
 CRAB_INTERACTION = SRC / "crab-interaction.js"
 YOUNG_WHALE_INTERACTION = SRC / "young-whale-interaction.js"
@@ -297,16 +298,17 @@ def test_app_js_delegates_pointer_lifecycle_to_controller() -> None:
     """
     text = _read(APP)
     pause_text = _read(PAUSE_CONTROLLER)
+    rescue_runtime = _read(RESCUE_RUNTIME)
     delegation_checks = (
         "handleSeaTurtlePointerDown(event, mapped);",
-        'typeof App.isSeaTurtlePointerTracked === "function"',
-        'typeof App.handleSeaTurtlePointerMove === "function"',
-        'typeof App.handleSeaTurtlePointerUp === "function"',
-        'typeof App.handleSeaTurtlePointerCancel === "function"',
-        'typeof App.shutdownSeaTurtlePointer === "function"',
+        'typeof host.getApp().isSeaTurtlePointerTracked === "function"',
+        'typeof host.getApp().handleSeaTurtlePointerMove === "function"',
+        'typeof host.getApp().handleSeaTurtlePointerUp === "function"',
+        'typeof host.getApp().handleSeaTurtlePointerCancel === "function"',
+        'typeof host.getApp().shutdownSeaTurtlePointer === "function"',
     )
     for check in delegation_checks:
-        assert check in text, f"app.js must delegate to {check}"
+        assert check in rescue_runtime, f"rescue-runtime.js must delegate to {check}"
     assert "getApp: function () { return App; }" in text, (
         "app.js must hand the live App object to PauseController"
     )
@@ -352,17 +354,17 @@ def test_app_js_retains_feedback_timer_and_ui() -> None:
 
 
 def test_app_js_retains_shared_listener_and_router() -> None:
-    """app.js retains shared rescue listener binding and mission router."""
-    text = _read(APP)
-    assert "function bindRescuePointerInput(canvas)" in text
+    """The rescue runtime retains shared rescue listener binding and mission router."""
+    rescue_runtime = _read(RESCUE_RUNTIME)
+    assert "function bindRescuePointerInput(canvas)" in rescue_runtime
     for event_name in ("pointerdown", "pointermove", "pointerup", "pointercancel"):
-        assert f'canvas.addEventListener("{event_name}"' in text
+        assert f'canvas.addEventListener("{event_name}"' in rescue_runtime
     for mission_branch in (
         "missionId === SeaTurtle.MissionId",
         "missionId === Crab.MissionId",
         "missionId === YoungWhale.MissionId",
     ):
-        assert mission_branch in text
+        assert mission_branch in rescue_runtime
 
 
 def test_crab_and_young_whale_unchanged() -> None:

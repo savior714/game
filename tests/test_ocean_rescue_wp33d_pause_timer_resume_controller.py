@@ -387,11 +387,18 @@ def test_static_ownership_and_install_order() -> None:
     )
     assert sync_match is not None
 
-    is_pause_active_match = re.search(
-        r"App\.isPauseActive\(\)",
-        legacy_text,
+    is_pause_active_match = None
+    for runtime_name in ("travel-runtime.js", "rescue-runtime.js"):
+        runtime_text = (SRC_DIR / runtime_name).read_text(encoding="utf-8")
+        is_pause_active_match = re.search(
+            r"host\.getApp\(\)\.isPauseActive\(\)",
+            runtime_text,
+        )
+        if is_pause_active_match is not None:
+            break
+    assert is_pause_active_match is not None, (
+        "the app layer must check pause state through the live App bridge"
     )
-    assert is_pause_active_match is not None
 
     manifest = json.loads(LEGACY_MANIFEST.read_text(encoding="utf-8"))
     legacy_files = {e["file"] for e in manifest["scripts"]}

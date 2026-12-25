@@ -18,6 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SRC = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 CONTROLLER = SRC / "controllers" / "sea-turtle-lifecycle.ts"
 APP = SRC / "app.js"
+RESCUE_RUNTIME = SRC / "rescue-runtime.js"
 SEA_TURTLE_INTERACTION = SRC / "sea-turtle-interaction.js"
 RUNTIME_ABI = SRC / "contracts" / "runtime-abi.ts"
 
@@ -334,28 +335,28 @@ def test_app_js_delegates_start_to_controller() -> None:
 
 
 def test_app_js_delegates_stop_to_controller() -> None:
-    text = _read(APP)
-    assert 'typeof App.stopSeaTurtleSession === "function"' in text
-    assert "App.stopSeaTurtleSession()" in text
+    rescue_runtime = _read(RESCUE_RUNTIME)
+    assert 'typeof host.getApp().stopSeaTurtleSession === "function"' in rescue_runtime
+    assert "host.getApp().stopSeaTurtleSession()" in rescue_runtime
 
 
 def test_app_js_ordered_script_fallback_preserved() -> None:
-    text = _read(APP)
+    rescue_runtime = _read(RESCUE_RUNTIME)
     sea_turtle = _read(SEA_TURTLE_INTERACTION)
     assert "SeaTurtle.start()" in sea_turtle
-    assert "bindRescuePointerInput(canvas)" in text
+    assert "bindRescuePointerInput(canvas)" in rescue_runtime
     assert "renderSeaTurtleFrame()" in sea_turtle
 
 
 def test_app_js_retains_shared_listener_registration() -> None:
-    text = _read(APP)
-    assert "function bindRescuePointerInput(canvas)" in text
+    rescue_runtime = _read(RESCUE_RUNTIME)
+    assert "function bindRescuePointerInput(canvas)" in rescue_runtime
     for event_name in ("pointerdown", "pointermove", "pointerup", "pointercancel"):
-        assert f'canvas.addEventListener("{event_name}"' in text
+        assert f'canvas.addEventListener("{event_name}"' in rescue_runtime
 
 
 def test_app_js_retains_pointer_capture_and_methods() -> None:
-    text = _read(APP)
+    rescue_runtime = _read(RESCUE_RUNTIME)
     sea_turtle = _read(SEA_TURTLE_INTERACTION)
     moved = (
         "seaTurtlePointerCaptureEl.setPointerCapture(event.pointerId)",
@@ -370,7 +371,7 @@ def test_app_js_retains_pointer_capture_and_methods() -> None:
         "function onRescuePointerCancel(event)",
     )
     for token in kept:
-        assert token in text
+        assert token in rescue_runtime
 
 
 def test_app_js_retains_feedback_timer_and_stale_guards() -> None:

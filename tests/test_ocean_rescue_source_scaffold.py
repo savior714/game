@@ -61,6 +61,7 @@ CANONICAL_SOURCE_FILES = [
     "mission-success-presentation.js",
     "pause-controller.js",
     "travel-runtime.js",
+    "rescue-runtime.js",
     "app.js",
 ]
 
@@ -275,6 +276,28 @@ class TestManifest:
                 ],
             },
             {
+                "file": "rescue-runtime.js",
+                "namespace": "OceanRescue.RescueRuntime",
+                "depends_on": [
+                    "OceanRescue.State",
+                    "OceanRescue.Terrain",
+                    "OceanRescue.PointerInput",
+                    "OceanRescue.Rescue",
+                    "OceanRescue.SeaTurtle",
+                    "OceanRescue.SeaTurtleScene",
+                    "OceanRescue.Crab",
+                    "OceanRescue.CrabScene",
+                    "OceanRescue.YoungWhale",
+                    "OceanRescue.Audio",
+                    "OceanRescue.MissionFlow",
+                    "OceanRescue.Drawing",
+                    "OceanRescue.SeaTurtleInteraction",
+                    "OceanRescue.CrabInteraction",
+                    "OceanRescue.YoungWhaleInteraction",
+                    "OceanRescue.PauseController",
+                ],
+            },
+            {
                 "file": "app.js",
                 "namespace": "OceanRescue.App",
                 "depends_on": [
@@ -304,6 +327,7 @@ class TestManifest:
                     "OceanRescue.MissionSuccessPresentation",
                     "OceanRescue.PauseController",
                     "OceanRescue.TravelRuntime",
+                    "OceanRescue.RescueRuntime",
                 ],
             },
         ]
@@ -333,7 +357,7 @@ class TestManifest:
             (SOURCE_ROOT / "build-manifest.legacy.json").read_text(encoding="utf-8")
         )
         assert set(legacy.keys()) == {"template", "styles", "scripts", "assets"}
-        assert len(legacy["scripts"]) == 30
+        assert len(legacy["scripts"]) == 31
         actual_scripts = [
             {
                 "file": entry["file"],

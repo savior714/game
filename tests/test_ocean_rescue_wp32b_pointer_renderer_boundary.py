@@ -86,6 +86,7 @@ POINTER_ADAPTER = ESM_DIR / "pointer-input.js"
 RENDER_ADAPTER = ESM_DIR / "render-runtime.js"
 APP = SRC_DIR / "app.js"
 TRAVEL_RUNTIME = SRC_DIR / "travel-runtime.js"
+RESCUE_RUNTIME = SRC_DIR / "rescue-runtime.js"
 ESM_APP = ESM_DIR / "app.js"
 ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
 SEA_TURTLE_SCENE = SRC_DIR / "sea-turtle-scene.js"
@@ -311,36 +312,44 @@ def test_app_mapping_formulas_moved_to_pointer_module() -> None:
 
 
 def test_app_inline_pointer_intent_literals_removed() -> None:
-    app = APP.read_text(encoding="utf-8")
-    assert "{ active: true," not in app, "app.js must not inline an active intent"
-    assert "{ active: false," not in app, "app.js must not inline an inactive intent"
-    assert "PointerInput.activeIntent(" in app
-    assert "PointerInput.inactiveIntent(" in app
+    rescue_runtime = RESCUE_RUNTIME.read_text(encoding="utf-8")
+    assert "{ active: true," not in rescue_runtime, (
+        "rescue-runtime.js must not inline an active intent"
+    )
+    assert "{ active: false," not in rescue_runtime, (
+        "rescue-runtime.js must not inline an inactive intent"
+    )
+    assert "PointerInput.activeIntent(" in rescue_runtime
+    assert "PointerInput.inactiveIntent(" in rescue_runtime
 
 
 def test_app_delegates_mapping_functions() -> None:
     runtime = TRAVEL_RUNTIME.read_text(encoding="utf-8")
-    app = APP.read_text(encoding="utf-8")
+    rescue_runtime = RESCUE_RUNTIME.read_text(encoding="utf-8")
     body = runtime.split("function mapClientYToStage")[1].split("\n  }", 1)[0]
     assert body.count("PointerInput.mapTravelStageY") == 1, (
         "travel path must delegate exactly once"
     )
     assert "travelCanvas" in body
-    rescue = app.split("function mapRescueCoordinates")[1].split("\n  }", 1)[0]
+    rescue = rescue_runtime.split("function mapRescueCoordinates")[1].split("\n  }", 1)[
+        0
+    ]
     assert rescue.count("PointerInput.mapRescuePoint") == 1, (
         "rescue path must delegate exactly once"
     )
-    assert "resolveVisibleInputCanvas()" in rescue
+    assert "host.resolveVisibleInputCanvas()" in rescue
 
 
 def test_app_orchestration_markers_unchanged() -> None:
-    app = APP.read_text(encoding="utf-8")
     runtime = TRAVEL_RUNTIME.read_text(encoding="utf-8")
+    rescue_runtime = RESCUE_RUNTIME.read_text(encoding="utf-8")
     for marker in (
         "function acceptRescuePointerEvent",
         "function isTrackedRescuePointer",
     ):
-        assert marker in app, f"orchestration marker missing: {marker}"
+        assert marker in rescue_runtime, (
+            f"rescue orchestration marker missing: {marker}"
+        )
     for marker in (
         "function acceptPointerEvent",
         "Math.abs(event.clientY - pointerStartClientY) < 8",
@@ -371,7 +380,7 @@ def test_app_orchestration_markers_unchanged() -> None:
     for fn_name, source in interaction_sources.items():
         fn = source.split(f"function {fn_name}")[1].split("\n  function ")[0]
         assert fn.index(".pointerDown(") < fn.index(".setPointerCapture(")
-    sea_up = app.split("function onRescuePointerUp")[1]
+    sea_up = rescue_runtime.split("function onRescuePointerUp")[1]
     assert sea_up.index("SeaTurtle.pointerUp") < sea_up.index("SeaTurtle.pointerCancel")
     assert sea_up.index("Crab.pointerUp") < sea_up.index("Crab.pointerCancel")
 

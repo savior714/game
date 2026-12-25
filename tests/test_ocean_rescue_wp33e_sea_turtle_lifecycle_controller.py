@@ -15,6 +15,7 @@ RUNTIME_ABI = SRC / "contracts" / "runtime-abi.ts"
 CONTROLLER = SRC / "controllers" / "sea-turtle-lifecycle.ts"
 APP = SRC / "app.js"
 PAUSE_CONTROLLER = SRC / "pause-controller.js"
+RESCUE_RUNTIME = SRC / "rescue-runtime.js"
 SEA_TURTLE_INTERACTION = SRC / "sea-turtle-interaction.js"
 SEA_TURTLE = SRC / "sea-turtle.js"
 SEA_TURTLE_SCENE = SRC / "sea-turtle-scene.js"
@@ -138,20 +139,20 @@ def test_start_eligibility_and_initial_projection_remain_characterized() -> None
 
 
 def test_shared_rescue_listener_and_mission_router_remain_in_app_js() -> None:
-    app = _read(APP)
-    assert "function bindRescuePointerInput(canvas)" in app
+    rescue_runtime = _read(RESCUE_RUNTIME)
+    assert "function bindRescuePointerInput(canvas)" in rescue_runtime
     for event_name in ("pointerdown", "pointermove", "pointerup", "pointercancel"):
-        assert f'canvas.addEventListener("{event_name}"' in app
+        assert f'canvas.addEventListener("{event_name}"' in rescue_runtime
     for mission_branch in (
         "missionId === SeaTurtle.MissionId",
         "missionId === Crab.MissionId",
         "missionId === YoungWhale.MissionId",
     ):
-        assert mission_branch in app
+        assert mission_branch in rescue_runtime
 
 
 def test_pointer_capture_and_cancel_baseline_remain_in_app_js() -> None:
-    app = _read(APP)
+    rescue_runtime = _read(RESCUE_RUNTIME)
     sea_turtle = _read(SEA_TURTLE_INTERACTION)
     moved = (
         "function handleSeaTurtlePointerDown(event, mapped)",
@@ -168,7 +169,7 @@ def test_pointer_capture_and_cancel_baseline_remain_in_app_js() -> None:
         "SeaTurtle.pointerCancel(event.pointerId)",
     )
     for token in kept:
-        assert token in app
+        assert token in rescue_runtime
 
 
 def test_feedback_timing_and_stale_sequence_guards_remain_in_app_js() -> None:
@@ -188,11 +189,11 @@ def test_feedback_timing_and_stale_sequence_guards_remain_in_app_js() -> None:
 
 
 def test_pause_menu_and_completion_handoff_remain_host_owned() -> None:
-    app = _read(APP)
     pause_controller = _read(PAUSE_CONTROLLER)
+    rescue_runtime = _read(RESCUE_RUNTIME)
     sea_turtle = _read(SEA_TURTLE_INTERACTION)
     assert "function cancelPausePointerInteractions()" in pause_controller
-    assert "function shutdownRescueInteractionState()" in app
+    assert "function shutdownRescueInteractionState()" in rescue_runtime
     assert "SeaTurtle.pauseCancel()" in sea_turtle
     assert "function completeSeaTurtleSuccess()" in sea_turtle
     assert "State.beginTransition(State.Phases.RESCUE_SUCCESS)" in sea_turtle
@@ -347,31 +348,33 @@ def test_legacy_host_bridge_receives_concrete_snapshot() -> None:
 
 
 def test_production_esm_app_js_delegates_to_controller_projection() -> None:
-    text = _read(APP)
+    rescue_runtime = _read(RESCUE_RUNTIME)
     sea_turtle = _read(SEA_TURTLE_INTERACTION)
     delegation_checks = (
-        'typeof App.syncSeaTurtleProjection === "function"',
-        "App.syncSeaTurtleProjection(PointerInput.activeIntent(mapped))",
-        "App.syncSeaTurtleProjection(PointerInput.inactiveIntent())",
+        'typeof host.getApp().syncSeaTurtleProjection === "function"',
+        "host.getApp().syncSeaTurtleProjection(PointerInput.activeIntent(mapped))",
+        "host.getApp().syncSeaTurtleProjection(PointerInput.inactiveIntent())",
     )
     for check in delegation_checks:
-        assert check in text, f"missing controller delegation in app.js: {check}"
+        assert check in rescue_runtime, (
+            f"missing controller delegation in rescue-runtime.js: {check}"
+        )
     assert "host.getApp().syncSeaTurtleProjection()" in sea_turtle, (
         "missing controller delegation in sea-turtle-interaction.js"
     )
 
 
 def test_ordered_script_fallback_remains_in_app_js() -> None:
-    text = _read(APP)
+    rescue_runtime = _read(RESCUE_RUNTIME)
     sea_turtle = _read(SEA_TURTLE_INTERACTION)
     drawing = _read(SRC / "drawing.js")
     assert "renderSeaTurtleFrame();" in sea_turtle
-    assert "updateSeaTurtleRootMarkers();" in text
+    assert "updateSeaTurtleRootMarkers();" in rescue_runtime
     assert "function renderLegacySeaTurtleFrame(snapshot, _intent)" in drawing
 
 
 def test_pointer_down_move_up_cancel_ownership_remains_in_app_js() -> None:
-    text = _read(APP)
+    rescue_runtime = _read(RESCUE_RUNTIME)
     sea_turtle = _read(SEA_TURTLE_INTERACTION)
     assert "function handleSeaTurtlePointerDown(event, mapped)" in sea_turtle
     assert "SeaTurtle.pointerDown(event.pointerId, mapped.x, mapped.y)" in sea_turtle
@@ -384,7 +387,7 @@ def test_pointer_down_move_up_cancel_ownership_remains_in_app_js() -> None:
         "SeaTurtle.pointerCancel(event.pointerId)",
     )
     for token in required:
-        assert token in text
+        assert token in rescue_runtime
 
 
 def test_pointer_capture_release_ownership_remains_in_app_js() -> None:
@@ -414,11 +417,11 @@ def test_feedback_scheduling_and_stale_sequence_guard_remain_in_app_js() -> None
 
 
 def test_pause_menu_cleanup_and_mission_success_handoff_remain_host_owned() -> None:
-    app = _read(APP)
     pause_controller = _read(PAUSE_CONTROLLER)
+    rescue_runtime = _read(RESCUE_RUNTIME)
     sea_turtle = _read(SEA_TURTLE_INTERACTION)
     assert "function cancelPausePointerInteractions()" in pause_controller
-    assert "function shutdownRescueInteractionState()" in app
+    assert "function shutdownRescueInteractionState()" in rescue_runtime
     assert "SeaTurtle.pauseCancel()" in sea_turtle
     assert "function completeSeaTurtleSuccess()" in sea_turtle
     assert "State.beginTransition(State.Phases.RESCUE_SUCCESS)" in sea_turtle
@@ -558,18 +561,19 @@ def test_controller_stop_session_triggers_pointer_shutdown() -> None:
 
 
 def test_app_js_delegates_pointer_lifecycle_to_controller() -> None:
-    """app.js delegates pointer lifecycle to controller when available."""
+    """The app layer delegates pointer lifecycle to the controller when available."""
     text = _read(APP)
     pause_text = _read(PAUSE_CONTROLLER)
+    rescue_runtime = _read(RESCUE_RUNTIME)
     delegation_checks = (
-        'typeof App.isSeaTurtlePointerTracked === "function"',
-        'typeof App.handleSeaTurtlePointerMove === "function"',
-        'typeof App.handleSeaTurtlePointerUp === "function"',
-        'typeof App.handleSeaTurtlePointerCancel === "function"',
-        'typeof App.shutdownSeaTurtlePointer === "function"',
+        'typeof host.getApp().isSeaTurtlePointerTracked === "function"',
+        'typeof host.getApp().handleSeaTurtlePointerMove === "function"',
+        'typeof host.getApp().handleSeaTurtlePointerUp === "function"',
+        'typeof host.getApp().handleSeaTurtlePointerCancel === "function"',
+        'typeof host.getApp().shutdownSeaTurtlePointer === "function"',
     )
     for check in delegation_checks:
-        assert check in text, f"app.js must delegate to {check}"
+        assert check in rescue_runtime, f"rescue-runtime.js must delegate to {check}"
     assert "getApp: function () { return App; }" in text, (
         "app.js must hand the live App object to PauseController"
     )

@@ -57,6 +57,7 @@ _BOOTSTRAP = textwrap.dedent(
     const MISSION_SUCCESS_PRESENTATION_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/mission-success-presentation.js", "utf8");
     const PAUSE_CONTROLLER_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/pause-controller.js", "utf8");
     const TRAVEL_RUNTIME_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/travel-runtime.js", "utf8");
+    const RESCUE_RUNTIME_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/rescue-runtime.js", "utf8");
     const APP_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/app.js", "utf8");
 
     function makeClassList() {
@@ -349,6 +350,7 @@ _BOOTSTRAP = textwrap.dedent(
       vm.runInContext(MISSION_SUCCESS_PRESENTATION_SOURCE, sandbox, { filename: "mission-success-presentation.js" });
       vm.runInContext(PAUSE_CONTROLLER_SOURCE, sandbox, { filename: "pause-controller.js" });
       vm.runInContext(TRAVEL_RUNTIME_SOURCE, sandbox, { filename: "travel-runtime.js" });
+      vm.runInContext(RESCUE_RUNTIME_SOURCE, sandbox, { filename: "rescue-runtime.js" });
       vm.runInContext(APP_SOURCE, sandbox, { filename: "app.js" });
       const O = sandbox.window.OceanRescue;
       return { timers, frames, State: O.State, Travel: O.Travel,
@@ -373,6 +375,7 @@ _BOOTSTRAP = textwrap.dedent(
       vm.runInContext(MISSION_SUCCESS_PRESENTATION_SOURCE, sandbox, { filename: "mission-success-presentation.js" });
       vm.runInContext(PAUSE_CONTROLLER_SOURCE, sandbox, { filename: "pause-controller.js" });
       vm.runInContext(TRAVEL_RUNTIME_SOURCE, sandbox, { filename: "travel-runtime.js" });
+      vm.runInContext(RESCUE_RUNTIME_SOURCE, sandbox, { filename: "rescue-runtime.js" });
       vm.runInContext(APP_SOURCE, sandbox, { filename: "app.js" });
       return sandbox.window.OceanRescue.TravelProgress;
     }

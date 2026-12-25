@@ -32,6 +32,7 @@ import "../young-whale-interaction.js";
 import "../mission-success-presentation.js";
 import "../pause-controller.js";
 import "../travel-runtime.js";
+import "../rescue-runtime.js";
 import "../app.js";
 
 const registeredApp = window.OceanRescue?.App;

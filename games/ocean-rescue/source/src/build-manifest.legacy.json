@@ -221,6 +221,28 @@
       ]
     },
     {
+      "file": "rescue-runtime.js",
+      "namespace": "OceanRescue.RescueRuntime",
+      "depends_on": [
+        "OceanRescue.State",
+        "OceanRescue.Terrain",
+        "OceanRescue.PointerInput",
+        "OceanRescue.Rescue",
+        "OceanRescue.SeaTurtle",
+        "OceanRescue.SeaTurtleScene",
+        "OceanRescue.Crab",
+        "OceanRescue.CrabScene",
+        "OceanRescue.YoungWhale",
+        "OceanRescue.Audio",
+        "OceanRescue.MissionFlow",
+        "OceanRescue.Drawing",
+        "OceanRescue.SeaTurtleInteraction",
+        "OceanRescue.CrabInteraction",
+        "OceanRescue.YoungWhaleInteraction",
+        "OceanRescue.PauseController"
+      ]
+    },
+    {
       "file": "app.js",
       "namespace": "OceanRescue.App",
       "depends_on": [
@@ -249,7 +271,8 @@
         "OceanRescue.YoungWhaleInteraction",
         "OceanRescue.MissionSuccessPresentation",
         "OceanRescue.PauseController",
-        "OceanRescue.TravelRuntime"
+        "OceanRescue.TravelRuntime",
+        "OceanRescue.RescueRuntime"
       ]
     }
   ],

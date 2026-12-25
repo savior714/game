@@ -106,12 +106,13 @@ def test_runtime_exposes_input_and_lifecycle_contracts():
 def test_app_separates_visible_input_from_paint_surface_and_gates_production_boot():
     source = APP.read_text(encoding="utf-8")
     runtime_source = (SRC / "travel-runtime.js").read_text(encoding="utf-8")
+    rescue_source = (SRC / "rescue-runtime.js").read_text(encoding="utf-8")
     assert "function resolveVisibleInputCanvas" in source
     assert "function resolvePaintCanvas" in source
     assert "function resolvePaintContext" in source
     assert "function presentPaintFrame" in source
     assert "function mapClientYToStage" in runtime_source
-    assert "function mapRescueCoordinates" in source
+    assert "function mapRescueCoordinates" in rescue_source
     admission = (SRC / "admission.js").read_text(encoding="utf-8")
     assert "RenderRuntime.boot()" in admission
     assert "RenderRuntime.showCompatibilityFailure()" in admission
@@ -129,8 +130,9 @@ def test_app_separates_visible_input_from_paint_surface_and_gates_production_boo
         "travel runtime must delegate travel mapping to the pointer boundary"
     )
     assert (
-        "PointerInput.mapRescuePoint(event, resolveVisibleInputCanvas())" in source
-    ), "app must delegate rescue mapping to the pointer boundary"
+        "PointerInput.mapRescuePoint(event, host.resolveVisibleInputCanvas())"
+        in rescue_source
+    ), "rescue runtime must delegate rescue mapping to the pointer boundary"
     assert "function mapTravelStageY" in pointer_source
     assert "function mapRescuePoint" in pointer_source
     assert "window.OceanRescue.PointerInput" in pointer_source

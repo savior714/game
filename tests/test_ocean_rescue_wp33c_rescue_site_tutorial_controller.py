@@ -17,6 +17,7 @@ REPO_ROOT = TESTS_DIR.parent
 SRC_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 ESM_APP = SRC_DIR / "esm" / "app.js"
 LEGACY_APP = SRC_DIR / "app.js"
+PAUSE_CONTROLLER = SRC_DIR / "pause-controller.js"
 LEGACY_MANIFEST = SRC_DIR / "build-manifest.legacy.json"
 CONTROLLER = SRC_DIR / "controllers" / "rescue-site-tutorial.ts"
 RUNTIME_ABI = SRC_DIR / "contracts" / "runtime-abi.ts"
@@ -270,8 +271,9 @@ def test_canonical_app_installs_wp33c_after_wp33b() -> None:
 
 def test_legacy_direct_callers_dispatch_through_installed_wp33c_app() -> None:
     text = LEGACY_APP.read_text(encoding="utf-8")
+    pause_text = PAUSE_CONTROLLER.read_text(encoding="utf-8")
     assert "App.handleRescueStagePointerDown(event);" in text
-    assert "App.cancelRescueSiteRuntime();" in text
+    assert "host.cancelRescueSiteRuntime();" in pause_text
     for bridge in (
         "getActiveRescueSequence:",
         "setActiveRescueSequence:",

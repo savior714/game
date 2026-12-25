@@ -77,6 +77,8 @@ SRC_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 ESM_APP = SRC_DIR / "esm" / "app.js"
 LEGACY_APP = SRC_DIR / "app.js"
 SEA_TURTLE_INTERACTION = SRC_DIR / "sea-turtle-interaction.js"
+RESCUE_RUNTIME = SRC_DIR / "rescue-runtime.js"
+PAUSE_CONTROLLER = SRC_DIR / "pause-controller.js"
 CONTROLLER = SRC_DIR / "controllers" / "sea-turtle-lifecycle.ts"
 LEGACY_MANIFEST = SRC_DIR / "build-manifest.legacy.json"
 
@@ -227,10 +229,12 @@ def test_controller_has_no_crab_or_young_whale():
 def test_legacy_app_retains_sea_turtle_implementation():
     """K: the legacy ordered-script lane must still contain the sea-turtle
     implementation. Since the interaction extraction the lane spans app.js
-    (shared handlers and aliases) plus sea-turtle-interaction.js (the moved
-    implementation)."""
-    text = LEGACY_APP.read_text(encoding="utf-8") + SEA_TURTLE_INTERACTION.read_text(
-        encoding="utf-8"
+    (shared handlers and aliases), sea-turtle-interaction.js (the moved
+    implementation) and rescue-runtime.js (the shared rescue pointer router)."""
+    text = (
+        LEGACY_APP.read_text(encoding="utf-8")
+        + SEA_TURTLE_INTERACTION.read_text(encoding="utf-8")
+        + RESCUE_RUNTIME.read_text(encoding="utf-8")
     )
     required_patterns = [
         "startSeaTurtleInteraction",
@@ -252,7 +256,9 @@ def test_legacy_app_retains_sea_turtle_implementation():
 def test_legacy_app_delegates_to_controller_when_available():
     """J: the legacy lane must dispatch sea-turtle through App.* methods when
     available. The start/down bridges live in sea-turtle-interaction.js via
-    the host app; the move/up/cancel/pause/shutdown bridges stay in app.js."""
+    the host app; the move/up/cancel/shutdown bridges live in
+    rescue-runtime.js and the pause bridge in pause-controller.js, each
+    resolving the live App through the host."""
     module_text = SEA_TURTLE_INTERACTION.read_text(encoding="utf-8")
     assert 'typeof host.getApp().startSeaTurtleSession === "function"' in module_text, (
         "sea-turtle-interaction.js must delegate start to the host app session"
@@ -260,21 +266,22 @@ def test_legacy_app_delegates_to_controller_when_available():
     assert (
         'typeof host.getApp().startSeaTurtleInteraction === "function"' in module_text
     ), "sea-turtle-interaction.js must delegate start to the host app interaction"
-    text = LEGACY_APP.read_text(encoding="utf-8")
-    assert "App.handleSeaTurtlePointerMove" in text, (
-        "legacy app.js must delegate pointer move to App.handleSeaTurtlePointerMove"
+    rescue_runtime = RESCUE_RUNTIME.read_text(encoding="utf-8")
+    pause_controller = PAUSE_CONTROLLER.read_text(encoding="utf-8")
+    assert "host.getApp().handleSeaTurtlePointerMove" in rescue_runtime, (
+        "rescue-runtime.js must delegate pointer move to the live App method"
     )
-    assert "App.handleSeaTurtlePointerUp" in text, (
-        "legacy app.js must delegate pointer up to App.handleSeaTurtlePointerUp"
+    assert "host.getApp().handleSeaTurtlePointerUp" in rescue_runtime, (
+        "rescue-runtime.js must delegate pointer up to the live App method"
     )
-    assert "App.handleSeaTurtlePointerCancel" in text, (
-        "legacy app.js must delegate pointer cancel to App.handleSeaTurtlePointerCancel"
+    assert "host.getApp().handleSeaTurtlePointerCancel" in rescue_runtime, (
+        "rescue-runtime.js must delegate pointer cancel to the live App method"
     )
-    assert "App.cancelSeaTurtlePointerForPause" in text, (
-        "legacy app.js must delegate pause cancel to App.cancelSeaTurtlePointerForPause"
+    assert "app.cancelSeaTurtlePointerForPause" in pause_controller, (
+        "pause-controller.js must delegate pause cancel to the live App method"
     )
-    assert "App.shutdownSeaTurtlePointer" in text, (
-        "legacy app.js must delegate shutdown to App.shutdownSeaTurtlePointer"
+    assert "host.getApp().shutdownSeaTurtlePointer" in rescue_runtime, (
+        "rescue-runtime.js must delegate shutdown to the live App method"
     )
 
 

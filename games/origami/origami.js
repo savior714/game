@@ -1,7 +1,13 @@
-/* Origami page interactions and SVG paper artwork. */
+/* Origami page controller: screens, fold engine, feedback, celebration. */
 (() => {
   const Core = window.OrigamiCore;
+  const Art = window.OrigamiArt;
   if (!Core) throw new Error('OrigamiCore must be loaded before origami.js');
+  if (!Art) throw new Error('OrigamiArt must be loaded before origami.js');
+  const Sound = window.OrigamiAudio || {
+    fold() {}, success() {}, complete() {}, error() {}, click() {},
+    unlock() {}, setMuted() { return false; }, isMuted() { return false; },
+  };
 
   const byId = (id) => document.getElementById(id);
   const screens = {
@@ -16,82 +22,37 @@
   const feedback = byId('game-feedback');
   const progressBar = document.querySelector('.origami-progress');
   const progressFill = byId('progress-fill');
+  const stepTitle = byId('step-title');
+  const stepDots = byId('step-dots');
+  const directionChip = byId('direction-chip');
+  const soundButton = byId('sound-button');
+  const readButton = byId('read-step');
+  const confettiCanvas = byId('confetti');
+
+  const DRAG_FULL_DISTANCE = 110;
+  const DRAG_COMPLETE_THRESHOLD = 0.35;
+  const TAP_DISTANCE = 18;
+  const DIRECTION_ARROW = Object.freeze({
+    up: '↑', down: '↓', left: '←', right: '→',
+  });
+  const DIRECTION_PHRASE = Object.freeze({
+    up: '위로', down: '아래로', left: '왼쪽으로', right: '오른쪽으로',
+  });
 
   let saved = Core.emptyProgress();
   let currentModel = null;
   let currentStep = 0;
   let drag = null;
+  let animating = false;
+  let queuedFolds = 0;
+  let flapScale = 1;
   let replayTimer = null;
+  let praiseIndex = 0;
   let initialized = false;
 
-  const PALETTES = {
-    boat: { main: '#62c4e8', light: '#e2f7ff', dark: '#247ea8', accent: '#fff4c7' },
-    crane: { main: '#f39ab7', light: '#fff0f5', dark: '#b85c7d', accent: '#fff4c7' },
-    plane: { main: '#f4c85a', light: '#fff8dc', dark: '#a97618', accent: '#ef8f68' },
-  };
-
-  function shapeSet(modelId, palette) {
-    const stroke = `stroke="${palette.dark}" stroke-width="5" stroke-linejoin="round"`;
-    const fineStroke = `stroke="${palette.dark}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`;
-    if (modelId === 'boat') {
-      return [
-        `<rect x="90" y="65" width="180" height="180" rx="10" fill="${palette.light}" ${stroke}/><path d="M108 85H252" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>`,
-        `<polygon points="90,65 270,65 270,245" fill="${palette.main}" ${stroke}/><path d="M90 65L270 245" ${fineStroke} opacity=".45"/>`,
-        `<polygon points="90,65 270,65 225,245 135,245" fill="${palette.main}" ${stroke}/><path d="M135 245L180 65L225 245" ${fineStroke} opacity=".5"/>`,
-        `<path d="M75 220H285L245 275H115Z" fill="${palette.main}" ${stroke}/><path d="M180 90V220" ${fineStroke}/><path d="M180 105L250 200H180Z" fill="${palette.accent}" ${stroke}/><path d="M180 120L115 200H180Z" fill="${palette.light}" ${stroke}/>` ,
-        `<path d="M70 220H290L250 278H110Z" fill="${palette.main}" ${stroke}/><path d="M180 72V220" ${fineStroke}/><path d="M180 88L265 202H180Z" fill="${palette.accent}" ${stroke}/><path d="M180 110L105 202H180Z" fill="${palette.light}" ${stroke}/><path d="M48 302Q105 278 162 302T276 302T340 302" fill="none" stroke="#62c4e8" stroke-width="7" stroke-linecap="round" opacity=".65"/>`,
-      ];
-    }
-    if (modelId === 'crane') {
-      return [
-        `<rect x="90" y="65" width="180" height="180" rx="10" fill="${palette.light}" ${stroke}/><path d="M108 85H252" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>`,
-        `<polygon points="90,65 270,65 90,245" fill="${palette.main}" ${stroke}/><path d="M90 65L270 245" ${fineStroke} opacity=".45"/>`,
-        `<polygon points="180,55 285,160 180,265 75,160" fill="${palette.main}" ${stroke}/><path d="M180 55V265M75 160H285" ${fineStroke} opacity=".4"/>`,
-        `<path d="M180 65L275 155L180 255L85 155Z" fill="${palette.main}" ${stroke}/><path d="M180 65L180 255M85 155H275" ${fineStroke} opacity=".45"/><path d="M180 65L225 25L210 85" fill="${palette.accent}" ${stroke}/>` ,
-        `<path d="M180 185L65 85L115 225L180 255L245 225L295 85Z" fill="${palette.main}" ${stroke}/><path d="M180 185L125 55L155 215" fill="${palette.light}" ${stroke}/><path d="M180 185L235 55L205 215" fill="${palette.accent}" ${stroke}/><path d="M180 185L180 275" ${fineStroke}/><circle cx="125" cy="58" r="7" fill="${palette.dark}"/>`,
-      ];
-    }
-    return [
-      `<rect x="90" y="65" width="180" height="180" rx="10" fill="${palette.light}" ${stroke}/><path d="M108 85H252" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>`,
-      `<polygon points="90,65 270,65 180,245" fill="${palette.main}" ${stroke}/><path d="M90 65L180 245L270 65" ${fineStroke} opacity=".45"/>`,
-      `<path d="M180 50L220 250L180 215L140 250Z" fill="${palette.main}" ${stroke}/><path d="M180 50V215" ${fineStroke} opacity=".45"/>`,
-      `<path d="M180 70L290 245L180 205L70 245Z" fill="${palette.main}" ${stroke}/><path d="M180 70V205M70 245L180 205L290 245" ${fineStroke} opacity=".5"/><path d="M180 70L205 25L195 90" fill="${palette.accent}" ${stroke}/>` ,
-      `<path d="M180 48L218 218L180 190L142 218Z" fill="${palette.main}" ${stroke}/><path d="M180 112L302 252L180 210L58 252Z" fill="${palette.light}" ${stroke}/><path d="M180 112V210M58 252L180 210L302 252" ${fineStroke}/><path d="M180 48L207 20L195 82" fill="${palette.accent}" ${stroke}/><circle cx="180" cy="145" r="7" fill="${palette.accent}"/>`,
-    ];
-  }
-
-  function guideFor(directionName) {
-    const direction = Core.DIRECTIONS[directionName] || Core.DIRECTIONS.up;
-    const centerX = 180;
-    const centerY = 160;
-    const tipX = centerX + direction.x * 92;
-    const tipY = centerY + direction.y * 92;
-    const baseX = centerX + direction.x * 59;
-    const baseY = centerY + direction.y * 59;
-    const perpendicularX = -direction.y;
-    const perpendicularY = direction.x;
-    const head = [
-      `${tipX},${tipY}`,
-      `${baseX + perpendicularX * 14},${baseY + perpendicularY * 14}`,
-      `${baseX - perpendicularX * 14},${baseY - perpendicularY * 14}`,
-    ].join(' ');
-    const foldLine = direction.x === 0
-      ? '<line x1="92" y1="160" x2="268" y2="160" />'
-      : '<line x1="180" y1="72" x2="180" y2="248" />';
-    return `<g class="fold-guide" fill="none" stroke="#e76f51" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g stroke-dasharray="9 10" opacity=".7">${foldLine}</g><line x1="${centerX}" y1="${centerY}" x2="${tipX}" y2="${tipY}"/><polygon points="${head}" fill="#e76f51" stroke="none"/></g>`;
-  }
-
-  function paperArt(modelId, stepIndex, showGuide = true) {
-    const model = Core.getModel(modelId);
-    if (!model) return '';
-    const palette = PALETTES[modelId] || PALETTES.boat;
-    const index = Math.max(0, Math.min(Number(stepIndex) || 0, model.steps.length));
-    const shapes = shapeSet(modelId, palette);
-    const shape = shapes[index] || shapes[shapes.length - 1];
-    const guide = showGuide && index < model.steps.length
-      ? guideFor(model.steps[index].direction)
-      : '';
-    return `<svg class="origami-art" viewBox="0 0 360 360" aria-hidden="true" focusable="false"><ellipse cx="180" cy="306" rx="112" ry="17" fill="${palette.dark}" opacity=".10"/><g class="paper-shape">${shape}</g>${guide}</svg>`;
+  function reducedMotion() {
+    return typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   function readProgress() {
@@ -121,12 +82,31 @@
 
   function showScreen(name) {
     Object.entries(screens).forEach(([screenName, element]) => {
-      element.hidden = screenName !== name;
+      if (element) element.hidden = screenName !== name;
     });
     document.body.dataset.screen = name;
   }
 
+  function nextPraise() {
+    const line = Core.PRAISE[praiseIndex % Core.PRAISE.length];
+    praiseIndex += 1;
+    return line;
+  }
+
+  function vibrate(pattern) {
+    try {
+      if (navigator && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(pattern);
+      }
+    } catch (_error) {
+      /* vibration is decorative */
+    }
+  }
+
+  /* ── Model selection ─────────────────────────────────────────── */
+
   function renderModelList() {
+    if (!modelList) return;
     modelList.replaceChildren();
     Core.MODELS.forEach((model) => {
       const count = saved.progress[model.id] || 0;
@@ -140,7 +120,7 @@
       const art = document.createElement('span');
       art.className = 'model-card__art';
       art.setAttribute('aria-hidden', 'true');
-      art.innerHTML = paperArt(model.id, model.steps.length, false);
+      art.innerHTML = Art.finalArt(model.id, { uid: `card-${model.id}` });
 
       const copy = document.createElement('span');
       copy.className = 'model-card__copy';
@@ -156,6 +136,15 @@
       description.className = 'model-card__description';
       description.textContent = model.description;
 
+      const dots = document.createElement('span');
+      dots.className = 'model-card__dots';
+      dots.setAttribute('aria-hidden', 'true');
+      model.steps.forEach((_step, index) => {
+        const dot = document.createElement('span');
+        dot.className = `model-card__dot${index < count ? ' is-filled' : ''}`;
+        dots.append(dot);
+      });
+
       const status = document.createElement('span');
       status.className = `model-card__status${complete ? ' is-complete' : ''}`;
       status.textContent = complete
@@ -164,8 +153,11 @@
           ? `이어하기 · ${count} / ${model.steps.length}`
           : '시작하기';
 
-      card.append(art, copy, description, status);
-      card.addEventListener('click', () => startModel(model.id));
+      card.append(art, copy, description, dots, status);
+      card.addEventListener('click', () => {
+        Sound.click();
+        startModel(model.id);
+      });
       modelList.append(card);
     });
   }
@@ -174,11 +166,26 @@
     const model = Core.getModel(modelId);
     if (!model) return;
     currentModel = model;
+    queuedFolds = 0;
     const complete = saved.completed.includes(model.id);
     currentStep = complete
       ? 0
       : Math.min(saved.progress[model.id] || 0, model.steps.length - 1);
     renderGame();
+  }
+
+  /* ── Game screen ─────────────────────────────────────────────── */
+
+  function renderStepDots(total, current) {
+    if (!stepDots) return;
+    stepDots.replaceChildren();
+    for (let index = 0; index < total; index += 1) {
+      const dot = document.createElement('span');
+      dot.className = 'step-dot'
+        + (index < current ? ' is-done' : '')
+        + (index === current ? ' is-current' : '');
+      stepDots.append(dot);
+    }
   }
 
   function renderGame() {
@@ -187,38 +194,97 @@
     if (!step) return;
     showScreen('game');
     byId('model-name').textContent = `${currentModel.name} 도안`;
-    byId('step-title').textContent = step.title;
+    stepTitle.textContent = step.title;
     byId('step-instruction').textContent = step.instruction;
     byId('step-hint').textContent = step.hint;
     byId('step-counter').textContent = `${currentStep + 1} / ${currentModel.steps.length}단계`;
-    paperStage.innerHTML = paperArt(currentModel.id, currentStep);
+    renderStepDots(currentModel.steps.length, currentStep);
+    if (directionChip) {
+      directionChip.textContent = `${DIRECTION_ARROW[step.direction] || '↑'} ${DIRECTION_PHRASE[step.direction] || ''} 밀어요`;
+    }
+    flapScale = 1;
+    paperStage.innerHTML = Art.paperArt(currentModel.id, currentStep, {
+      uid: `stage-${currentModel.id}-${currentStep}`,
+    });
     paperStage.setAttribute('aria-label', `${currentModel.name} ${step.title}. 드래그하거나 Enter 키를 눌러 주세요.`);
     paperStage.dataset.model = currentModel.id;
     paperStage.dataset.step = String(currentStep);
     feedback.textContent = '';
-    const completedFolds = currentStep;
-    const percentage = (completedFolds / currentModel.steps.length) * 100;
+    const percentage = (currentStep / currentModel.steps.length) * 100;
     progressFill.style.width = `${percentage}%`;
     progressBar.setAttribute('aria-valuemax', String(currentModel.steps.length));
-    progressBar.setAttribute('aria-valuenow', String(completedFolds));
+    progressBar.setAttribute('aria-valuenow', String(currentStep));
   }
 
   function renderCompletion() {
     if (!currentModel) return;
     showScreen('completion');
-    byId('completion-art').innerHTML = paperArt(currentModel.id, currentModel.steps.length, false);
+    byId('completion-art').innerHTML = Art.finalArt(currentModel.id, {
+      uid: `done-${currentModel.id}`,
+    });
     byId('completion-title').textContent = `${currentModel.name} 완성!`;
     byId('completion-message').textContent = currentModel.completion;
     byId('completion-progress').textContent = `${currentModel.steps.length}단계를 모두 접었어요.`;
     progressFill.style.width = '100%';
     progressBar.setAttribute('aria-valuenow', String(currentModel.steps.length));
+    Sound.complete();
+    vibrate([30, 40, 30]);
+    celebrate([currentModel.color, currentModel.accent, currentModel.dark, '#ffffff']);
+  }
+
+  /* ── Fold engine ─────────────────────────────────────────────── */
+
+  function flapElements() {
+    const flap = paperStage.querySelector('.flap');
+    const shade = paperStage.querySelector('.flap-shade');
+    return { flap, shade };
+  }
+
+  function applyFlapScale(scale) {
+    flapScale = scale;
+    const { flap, shade } = flapElements();
+    if (!flap) return;
+    const mode = flap.dataset.flapMode || '';
+    const transform = Art.flapTransform(mode, scale);
+    if (transform) {
+      flap.setAttribute('transform', transform);
+    } else {
+      flap.removeAttribute('transform');
+    }
+    if (shade) {
+      shade.setAttribute('opacity', String(Math.max(0, Math.min(1, 1 - scale)) * 0.25));
+    }
+  }
+
+  function animateFlap(fromScale, toScale, duration) {
+    return new Promise((resolve) => {
+      if (reducedMotion() || duration <= 0) {
+        applyFlapScale(toScale);
+        resolve();
+        return;
+      }
+      const startedAt = performance.now();
+      function frame(now) {
+        const t = Math.min(1, (now - startedAt) / duration);
+        const eased = 1 - (1 - t) ** 3;
+        applyFlapScale(fromScale + (toScale - fromScale) * eased);
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          resolve();
+        }
+      }
+      requestAnimationFrame(frame);
+    });
   }
 
   function advanceFold() {
-    if (!currentModel || currentStep >= currentModel.steps.length) return;
+    if (!currentModel || animating || currentStep >= currentModel.steps.length) return;
     const nextStep = currentStep + 1;
     saved = Core.recordFold(saved, currentModel.id, nextStep, Date.now());
     persistProgress();
+    Sound.success();
+    vibrate(15);
     if (nextStep >= currentModel.steps.length) {
       currentStep = currentModel.steps.length;
       renderCompletion();
@@ -226,17 +292,134 @@
     }
     currentStep = nextStep;
     renderGame();
-    feedback.textContent = '잘 접었어요! 다음 단계로 넘어갔어요.';
-    byId('step-title').focus({ preventScroll: true });
+    feedback.textContent = nextPraise();
+    stepTitle.focus({ preventScroll: true });
   }
+
+  async function completeFold(fromScale) {
+    if (!currentModel || currentStep >= currentModel.steps.length) return;
+    if (animating) {
+      // Keep every explicit tap/keyboard request in order, including rapid
+      // taps while the previous paper flap is still moving.
+      queuedFolds += 1;
+      return;
+    }
+    const model = currentModel;
+    const stepIndex = currentStep;
+    animating = true;
+    Sound.fold();
+    await animateFlap(fromScale, 0, 280);
+    if (currentModel !== model || currentStep !== stepIndex) {
+      animating = false;
+      queuedFolds = 0;
+      return;
+    }
+    animating = false;
+    advanceFold();
+    if (queuedFolds > 0 && currentModel && currentStep < currentModel.steps.length) {
+      queuedFolds -= 1;
+      void completeFold(1);
+    } else {
+      queuedFolds = 0;
+    }
+  }
+
+  async function springBack(fromScale) {
+    if (animating) return;
+    animating = true;
+    await animateFlap(fromScale, 1, 220);
+    animating = false;
+  }
+
+  function dragProgress(event) {
+    if (!drag || !currentModel) return null;
+    const step = currentModel.steps[currentStep];
+    if (!step) return null;
+    const direction = Core.DIRECTIONS[step.direction] || Core.DIRECTIONS.up;
+    const deltaX = event.clientX - drag.x;
+    const deltaY = event.clientY - drag.y;
+    const dot = deltaX * direction.x + deltaY * direction.y;
+    const distance = Math.hypot(deltaX, deltaY);
+    const progress = Math.max(0, Math.min(1, dot / DRAG_FULL_DISTANCE));
+    return { distance, progress };
+  }
+
+  function onPointerDown(event) {
+    if (animating || !currentModel || currentStep >= currentModel.steps.length) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    paperStage.classList.add('is-dragging');
+    Sound.unlock();
+    if (typeof paperStage.setPointerCapture === 'function') {
+      try { paperStage.setPointerCapture(event.pointerId); } catch (_error) { /* ignore */ }
+    }
+  }
+
+  function onPointerMove(event) {
+    if (!drag || event.pointerId !== drag.id) return;
+    const result = dragProgress(event);
+    if (!result) return;
+    if (result.progress > 0.02) {
+      applyFlapScale(1 - result.progress);
+    }
+  }
+
+  function onPointerUp(event) {
+    if (!drag || event.pointerId !== drag.id || !currentModel) return;
+    const result = dragProgress(event);
+    const step = currentModel.steps[currentStep];
+    const direction = Core.DIRECTIONS[step.direction] || Core.DIRECTIONS.up;
+    drag = null;
+    paperStage.classList.remove('is-dragging');
+    if (typeof paperStage.hasPointerCapture === 'function'
+      && paperStage.hasPointerCapture(event.pointerId)) {
+      try { paperStage.releasePointerCapture(event.pointerId); } catch (_error) { /* ignore */ }
+    }
+    if (!result) return;
+    if (result.distance < TAP_DISTANCE) {
+      completeFold(1);
+    } else if (result.progress >= DRAG_COMPLETE_THRESHOLD) {
+      completeFold(1 - result.progress);
+    } else {
+      springBack(1 - result.progress);
+      Sound.error();
+      feedback.textContent = `${step.instruction} ${direction.label} 방향으로 밀어 보세요.`;
+    }
+  }
+
+  function onPointerCancel() {
+    if (!drag) return;
+    const fromScale = flapScale;
+    drag = null;
+    paperStage.classList.remove('is-dragging');
+    springBack(fromScale);
+  }
+
+  function onStageKeydown(event) {
+    if (event.target !== paperStage || !currentModel) return;
+    const step = currentModel.steps[currentStep];
+    if (!step) return;
+    const arrowMap = {
+      ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+    };
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      completeFold(1);
+    } else if (arrowMap[event.key] === step.direction) {
+      event.preventDefault();
+      completeFold(1);
+    }
+  }
+
+  /* ── Replay, navigation, celebration ─────────────────────────── */
 
   function replayStep() {
     if (!currentModel?.steps[currentStep]) return;
     window.clearTimeout(replayTimer);
     paperStage.classList.remove('is-replaying');
-    // Force a reflow so repeated replays restart the guide animation.
     paperStage.getBoundingClientRect();
     paperStage.classList.add('is-replaying');
+    Sound.click();
     feedback.textContent = `${currentModel.steps[currentStep].title}을 다시 볼게요.`;
     replayTimer = window.setTimeout(() => {
       paperStage.classList.remove('is-replaying');
@@ -247,81 +430,122 @@
     currentModel = null;
     currentStep = 0;
     drag = null;
+    queuedFolds = 0;
     renderModelList();
     showScreen('models');
   }
 
-  function resetDragVisual() {
-    paperStage.classList.remove('is-dragging');
-    const art = paperStage.querySelector('.origami-art');
-    if (art) art.style.transform = '';
-  }
-
-  function onPointerDown(event) {
-    if (event.button !== 0 || !currentModel || currentStep >= currentModel.steps.length) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    paperStage.classList.add('is-dragging');
-    if (typeof paperStage.setPointerCapture === 'function') {
-      paperStage.setPointerCapture(event.pointerId);
+  function celebrate(colors) {
+    if (reducedMotion() || !confettiCanvas || !confettiCanvas.getContext) return;
+    const ctx = confettiCanvas.getContext('2d');
+    if (!ctx) return;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    confettiCanvas.width = width;
+    confettiCanvas.height = height;
+    const palette = colors.filter(Boolean);
+    const particles = Array.from({ length: 90 }, () => ({
+      x: Math.random() * width,
+      y: -20 - Math.random() * height * 0.35,
+      vx: (Math.random() - 0.5) * 2.2,
+      vy: 2 + Math.random() * 3.2,
+      size: 5 + Math.random() * 6,
+      color: palette[Math.floor(Math.random() * palette.length)],
+      rotation: Math.random() * Math.PI,
+      spin: (Math.random() - 0.5) * 0.22,
+    }));
+    const startedAt = performance.now();
+    function frame(now) {
+      const elapsed = now - startedAt;
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalAlpha = elapsed > 2200 ? Math.max(0, 1 - (elapsed - 2200) / 400) : 1;
+      particles.forEach((particle) => {
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+        particle.rotation += particle.spin;
+        ctx.save();
+        ctx.translate(particle.x, particle.y);
+        ctx.rotate(particle.rotation);
+        ctx.fillStyle = particle.color;
+        ctx.fillRect(-particle.size / 2, -particle.size / 2, particle.size, particle.size * 0.62);
+        ctx.restore();
+      });
+      if (elapsed < 2600) {
+        requestAnimationFrame(frame);
+      } else {
+        ctx.clearRect(0, 0, width, height);
+      }
     }
+    requestAnimationFrame(frame);
   }
 
-  function onPointerMove(event) {
-    if (!drag || event.pointerId !== drag.id) return;
-    const deltaX = event.clientX - drag.x;
-    const deltaY = event.clientY - drag.y;
-    if (Math.hypot(deltaX, deltaY) < 8) return;
-    const art = paperStage.querySelector('.origami-art');
-    if (art) art.style.transform = `translate(${deltaX * 0.12}px, ${deltaY * 0.12}px)`;
+  /* ── Sound toggle + read aloud ───────────────────────────────── */
+
+  function renderSoundButton() {
+    if (!soundButton) return;
+    const muted = Sound.isMuted();
+    soundButton.setAttribute('aria-pressed', String(!muted));
+    soundButton.setAttribute('aria-label', muted ? '효과음 켜기' : '효과음 끄기');
+    soundButton.textContent = muted ? '🔇 조용히' : '🔊 소리';
   }
 
-  function onPointerUp(event) {
-    if (!drag || event.pointerId !== drag.id || !currentModel) return;
-    const deltaX = event.clientX - drag.x;
-    const deltaY = event.clientY - drag.y;
-    const distance = Math.hypot(deltaX, deltaY);
-    const step = currentModel.steps[currentStep];
-    const direction = Core.DIRECTIONS[step.direction] || Core.DIRECTIONS.up;
-    const dot = deltaX * direction.x + deltaY * direction.y;
-    const isTap = distance < 18;
-    const isCorrectDrag = distance >= 24 && dot >= distance * 0.35;
-    drag = null;
-    resetDragVisual();
-    if (typeof paperStage.hasPointerCapture === 'function'
-      && paperStage.hasPointerCapture(event.pointerId)) {
-      paperStage.releasePointerCapture(event.pointerId);
-    }
-    if (isTap || isCorrectDrag) {
-      advanceFold();
+  function toggleSound() {
+    Sound.setMuted(!Sound.isMuted());
+    renderSoundButton();
+    if (!Sound.isMuted()) Sound.click();
+  }
+
+  function bindReadAloud() {
+    if (!readButton) return;
+    const readText = () => {
+      if (!currentModel?.steps[currentStep]) return '';
+      const step = currentModel.steps[currentStep];
+      return `${step.title} ${step.instruction}`;
+    };
+    if (window.AidenReadAloud && typeof window.AidenReadAloud.bindReadButton === 'function') {
+      window.AidenReadAloud.bindReadButton(readButton, readText);
     } else {
-      feedback.textContent = `${step.instruction} ${direction.label} 방향으로 밀어 보세요.`;
+      readButton.addEventListener('click', () => {
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(readText());
+            utterance.lang = 'ko-KR';
+            window.speechSynthesis.speak(utterance);
+          }
+        } catch (_error) {
+          /* speech is optional */
+        }
+      });
     }
   }
 
-  function onPointerCancel() {
-    drag = null;
-    resetDragVisual();
-  }
+  /* ── Events + init ───────────────────────────────────────────── */
 
   function bindEvents() {
-    byId('back-to-models').addEventListener('click', backToModels);
-    byId('choose-another').addEventListener('click', backToModels);
+    byId('back-to-models').addEventListener('click', () => {
+      Sound.click();
+      backToModels();
+    });
+    byId('choose-another').addEventListener('click', () => {
+      Sound.click();
+      backToModels();
+    });
     byId('replay-model').addEventListener('click', () => {
       if (!currentModel) return;
+      Sound.click();
       currentStep = 0;
       renderGame();
     });
-    foldButton.addEventListener('click', advanceFold);
+    foldButton.addEventListener('click', () => completeFold(1));
     replayButton.addEventListener('click', replayStep);
+    if (soundButton) soundButton.addEventListener('click', toggleSound);
+    bindReadAloud();
     paperStage.addEventListener('pointerdown', onPointerDown);
     paperStage.addEventListener('pointermove', onPointerMove);
     paperStage.addEventListener('pointerup', onPointerUp);
     paperStage.addEventListener('pointercancel', onPointerCancel);
-    paperStage.addEventListener('keydown', (event) => {
-      if (event.target !== paperStage || (event.key !== 'Enter' && event.key !== ' ')) return;
-      event.preventDefault();
-      advanceFold();
-    });
+    paperStage.addEventListener('keydown', onStageKeydown);
     window.addEventListener('cloud-sync-complete', () => {
       saved = readProgress();
       renderModelList();
@@ -334,6 +558,7 @@
     saved = readProgress();
     bindEvents();
     renderModelList();
+    renderSoundButton();
     showScreen('models');
     window.OrigamiGame = Object.freeze({
       storageKey: Core.STORAGE_KEY,

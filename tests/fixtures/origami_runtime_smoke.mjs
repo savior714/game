@@ -522,7 +522,135 @@ byId.get('read-step').fire('click', {});
 await pump(60);
 check('read-aloud button does not change the fold', state().step === stepBeforeRead, String(state().step));
 
-/* ── ⑧ 기하 계약: 접힌 자리 = 다음 단계의 시작 자리 ── */
+/* ── ⑨ 단계가 갈리는 순간이 눈에 보이지 않아야 한다 ── */
+
+check('art exposes the two cameras of a fold', typeof Art.stepViews === 'function');
+Core.MODELS.forEach((model) => {
+  model.steps.forEach((step, index) => {
+    const views = Art.stepViews(model.id, index);
+    const nextStep = Art.stepGeometry(model.id, index + 1);
+    check(`${model.id} fold ${index + 1} ends where fold ${index + 2} starts on screen`,
+      views && nextStep
+        && Math.abs(views.after.scale - nextStep.view.scale) < 1e-9
+        && Math.abs(views.after.x - nextStep.view.x) < 1e-9
+        && Math.abs(views.after.y - nextStep.view.y) < 1e-9,
+      JSON.stringify(views && views.after));
+    check(`${model.id} fold ${index + 1} camera does not zoom backwards`,
+      views.after.scale >= views.before.scale - 1e-9,
+      `${views.before.scale}->${views.after.scale}`);
+  });
+});
+
+/* 새 섹션은 처음부터 접는 게 확실해야 한다(이어 접기는 ⑥ 에서 이미 봤다). */
+store.set(Core.STORAGE_KEY, JSON.stringify({ schemaVersion: 1, progress: { boat: 0, crane: 0, plane: 0 }, completed: [] }));
+window.dispatchEvent({ type: 'cloud-sync-complete' });
+game.startModel('boat');
+await pump(420);
+const boatViews = Art.stepViews('boat', 0);
+check('camera starts the step at its pre-fold view',
+  Math.abs(Number((stage().querySelector('.paper-frame').getAttribute('transform')
+    .match(/scale\(([-\d.]+)/) || [0, boatViews.before.scale])[1]) - boatViews.before.scale) < 0.01,
+  stage().querySelector('.paper-frame').getAttribute('transform'));
+
+/* 손이 가는 동안 카메라도 함께 간다(접기 중간에 뷰가 제자리에 묶여 있으면 안 된다). */
+const cameraTrail = [];
+stage().fire('pointerdown', { clientX: 200, clientY: 300 });
+for (const at of [0.25, 0.5, 0.75, 1]) {
+  stage().fire('pointermove', { clientX: 200, clientY: 300 + 170 * at });
+  cameraTrail.push(stage().querySelector('.paper-frame').getAttribute('transform'));
+}
+stage().fire('pointerup', { clientX: 200, clientY: 470 });
+check('camera follows the finger through the fold',
+  new Set(cameraTrail).size === cameraTrail.length, cameraTrail[0]);
+check('camera lands on the next step view mid-drag',
+  cameraTrail[cameraTrail.length - 1].includes(boatViews.after.scale.toFixed(4))
+    || cameraTrail[cameraTrail.length - 1].includes(String(Fold.round(boatViews.after.scale))),
+  cameraTrail[cameraTrail.length - 1]);
+await pump(1200);
+
+/* 접기 끝 그림과 다음 단계 시작 그림은 같은 카메라·같은 기하에서 시작한다. */
+check('after a commit the step starts folded flat', state().step === 1 && /scale\(1 1\)/
+  .test(flaps()[0].getAttribute('transform') || ''), JSON.stringify(state()));
+
+/* flap 은 절반을 지나면 뒷면으로 넘어간다 — 화면이 갈릴 때 면 색이 튀지 않는다. */
+const midFold = Art.paperArt('boat', 0, { uid: 'mid', progress: 0.5 });
+const flatFold = Art.paperArt('boat', 0, { uid: 'flat', progress: 0 });
+const doneFold = Art.paperArt('boat', 0, { uid: 'done', progress: 1 });
+check('mid fold crossfades front and back faces',
+  midFold.includes('class="flap-face"') && midFold.includes('class="flap-back"'), '');
+check('flat paper shows only its face', !flatFold.includes('class="flap-back"'));
+check('folded flap shows only its back', doneFold.includes('class="flap-back"') === false
+  && doneFold.includes('class="flap-face"') === false
+  && (doneFold.match(/fill="url\(#back-/g) || []).length > 0, '');
+
+/* 접힌 자리를 잠시 머무는 동안 도착 표시가 켜진다. */
+game.startModel('plane');
+await pump(420);
+const landed = [];
+byId.get('fold-button').fire('click', {});
+for (const at of [120, 300, 460, 520, 700]) {
+  await pump(at - (landed.length ? landed.at(-1)[0] : 0));
+  landed.push([at, stage().classList.contains('is-landed'), state().phase]);
+}
+check('landed highlight shows after the fold and clears before the next step',
+  landed.some(([, on]) => on) && !stage().classList.contains('is-landed'),
+  JSON.stringify(landed));
+
+/* 재연은 실제 접기보다 느리게, 안내를 지우지 않고 끝나야 한다. */
+game.startModel('crane');
+await pump(80);
+byId.get('replay-step').fire('click', {});
+await pump(300);
+check('replay keeps the crease guide visible', !stage().classList.contains('is-folding'),
+  stage().className);
+await pump(3000);
+check('replay returns the paper unfolded and unlocked',
+  state().phase === 'idle' && state().step === 0, JSON.stringify(state()));
+
+/* 이음새에서 종이의 '덮인 넓이'가 변하지 않는다 — 윤곽은 같은 자리다. */
+Core.MODELS.forEach((model) => {
+  const painted = (index) => {
+    const geometry = Art.stepGeometry(model.id, index);
+    const flapArea = geometry.groups.reduce((sum, group) => sum + Fold.stackArea(group.moving), 0);
+    return Fold.stackArea(geometry.base) + flapArea;
+  };
+  for (let index = 0; index + 1 < model.steps.length; index += 1) {
+    const settled = Fold.stackArea(Fold.layersAfter(model, index));
+    check(`${model.id} seam ${index + 1}->${index + 2} paints the same paper`,
+      Math.abs(painted(index) - settled) < 1e-6 && Math.abs(painted(index + 1) - settled) < 1e-6,
+      `${Fold.round(painted(index))}/${Fold.round(settled)}/${Fold.round(painted(index + 1))}`);
+  }
+});
+
+/* 단계가 갈리는 순간 실선만 짧게 누운다(is-stitched). 윤곽은 그대로다. */
+store.set(Core.STORAGE_KEY, JSON.stringify({ schemaVersion: 1, progress: { boat: 0, crane: 0, plane: 0 }, completed: [] }));
+window.dispatchEvent({ type: 'cloud-sync-complete' });
+game.startModel('boat');
+await pump(420);
+byId.get('fold-button').fire('click', {});
+await pump(game.timings.FOLD_MS + 20);
+const stitchedSeen = [];
+for (let tick = 0; tick < 14; tick += 1) {
+  await pump(30);
+  stitchedSeen.push(stage().classList.contains('is-stitched'));
+}
+check('the seam fades the new crease lines in', stitchedSeen.some(Boolean), JSON.stringify(stitchedSeen));
+check('timings are exposed for tests to follow', game.timings.FOLD_MS > game.timings.STEP_MS
+  && game.timings.LAND_MS > 0 && game.timings.REPLAY_MS > game.timings.FOLD_MS,
+  JSON.stringify(game.timings));
+check('the seam highlight clears itself', !stage().classList.contains('is-stitched')
+  && !stage().classList.contains('is-landed'), stage().className);
+
+/* 되돌리기도 같은 자리에서 시작한다: 접힌 뷰에서 펼쳐진다. */
+const foldedCamera = stage().querySelector('.paper-frame').getAttribute('transform');
+game.undo();
+await pump(60);
+const undoCamera = stage().querySelector('.paper-frame').getAttribute('transform');
+check('undo starts from the folded camera, not a jump', undoCamera !== foldedCamera, `${foldedCamera} -> ${undoCamera}`);
+await pump(700);
+check('undo settles flat and unlocked', state().phase === 'idle' && state().step === 0, JSON.stringify(state()));
+
+/* ── ⑩ 기하 계약: 접힌 자리 = 다음 단계의 시작 자리 ── */
 
 Core.MODELS.forEach((model) => {
   model.steps.forEach((step, index) => {

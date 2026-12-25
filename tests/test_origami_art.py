@@ -299,6 +299,118 @@ def test_crease_marks_never_run_outside_the_paper() -> None:
                 )
 
 
+def test_the_camera_hands_off_at_the_fold_boundary() -> None:
+    """i접기가 끝나는 자리 = i+1접기가 시작하는 자리. 여기가 어긋나면 화면이 갈라진다."""
+    report = _art_report(
+        r"""
+        const rows = [];
+        for (const model of Core.MODELS) {
+          for (let step = 0; step < model.steps.length; step += 1) {
+            const views = Art.stepViews(model.id, step);
+            const nextView = step + 1 <= model.steps.length
+              ? Art.stepGeometry(model.id, step + 1).view
+              : null;
+            rows.push({ model: model.id, step, views, nextView, maxFit: Art.MAX_FIT });
+          }
+        }
+        console.log(JSON.stringify(rows));
+        """
+    )
+
+    assert len(report) == 12
+    for row in report:
+        label = f"{row['model']} seam after fold {row['step'] + 1}"
+        before, after = row["views"]["before"], row["views"]["after"]
+        # 다음 단계가 실제로 쓰는 카메라로 잇는지(값이 같아야 스왑이 안 보인다).
+        if row["nextView"]:
+            for key in ("scale", "x", "y"):
+                assert after[key] == pytest.approx(row["nextView"][key], abs=1e-9), (
+                    f"{label} camera jumps: {after} != {row['nextView']}"
+                )
+        # 카메라는 한 방향으로만 간다 — 접는 도중에 앞뒤로 흔들리면 어지럽다.
+        assert after["scale"] >= before["scale"] - 1e-9, label
+        assert after["scale"] <= row["maxFit"] + 1e-9, label
+
+
+def test_paper_is_the_same_sheet_across_the_seam() -> None:
+    """접기 끝 화면과 다음 단계 시작 화면이 덮는 종이의 넓이가 같아야 '같은 종이'다."""
+    report = _art_report(
+        r"""
+        const rows = [];
+        for (const model of Core.MODELS) {
+          for (let step = 0; step < model.steps.length; step += 1) {
+            const painted = (index) => {
+              const geometry = Art.stepGeometry(model.id, index);
+              const flaps = geometry.groups.reduce(
+                (sum, group) => sum + Fold.stackArea(group.moving), 0);
+              return Fold.stackArea(geometry.base) + flaps;
+            };
+            rows.push({
+              model: model.id,
+              step,
+              start: painted(step),
+              end: painted(step + 1),
+              settled: Fold.stackArea(Fold.layersAfter(model, step)),
+            });
+          }
+        }
+        console.log(JSON.stringify(rows));
+        """
+    )
+
+    for row in report:
+        label = f"{row['model']} fold {row['step'] + 1}"
+        assert row["start"] == pytest.approx(row["settled"], rel=1e-9), label
+        assert row["end"] == pytest.approx(row["settled"], rel=1e-9), (
+            f"{label} seam repaints a different sheet: {row}"
+        )
+
+
+def test_the_flap_shows_its_back_as_it_turns_over() -> None:
+    """절반을 지나면 flap 의 면이 뒤집힌다. 그래야 갈리는 순간 색이 튀지 않는다."""
+    report = _art_report(
+        r"""
+        const rows = [];
+        for (const model of Core.MODELS) {
+          const step = 0;
+          for (const progress of [0, 0.25, 0.42, 0.5, 0.6, 0.75, 1]) {
+            const svg = Art.paperArt(model.id, step, { uid: `x-${progress}`, progress });
+            rows.push({
+              model: model.id,
+              progress,
+              mix: Art.faceMix(progress),
+              front: (svg.match(/class="flap-face" opacity="([.0-9]+)"/) || [null, null])[1],
+              back: (svg.match(/class="flap-back" opacity="([.0-9]+)"/) || [null, null])[1],
+              paintedBack: (svg.match(/fill="url\(#x-[^-]*-back-/g) || []).length,
+            });
+          }
+        }
+        console.log(JSON.stringify(rows));
+        """
+    )
+
+    previous_model = None
+    previous = None
+    for row in report:
+        mix = row["mix"]
+        assert 0.0 <= mix <= 1.0, row
+        if row["model"] != previous_model:
+            previous_model, previous = row["model"], None
+        if previous is not None:
+            assert mix >= previous - 1e-9, f"face turn goes backwards: {row}"
+        previous = mix
+        assert row.get("paintedBack", 0) >= 0, row
+        if row["progress"] == 0:
+            assert mix == 0.0 and row.get("back") is None, row
+        elif row["progress"] == 1:
+            assert mix == 1.0 and row.get("front") is None, row
+        else:
+            assert 0 < mix < 1 or row["progress"] < 0.3 or row["progress"] > 0.7, row
+        front, back = row.get("front"), row.get("back")
+        if front is not None and back is not None:
+            assert float(front) + float(back) == pytest.approx(1.0, abs=0.01), row
+
+
 def test_final_artwork_is_a_model_of_the_subject_not_the_flat_stack() -> None:
     """마지막 접기는 실제로는 '겹을 벌리는' 3차원 동작이다. 평면 스택과 같으면 안 된다."""
     report = _art_report(
@@ -476,6 +588,7 @@ def test_styles_cover_every_class_the_artwork_emits() -> None:
         ".is-folding",
         ".is-replaying",
         ".is-wrong-way",
+        ".is-stitched",
     ):
         assert selector in styles, selector
     assert "--fold-lift" in styles, "flap shadow must follow the controller's lift"

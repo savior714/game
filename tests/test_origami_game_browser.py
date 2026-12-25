@@ -79,10 +79,14 @@ def test_origami_drag_tap_completion_and_reentry_browser(page, server) -> None:
     center_y = box["y"] + box["height"] / 2
     page.mouse.move(center_x, center_y)
     page.mouse.down()
+    idle_camera = stage.locator(".paper-frame").get_attribute("transform")
     page.mouse.move(center_x, center_y + 40, steps=4)
     # Mid-drag the paper is standing up: the flap transform must have changed.
     mid_transform = stage.locator(".flap").first.get_attribute("transform")
     assert mid_transform != idle_transform, "flap does not follow the finger"
+    # ...and the camera moves with the hand, so the fold is one continuous motion.
+    mid_camera = stage.locator(".paper-frame").get_attribute("transform")
+    assert mid_camera != idle_camera, "camera does not follow the finger"
     page.mouse.move(center_x, center_y + 140, steps=4)
     page.mouse.up()
     expect(page.locator("#step-counter")).to_have_text("2 / 4접기")

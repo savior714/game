@@ -15,6 +15,7 @@ BUILD_MANIFEST = DOMAIN_SRC / "build-manifest.json"
 LEGACY_MANIFEST = DOMAIN_SRC / "build-manifest.legacy.json"
 APP_JS = DOMAIN_SRC / "app.js"
 TRAVEL_RUNTIME_JS = DOMAIN_SRC / "travel-runtime.js"
+RESCUE_ARRIVAL_JS = DOMAIN_SRC / "rescue-arrival.js"
 TRAVEL_SCENE_JS = DOMAIN_SRC / "travel-scene.js"
 ESM_DIR = DOMAIN_SRC / "esm"
 ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
@@ -35,6 +36,10 @@ def _load_app_js():
 
 def _load_travel_runtime_js():
     return TRAVEL_RUNTIME_JS.read_text(encoding="utf-8")
+
+
+def _load_rescue_arrival_js():
+    return RESCUE_ARRIVAL_JS.read_text(encoding="utf-8")
 
 
 def _load_travel_scene_js():
@@ -269,10 +274,10 @@ def test_no_network_or_remote_loads_in_travel_scene():
 
 def test_rescue_arrival_exits_travel_scene():
     """beginRescueArrival must stop the travel runtime, which exits TravelScene."""
-    source = _load_app_js()
+    source = _load_rescue_arrival_js()
     runtime_source = _load_travel_runtime_js()
     begin_pos = source.find("function beginRescueArrival")
-    assert begin_pos != -1, "Could not locate beginRescueArrival in app.js"
+    assert begin_pos != -1, "Could not locate beginRescueArrival in rescue-arrival.js"
     body_start = source.index("{", begin_pos)
     depth = 0
     body_end = body_start
@@ -285,8 +290,8 @@ def test_rescue_arrival_exits_travel_scene():
                 body_end = i
                 break
     body = source[body_start:body_end]
-    assert "App.stopTravelRuntime" in body, (
-        "beginRescueArrival does not call App.stopTravelRuntime()"
+    assert "host.getApp().stopTravelRuntime" in body, (
+        "beginRescueArrival does not stop the travel runtime through the live App"
     )
     assert "TravelScene.exit" in runtime_source, (
         "travel-runtime.js does not call TravelScene.exit() when the runtime stops"

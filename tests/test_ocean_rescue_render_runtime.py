@@ -107,6 +107,7 @@ def test_app_separates_visible_input_from_paint_surface_and_gates_production_boo
     source = APP.read_text(encoding="utf-8")
     runtime_source = (SRC / "travel-runtime.js").read_text(encoding="utf-8")
     rescue_source = (SRC / "rescue-runtime.js").read_text(encoding="utf-8")
+    arrival_source = (SRC / "rescue-arrival.js").read_text(encoding="utf-8")
     assert "function resolveVisibleInputCanvas" in source
     assert "function resolvePaintCanvas" in source
     assert "function resolvePaintContext" in source
@@ -120,7 +121,8 @@ def test_app_separates_visible_input_from_paint_surface_and_gates_production_boo
     # the rescue-site frame is painted by the single arrival handoff owner.
     assert "travelPaintCanvas" not in source
     assert (
-        "renderRescueSiteFrame(resolvePaintCanvas(), resolvePaintContext())" in source
+        "renderRescueSiteFrame(host.resolvePaintCanvas(), host.resolvePaintContext())"
+        in arrival_source
     )
     pointer_source = (SRC / "pointer-input.js").read_text(encoding="utf-8")
     assert "RenderRuntime.mapClientToLogical" in pointer_source, (

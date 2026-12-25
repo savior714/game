@@ -10,6 +10,7 @@ SCENE = SRC / "sea-turtle-scene.js"
 APP = SRC / "app.js"
 TRAVEL_RUNTIME = SRC / "travel-runtime.js"
 RESCUE_RUNTIME = SRC / "rescue-runtime.js"
+RESCUE_ARRIVAL = SRC / "rescue-arrival.js"
 INTERACTION = SRC / "sea-turtle-interaction.js"
 RUNTIME = SRC / "render-runtime.js"
 MANIFEST = SRC / "build-manifest.json"
@@ -286,7 +287,7 @@ def test_app_mounts_before_interaction_and_syncs_after_domain_calls():
     source = text(APP)
     interaction = text(INTERACTION)
     assert "var SeaTurtleScene = window.OceanRescue.SeaTurtleScene || null;" in source
-    assert "SeaTurtleScene.prepare(sequence)" in source
+    assert "SeaTurtleScene.prepare(sequence)" in text(RESCUE_ARRIVAL)
     assert "SeaTurtleScene.activate()" in interaction
     assert "SeaTurtleScene.sync(SeaTurtle.getSnapshot(), intent)" in interaction
     assert "RenderRuntime.setLegacyBridgeVisible(false)" in text(SCENE)
@@ -294,10 +295,10 @@ def test_app_mounts_before_interaction_and_syncs_after_domain_calls():
 
 
 def test_app_does_not_use_authored_scene_for_other_missions():
-    source = text(APP)
+    rescue_arrival = text(RESCUE_ARRIVAL)
     rescue_runtime = text(RESCUE_RUNTIME)
-    assert "SeaTurtleScene.exit()" in source
-    assert "mission.id === SeaTurtle.MissionId" in source
+    assert "SeaTurtleScene.exit()" in rescue_arrival
+    assert "mission.id === SeaTurtle.MissionId" in rescue_arrival
     assert (
         "host.getActiveRescueSequence().missionId === SeaTurtle.MissionId"
         in rescue_runtime

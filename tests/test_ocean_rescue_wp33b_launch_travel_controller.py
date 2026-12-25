@@ -18,6 +18,7 @@ SRC_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 ESM_APP = SRC_DIR / "esm" / "app.js"
 LEGACY_APP = SRC_DIR / "app.js"
 PAUSE_CONTROLLER = SRC_DIR / "pause-controller.js"
+RESCUE_ARRIVAL = SRC_DIR / "rescue-arrival.js"
 LEGACY_MANIFEST = SRC_DIR / "build-manifest.legacy.json"
 CONTROLLER = SRC_DIR / "controllers" / "launch-travel.ts"
 RUNTIME_ABI = SRC_DIR / "contracts" / "runtime-abi.ts"
@@ -295,14 +296,15 @@ def test_canonical_app_installs_controllers_in_order() -> None:
 def test_legacy_direct_callers_dispatch_through_installed_app() -> None:
     text = LEGACY_APP.read_text(encoding="utf-8")
     pause_text = PAUSE_CONTROLLER.read_text(encoding="utf-8")
+    arrival_text = RESCUE_ARRIVAL.read_text(encoding="utf-8")
     required = (
         "App.backToMissionSelect();",
         "App.launchSelectedGup();",
         "App.skipLaunch();",
-        "App.stopTravelRuntime();",
     )
     for marker in required:
         assert marker in text
+    assert "host.getApp().stopTravelRuntime();" in arrival_text
     pause_required = (
         "var app = host.getApp();",
         "app.pauseTravelRuntime();",

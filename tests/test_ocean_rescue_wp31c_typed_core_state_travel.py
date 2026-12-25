@@ -279,8 +279,8 @@ def test_legacy_rollback_manifest_keeps_state_and_travel_ownership() -> None:
     files = {e["file"] for e in data["scripts"]}
     assert "state.js" in files, "legacy rollback manifest must reference state.js"
     assert "travel.js" in files, "legacy rollback manifest must reference travel.js"
-    assert len(data["scripts"]) == 32, (
-        "legacy manifest must keep the 32 ordered entries"
+    assert len(data["scripts"]) == 33, (
+        "legacy manifest must keep the 33 ordered entries"
     )
 
 
@@ -1223,7 +1223,7 @@ def test_legacy_rollback_references_sources(tmp_path: Path) -> None:
         f"legacy rollback build failed (exit {result.returncode}): {result.stderr}"
     )
     html = output.read_text(encoding="utf-8")
-    assert html.count("<script>") == 32
+    assert html.count("<script>") == 33
     assert re.search(r"<script\s+[^>]*src\s*=", html) is None
 
 

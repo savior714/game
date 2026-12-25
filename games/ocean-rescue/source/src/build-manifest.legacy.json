@@ -252,6 +252,28 @@
       ]
     },
     {
+      "file": "rescue-arrival.js",
+      "namespace": "OceanRescue.RescueArrival",
+      "depends_on": [
+        "OceanRescue.State",
+        "OceanRescue.RenderRuntime",
+        "OceanRescue.Travel",
+        "OceanRescue.Missions",
+        "OceanRescue.Gups",
+        "OceanRescue.Rescue",
+        "OceanRescue.SeaTurtle",
+        "OceanRescue.SeaTurtleScene",
+        "OceanRescue.Crab",
+        "OceanRescue.CrabScene",
+        "OceanRescue.Audio",
+        "OceanRescue.MissionFlow",
+        "OceanRescue.SeaTurtleInteraction",
+        "OceanRescue.CrabInteraction",
+        "OceanRescue.TravelRuntime",
+        "OceanRescue.RescueRuntime"
+      ]
+    },
+    {
       "file": "app.js",
       "namespace": "OceanRescue.App",
       "depends_on": [
@@ -282,7 +304,8 @@
         "OceanRescue.PauseController",
         "OceanRescue.TravelRuntime",
         "OceanRescue.RescueRuntime",
-        "OceanRescue.ProfileChoice"
+        "OceanRescue.ProfileChoice",
+        "OceanRescue.RescueArrival"
       ]
     }
   ],

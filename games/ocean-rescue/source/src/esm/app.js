@@ -34,6 +34,7 @@ import "../pause-controller.js";
 import "../travel-runtime.js";
 import "../rescue-runtime.js";
 import "../profile-choice.js";
+import "../rescue-arrival.js";
 import "../app.js";
 
 const registeredApp = window.OceanRescue?.App;

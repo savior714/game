@@ -165,10 +165,14 @@ def test_app_js_syncs_crab_scene_on_interactions():
         REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "pause-controller.js"
     )
     pause_source = pause_path.read_text(encoding="utf-8")
+    rescue_arrival_path = (
+        REPO_ROOT / "games" / "ocean-rescue" / "source" / "src" / "rescue-arrival.js"
+    )
+    rescue_arrival_source = rescue_arrival_path.read_text(encoding="utf-8")
     assert "syncCrabScene" in source
     assert "CrabScene.pause" in pause_source
     assert "CrabScene.resume" in pause_source
-    assert "CrabScene.exit" in source
+    assert "CrabScene.exit" in rescue_arrival_source
 
 
 def test_crab_layout_exposes_canonical_geometry():

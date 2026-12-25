@@ -40,6 +40,7 @@
   // 게임 진행 저장: 계정 동기화와 백업에 함께 포함한다.
   const GAME_PROGRESS_KEYS = Object.freeze([
     'aidengame.oceanRescue.progression',
+    'aidengame.origami.progression',
     'aidengame.oceanRescue.profile',
     'aiden_electricity_lab_v1',
     'aiden_magnet_lab_v1',

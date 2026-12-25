@@ -1196,6 +1196,26 @@ svg {
   color: #6c5bb5;
 }
 
+.console-card--origami {
+  --card-accent: #e88b5d;
+  --card-accent-soft: rgba(232, 139, 93, 0.16);
+  --card-accent-ring: rgba(200, 115, 70, 0.48);
+  border-color: #efcfb4;
+  background: #fffaf4;
+  box-shadow: 0 14px 36px rgba(160, 100, 55, 0.10);
+}
+
+.console-card--origami .card-category,
+.console-card--origami .card-action-bar {
+  color: #a55f36;
+}
+
+.card-icon--origami {
+  border-color: #edc5a4;
+  background: #fff0df;
+  box-shadow: 0 6px 14px rgba(160, 100, 55, 0.12);
+}
+
 .adventure-art {
   position: relative;
   z-index: 1;
@@ -1226,6 +1246,19 @@ svg {
     radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.15) 0 2px, transparent 3px),
     radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.18) 0 2px, transparent 3px),
     linear-gradient(145deg, #584f8f, #3c3870);
+}
+
+.adventure-art--origami {
+  display: grid;
+  place-items: center;
+  border: 1px solid #f0d2b8;
+  background: linear-gradient(145deg, #fff7e8, #ffede0);
+}
+
+.origami-card-art {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .play-time {

@@ -101,7 +101,9 @@ def test_close_detail_resyncs_view_shift() -> None:
 def test_ribbon_click_routes_to_focus_body() -> None:
     source = CONTROLS.read_text(encoding="utf-8")
 
-    ribbon = source.split("elements.planetRibbon.addEventListener", 1)[1].split("});", 1)[0]
+    ribbon = source.split("elements.planetRibbon.addEventListener", 1)[1].split(
+        "});", 1
+    )[0]
     # 카드가 열린 채 다른 행성을 눌러도 같은 포커스 경로로 간다.
     assert "actions.focusBody(button.dataset.body);" in ribbon
 

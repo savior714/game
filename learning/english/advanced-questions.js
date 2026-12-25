@@ -64,12 +64,17 @@ const EnglishAdvancedQuestions = (function () {
   function makeMinimalPairChoices(word, WORDS, wEn, fallbackChoices) {
     const correct = wEn(word).trim();
     const cLow = correct.toLowerCase();
-    const picks = minimalPairCandidates(correct, WORDS, wEn).slice(0, 3);
+    // 뜻이 겹치는 짝(shoe/shoes 등)은 정답이 둘이 되므로 철자 후보에서 뺀다.
+    const paired = (typeof CONFUSABLE !== 'undefined' && CONFUSABLE[cLow]) || [];
+    const pairedSet = new Set(paired.map(p => String(p).toLowerCase()));
+    const picks = minimalPairCandidates(correct, WORDS, wEn)
+      .filter(v => !pairedSet.has(v.toLowerCase()))
+      .slice(0, 3);
     const fb = fallbackChoices();
     let i = 0;
     while (picks.length < 3 && i < fb.length) {
       const v = fb[i++];
-      if (v.toLowerCase() !== cLow && !picks.some(p => p.toLowerCase() === v.toLowerCase())) picks.push(v);
+      if (v.toLowerCase() !== cLow && !pairedSet.has(v.toLowerCase()) && !picks.some(p => p.toLowerCase() === v.toLowerCase())) picks.push(v);
     }
     if (picks.length < 3) {
       const pool = [];
@@ -80,7 +85,7 @@ const EnglishAdvancedQuestions = (function () {
       for (const v of pool) {
         if (picks.length >= 3) break;
         const k = v.toLowerCase();
-        if (k !== cLow && !picks.some(p => p.toLowerCase() === k)) picks.push(v);
+        if (k !== cLow && !pairedSet.has(k) && !picks.some(p => p.toLowerCase() === k)) picks.push(v);
       }
     }
     return [correct, ...picks.slice(0, 3)].sort(() => Math.random() - 0.5);

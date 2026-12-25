@@ -117,8 +117,18 @@
     container.appendChild(targetWordNote);
   }
 
+  function showEmptyScreen() {
+    $('test-screen').style.display = 'none';
+    $('result-screen').style.display = 'none';
+    $('empty-screen').style.display = 'block';
+  }
+
   function renderQuestion() {
     clearAutoNextTimer();
+    if (!testSet.items || testSet.items.length === 0) {
+      showEmptyScreen();
+      return;
+    }
     isFeedbackState = false;
     isSubmitting = false;
 
@@ -340,7 +350,7 @@
     renderQuestion();
   }
 
-  function init() {
+  function renderFromStore() {
     testSet = Engine.buildTestSet();
     var savedSession = Engine.loadSession(testSet.setId);
 
@@ -360,6 +370,33 @@
     } else {
       Engine.clearSession();
       startNewTest();
+    }
+  }
+
+  function init() {
+    // 첫 렌더 전에 서버와 맞춘다: 서버가 정본이고 캐시는 동기화 결과로만 써진다.
+    // 오프라인·미로그인·동기화 실패면 캐시로 그리되, 6초를 넘기지 않는다.
+    var rendered = false;
+    function renderOnce() {
+      if (rendered) return;
+      rendered = true;
+      renderFromStore();
+    }
+    var syncable =
+      typeof window.SyncEngine !== 'undefined' &&
+      window.SyncEngine &&
+      typeof window.SyncEngine.syncNow === 'function' &&
+      typeof navigator !== 'undefined' &&
+      navigator.onLine !== false &&
+      typeof window.Auth !== 'undefined' &&
+      window.Auth &&
+      typeof window.Auth.getUser === 'function' &&
+      !!window.Auth.getUser();
+    if (syncable) {
+      setTimeout(renderOnce, 6000);
+      Promise.resolve(window.SyncEngine.syncNow('weekly-test-init')).then(renderOnce).catch(renderOnce);
+    } else {
+      renderOnce();
     }
 
     // 버튼 이벤트 연결

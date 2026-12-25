@@ -237,10 +237,9 @@ function buildRoundQueue() {
 /* ═══════════════════════════════════
    보기 만들기
 ═══════════════════════════════════ */
-function makeWordChoices(word, field, excludeValues) {
-  const correctVal = word[field === 'en' ? 0 : 1];
-  const confusable = {
-    '주황색': ['주홍색'], '주홍색': ['주황색'],
+// 뜻이 겹치는 짝. 보기에 같이 내보지 않고, 직접 입력 대신 빈칸 철자 문제로 냅니다.
+const CONFUSABLE = {
+  '주황색': ['주홍색'], '주홍색': ['주황색'],
     'orange': ['vermilion'], 'vermilion': ['orange'],
     '무지개': ['무지개색'], '무지개색': ['무지개'],
     // 같은 뜻을 가진 단어가 보기에 함께 나오면 정답이 둘인데 하나만 정답 처리되어
@@ -266,8 +265,55 @@ function makeWordChoices(word, field, excludeValues) {
     'boots': ['boot'], 'boot': ['boots'],
     'bike': ['bicycle'], 'bicycle': ['bike'],
     'plane': ['airplane'], 'airplane': ['plane'],
-  };
+    // 뜻이 겹쳐 보기에 같이 나오면 정답이 둘이 되는 쌍. 서로의 보기에서 뺀다.
+    'short': ['brief'], 'brief': ['short'],
+    'journey': ['travel'], 'travel': ['journey'],
+    'police': ['officer'], 'officer': ['police'],
+    'doctor': ['dentist'], 'dentist': ['doctor'],
+    'small': ['tiny'], 'tiny': ['small'],
+    'relax': ['rest'], 'rest': ['relax'],
+    'borrow': ['lend'], 'lend': ['borrow'],
+    'shake': ['wave'], 'wave': ['shake'],
+    'fall': ['drop'], 'drop': ['fall'],
+    'create': ['build'], 'build': ['create'],
+    'artist': ['painter'], 'painter': ['artist'],
+  'town': ['village'], 'village': ['town'],
+};
+
+/** 뜻이 겹치는 짝이 있는 단어인지. 있으면 직접 입력 대신 빈칸 철자 문제로 냅니다. */
+function isConfusablePaired(en) {
+  const list = CONFUSABLE[String(en || '').toLowerCase()];
+  return Array.isArray(list) && list.length > 0;
+}
+
+// 문장 빈칸의 일상 활동 틀에 안 어울리는 동사. 문장 유형을 쓰지 않고 빈칸으로 우회합니다.
+const SENTENCE_AWKWARD = new Set([
+  'die', 'love', 'hate', 'sleep', 'surround', 'happen', 'dream', 'hope',
+  'want', 'prefer', 'believe', 'know', 'remember', 'forget', 'imagine',
+  'surprise', 'matter', 'mean',
+]);
+
+function makeWordChoices(word, field, excludeValues) {
+  const correctVal = word[field === 'en' ? 0 : 1];
+  const confusable = CONFUSABLE;
+  // 영어→한국어 보기(field 'ko')에서는 정답의 한국어 뜻으로 짝을 찾지 못하므로,
+  // 영어 쌍을 한국어 뜻 쌍으로 환산해 함께 뺀다.
+  const koOfEn = {};
+  for (const e of GENERAL_ENTRIES) koOfEn[e.en] = e.ko;
+  function synonymKoExcludes(en, field) {
+    if (field !== 'ko') return [];
+    const out = [];
+    for (const key of Object.keys(confusable)) {
+      if (key === en) continue;
+      if ((confusable[key] || []).includes(en)) {
+        const partnerKo = koOfEn[key];
+        if (partnerKo) out.push(partnerKo);
+      }
+    }
+    return out;
+  }
   const exclude = new Set(confusable[correctVal] || []);
+  for (const v of synonymKoExcludes(word[0], field)) exclude.add(String(v).toLowerCase());
   for (const v of excludeValues || []) exclude.add(String(v).toLowerCase());
   const pool = new Set();
   for (const e of GENERAL_ENTRIES) {
@@ -312,6 +358,11 @@ function buildQuestion(type, word, meta) {
     const choices = EnglishAdvancedQuestions.makeMinimalPairChoices(word, WORDS, wEn, () => makeWordChoices(word, 'en'));
     q = { type, ico, main: ko, hint: '비슷한 철자에 주목하세요!', answer: en, choices, word: en };
   } else if (type === 'sentence') {
+    // 일상 활동 틀("Every day I _____ with my friends.")에 안 어울리는 동사는
+    // 문장 유형을 쓰지 않고 빈칸 철자로 우회한다.
+    if (SENTENCE_AWKWARD.has(String(en).toLowerCase())) {
+      return buildQuestion('spelling', word, meta);
+    }
     const sq = EnglishAdvancedQuestions.buildSentenceQuestion(word, cat, wEn, wKo, wIco);
     q = { type, ico: sq.ico, koHint: sq.koHint, sentenceLine: sq.sentenceLine, answer: en, choices: makeWordChoices(word, 'en'), word: en };
   } else if (type === 'shopping_dialogue') {
@@ -384,6 +435,9 @@ function kindForEntryDefault(entry) {
     return dir === 'en2ko' ? 'en2ko' : 'kor2word';
   }
   if (entry.stage === 2) return 'spelling';
+  // 뜻이 겹치는 짝이 있는 단어는 직접 입력으로 물으면 동의어 철자가 오답이 된다.
+  // 빈칸 철자 문제는 글자 보기만 고르므로 그 문제가 없다.
+  if (isConfusablePaired(entry.en)) return 'spelling';
   return 'typing';
 }
 

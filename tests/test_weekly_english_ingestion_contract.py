@@ -62,6 +62,9 @@ MIGRATION_006 = (
     ROOT
     / "server/db/supabase/migrations/006_weekly_vocabulary_item_count_unbounded.sql"
 )
+MIGRATION_008 = (
+    ROOT / "server/db/supabase/migrations/008_weekly_spelling_dictionary_gate.sql"
+)
 RLS_SQL = ROOT / "server/db/supabase/policies/weekly_english_ingestion_rls.sql"
 SYNC_ENGINE_JS = ROOT / "learning/sync/sync-engine.js"
 STORE_JS = ROOT / "learning/english/weekly-vocabulary-store.js"
@@ -443,3 +446,52 @@ def test_sql_006_unbounded_item_count_contract() -> None:
     assert "C_ATYPICAL_ITEM_MAX" not in sql_006
     assert "v_item_count = 0" in sql_006
     assert "LARGE_SYMMETRIC_DIFF" in sql_006
+
+
+def test_sql_008_spelling_gate_wired_into_both_register_rpc() -> None:
+    """OCR 오타 차단 게이트가 등록 경로 두 곳에 모두 걸려 있어야 한다.
+
+    - 보호자 RPC: 확인값과 함께 예외를 받을 수 있다.
+    - 에이전트 RPC: 확인을 받지 않고 하드 거부한다(REJECTED_SPELLING_SUSPECTS).
+    - 사전이 비어 있으면 등록을 막는다(fail closed).
+    """
+    sql_008 = MIGRATION_008.read_text(encoding="utf-8")
+    assert "_weekly_spelling_gate" in sql_008
+    assert sql_008.count("_weekly_spelling_gate(p_candidate") >= 2
+    assert "_weekly_spelling_gate(p_candidate, NULL)" in sql_008
+    assert "SPELLING_DICTIONARY_NOT_READY" in sql_008
+    assert "NEEDS_SPELLING_CONFIRMATION" in sql_008
+    assert "REJECTED_SPELLING_SUSPECTS" in sql_008
+    assert "CREATE TABLE IF NOT EXISTS public.english_dictionary" in sql_008
+    assert "ALTER TABLE public.english_dictionary ENABLE ROW LEVEL SECURITY" in sql_008
+    assert "REVOKE ALL ON TABLE public.english_dictionary" in sql_008
+
+
+def test_transport_rejects_ocr_typo_answers() -> None:
+    """전송 계층의 철자 게이트가 예전 백업에 섞여 있던 OCR 오타를 거부한다."""
+    script = (
+        "import { findSpellingSuspects } from "
+        + json.dumps(TRANSPORT_MJS.as_uri())
+        + ";"
+        "const typos = ['teliport', 'teretory', 'enternatinal', 'indsteruture', 'provine', 'intetnashial'];"
+        "const bad = findSpellingSuspects({ items: typos.map(w => ({ answer: w, prompt: '뜻' })) });"
+        "const clean = findSpellingSuspects({ items: [{ answer: 'across', prompt: '뜻' }, { answer: 'record', prompt: '뜻' }] });"
+        "console.log(JSON.stringify({ bad: bad.map(s => s.answer), clean }));"
+    )
+    proc = subprocess.run(
+        [_node(), "--input-type=module", "-e", script],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    out = json.loads(proc.stdout)
+    # provine은 사전에 있는 단어라 게이트가 통과시킨다. 사전에 없는 오타만 잡힌다.
+    # 사전에 우연히 들어 있는 오타는 2차 시각 대조가 잡는다(지침서 2단계).
+    assert out["bad"] == [
+        "teliport",
+        "teretory",
+        "enternatinal",
+        "indsteruture",
+        "intetnashial",
+    ]
+    assert out["clean"] == []

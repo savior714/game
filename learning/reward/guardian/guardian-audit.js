@@ -88,17 +88,17 @@
   }
 
   function typeBadgeStyle(type) {
-    if (type === 'grant') return 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40';
-    if (type === 'consume') return 'bg-rose-500/20 text-rose-300 border-rose-400/40';
-    if (type === 'exchange') return 'bg-violet-500/20 text-violet-300 border-violet-400/40';
-    if (type === 'reset') return 'bg-sky-500/20 text-sky-300 border-sky-400/40';
-    return 'bg-amber-500/20 text-amber-300 border-amber-400/40';
+    if (type === 'grant') return 'bg-emerald-500/20 text-emerald-700 border-emerald-400/40';
+    if (type === 'consume') return 'bg-rose-50 text-rose-700 border-rose-200';
+    if (type === 'exchange') return 'bg-violet-50 text-violet-700 border-violet-200';
+    if (type === 'reset') return 'bg-sky-500/20 text-[#0369a1] border-sky-400/40';
+    return 'bg-amber-500/20 text-amber-700 border-amber-400/40';
   }
 
   function pillClass(active) {
     return active
-      ? 'px-3 py-1.5 rounded-lg text-xs font-black bg-[#d7ff00] text-black border border-[#d7ff00] cursor-pointer transition-all'
-      : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 cursor-pointer transition-all';
+      ? 'px-3 py-1.5 rounded-lg text-xs font-black bg-[#ff7f6b] text-white border border-[#e86a58] cursor-pointer transition-all'
+      : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#4a5568] border border-[#e9e1d3] hover:bg-[#faf5ea] cursor-pointer transition-all';
   }
 
   function formatPreviousBalancesSummary(prev) {
@@ -122,7 +122,7 @@
     if (!container) return;
     const L = getLedger();
     if (!L || typeof L.auditReport !== 'function') {
-      container.innerHTML = '<div class="text-sm text-rose-300 p-4">보상 감사 원장 모듈을 불러오지 못했습니다.</div>';
+      container.innerHTML = '<div class="text-sm text-rose-700 p-4">보상 감사 원장 모듈을 불러오지 못했습니다.</div>';
       return;
     }
 
@@ -156,28 +156,28 @@
       const totalPlus = item.earned + item.exchangedIn + (item.adjusted > 0 ? item.adjusted : 0);
       const totalMinus = item.consumed + item.exchangedOut + (item.adjusted < 0 ? Math.abs(item.adjusted) : 0);
       return `
-        <div class="bg-black/35 border ${item.matches ? 'border-white/10' : 'border-rose-500/50'} rounded-xl p-4 space-y-2">
+        <div class="bg-[#faf5ea] border ${item.matches ? 'border-[#e9e1d3]' : 'border-rose-300'} rounded-xl p-4 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-sm font-extrabold text-white truncate">${escHtml(item.label)}</span>
+            <span class="text-sm font-extrabold text-[#34425a] truncate">${escHtml(item.label)}</span>
             <span class="text-[11px] px-2 py-0.5 rounded-full font-bold border ${
               item.matches
-                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-rose-500/20 text-rose-700 border-rose-500/40'
             }">${item.matches ? '일치 ✓' : `불일치 (${item.actual} vs ${item.expected})`}</span>
           </div>
-          <div class="text-2xl font-black font-mono text-[#d7ff00]">${item.actual}<span class="text-xs font-bold text-slate-400 ml-1">${escHtml(item.unit)}</span></div>
-          <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-white/10 text-[11px]">
+          <div class="text-2xl font-black font-mono text-[#e86a58]">${item.actual}<span class="text-xs font-bold text-[#686779] ml-1">${escHtml(item.unit)}</span></div>
+          <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-[#e9e1d3] text-[11px]">
             <div>
-              <div class="text-slate-400">총 획득(+)</div>
-              <div class="font-mono font-bold text-emerald-300">+${totalPlus}${escHtml(item.unit)}</div>
+              <div class="text-[#686779]">총 획득(+)</div>
+              <div class="font-mono font-bold text-emerald-700">+${totalPlus}${escHtml(item.unit)}</div>
             </div>
             <div>
-              <div class="text-slate-400">총 사용(−)</div>
-              <div class="font-mono font-bold text-rose-300">−${totalMinus}${escHtml(item.unit)}</div>
+              <div class="text-[#686779]">총 사용(−)</div>
+              <div class="font-mono font-bold text-rose-700">−${totalMinus}${escHtml(item.unit)}</div>
             </div>
             <div>
-              <div class="text-slate-400">기록 건수</div>
-              <div class="font-mono font-bold text-slate-200">${item.eventCount}건</div>
+              <div class="text-[#686779]">기록 건수</div>
+              <div class="font-mono font-bold text-[#34425a]">${item.eventCount}건</div>
             </div>
           </div>
         </div>
@@ -186,10 +186,10 @@
 
     const entriesHtml = report.entries.length === 0
       ? `
-        <div class="text-center py-10 px-4 bg-black/25 rounded-xl border border-white/10 space-y-2">
+        <div class="text-center py-10 px-4 bg-[#faf5ea] rounded-xl border border-[#e9e1d3] space-y-2">
           <div class="text-3xl">🧾</div>
-          <div class="text-sm font-bold text-white">조건에 해당하는 보상 획득·사용 내역이 없습니다</div>
-          <p class="text-xs text-slate-400">초기화 이후 아이가 학습으로 보석·자유시간을 획득하거나 상점 교환·사용을 하면 정확한 시각(초 단위)과 사유가 즉시 기록됩니다.</p>
+          <div class="text-sm font-bold text-[#34425a]">조건에 해당하는 보상 획득·사용 내역이 없습니다</div>
+          <p class="text-xs text-[#686779]">초기화 이후 아이가 학습으로 보석·자유시간을 획득하거나 상점 교환·사용을 하면 정확한 시각(초 단위)과 사유가 즉시 기록됩니다.</p>
         </div>
       `
       : report.entries.map((entry) => {
@@ -197,18 +197,18 @@
         const isoStr = entry.at > 0 ? new Date(entry.at).toISOString() : '';
         if (entry.type === 'reset') {
           return `
-            <div class="bg-sky-950/35 border border-sky-500/30 rounded-xl p-4 space-y-2">
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <span class="px-2 py-0.5 rounded-md text-[11px] font-black border ${typeBadgeStyle('reset')}">초기화 기준점</span>
-                  <span class="font-bold text-sm text-sky-200">${escHtml(entry.detail)}</span>
+                  <span class="font-bold text-sm text-[#0369a1]">${escHtml(entry.detail)}</span>
                 </div>
-                <span class="font-mono text-xs text-slate-300" title="${escHtml(isoStr)}">${escHtml(timeStr)}</span>
+                <span class="font-mono text-xs text-[#4a5568]" title="${escHtml(isoStr)}">${escHtml(timeStr)}</span>
               </div>
-              <div class="text-xs text-slate-300 bg-black/30 rounded-lg px-3 py-2 border border-white/5">
-                정리 내역: <span class="font-semibold text-white">${escHtml(formatPreviousBalancesSummary(entry.previousBalances))}</span>
+              <div class="text-xs text-[#4a5568] bg-[#faf5ea] rounded-lg px-3 py-2 border border-[#efe7d8]">
+                정리 내역: <span class="font-semibold text-[#34425a]">${escHtml(formatPreviousBalancesSummary(entry.previousBalances))}</span>
               </div>
-              <div class="flex flex-wrap gap-2 text-[11px] text-slate-400 font-mono">
+              <div class="flex flex-wrap gap-2 text-[11px] text-[#686779] font-mono">
                 <span>주체: ${escHtml(entry.sourceLabel || entry.actor || 'system')}</span>
                 ${entry.surfaceLabel ? `<span>· 화면: ${escHtml(entry.surfaceLabel)}</span>` : ''}
                 ${entry.client ? `<span>· 기기: ${escHtml(entry.client)}</span>` : ''}
@@ -219,7 +219,7 @@
 
         const isPlus = entry.delta > 0;
         const deltaStr = `${isPlus ? '+' : '−'}${Math.abs(entry.delta)}${entry.unit}`;
-        const deltaColor = isPlus ? 'text-emerald-300' : 'text-rose-300';
+        const deltaColor = isPlus ? 'text-emerald-700' : 'text-rose-700';
         const metaChips = [];
         if (entry.sourceLabel) metaChips.push(`출처: ${entry.sourceLabel}`);
         if (entry.surfaceLabel) metaChips.push(`화면: ${entry.surfaceLabel}`);
@@ -228,24 +228,24 @@
         if (entry.receipt) metaChips.push(`영수증: ${entry.receipt}`);
 
         return `
-          <div class="bg-black/35 hover:bg-black/50 transition-colors border border-white/10 rounded-xl p-4 space-y-2">
+          <div class="bg-[#faf5ea] hover:bg-[#f3ecdd] transition-colors border border-[#e9e1d3] rounded-xl p-4 space-y-2">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="space-y-1 min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="px-2 py-0.5 rounded-md text-[11px] font-black border ${typeBadgeStyle(entry.type)}">${escHtml(entry.typeLabel)}</span>
-                  <span class="text-sm font-extrabold text-white">${escHtml(entry.keyLabel)}</span>
+                  <span class="text-sm font-extrabold text-[#34425a]">${escHtml(entry.keyLabel)}</span>
                   <span class="font-mono text-sm font-black ${deltaColor}">${escHtml(deltaStr)}</span>
-                  <span class="text-xs font-mono text-slate-300 bg-white/5 px-2 py-0.5 rounded border border-white/10">
-                    잔액 ${entry.balanceBefore}${escHtml(entry.unit)} → <strong class="text-white">${entry.balanceAfter}${escHtml(entry.unit)}</strong>
+                  <span class="text-xs font-mono text-[#4a5568] bg-[#faf5ea] px-2 py-0.5 rounded border border-[#e9e1d3]">
+                    잔액 ${entry.balanceBefore}${escHtml(entry.unit)} → <strong class="text-[#34425a]">${entry.balanceAfter}${escHtml(entry.unit)}</strong>
                   </span>
                 </div>
-                <p class="text-xs text-slate-200 font-medium break-words">${escHtml(entry.detail)}</p>
+                <p class="text-xs text-[#34425a] font-medium break-words">${escHtml(entry.detail)}</p>
               </div>
               <div class="text-right shrink-0">
-                <div class="font-mono text-xs font-bold text-slate-200" title="${escHtml(isoStr)}">${escHtml(timeStr)}</div>
+                <div class="font-mono text-xs font-bold text-[#34425a]" title="${escHtml(isoStr)}">${escHtml(timeStr)}</div>
               </div>
             </div>
-            <div class="flex flex-wrap gap-x-3 gap-y-1 pt-1 border-t border-white/5 text-[11px] text-slate-400 font-mono">
+            <div class="flex flex-wrap gap-x-3 gap-y-1 pt-1 border-t border-[#efe7d8] text-[11px] text-[#686779] font-mono">
               ${metaChips.map((chip) => `<span>${escHtml(chip)}</span>`).join('')}
             </div>
           </div>
@@ -253,20 +253,20 @@
       }).join('');
 
     const receiptsHtml = report.receipts.length === 0
-      ? '<p class="text-xs text-slate-500 italic py-2">현재 Epoch에서 발급된 일회성 보상 영수증이 아직 없습니다.</p>'
+      ? '<p class="text-xs text-[#8a8794] italic py-2">현재 Epoch에서 발급된 일회성 보상 영수증이 아직 없습니다.</p>'
       : report.receipts.slice(0, 30).map((r) => {
         const grantsText = Array.isArray(r.grants)
           ? r.grants.map((g) => `${g.type} +${g.amount}`).join(', ')
           : '';
         return `
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-black/30 px-3 py-2 rounded-lg border border-white/5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#faf5ea] px-3 py-2 rounded-lg border border-[#efe7d8] text-xs">
             <div class="min-w-0 flex-1">
-              <div class="font-mono text-slate-200 truncate">${escHtml(r.receiptId)}</div>
-              ${r.detail ? `<div class="text-[11px] text-slate-400 truncate">${escHtml(r.detail)}</div>` : ''}
+              <div class="font-mono text-[#34425a] truncate">${escHtml(r.receiptId)}</div>
+              ${r.detail ? `<div class="text-[11px] text-[#686779] truncate">${escHtml(r.detail)}</div>` : ''}
             </div>
             <div class="text-right font-mono shrink-0">
-              <span class="text-emerald-300 font-bold">${escHtml(grantsText)}</span>
-              <span class="text-slate-400 ml-2">${escHtml(L.formatLocalTimestamp(r.grantedAt))}</span>
+              <span class="text-emerald-700 font-bold">${escHtml(grantsText)}</span>
+              <span class="text-[#686779] ml-2">${escHtml(L.formatLocalTimestamp(r.grantedAt))}</span>
             </div>
           </div>
         `;
@@ -274,35 +274,35 @@
 
     container.innerHTML = `
       <!-- 1. 무결성 검증 & 기준점 배너 -->
-      <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border ${report.ok ? 'border-emerald-500/30' : 'border-rose-500/40'} mb-6 space-y-4">
+      <div class="g-panel ${report.ok ? 'g-panel--good' : 'g-panel--alert'} mb-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-1 rounded-full text-xs font-black border ${
                 report.ok
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                  : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                  ? 'bg-emerald-500/20 text-emerald-700 border-emerald-200'
+                  : 'bg-rose-500/20 text-rose-700 border-rose-500/40'
               }">
                 ${report.ok ? '✅ 원장 무결성 검증 통과 (합계 100% 일치)' : '⚠️ 원장 잔액 불일치 감지'}
               </span>
-              <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-white/10 text-[#d7ff00] border border-[#d7ff00]/30">
+              <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-[#faf5ea] text-[#e86a58] border border-[#ffc9bd]">
                 Epoch #${report.epoch}
               </span>
             </div>
-            <p class="text-xs text-slate-300 pt-1">
-              기준 시각: <span class="font-mono font-semibold text-white">${escHtml(resetTimeStr)}</span>
-              · 기록된 원장 이벤트 <span class="font-mono font-bold text-[#d7ff00]">${report.totalEvents}건</span>
+            <p class="text-xs text-[#4a5568] pt-1">
+              기준 시각: <span class="font-mono font-semibold text-[#34425a]">${escHtml(resetTimeStr)}</span>
+              · 기록된 원장 이벤트 <span class="font-mono font-bold text-[#e86a58]">${report.totalEvents}건</span>
               ${report.foldedCount > 0 ? ` (압축 보관 ${report.foldedCount}건 포함)` : ''}
             </p>
           </div>
           <div class="flex flex-wrap gap-2 shrink-0">
-            <button type="button" data-action="export-audit-csv" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer transition-all">
+            <button type="button" data-action="export-audit-csv" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-[#f3ecdd] text-[#34425a] border border-[#e9e1d3] cursor-pointer transition-all">
               📥 CSV 내보내기
             </button>
-            <button type="button" data-action="export-audit-json" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer transition-all">
+            <button type="button" data-action="export-audit-json" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-[#f3ecdd] text-[#34425a] border border-[#e9e1d3] cursor-pointer transition-all">
               📥 JSON 내보내기
             </button>
-            <button type="button" data-action="open-reward-reset-modal" class="px-3.5 py-2 rounded-xl text-xs font-black bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 cursor-pointer transition-all">
+            <button type="button" data-action="open-reward-reset-modal" class="px-3.5 py-2 rounded-xl text-xs font-black bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer transition-all">
               🔄 모든 보상 초기화
             </button>
           </div>
@@ -315,16 +315,16 @@
       </div>
 
       <!-- 2. 필터 & 시간순 감사 타임라인 -->
-      <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10 mb-6 space-y-4">
+      <div class="g-panel mb-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h4 class="text-sm font-extrabold text-white flex items-center gap-2">
+          <h4 class="text-sm font-extrabold text-[#34425a] flex items-center gap-2">
             <span>🕒</span> 시간순 획득·사용 상세 감사 로그
           </h4>
-          <span class="text-xs font-mono text-slate-400">조회 결과 ${report.entries.length}건</span>
+          <span class="text-xs font-mono text-[#686779]">조회 결과 ${report.entries.length}건</span>
         </div>
 
         <!-- 구분 필터 -->
-        <div class="space-y-2.5 bg-white/5 p-3.5 rounded-xl border border-white/10">
+        <div class="space-y-2.5 bg-[#faf5ea] p-3.5 rounded-xl border border-[#e9e1d3]">
           <div class="flex flex-wrap gap-1.5" role="group" aria-label="감사 구분 필터">
             <button type="button" data-action="audit-filter-type" data-filter-value="all" class="${pillClass(auditFilterState.type === 'all')}">전체 구분</button>
             <button type="button" data-action="audit-filter-type" data-filter-value="grant" class="${pillClass(auditFilterState.type === 'grant')}">🟢 획득 (+)</button>
@@ -351,7 +351,7 @@
               id="audit-search-input"
               value="${escHtml(auditFilterState.query)}"
               placeholder="사유·과목·기기·영수증 ID 검색..."
-              class="flex-1 px-3 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#d7ff00]"
+              class="g-input flex-1 text-xs"
             >
           </div>
         </div>
@@ -363,12 +363,12 @@
       </div>
 
       <!-- 3. 중복 방지 영수증 원장 -->
-      <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10 mb-6 space-y-3">
+      <div class="g-panel mb-6 space-y-3">
         <div class="flex items-center justify-between">
-          <h4 class="text-sm font-extrabold text-white flex items-center gap-2">
+          <h4 class="text-sm font-extrabold text-[#34425a] flex items-center gap-2">
             <span>🔐</span> 지급 완료 영수증 목록 (중복 지급 차단 증적)
           </h4>
-          <span class="text-xs font-mono text-slate-400">${report.receipts.length}건</span>
+          <span class="text-xs font-mono text-[#686779]">${report.receipts.length}건</span>
         </div>
         <div class="space-y-1.5 max-h-60 overflow-y-auto">
           ${receiptsHtml}
@@ -397,7 +397,7 @@
     const auditPanel = document.getElementById('audit-panel');
     if (auditPanel) auditPanel.classList.remove('hidden');
 
-    document.querySelectorAll('.tab-btn').forEach((b) => {
+    document.querySelectorAll('.g-tab').forEach((b) => {
       b.classList.remove('active-tab');
       b.classList.add('inactive-tab');
     });
@@ -566,10 +566,10 @@
     if (summaryEl) {
       const customCount = Object.values(state.custom_inventory || {}).reduce((acc, n) => acc + (Number(n) || 0), 0);
       summaryEl.innerHTML = `
-        <div class="flex justify-between"><span>현재 보유 보석:</span><span class="font-bold text-white">💎 ${state.gems}개 → 0개</span></div>
-        <div class="flex justify-between"><span>현재 자유시간:</span><span class="font-bold text-white">📺 ${state.youtube_minutes}분 → 0분</span></div>
-        <div class="flex justify-between"><span>현재 간식:</span><span class="font-bold text-white">🍪 ${state.snacks}개 → 0개</span></div>
-        <div class="flex justify-between"><span>커스텀 보상 합계:</span><span class="font-bold text-white">🎁 ${customCount}개 → 0개</span></div>
+        <div class="flex justify-between"><span>현재 보유 보석:</span><span class="font-bold text-[#34425a]">💎 ${state.gems}개 → 0개</span></div>
+        <div class="flex justify-between"><span>현재 자유시간:</span><span class="font-bold text-[#34425a]">📺 ${state.youtube_minutes}분 → 0분</span></div>
+        <div class="flex justify-between"><span>현재 간식:</span><span class="font-bold text-[#34425a]">🍪 ${state.snacks}개 → 0개</span></div>
+        <div class="flex justify-between"><span>커스텀 보상 합계:</span><span class="font-bold text-[#34425a]">🎁 ${customCount}개 → 0개</span></div>
       `;
     }
     modal.classList.remove('hidden');

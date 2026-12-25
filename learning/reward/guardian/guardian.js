@@ -39,7 +39,7 @@ const MOCK_DB = {
 
 const AGES = ['5~6세 (유아)', '7세 (예비 초)', '8세 (초1)', '9세 (초2)', '10세 (초3)', '11세 (초4)', '12세 이상 (고학년)'];
 const LABELS = ['입문', '기초', '중급', '숙련', '마스터', '초월', '전설'];
-const COLORS = ['text-green-500 bg-green-100', 'text-emerald-500 bg-emerald-100', 'text-blue-500 bg-blue-100', 'text-indigo-500 bg-indigo-100', 'text-orange-500 bg-orange-100', 'text-purple-500 bg-purple-100', 'text-red-500 bg-red-100'];
+const COLORS = ['text-green-500 bg-green-100', 'text-emerald-500 bg-emerald-100', 'text-blue-500 bg-blue-100', 'text-indigo-500 bg-indigo-100', 'text-orange-500 bg-orange-100', 'text-purple-500 bg-purple-100', 'text-rose-600 bg-red-100'];
 
 const STORAGE_KEYS = {
   math: 'aiden_math_stats',
@@ -126,7 +126,7 @@ function setSubject(sub) {
   if (auditPanel) auditPanel.classList.add('hidden');
 
   // 탭 라벨 스타일 변환
-  document.querySelectorAll('.tab-btn').forEach(b => {
+  document.querySelectorAll('.g-tab').forEach(b => {
     b.classList.remove('active-tab');
     b.classList.add('inactive-tab');
   });
@@ -326,16 +326,16 @@ function onSliderChange(val) {
   const mockSet = MOCK_DB[currentSubject][currentLevel];
   mockSet.forEach((q, idx) => {
     const d = document.createElement('div');
-    d.className = "flex items-center gap-3 bg-white p-3.5 rounded-xl border border-gray-100 shadow-sm transition-transform hover:-translate-y-0.5";
+    d.className = "flex items-center gap-3 bg-white p-3.5 rounded-xl border border-[#e9e1d3] shadow-sm transition-transform hover:-translate-y-0.5";
     
     // Icon badge
     const badge = document.createElement('div');
-    badge.className = "w-8 h-8 rounded-full bg-gray-50 text-gray-400 flex items-center justify-center font-bold text-xs shrink-0 select-none";
+    badge.className = "w-8 h-8 rounded-full bg-[#faf5ea] text-[#8a8794] flex items-center justify-center font-bold text-xs shrink-0 select-none";
     badge.textContent = `Q${idx+1}`;
     
     // Label
     const span = document.createElement('span');
-    span.className = "text-gray-700 font-medium text-sm tracking-wide";
+    span.className = "text-[#34425a] font-medium text-sm tracking-wide";
     span.textContent = q;
 
     d.appendChild(badge);
@@ -355,12 +355,10 @@ function saveSettings() {
   const btn = document.getElementById('save-btn');
   const oldText = btn.textContent;
   btn.textContent = "저장 완료!";
-  btn.classList.add("bg-green-600");
-  btn.classList.remove("bg-gray-900");
+  btn.classList.add("is-saved");
   setTimeout(() => {
     btn.textContent = oldText;
-    btn.classList.add("bg-gray-900");
-    btn.classList.remove("bg-green-600");
+    btn.classList.remove("is-saved");
   }, 1500);
 }
 
@@ -488,7 +486,7 @@ function renderRewardList() {
   container.innerHTML = '';
   
   if (rewardState.shop_items.length === 0) {
-    container.innerHTML = '<p class="text-sm text-gray-400 text-center py-4">등록된 보상이 없습니다.</p>';
+    container.innerHTML = '<p class="text-sm text-[#8a8794] text-center py-4">등록된 보상이 없습니다.</p>';
     return;
   }
   
@@ -501,7 +499,7 @@ function renderRewardList() {
     else invCount = (rewardState.custom_inventory[item.id] || 0) + '개';
 
     const div = document.createElement('div');
-    div.className = 'flex items-center justify-between bg-white p-3 rounded-xl border border-gray-100 shadow-sm gap-2';
+    div.className = 'flex items-center justify-between bg-white p-3 rounded-xl border border-[#e9e1d3] shadow-sm gap-2';
 
     const left = document.createElement('div');
     left.className = 'flex items-center gap-3 min-w-0 flex-1';
@@ -515,11 +513,11 @@ function renderRewardList() {
     const textWrap = document.createElement('div');
     textWrap.className = 'min-w-0';
     const titleEl = document.createElement('div');
-    titleEl.className = 'font-bold text-sm text-gray-800 truncate';
+    titleEl.className = 'font-bold text-sm text-[#34425a] truncate';
     titleEl.textContent = item.label || '';
     const metaEl = document.createElement('div');
-    metaEl.className = 'text-xs text-gray-500';
-    metaEl.innerHTML = `가격: 💎 ${item.price || 1} | 아이 보유량: <span class="text-blue-600 font-bold">${invCount}</span>`;
+    metaEl.className = 'text-xs text-[#686779]';
+    metaEl.innerHTML = `가격: 💎 ${item.price || 1} | 아이 보유량: <span class="text-[#e86a58] font-bold">${invCount}</span>`;
     textWrap.append(titleEl, metaEl);
     left.append(iconEl, textWrap);
 
@@ -527,13 +525,13 @@ function renderRewardList() {
     actions.className = 'flex items-center gap-1 flex-shrink-0';
     const editBtn = document.createElement('button');
     editBtn.type = 'button';
-    editBtn.className = 'text-blue-600 hover:text-blue-800 transition px-2 py-1 text-sm font-bold';
+    editBtn.className = 'text-[#e86a58] hover:text-[#c75445] transition px-2 py-1 text-sm font-bold';
     editBtn.title = '편집';
     editBtn.textContent = '편집';
     editBtn.addEventListener('click', () => openEditReward(item.id));
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
-    delBtn.className = 'text-gray-400 hover:text-red-500 transition px-2 py-1';
+    delBtn.className = 'text-[#8a8794] hover:text-rose-600 transition px-2 py-1';
     delBtn.title = '삭제';
     delBtn.addEventListener('click', () => deleteCustomReward(item.id));
     delBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>';
@@ -596,7 +594,7 @@ function openEditReward(id) {
 
   const overlay = document.createElement('div');
   overlay.id = 'cr-edit-overlay';
-  overlay.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40';
+  overlay.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#34425a]/45';
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) overlay.remove();
   });
@@ -606,17 +604,17 @@ function openEditReward(id) {
   panel.addEventListener('click', (e) => e.stopPropagation());
 
   const h = document.createElement('h4');
-  h.className = 'font-bold text-gray-900 text-base mb-1';
+  h.className = 'font-bold text-[#34425a] text-base mb-1';
   h.textContent = '보상 편집 (ID: ' + item.id + ')';
 
   const hint = document.createElement('p');
-  hint.className = 'text-xs text-gray-500 mb-2';
+  hint.className = 'text-xs text-[#686779] mb-2';
   hint.textContent = '아이콘·이름·설명·가격을 바꿀 수 있습니다. 비워 둔 아이콘은 저장 시 🎁으로 됩니다. 내부 ID는 바꾸지 않습니다.';
 
   function labeledInput(labelText, inputEl) {
     const wrap = document.createElement('div');
     const lb = document.createElement('label');
-    lb.className = 'block text-xs font-semibold text-gray-600 mb-1';
+    lb.className = 'block text-xs font-semibold text-[#686779] mb-1';
     lb.textContent = labelText;
     wrap.append(lb, inputEl);
     return wrap;
@@ -624,38 +622,38 @@ function openEditReward(id) {
 
   const iconIn = document.createElement('input');
   iconIn.type = 'text';
-  iconIn.className = 'w-full px-3 py-2 border border-gray-200 rounded-lg text-lg text-center';
+  iconIn.className = 'w-full px-3 py-2 border border-[#e9e1d3] rounded-lg text-lg text-center';
   iconIn.placeholder = '이모지 입력 (비우면 🎁)';
   iconIn.value = item.icon || '';
   iconIn.setAttribute('aria-describedby', 'cr-edit-icon-hint');
 
   const iconHint = document.createElement('p');
   iconHint.id = 'cr-edit-icon-hint';
-  iconHint.className = 'text-xs text-gray-400 mt-1';
+  iconHint.className = 'text-xs text-[#8a8794] mt-1';
   const kbdWin = document.createElement('kbd');
-  kbdWin.className = 'px-1 py-0.5 rounded bg-gray-200 text-gray-800 font-sans text-[0.7rem]';
+  kbdWin.className = 'px-1 py-0.5 rounded bg-[#efe7d8] text-[#34425a] font-sans text-[0.7rem]';
   kbdWin.textContent = 'Win';
   const kbdDot = document.createElement('kbd');
-  kbdDot.className = 'px-1 py-0.5 rounded bg-gray-200 text-gray-800 font-sans text-[0.7rem]';
+  kbdDot.className = 'px-1 py-0.5 rounded bg-[#efe7d8] text-[#34425a] font-sans text-[0.7rem]';
   kbdDot.textContent = '.';
   iconHint.append('Windows: ', kbdWin, ' + ', kbdDot, ' 를 누르면 이모지 패널이 열립니다.');
 
   const labelIn = document.createElement('input');
   labelIn.type = 'text';
-  labelIn.className = 'w-full px-3 py-2 border border-gray-200 rounded-lg text-sm';
+  labelIn.className = 'w-full px-3 py-2 border border-[#e9e1d3] rounded-lg text-sm';
   labelIn.placeholder = '보상 이름';
   labelIn.value = item.label || '';
 
   const descIn = document.createElement('input');
   descIn.type = 'text';
-  descIn.className = 'w-full px-3 py-2 border border-gray-200 rounded-lg text-sm';
+  descIn.className = 'w-full px-3 py-2 border border-[#e9e1d3] rounded-lg text-sm';
   descIn.placeholder = '상세 설명 (선택)';
   descIn.value = item.desc || '';
 
   const priceIn = document.createElement('input');
   priceIn.type = 'number';
   priceIn.min = '1';
-  priceIn.className = 'w-24 px-2 py-2 border border-gray-200 rounded-lg text-sm text-center';
+  priceIn.className = 'w-24 px-2 py-2 border border-[#e9e1d3] rounded-lg text-sm text-center';
   priceIn.value = String(item.price || 1);
 
   const btnRow = document.createElement('div');
@@ -663,13 +661,13 @@ function openEditReward(id) {
 
   const cancelBtn = document.createElement('button');
   cancelBtn.type = 'button';
-  cancelBtn.className = 'px-4 py-2 rounded-lg border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50';
+  cancelBtn.className = 'px-4 py-2 rounded-lg border border-[#e9e1d3] text-[#34425a] text-sm font-medium hover:bg-[#faf5ea]';
   cancelBtn.textContent = '취소';
   cancelBtn.addEventListener('click', () => overlay.remove());
 
   const saveBtn = document.createElement('button');
   saveBtn.type = 'button';
-  saveBtn.className = 'px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-bold hover:bg-blue-700';
+  saveBtn.className = 'px-4 py-2 rounded-lg bg-[#ff7f6b] text-white text-sm font-bold hover:bg-[#f2725e]';
   saveBtn.textContent = '저장';
   saveBtn.addEventListener('click', () => {
     let icon = iconIn.value.trim();
@@ -883,20 +881,20 @@ function renderWeeklyWords() {
   const container = document.getElementById('ww-list');
   if (!container) return;
   if (guardianWeeklyWords.length === 0) {
-    container.innerHTML = '<div class="text-center py-4 text-xs text-slate-500 italic">등록된 주간 단어가 없습니다.</div>';
+    container.innerHTML = '<div class="text-center py-4 text-xs text-[#8a8794] italic">등록된 주간 단어가 없습니다.</div>';
     return;
   }
   container.innerHTML = guardianWeeklyWords.map((w, idx) => `
-    <div class="flex items-center justify-between bg-white/5 p-3 rounded-xl border border-white/10">
+    <div class="flex items-center justify-between bg-[#faf5ea] p-3 rounded-xl border border-[#e9e1d3]">
       <div class="flex items-center gap-3 min-w-0">
         ${w.icon ? `<span class="text-lg shrink-0">${w.icon}</span>` : ''}
         <div class="min-w-0">
-          <div class="font-bold text-sm text-sky-300 truncate">${w.word || w.en || w.answer}</div>
-          ${(w.academyDescription || w.prompt) ? `<div class="text-xs text-slate-300 truncate font-mono mt-0.5">${w.academyDescription || w.prompt}</div>` : ''}
-          ${w.ko ? `<div class="text-[11px] text-slate-400 truncate mt-0.5">${w.ko}</div>` : ''}
+          <div class="font-bold text-sm text-[#0369a1] truncate">${w.word || w.en || w.answer}</div>
+          ${(w.academyDescription || w.prompt) ? `<div class="text-xs text-[#4a5568] truncate font-mono mt-0.5">${w.academyDescription || w.prompt}</div>` : ''}
+          ${w.ko ? `<div class="text-[11px] text-[#686779] truncate mt-0.5">${w.ko}</div>` : ''}
         </div>
       </div>
-      <button data-action="delete-weekly-word" data-idx="${idx}" class="text-gray-400 hover:text-red-400 transition p-1" title="삭제">
+      <button data-action="delete-weekly-word" data-idx="${idx}" class="text-[#8a8794] hover:text-rose-600 transition p-1" title="삭제">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
       </button>
     </div>
@@ -926,7 +924,7 @@ function renderWeeklyTestResults() {
   container.innerHTML = '';
   if (results.length === 0) {
     const empty = document.createElement('div');
-    empty.className = 'text-center py-2 text-[11px] text-slate-500 italic';
+    empty.className = 'text-center py-2 text-[11px] text-[#8a8794] italic';
     empty.textContent = '아직 시험 기록이 없습니다.';
     container.appendChild(empty);
     return;
@@ -934,13 +932,13 @@ function renderWeeklyTestResults() {
 
   results.slice(-5).reverse().forEach((r) => {
     const row = document.createElement('div');
-    row.className = 'flex items-center justify-between gap-3 bg-white/5 p-3 rounded-xl border border-white/10';
+    row.className = 'flex items-center justify-between gap-3 bg-[#faf5ea] p-3 rounded-xl border border-[#e9e1d3]';
 
     const left = document.createElement('div');
     left.className = 'min-w-0';
 
     const title = document.createElement('div');
-    title.className = 'font-bold text-slate-200';
+    title.className = 'font-bold text-[#34425a]';
     title.textContent = `${r.setId || '주간 시험'} · ${Number(r.correct) || 0}/${Number(r.total) || 0}`;
     left.appendChild(title);
 
@@ -949,12 +947,12 @@ function renderWeeklyTestResults() {
       .map((x) => x.answer)
       .filter(Boolean);
     const detail = document.createElement('div');
-    detail.className = 'text-[11px] text-slate-400 truncate mt-0.5';
+    detail.className = 'text-[11px] text-[#686779] truncate mt-0.5';
     detail.textContent = wrong.length ? `틀린 단어: ${wrong.join(', ')}` : '틀린 단어 없음';
     left.appendChild(detail);
 
     const date = document.createElement('div');
-    date.className = 'text-[11px] text-slate-500 shrink-0';
+    date.className = 'text-[11px] text-[#8a8794] shrink-0';
     date.textContent = r.submittedAt ? String(r.submittedAt).slice(0, 10) : '';
 
     row.appendChild(left);
@@ -1068,7 +1066,7 @@ async function loadAgentTokens() {
   if (!container) return;
   const user = window.Auth?.getUser();
   if (!user || !window.supabaseClient) {
-    container.innerHTML = '<div class="text-center py-2 text-[11px] text-slate-500 italic">로그인 후 연동 토큰을 관리할 수 있습니다.</div>';
+    container.innerHTML = '<div class="text-center py-2 text-[11px] text-[#8a8794] italic">로그인 후 연동 토큰을 관리할 수 있습니다.</div>';
     return;
   }
 
@@ -1090,9 +1088,9 @@ async function loadAgentTokens() {
       return;
     }
 
-    container.innerHTML = '<div class="text-center py-2 text-[11px] text-slate-500 italic">토큰 목록을 불러오지 못했습니다.</div>';
+    container.innerHTML = '<div class="text-center py-2 text-[11px] text-[#8a8794] italic">토큰 목록을 불러오지 못했습니다.</div>';
   } catch (e) {
-    container.innerHTML = '<div class="text-center py-2 text-[11px] text-slate-500 italic">토큰 목록 조회 중 오류 발생</div>';
+    container.innerHTML = '<div class="text-center py-2 text-[11px] text-[#8a8794] italic">토큰 목록 조회 중 오류 발생</div>';
   }
 }
 
@@ -1100,7 +1098,7 @@ function renderAgentTokens(tokens) {
   const container = document.getElementById('agent-token-list-container');
   if (!container) return;
   if (!tokens || tokens.length === 0) {
-    container.innerHTML = '<div class="text-center py-2 text-[11px] text-slate-500 italic">발급된 에이전트 토큰이 없습니다.</div>';
+    container.innerHTML = '<div class="text-center py-2 text-[11px] text-[#8a8794] italic">발급된 에이전트 토큰이 없습니다.</div>';
     return;
   }
 
@@ -1112,16 +1110,16 @@ function renderAgentTokens(tokens) {
     const id = t.id;
 
     return `
-      <div class="flex items-center justify-between p-2.5 rounded-lg bg-white/5 border border-white/10 ${isRev ? 'opacity-40' : ''}">
+      <div class="flex items-center justify-between p-2.5 rounded-lg bg-[#faf5ea] border border-[#e9e1d3] ${isRev ? 'opacity-40' : ''}">
         <div class="min-w-0 pr-2">
-          <div class="font-bold text-slate-200 text-xs truncate">${desc}</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">발급일: ${created} | 상태: ${isRev ? '<span class="text-red-400 font-bold">취소됨</span>' : '<span class="text-emerald-400 font-bold">활성</span>'}</div>
+          <div class="font-bold text-[#34425a] text-xs truncate">${desc}</div>
+          <div class="text-[10px] text-[#686779] mt-0.5">발급일: ${created} | 상태: ${isRev ? '<span class="text-rose-600 font-bold">취소됨</span>' : '<span class="text-emerald-700 font-bold">활성</span>'}</div>
         </div>
         ${!isRev ? `
-          <button data-action="revoke-agent-token" data-token-id="${id}" class="px-2.5 py-1 bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 rounded text-[10px] font-bold shrink-0 transition">
+          <button data-action="revoke-agent-token" data-token-id="${id}" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded text-[10px] font-bold shrink-0 transition">
             취소
           </button>
-        ` : '<span class="text-[10px] text-slate-500 shrink-0">취소됨</span>'}
+        ` : '<span class="text-[10px] text-[#8a8794] shrink-0">취소됨</span>'}
       </div>
     `;
   }).join('');
@@ -1236,7 +1234,7 @@ function showGrowthTab() {
   document.getElementById('growth-panel').classList.remove('hidden');
 
   // Update tab styles
-  document.querySelectorAll('.tab-btn').forEach(b => {
+  document.querySelectorAll('.g-tab').forEach(b => {
     b.classList.remove('active-tab');
     b.classList.add('inactive-tab');
   });
@@ -1349,15 +1347,15 @@ function renderGrowthCards(summary) {
     const changeText = data.sessionChange > 0 ? `+${data.sessionChange}세션` : data.sessionChange < 0 ? `${data.sessionChange}세션` : '→세션';
 
     const card = document.createElement('div');
-    card.className = 'flex items-center justify-between bg-gray-50 rounded-xl p-4';
+    card.className = 'flex items-center justify-between bg-[#faf5ea] rounded-xl p-4';
     card.innerHTML = `
       <div class="flex items-center gap-3">
         <span class="text-xl">${SUBJECT_ICONS[subject]}</span>
-        <span class="font-bold text-gray-800">${SUBJECT_NAMES[subject]}</span>
+        <span class="font-bold text-[#34425a]">${SUBJECT_NAMES[subject]}</span>
       </div>
       <div class="flex items-center gap-4 text-sm">
-        <span class="font-bold text-gray-700">${changeText}</span>
-        <span class="text-gray-600">${data.avgAccuracy}% 정확도</span>
+        <span class="font-bold text-[#34425a]">${changeText}</span>
+        <span class="text-[#686779]">${data.avgAccuracy}% 정확도</span>
       </div>
     `;
     container.appendChild(card);
@@ -1385,12 +1383,12 @@ function renderWeeklyTotal(summary) {
 
   container.innerHTML = `
     <div class="flex items-center justify-between">
-      <span class="font-bold text-gray-800">이번 주 총 학습</span>
-      <span class="text-lg font-black text-blue-600">${totalSessions}세션, ${totalQuestions}문제</span>
+      <span class="font-bold text-[#34425a]">이번 주 총 학습</span>
+      <span class="text-lg font-black text-[#e86a58]">${totalSessions}세션, ${totalQuestions}문제</span>
     </div>
     <div class="flex items-center justify-between mt-2">
-      <span class="text-sm text-gray-600">전주 대비 정답</span>
-      <span class="text-sm font-bold ${correctChange >= 0 ? 'text-green-600' : 'text-red-500'}">${changeText}</span>
+      <span class="text-sm text-[#686779]">전주 대비 정답</span>
+      <span class="text-sm font-bold ${correctChange >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${changeText}</span>
     </div>
   `;
 }
@@ -1419,20 +1417,20 @@ function renderInsights(summary) {
   if (strongest) {
     const div = document.createElement('div');
     div.className = 'flex items-center gap-2 text-sm bg-green-50 rounded-lg px-3 py-2';
-    div.innerHTML = `<span>💪</span><span class="text-green-700">가장 강한 과목: ${SUBJECT_NAMES[strongest]} (${strongestAcc}% 정확도)</span>`;
+    div.innerHTML = `<span>💪</span><span class="text-emerald-700">가장 강한 과목: ${SUBJECT_NAMES[strongest]} (${strongestAcc}% 정확도)</span>`;
     container.appendChild(div);
   }
 
   if (weakest && weakest !== strongest) {
     const div = document.createElement('div');
     div.className = 'flex items-center gap-2 text-sm bg-orange-50 rounded-lg px-3 py-2';
-    div.innerHTML = `<span>📚</span><span class="text-orange-700">성장 필요 과목: ${SUBJECT_NAMES[weakest]} (${weakestAcc}% 정확도)</span>`;
+    div.innerHTML = `<span>📚</span><span class="text-amber-700">성장 필요 과목: ${SUBJECT_NAMES[weakest]} (${weakestAcc}% 정확도)</span>`;
     container.appendChild(div);
   }
 
   if (!strongest) {
     const div = document.createElement('div');
-    div.className = 'text-sm text-gray-400 text-center py-2';
+    div.className = 'text-sm text-[#8a8794] text-center py-2';
     div.textContent = '아직 학습 기록이 부족합니다. 열심히 공부해보세요!';
     container.appendChild(div);
   }
@@ -1453,11 +1451,11 @@ function escapeHtml(str) {
 }
 
 const STATUS_BADGE_CLASSES = {
-  MASTERED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  NEEDS_REVIEW: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
-  STRUGGLING: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-  PRACTICING: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  NOT_STARTED: 'bg-slate-700/30 text-slate-400 border-white/10',
+  MASTERED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  NEEDS_REVIEW: 'bg-sky-50 text-sky-700 border-sky-200',
+  STRUGGLING: 'bg-rose-50 text-rose-700 border-rose-200',
+  PRACTICING: 'bg-amber-50 text-amber-700 border-amber-200',
+  NOT_STARTED: 'bg-slate-50 text-[#8a8794] border-slate-200',
 };
 
 function renderMathLearningOverview(snapshot) {
@@ -1471,9 +1469,9 @@ function renderMathLearningOverview(snapshot) {
   ];
 
   return `
-    <section id="guardian-math-status-overview" aria-labelledby="guardian-math-status-title" class="bg-[#0e1422]/90 rounded-2xl p-5 border border-white/10">
-      <h4 id="guardian-math-status-title" class="text-sm font-bold text-white mb-2">수학 학습 상태 한눈에</h4>
-      <p class="text-xs text-slate-400 leading-relaxed mb-4">
+    <section id="guardian-math-status-overview" aria-labelledby="guardian-math-status-title" class="g-panel g-panel--tight">
+      <h4 id="guardian-math-status-title" class="text-sm font-bold text-[#34425a] mb-2">수학 학습 상태 한눈에</h4>
+      <p class="text-xs text-[#686779] leading-relaxed mb-4">
         이 앱에 등록된 ${summary.totalSkillCount}개 학습 내용 중 ${summary.practicedSkillCount}개에 풀이 기록이 있어요. 학년 전체의 진도나 점수가 아닙니다.
       </p>
       <dl class="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -1484,7 +1482,7 @@ function renderMathLearningOverview(snapshot) {
           </div>
         `).join('')}
       </dl>
-      <p class="text-[11px] text-slate-400 leading-relaxed mt-3">
+      <p class="text-[11px] text-[#686779] leading-relaxed mt-3">
         ‘시작 전’은 이 앱에 풀이 기록이 없다는 뜻이에요. 아직 배우지 않았거나 실력이 부족하다는 뜻은 아니에요.
       </p>
     </section>
@@ -1511,35 +1509,35 @@ function renderMathSkillGroups(snapshot) {
       const trendIcon = skill.trend === 'improved' ? '📈' : (skill.trend === 'declined' ? '📉' : '➡️');
 
       return `
-        <details data-skill-id="${escapeHtml(skill.skillId)}" data-skill-status="${escapeHtml(skill.status)}" class="group bg-white/5 border border-white/10 rounded-xl">
-          <summary class="flex items-center justify-between gap-3 p-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d7ff00]">
-            <span class="min-w-0 text-sm font-bold text-white">${escapeHtml(skill.name)}</span>
+        <details data-skill-id="${escapeHtml(skill.skillId)}" data-skill-status="${escapeHtml(skill.status)}" class="group bg-[#faf5ea] border border-[#e9e1d3] rounded-xl">
+          <summary class="flex items-center justify-between gap-3 p-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff7f6b]">
+            <span class="min-w-0 text-sm font-bold text-[#34425a]">${escapeHtml(skill.name)}</span>
             <span class="flex items-center gap-2 shrink-0">
               <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold ${badgeClass}">${escapeHtml(skill.statusLabel)}</span>
-              <svg aria-hidden="true" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none">
+              <svg aria-hidden="true" class="w-4 h-4 text-[#686779] transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none">
                 <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg>
             </span>
           </summary>
-          <div class="border-t border-white/10 p-3.5 space-y-3 text-xs text-slate-300">
+          <div class="border-t border-[#e9e1d3] p-3.5 space-y-3 text-xs text-[#4a5568]">
             <p class="leading-relaxed">${escapeHtml(skill.description)}</p>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#686779]">
               <span>총 ${skill.totalAttempts}회 시도</span>
               ${skill.curriculumRef ? `<span>${escapeHtml(skill.curriculumRef)}</span>` : ''}
             </div>
-            <div class="bg-black/20 p-2.5 rounded-lg border border-white/5 space-y-1.5">
+            <div class="bg-[#faf5ea] p-2.5 rounded-lg border border-[#efe7d8] space-y-1.5">
               <p>
-                <span class="text-slate-400">최근 풀이:</span>
-                <span class="font-bold text-white ml-1">${skill.recentAttempts > 0 ? `<span class="font-mono">${skill.recentCorrect} / ${skill.recentAttempts}</span> 정답` : '기록 없음'}</span>
+                <span class="text-[#686779]">최근 풀이:</span>
+                <span class="font-bold text-[#34425a] ml-1">${skill.recentAttempts > 0 ? `<span class="font-mono">${skill.recentCorrect} / ${skill.recentAttempts}</span> 정답` : '기록 없음'}</span>
               </p>
               ${skill.hasPreviousComparison ? `
                 <p>
-                  <span class="text-slate-400">이전 대비:</span>
-                  <span class="font-bold text-[#d7ff00] ml-1">${escapeHtml(skill.trendText)} ${trendIcon}</span>
-                  <span class="text-slate-400 font-mono text-[11px] ml-1">(직전 ${skill.previousCorrect}/${skill.previousAttempts})</span>
+                  <span class="text-[#686779]">이전 대비:</span>
+                  <span class="font-bold text-[#e86a58] ml-1">${escapeHtml(skill.trendText)} ${trendIcon}</span>
+                  <span class="text-[#686779] font-mono text-[11px] ml-1">(직전 ${skill.previousCorrect}/${skill.previousAttempts})</span>
                 </p>
               ` : `
-                <p class="text-slate-400 text-[11px]">${escapeHtml(skill.growthSummary)}</p>
+                <p class="text-[#686779] text-[11px]">${escapeHtml(skill.growthSummary)}</p>
               `}
             </div>
           </div>
@@ -1550,8 +1548,8 @@ function renderMathSkillGroups(snapshot) {
     return `
       <section data-math-operation="${group.operation}" aria-label="${group.name} 학습 현황">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <h5 class="text-sm font-extrabold text-white">${group.operation} ${group.name}</h5>
-          <p class="text-[11px] text-slate-400">숙달 ${masteredCount} / ${skills.length} · 연습 기록 ${practicedCount} / ${skills.length}</p>
+          <h5 class="text-sm font-extrabold text-[#34425a]">${group.operation} ${group.name}</h5>
+          <p class="text-[11px] text-[#686779]">숙달 ${masteredCount} / ${skills.length} · 연습 기록 ${practicedCount} / ${skills.length}</p>
         </div>
         <div class="space-y-2">${skillsHtml}</div>
       </section>
@@ -1559,9 +1557,9 @@ function renderMathSkillGroups(snapshot) {
   }).join('');
 
   return `
-    <section id="guardian-math-learning-map" aria-labelledby="guardian-math-learning-map-title" class="bg-[#0e1422]/90 rounded-2xl p-5 border border-white/10">
-      <h4 id="guardian-math-learning-map-title" class="text-sm font-bold text-white mb-2">교육과정 스킬별 학습 현황</h4>
-      <p class="text-xs text-slate-400 leading-relaxed mb-5">내용을 누르면 최근 풀이와 이전 기록을 확인할 수 있어요. 복습 필요는 못한다는 뜻이 아니라, 익힌 내용을 다시 살펴볼 때라는 뜻이에요.</p>
+    <section id="guardian-math-learning-map" aria-labelledby="guardian-math-learning-map-title" class="g-panel g-panel--tight">
+      <h4 id="guardian-math-learning-map-title" class="text-sm font-bold text-[#34425a] mb-2">교육과정 스킬별 학습 현황</h4>
+      <p class="text-xs text-[#686779] leading-relaxed mb-5">내용을 누르면 최근 풀이와 이전 기록을 확인할 수 있어요. 복습 필요는 못한다는 뜻이 아니라, 익힌 내용을 다시 살펴볼 때라는 뜻이에요.</p>
       <div class="space-y-6">${groupsHtml}</div>
     </section>
   `;
@@ -1578,12 +1576,12 @@ function readJsonStorage(key) {
 
 function summaryRow(label, value) {
   const row = document.createElement('div');
-  row.className = 'flex items-center justify-between gap-3 bg-white/5 px-3 py-2 rounded-lg border border-white/10';
+  row.className = 'flex items-center justify-between gap-3 bg-[#faf5ea] px-3 py-2 rounded-lg border border-[#e9e1d3]';
   const name = document.createElement('span');
-  name.className = 'text-slate-300';
+  name.className = 'text-[#4a5568]';
   name.textContent = label;
   const val = document.createElement('span');
-  val.className = 'font-mono font-bold text-[#d7ff00]';
+  val.className = 'font-mono font-bold text-[#e86a58]';
   val.textContent = value;
   row.append(name, val);
   return row;
@@ -1632,7 +1630,7 @@ function renderSubjectSummary() {
   if (summary.kind === 'stats') {
     if (summary.topics.length === 0) {
       const empty = document.createElement('div');
-      empty.className = 'text-xs text-slate-500 italic text-center py-2';
+      empty.className = 'text-xs text-[#8a8794] italic text-center py-2';
       empty.textContent = '아직 기록이 없습니다.';
       container.appendChild(empty);
       return;
@@ -1642,7 +1640,7 @@ function renderSubjectSummary() {
     }
     if (summary.weakest) {
       const weak = document.createElement('div');
-      weak.className = 'text-xs text-amber-300 pt-1';
+      weak.className = 'text-xs text-amber-700 pt-1';
       weak.textContent = `가장 도움이 필요한 주제: ${summary.weakest.label}`;
       container.appendChild(weak);
     }
@@ -1650,7 +1648,7 @@ function renderSubjectSummary() {
   }
 
   const none = document.createElement('div');
-  none.className = 'text-xs text-slate-500 italic text-center py-2';
+  none.className = 'text-xs text-[#8a8794] italic text-center py-2';
   none.textContent = '요약할 기록이 없습니다.';
   container.appendChild(none);
 }
@@ -1707,7 +1705,7 @@ function renderMathProgressSnapshot() {
 
   if (!snapshot) {
     container.innerHTML = `
-      <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10 text-center text-xs text-slate-400">
+      <div class="g-panel text-center text-xs text-[#686779]">
         진도 데이터를 불러올 수 없습니다.
       </div>
     `;
@@ -1719,11 +1717,11 @@ function renderMathProgressSnapshot() {
   // 1. 헤더
   html += `
     <div class="flex items-center justify-between">
-      <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+      <h3 class="text-base font-extrabold text-[#34425a] flex items-center gap-2">
         <span class="text-lg">📈</span>
         <span>수학 학습 진도 스냅샷</span>
       </h3>
-      <span class="text-xs px-2.5 py-1 rounded-full bg-[#d7ff00]/10 text-[#d7ff00] font-bold border border-[#d7ff00]/20">
+      <span class="text-xs px-2.5 py-1 rounded-full bg-[#fff0e8] text-[#e86a58] font-bold border border-[#ffc9bd]">
         보호자 전용 진도표
       </span>
     </div>
@@ -1734,10 +1732,10 @@ function renderMathProgressSnapshot() {
   // 기록이 없어도 전체 학습 범위를 숨기지 않는다.
   if (snapshot.isEmpty) {
     html += `
-      <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10 text-center">
+      <div class="g-panel text-center">
         <div class="text-4xl mb-3">🌱</div>
-        <h4 class="text-sm font-bold text-white mb-1">아직 기록된 수학 학습 증거가 없습니다</h4>
-        <p class="text-xs text-slate-400 leading-relaxed max-w-md mx-auto">
+        <h4 class="text-sm font-bold text-[#34425a] mb-1">아직 기록된 수학 학습 증거가 없습니다</h4>
+        <p class="text-xs text-[#686779] leading-relaxed max-w-md mx-auto">
           아이가 수학 놀이에서 문제를 풀기 시작하면, 여기에 실제 학습 결과, 취약점 분석, 복습 시점 안내 및 풀이 변화가 나타납니다.
         </p>
       </div>
@@ -1750,44 +1748,44 @@ function renderMathProgressSnapshot() {
   const todayGoal = snapshot.todayGoal;
   const streakInfo = snapshot.streak || { currentStreak: 0, todayStatusText: '아직 시작 전' };
   html += `
-    <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-5 shadow-2xl border border-white/10">
+    <div class="g-panel g-panel--tight">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2">
           <span class="text-lg">🎯</span>
-          <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">오늘의 수학 목표</span>
+          <span class="text-xs font-bold text-[#4a5568] uppercase tracking-wider">오늘의 수학 목표</span>
         </div>
         ${todayGoal.hasGoal ? (
           todayGoal.completed
-            ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-black">오늘 목표 완료 ✓</span>'
-            : '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold">도전 중</span>'
+            ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-black">오늘 목표 완료 ✓</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">도전 중</span>'
         ) : (
-          '<span class="px-2.5 py-0.5 rounded-full bg-white/10 text-slate-400 text-xs font-medium">목표 미설정</span>'
+          '<span class="px-2.5 py-0.5 rounded-full bg-[#faf5ea] text-[#686779] text-xs font-medium">목표 미설정</span>'
         )}
       </div>
-      <div class="text-base font-extrabold text-white mb-2">
+      <div class="text-base font-extrabold text-[#34425a] mb-2">
         ${escapeHtml(todayGoal.skillName)}
       </div>
       ${todayGoal.hasGoal ? `
-        <div class="flex items-center justify-between text-xs text-slate-400 mb-2 font-medium">
+        <div class="flex items-center justify-between text-xs text-[#686779] mb-2 font-medium">
           <span>목표 진행도</span>
-          <span class="font-mono font-bold text-white">${todayGoal.currentCount} / ${todayGoal.targetCount} 완료</span>
+          <span class="font-mono font-bold text-[#34425a]">${todayGoal.currentCount} / ${todayGoal.targetCount} 완료</span>
         </div>
-        <div class="w-full bg-black/40 rounded-full h-2 overflow-hidden border border-white/10">
-          <div class="bg-[#d7ff00] h-full rounded-full transition-all duration-300" style="width: ${todayGoal.progressPercent}%;"></div>
+        <div class="w-full bg-[#faf5ea] rounded-full h-2 overflow-hidden border border-[#e9e1d3]">
+          <div class="bg-[#ff7f6b] h-full rounded-full transition-all duration-300" style="width: ${todayGoal.progressPercent}%;"></div>
         </div>
       ` : `
-        <p class="text-xs text-slate-400 leading-relaxed">
+        <p class="text-xs text-[#686779] leading-relaxed">
           아이가 수학 놀이를 시작하면 오늘의 맞춤형 스킬 목표가 자동으로 추천됩니다.
         </p>
       `}
-      <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-        <div class="flex items-center gap-1.5 text-slate-300">
+      <div class="mt-4 pt-3 border-t border-[#e9e1d3] flex items-center justify-between text-xs">
+        <div class="flex items-center gap-1.5 text-[#4a5568]">
           <span class="text-sm">🔥</span>
-          <span class="font-bold text-slate-400">연속 학습:</span>
-          <span class="font-mono font-bold text-[#d7ff00] text-sm" id="guardian-math-streak-val">${streakInfo.currentStreak}일</span>
+          <span class="font-bold text-[#686779]">연속 학습:</span>
+          <span class="font-mono font-bold text-[#e86a58] text-sm" id="guardian-math-streak-val">${streakInfo.currentStreak}일</span>
         </div>
-        <div class="text-slate-400">
-          오늘: <span class="font-medium text-slate-200" id="guardian-math-streak-status">${escapeHtml(streakInfo.todayStatusText)}</span>
+        <div class="text-[#686779]">
+          오늘: <span class="font-medium text-[#34425a]" id="guardian-math-streak-status">${escapeHtml(streakInfo.todayStatusText)}</span>
         </div>
       </div>
     </div>
@@ -1801,22 +1799,22 @@ function renderMathProgressSnapshot() {
       const rankIcon = skill.status === 'STRUGGLING' ? '🚨' : (skill.status === 'NEEDS_REVIEW' ? '🔄' : '⚡');
 
       attentionCardsHtml += `
-        <div class="bg-white/5 border border-white/10 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="bg-[#faf5ea] border border-[#e9e1d3] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex-1">
             <div class="flex items-center gap-2 mb-1">
               <span class="text-sm">${rankIcon}</span>
-              <span class="text-sm font-bold text-white">${escapeHtml(skill.name)}</span>
+              <span class="text-sm font-bold text-[#34425a]">${escapeHtml(skill.name)}</span>
               <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold ${badgeClass}">
                 ${escapeHtml(skill.statusLabel)}
               </span>
             </div>
-            <p class="text-xs text-slate-300 font-medium">
+            <p class="text-xs text-[#4a5568] font-medium">
               ${escapeHtml(skill.growthSummary)}
             </p>
           </div>
           <div class="text-right shrink-0">
-            <div class="text-xs text-slate-400">최근 결과</div>
-            <div class="text-sm font-mono font-bold text-[#d7ff00]">
+            <div class="text-xs text-[#686779]">최근 결과</div>
+            <div class="text-sm font-mono font-bold text-[#e86a58]">
               ${skill.recentCorrect} / ${skill.recentAttempts} 정답
             </div>
           </div>
@@ -1825,10 +1823,10 @@ function renderMathProgressSnapshot() {
     }
 
     html += `
-      <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-5 shadow-2xl border border-amber-500/20">
+      <div class="g-panel g-panel--tight g-panel--warn">
         <div class="flex items-center gap-2 mb-3">
           <span class="text-base">⚠️</span>
-          <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">지금 살펴볼 스킬 (집중 필요)</h4>
+          <h4 class="text-xs font-bold text-amber-700 uppercase tracking-wider">지금 살펴볼 스킬 (집중 필요)</h4>
         </div>
         <div class="space-y-2.5">
           ${attentionCardsHtml}
@@ -1842,7 +1840,7 @@ function renderMathProgressSnapshot() {
     let masteredTagsHtml = '';
     for (const skill of snapshot.masteredSkills) {
       masteredTagsHtml += `
-        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-bold">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
           <span>✨</span>
           <span>${escapeHtml(skill.shortName)}</span>
           <span class="text-[10px] opacity-75 font-mono">(${skill.totalAttempts}회 완료)</span>
@@ -1851,10 +1849,10 @@ function renderMathProgressSnapshot() {
     }
 
     html += `
-      <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-5 shadow-2xl border border-emerald-500/20">
+      <div class="g-panel g-panel--tight g-panel--good">
         <div class="flex items-center gap-2 mb-3">
           <span class="text-base">🌟</span>
-          <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wider">잘하고 있어요 (숙달 완료)</h4>
+          <h4 class="text-xs font-bold text-emerald-700 uppercase tracking-wider">잘하고 있어요 (숙달 완료)</h4>
         </div>
         <div class="flex flex-wrap gap-2">
           ${masteredTagsHtml}
@@ -1877,20 +1875,20 @@ function renderMathProgressSnapshot() {
       const recent = weekly[1] || null;
       const previous = weekly[0] || null;
       const weeklyLine = recent && recent.attempts > 0
-        ? `<p class="text-[11px] text-slate-400 mt-1">최근 7일 첫 시도 정답률 ${Math.round(recent.accuracy * 100)}%${previous && previous.attempts > 0 ? ` · 그 전 7일 ${Math.round(previous.accuracy * 100)}%` : ''}</p>`
+        ? `<p class="text-[11px] text-[#686779] mt-1">최근 7일 첫 시도 정답률 ${Math.round(recent.accuracy * 100)}%${previous && previous.attempts > 0 ? ` · 그 전 7일 ${Math.round(previous.accuracy * 100)}%` : ''}</p>`
         : '';
       html += `
-        <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-5 shadow-2xl border border-sky-500/20">
+        <div class="g-panel g-panel--tight g-panel--info">
           <div class="flex items-center gap-2 mb-2">
             <span class="text-base">🧠</span>
             <h4 class="text-xs font-bold text-sky-400 uppercase tracking-wider">기억하고 있어요 (유지율)</h4>
           </div>
           <div class="flex items-baseline gap-2">
-            <span class="text-2xl font-black text-white font-mono">${percent}%</span>
-            <span class="text-[11px] text-slate-400">7일 넘게 지난 뒤 다시 푼 ${retention.coldAttempts}문제 중 ${retention.coldCorrect}개 정답</span>
+            <span class="text-2xl font-black text-[#34425a] font-mono">${percent}%</span>
+            <span class="text-[11px] text-[#686779]">7일 넘게 지난 뒤 다시 푼 ${retention.coldAttempts}문제 중 ${retention.coldCorrect}개 정답</span>
           </div>
-          <p class="text-[11px] text-slate-400 mt-1">다시 만나기까지 보통 ${retention.medianGapDays}일 걸렸어요.</p>
-          ${weakest ? `<p class="text-[11px] text-amber-300 mt-1">가장 잊기 쉬운 기술: ${escapeHtml(weakestName)} (${Math.round(weakest.retentionRate * 100)}%)</p>` : ''}
+          <p class="text-[11px] text-[#686779] mt-1">다시 만나기까지 보통 ${retention.medianGapDays}일 걸렸어요.</p>
+          ${weakest ? `<p class="text-[11px] text-amber-700 mt-1">가장 잊기 쉬운 기술: ${escapeHtml(weakestName)} (${Math.round(weakest.retentionRate * 100)}%)</p>` : ''}
           ${weeklyLine}
         </div>
       `;
@@ -1930,7 +1928,7 @@ function exportBackup() {
 
     const statusMsg = document.getElementById('backup-status-msg');
     if (statusMsg) {
-      statusMsg.className = 'mt-4 text-xs font-bold text-[#d7ff00] flex items-center gap-1.5';
+      statusMsg.className = 'mt-4 text-xs font-bold text-[#e86a58] flex items-center gap-1.5';
       statusMsg.innerHTML = `<span>✓</span><span>백업 파일(${filename})이 저장되었습니다.</span>`;
       statusMsg.classList.remove('hidden');
       setTimeout(() => {
@@ -2009,33 +2007,33 @@ function openRestoreModal(summary) {
   }
 
   summaryEl.innerHTML = `
-    <div class="flex justify-between border-b border-white/10 pb-1.5 mb-1.5">
-      <span class="text-slate-400">백업 생성 시각:</span>
-      <span class="font-bold text-white">${escapeHtml(exportedTimeStr)}</span>
+    <div class="flex justify-between border-b border-[#e9e1d3] pb-1.5 mb-1.5">
+      <span class="text-[#686779]">백업 생성 시각:</span>
+      <span class="font-bold text-[#34425a]">${escapeHtml(exportedTimeStr)}</span>
     </div>
     <div class="flex justify-between">
-      <span class="text-slate-400">수학 학습 기록:</span>
-      <span class="font-bold text-[#d7ff00]">${summary.mathEvidenceCount}건</span>
+      <span class="text-[#686779]">수학 학습 기록:</span>
+      <span class="font-bold text-[#e86a58]">${summary.mathEvidenceCount}건</span>
     </div>
     <div class="flex justify-between">
-      <span class="text-slate-400">오늘의 수학 목표:</span>
-      <span class="font-bold text-white">${summary.hasDailyGoal ? `${escapeHtml(summary.dailyGoalDate)} 목표` : '없음'}</span>
+      <span class="text-[#686779]">오늘의 수학 목표:</span>
+      <span class="font-bold text-[#34425a]">${summary.hasDailyGoal ? `${escapeHtml(summary.dailyGoalDate)} 목표` : '없음'}</span>
     </div>
     <div class="flex justify-between">
-      <span class="text-slate-400">보석 / 자유시간:</span>
-      <span class="font-bold text-white">💎 ${summary.gems}개 / 📺 ${summary.youtubeMinutes}분</span>
+      <span class="text-[#686779]">보석 / 자유시간:</span>
+      <span class="font-bold text-[#34425a]">💎 ${summary.gems}개 / 📺 ${summary.youtubeMinutes}분</span>
     </div>
     <div class="flex justify-between">
-      <span class="text-slate-400">수학 연속 학습:</span>
-      <span class="font-bold text-white">${summary.hasMathStreak ? `🔥 ${summary.mathCurrentStreak}일` : '기존 유지'}</span>
+      <span class="text-[#686779]">수학 연속 학습:</span>
+      <span class="font-bold text-[#34425a]">${summary.hasMathStreak ? `🔥 ${summary.mathCurrentStreak}일` : '기존 유지'}</span>
     </div>
     <div class="flex justify-between">
-      <span class="text-slate-400">등록된 보상 개수:</span>
-      <span class="font-bold text-white">${summary.rewardItemsCount}개</span>
+      <span class="text-[#686779]">등록된 보상 개수:</span>
+      <span class="font-bold text-[#34425a]">${summary.rewardItemsCount}개</span>
     </div>
     <div class="flex justify-between">
-      <span class="text-slate-400">영어 주간 단어:</span>
-      <span class="font-bold text-white">${summary.weeklyWordsCount}개</span>
+      <span class="text-[#686779]">영어 주간 단어:</span>
+      <span class="font-bold text-[#34425a]">${summary.weeklyWordsCount}개</span>
     </div>
   `;
 
@@ -2082,8 +2080,8 @@ function confirmRestore() {
 // ──────────────────────────────────────────
 // 수학 하루 목표 프리셋 렌더링 및 선택 핸들러 (Math Goal Presets)
 // ──────────────────────────────────────────
-const PRESET_ACTIVE_CLASSES = ['bg-[#d7ff00]/15', 'text-[#d7ff00]', 'border-[#d7ff00]/50', 'shadow-[0_0_15px_rgba(215,255,0,0.2)]'];
-const PRESET_INACTIVE_CLASSES = ['bg-white/5', 'text-slate-300', 'border-white/10', 'hover:bg-white/10'];
+const PRESET_ACTIVE_CLASSES = ['is-selected'];
+const PRESET_INACTIVE_CLASSES = [];
 
 const GOAL_PRESET_LABELS = Object.freeze({ light: '가볍게', standard: '기본', challenge: '도전' });
 
@@ -2118,22 +2116,22 @@ function renderMathGoalApplicationSummary() {
   let todayHtml;
   if (!todayGoal) {
     todayHtml = `
-        <p class="font-bold text-white">오늘 목표는 아직 만들어지지 않았어요.</p>
-        <p class="text-[11px] text-slate-400 mt-1">아이가 오늘 수학 학습을 처음 시작할 때 저장된 학습량으로 목표가 만들어져요.</p>`;
+        <p class="font-bold text-[#34425a]">오늘 목표는 아직 만들어지지 않았어요.</p>
+        <p class="text-[11px] text-[#686779] mt-1">아이가 오늘 수학 학습을 처음 시작할 때 저장된 학습량으로 목표가 만들어져요.</p>`;
   } else {
     const goalName = todayGoal.shortName || todayGoal.skillName || '수학 연습';
     const targetCount = Number.isFinite(todayGoal.targetCount) ? todayGoal.targetCount : 0;
     const currentCount = Number.isFinite(todayGoal.currentCount) ? todayGoal.currentCount : 0;
     const statusText = todayGoal.completed ? '오늘 완료' : (currentCount > 0 ? '진행 중' : '아직 시작 전');
     const statusClasses = todayGoal.completed
-      ? 'bg-emerald-400/10 text-emerald-300 border-emerald-400/20'
-      : 'bg-[#d7ff00]/10 text-[#d7ff00] border-[#d7ff00]/20';
+      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      : 'bg-[#fff0e8] text-[#e86a58] border-[#ffc9bd]';
     todayHtml = `
         <div class="flex items-center justify-between gap-2">
-          <p class="font-bold text-white">${escapeHtml(goalName)}</p>
+          <p class="font-bold text-[#34425a]">${escapeHtml(goalName)}</p>
           <span class="shrink-0 text-[11px] px-2 py-0.5 rounded-full border font-bold ${statusClasses}">${statusText}</span>
         </div>
-        <p class="text-[11px] text-slate-400 mt-1">오늘 적용된 목표는 <span class="font-mono font-bold text-slate-200">${targetCount}</span>개이고, 현재 정답은 <span class="font-mono font-bold text-slate-200">${currentCount}</span>개예요.</p>`;
+        <p class="text-[11px] text-[#686779] mt-1">오늘 적용된 목표는 <span class="font-mono font-bold text-[#34425a]">${targetCount}</span>개이고, 현재 정답은 <span class="font-mono font-bold text-[#34425a]">${currentCount}</span>개예요.</p>`;
   }
 
   const applicationNote = !todayGoal
@@ -2143,15 +2141,15 @@ function renderMathGoalApplicationSummary() {
       : `저장된 '${saved.label} ${saved.targetCount}개'는 다음 새 목표부터 적용돼요. 오늘 진행 중인 목표와 보상은 그대로 유지돼요.`);
 
   container.innerHTML = `
-    <div class="p-4 rounded-xl border border-white/10 bg-white/5 space-y-3">
+    <div class="p-4 rounded-xl border border-[#e9e1d3] bg-[#faf5ea] space-y-3">
       <div>
-        <p class="text-[11px] font-bold text-slate-400">오늘 적용 중</p>
+        <p class="text-[11px] font-bold text-[#686779]">오늘 적용 중</p>
         <div class="mt-1">${todayHtml}</div>
       </div>
-      <div class="border-t border-white/10 pt-3">
-        <p class="text-[11px] font-bold text-slate-400">저장된 설정</p>
-        <p class="mt-1 text-xs text-slate-200"><span class="font-bold text-white">'${escapeHtml(saved.label)}'</span> · 목표 정답 <span class="font-mono font-bold">${saved.targetCount}</span>개</p>
-        <p class="mt-1 text-[11px] text-slate-400">${escapeHtml(applicationNote)}</p>
+      <div class="border-t border-[#e9e1d3] pt-3">
+        <p class="text-[11px] font-bold text-[#686779]">저장된 설정</p>
+        <p class="mt-1 text-xs text-[#34425a]"><span class="font-bold text-[#34425a]">'${escapeHtml(saved.label)}'</span> · 목표 정답 <span class="font-mono font-bold">${saved.targetCount}</span>개</p>
+        <p class="mt-1 text-[11px] text-[#686779]">${escapeHtml(applicationNote)}</p>
       </div>
     </div>`;
 }
@@ -2191,8 +2189,8 @@ function onSelectMathPreset(presetId) {
 // ──────────────────────────────────────────
 // 놀이 시간 하루 상한 (공용)
 // ──────────────────────────────────────────
-const PLAY_LIMIT_ACTIVE_CLASSES = ['border-[#d7ff00]', 'bg-[#d7ff00]/10'];
-const PLAY_LIMIT_INACTIVE_CLASSES = ['border-white/10'];
+const PLAY_LIMIT_ACTIVE_CLASSES = ['is-selected'];
+const PLAY_LIMIT_INACTIVE_CLASSES = [];
 
 function renderPlayLimit() {
   if (typeof PlayAllowance === 'undefined') return;

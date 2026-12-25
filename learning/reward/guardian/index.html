@@ -1,121 +1,50 @@
 <!DOCTYPE html>
-<html lang="ko" class="dark">
+<html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FFF9EC">
   <title>보호자 관리 | AIDEN GAME LABS</title>
-  
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- Fonts: 메인 허브와 같은 Pretendard -->
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
-  
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../../../shared/ui/hud.css">
   <link rel="stylesheet" href="../../../shared/ui/home-button.css">
-  <style>
-    body { font-family: 'Outfit', 'Pretendard', -apple-system, sans-serif; word-break: keep-all; }
-
-    /* 보호자 PIN 잠금은 is-open 일 때만 화면을 덮는다. */
-    #guardian-lock { display: none; }
-    #guardian-lock.is-open { display: flex; }
-    
-    /* Range Slider Styling */
-    input[type=range] {
-      -webkit-appearance: none;
-      width: 100%;
-      background: transparent;
-    }
-    input[type=range]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      height: 26px;
-      width: 26px;
-      border-radius: 50%;
-      background: #d7ff00;
-      border: 3px solid #07090e;
-      cursor: pointer;
-      margin-top: -10px;
-      box-shadow: 0 0 15px rgba(215, 255, 0, 0.6);
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-    input[type=range]::-webkit-slider-thumb:active {
-      transform: scale(1.15);
-      box-shadow: 0 0 20px rgba(215, 255, 0, 0.9);
-    }
-    input[type=range]::-webkit-slider-runnable-track {
-      width: 100%;
-      height: 6px;
-      cursor: pointer;
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 9999px;
-    }
-    
-    .active-tab {
-      background-color: #d7ff00;
-      color: #07090e;
-      font-weight: 900;
-      box-shadow: 0 0 15px rgba(215, 255, 0, 0.4);
-    }
-    .inactive-tab {
-      background-color: rgba(255, 255, 255, 0.05);
-      color: #94a3b8;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      font-weight: 600;
-    }
-    .inactive-tab:hover {
-      background-color: rgba(255, 255, 255, 0.12);
-      color: #FFFFFF;
-    }
-
-    /* Ambient Glow Mesh */
-    .console-bg-glow {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background: 
-        radial-gradient(circle at 50% 0%, rgba(215, 255, 0, 0.08), transparent 40%),
-        radial-gradient(circle at 10% 30%, rgba(6, 182, 212, 0.06), transparent 45%),
-        radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.06), transparent 50%),
-        radial-gradient(circle at 50% 100%, rgba(7, 9, 14, 0.95), #07090e);
-    }
-  </style>
+  <link rel="stylesheet" href="guardian.css">
 </head>
-<body class="bg-[#07090e] min-h-screen text-slate-100 pb-16 relative selection:bg-[#d7ff00]/30 selection:text-[#d7ff00]">
+<body class="guardian-page pb-16">
 
   <!-- 보호자 PIN: 설정하면 보호자 화면에 들어올 때 확인한다. -->
-  <div id="guardian-lock" class="fixed inset-0 z-[200] items-center justify-center p-4 bg-[#07090e]/95">
-    <div id="guardian-lock-box" role="dialog" aria-modal="true" aria-labelledby="guardian-lock-title" class="bg-[#0e1422] border border-white/15 rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
-      <h2 id="guardian-lock-title" class="text-lg font-black text-white">보호자 확인</h2>
-      <p id="guardian-lock-desc" class="text-xs text-slate-400">보호자만 볼 수 있는 화면이에요.</p>
+  <div id="guardian-lock" class="g-lock">
+    <div id="guardian-lock-box" role="dialog" aria-modal="true" aria-labelledby="guardian-lock-title" class="g-lock-box space-y-4">
+      <h2 id="guardian-lock-title" class="text-lg font-black text-[#34425a]">보호자 확인</h2>
+      <p id="guardian-lock-desc" class="text-xs text-[#686779]">보호자만 볼 수 있는 화면이에요.</p>
 
       <div id="guardian-lock-setup" class="space-y-3 hidden">
-        <input id="guardian-pin-new" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="새 PIN (숫자 4~6자리)" class="w-full px-3 py-2.5 bg-black/40 border border-white/15 rounded-lg text-sm text-white focus:outline-none focus:border-[#d7ff00]">
-        <input id="guardian-pin-confirm" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="한 번 더 입력" class="w-full px-3 py-2.5 bg-black/40 border border-white/15 rounded-lg text-sm text-white focus:outline-none focus:border-[#d7ff00]">
-        <button id="guardian-pin-save" type="button" class="w-full bg-[#d7ff00] text-black px-4 py-2.5 rounded-lg font-black text-sm hover:bg-[#c7ee00]">PIN 정하기</button>
+        <input id="guardian-pin-new" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="새 PIN (숫자 4~6자리)" class="g-input text-sm">
+        <input id="guardian-pin-confirm" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="한 번 더 입력" class="g-input text-sm">
+        <button id="guardian-pin-save" type="button" class="g-btn g-btn--primary w-full">PIN 정하기</button>
       </div>
 
       <div id="guardian-lock-enter" class="space-y-3 hidden">
-        <input id="guardian-pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="PIN" class="w-full px-3 py-2.5 bg-black/40 border border-white/15 rounded-lg text-sm text-white focus:outline-none focus:border-[#d7ff00]">
-        <button id="guardian-pin-submit" type="button" class="w-full bg-[#d7ff00] text-black px-4 py-2.5 rounded-lg font-black text-sm hover:bg-[#c7ee00]">들어가기</button>
-        <button id="guardian-pin-forgot" type="button" class="w-full text-xs text-slate-400 underline">PIN을 잊었어요</button>
+        <input id="guardian-pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="PIN" class="g-input text-sm">
+        <button id="guardian-pin-submit" type="button" class="g-btn g-btn--primary w-full">들어가기</button>
+        <button id="guardian-pin-forgot" type="button" class="w-full text-xs text-[#686779] underline">PIN을 잊었어요</button>
       </div>
 
       <div id="guardian-lock-recover" class="space-y-3 hidden">
-        <input id="guardian-recovery-input" type="text" autocomplete="off" placeholder="복구 코드" class="w-full px-3 py-2.5 bg-black/40 border border-white/15 rounded-lg text-sm text-white uppercase focus:outline-none focus:border-[#d7ff00]">
-        <button id="guardian-recovery-submit" type="button" class="w-full bg-white/10 text-white border border-white/15 px-4 py-2.5 rounded-lg font-bold text-sm hover:bg-white/20">복구 코드 확인</button>
+        <input id="guardian-recovery-input" type="text" autocomplete="off" placeholder="복구 코드" class="g-input text-sm uppercase">
+        <button id="guardian-recovery-submit" type="button" class="g-btn g-btn--ghost w-full">복구 코드 확인</button>
       </div>
 
-      <p id="guardian-lock-msg" class="text-xs text-rose-300 min-h-[1rem]" aria-live="polite"></p>
+      <p id="guardian-lock-msg" class="text-xs text-rose-700 min-h-[1rem]" aria-live="polite"></p>
     </div>
   </div>
 
   <!-- 로그인 gate: 세션이 확인되기 전에는 보호자 기능 surface를 fail-closed로 차단한다. -->
   <script src="../../../learning/auth/auth-gate.js"></script>
-
-  <!-- Ambient Glow Background -->
-  <div class="console-bg-glow"></div>
 
   <!-- Unified Top HUD -->
   <div class="max-w-2xl mx-auto px-5 pt-4">
@@ -139,14 +68,14 @@
   <main class="max-w-2xl mx-auto px-5 py-6 relative z-10">
     
     <!-- Subject Tabs -->
-    <div class="flex gap-2 mb-8 overflow-x-auto pb-2 scrollbar-hide">
-      <button data-action="set-subject" data-subject="math" id="tab-math" class="tab-btn px-5 py-2.5 rounded-full text-sm shrink-0 transition-all active-tab">🔢 수학</button>
-      <button data-action="set-subject" data-subject="english" id="tab-english" class="tab-btn px-5 py-2.5 rounded-full text-sm shrink-0 transition-all inactive-tab">📚 영어</button>
-      <button data-action="set-subject" data-subject="korean" id="tab-korean" class="tab-btn px-5 py-2.5 rounded-full text-sm shrink-0 transition-all inactive-tab">📖 국어</button>
-      <button data-action="set-subject" data-subject="science" id="tab-science" class="tab-btn px-5 py-2.5 rounded-full text-sm shrink-0 transition-all inactive-tab">🔬 과학</button>
-      <button data-action="show-growth" id="tab-growth" class="tab-btn px-5 py-2.5 rounded-full text-sm shrink-0 transition-all inactive-tab">📊 성장</button>
-      <button data-action="show-audit" id="tab-audit" class="tab-btn px-5 py-2.5 rounded-full text-sm shrink-0 transition-all inactive-tab">🧾 보상 감사</button>
-      <button id="guardian-pin-open" type="button" class="tab-btn px-5 py-2.5 rounded-full text-sm shrink-0 transition-all inactive-tab hidden">🔒 PIN 설정</button>
+    <div class="g-tabs">
+      <button data-action="set-subject" data-subject="math" id="tab-math" class="g-tab active-tab">🔢 수학</button>
+      <button data-action="set-subject" data-subject="english" id="tab-english" class="g-tab inactive-tab">📚 영어</button>
+      <button data-action="set-subject" data-subject="korean" id="tab-korean" class="g-tab inactive-tab">📖 국어</button>
+      <button data-action="set-subject" data-subject="science" id="tab-science" class="g-tab inactive-tab">🔬 과학</button>
+      <button data-action="show-growth" id="tab-growth" class="g-tab inactive-tab">📊 성장</button>
+      <button data-action="show-audit" id="tab-audit" class="g-tab inactive-tab">🧾 보상 감사</button>
+      <button id="guardian-pin-open" type="button" class="g-tab inactive-tab hidden">🔒 PIN 설정</button>
     </div>
 
     <!-- Math Learning Progress Snapshot Section (Math Only) -->
@@ -156,118 +85,118 @@
 
     <!-- Subject Summary Section (Math 외 과목) -->
     <div id="subject-summary-section" class="mb-8 hidden">
-      <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10">
-        <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+      <div class="g-panel">
+        <h3 class="text-sm font-bold text-[#34425a] mb-3 flex items-center gap-2">
           <span>📋</span> 과목 요약
         </h3>
-        <div id="subject-summary-content" class="space-y-2 text-sm text-slate-200"></div>
+        <div id="subject-summary-content" class="space-y-2 text-sm text-[#34425a]"></div>
       </div>
     </div>
 
     <!-- Math Daily Goal Presets Section (Math Only) -->
-    <div id="math-daily-goal-presets-section" class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10 mb-8">
+    <div id="math-daily-goal-presets-section" class="g-panel mb-8">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <h3 class="text-base font-extrabold text-[#34425a] flex items-center gap-2">
             <span>🎯</span>
             <span>수학 하루 목표 설정</span>
           </h3>
-          <p class="text-xs text-slate-400 mt-1">오늘 적용 중인 목표와 다음 목표에 사용할 설정을 확인하세요.</p>
+          <p class="text-xs text-[#686779] mt-1">오늘 적용 중인 목표와 다음 목표에 사용할 설정을 확인하세요.</p>
         </div>
-        <span class="text-xs px-2.5 py-1 rounded-full bg-[#d7ff00]/10 text-[#d7ff00] font-bold border border-[#d7ff00]/20">
+        <span class="text-xs px-2.5 py-1 rounded-full bg-[#fff0e8] text-[#e86a58] font-bold border border-[#ffc9bd]">
           간편 프리셋
         </span>
       </div>
 
       <div id="math-goal-application-summary" class="mb-5"></div>
 
-      <p class="text-xs font-bold text-slate-300 mb-3">다음 목표에 사용할 학습량</p>
+      <p class="text-xs font-bold text-[#4a5568] mb-3">다음 목표에 사용할 학습량</p>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4" role="group" aria-label="수학 하루 목표 학습량 프리셋">
-        <button type="button" data-action="set-math-preset" data-preset="light" id="preset-btn-light" class="preset-btn p-4 rounded-xl border text-left transition-all bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 cursor-pointer">
+        <button type="button" data-action="set-math-preset" data-preset="light" id="preset-btn-light" class="g-preset p-4">
           <div class="flex items-center justify-between mb-1">
-            <span class="font-black text-sm text-white">가볍게</span>
-            <span class="text-xs font-mono font-bold text-[#d7ff00]">3개</span>
+            <span class="font-black text-sm text-[#34425a]">가볍게</span>
+            <span class="text-xs font-mono font-bold text-[#e86a58]">3개</span>
           </div>
-          <div class="text-[11px] text-slate-400">목표 스킬 정답 3개</div>
+          <div class="text-[11px] text-[#686779]">목표 스킬 정답 3개</div>
         </button>
-        <button type="button" data-action="set-math-preset" data-preset="standard" id="preset-btn-standard" class="preset-btn p-4 rounded-xl border text-left transition-all bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 cursor-pointer">
+        <button type="button" data-action="set-math-preset" data-preset="standard" id="preset-btn-standard" class="g-preset p-4">
           <div class="flex items-center justify-between mb-1">
-            <span class="font-black text-sm text-white">기본</span>
-            <span class="text-xs font-mono font-bold text-[#d7ff00]">5개</span>
+            <span class="font-black text-sm text-[#34425a]">기본</span>
+            <span class="text-xs font-mono font-bold text-[#e86a58]">5개</span>
           </div>
-          <div class="text-[11px] text-slate-400">목표 스킬 정답 5개 (기본)</div>
+          <div class="text-[11px] text-[#686779]">목표 스킬 정답 5개 (기본)</div>
         </button>
-        <button type="button" data-action="set-math-preset" data-preset="challenge" id="preset-btn-challenge" class="preset-btn p-4 rounded-xl border text-left transition-all bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 cursor-pointer">
+        <button type="button" data-action="set-math-preset" data-preset="challenge" id="preset-btn-challenge" class="g-preset p-4">
           <div class="flex items-center justify-between mb-1">
-            <span class="font-black text-sm text-white">도전</span>
-            <span class="text-xs font-mono font-bold text-[#d7ff00]">7개</span>
+            <span class="font-black text-sm text-[#34425a]">도전</span>
+            <span class="text-xs font-mono font-bold text-[#e86a58]">7개</span>
           </div>
-          <div class="text-[11px] text-slate-400">목표 스킬 정답 7개</div>
+          <div class="text-[11px] text-[#686779]">목표 스킬 정답 7개</div>
         </button>
       </div>
 
-      <div class="p-3.5 bg-white/5 border border-white/10 rounded-xl flex items-start gap-2.5 text-xs text-slate-300">
+      <div class="g-hint">
         <span class="text-base shrink-0">💡</span>
         <div class="space-y-1">
-          <p class="font-medium">공부할 내용은 아이의 학습 기록에 맞춰 자동으로 선택됩니다.</p>
-          <p class="text-[11px] text-slate-400">설정은 바로 저장되고, 다음 새 목표부터 적용됩니다.</p>
+          <p class="font-medium text-[#34425a]">공부할 내용은 아이의 학습 기록에 맞춰 자동으로 선택됩니다.</p>
+          <p class="text-[11px] text-[#686779]">설정은 바로 저장되고, 다음 새 목표부터 적용됩니다.</p>
         </div>
       </div>
     </div>
 
     <!-- 놀이 시간 하루 상한 (공용) -->
-    <div id="play-limit-section" class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10 mb-8">
+    <div id="play-limit-section" class="g-panel mb-8">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <h3 class="text-base font-extrabold text-[#34425a] flex items-center gap-2">
             <span>⏱</span>
             <span>놀이 시간 하루 상한</span>
           </h3>
-          <p class="text-xs text-slate-400 mt-1">보상 게임에 쓸 수 있는 하루 시간입니다. 실제로 논 시간만큼 줄어듭니다.</p>
+          <p class="text-xs text-[#686779] mt-1">보상 게임에 쓸 수 있는 하루 시간입니다. 실제로 논 시간만큼 줄어듭니다.</p>
         </div>
-        <span id="play-limit-current" class="text-xs px-2.5 py-1 rounded-full bg-[#d7ff00]/10 text-[#d7ff00] font-bold border border-[#d7ff00]/20">30분</span>
+        <span id="play-limit-current" class="text-xs px-2.5 py-1 rounded-full bg-[#fff0e8] text-[#e86a58] font-bold border border-[#ffc9bd]">30분</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="group" aria-label="놀이 시간 하루 상한">
-        <button type="button" data-action="set-play-limit" data-minutes="15" id="play-limit-15" class="preset-btn p-4 rounded-xl border text-left transition-all bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 cursor-pointer" aria-pressed="false">
+        <button type="button" data-action="set-play-limit" data-minutes="15" id="play-limit-15" class="g-preset p-4" aria-pressed="false">
           <div class="flex items-center justify-between mb-1">
-            <span class="font-black text-sm text-white">짧게</span>
-            <span class="text-xs font-mono font-bold text-[#d7ff00]">15분</span>
+            <span class="font-black text-sm text-[#34425a]">짧게</span>
+            <span class="text-xs font-mono font-bold text-[#e86a58]">15분</span>
           </div>
-          <div class="text-[11px] text-slate-400">하루 놀이 15분</div>
+          <div class="text-[11px] text-[#686779]">하루 놀이 15분</div>
         </button>
-        <button type="button" data-action="set-play-limit" data-minutes="30" id="play-limit-30" class="preset-btn p-4 rounded-xl border text-left transition-all bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 cursor-pointer" aria-pressed="false">
+        <button type="button" data-action="set-play-limit" data-minutes="30" id="play-limit-30" class="g-preset p-4" aria-pressed="false">
           <div class="flex items-center justify-between mb-1">
-            <span class="font-black text-sm text-white">기본</span>
-            <span class="text-xs font-mono font-bold text-[#d7ff00]">30분</span>
+            <span class="font-black text-sm text-[#34425a]">기본</span>
+            <span class="text-xs font-mono font-bold text-[#e86a58]">30분</span>
           </div>
-          <div class="text-[11px] text-slate-400">하루 놀이 30분</div>
+          <div class="text-[11px] text-[#686779]">하루 놀이 30분</div>
         </button>
-        <button type="button" data-action="set-play-limit" data-minutes="60" id="play-limit-60" class="preset-btn p-4 rounded-xl border text-left transition-all bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 cursor-pointer" aria-pressed="false">
+        <button type="button" data-action="set-play-limit" data-minutes="60" id="play-limit-60" class="g-preset p-4" aria-pressed="false">
           <div class="flex items-center justify-between mb-1">
-            <span class="font-black text-sm text-white">넉넉히</span>
-            <span class="text-xs font-mono font-bold text-[#d7ff00]">60분</span>
+            <span class="font-black text-sm text-[#34425a]">넉넉히</span>
+            <span class="text-xs font-mono font-bold text-[#e86a58]">60분</span>
           </div>
-          <div class="text-[11px] text-slate-400">하루 놀이 60분</div>
+          <div class="text-[11px] text-[#686779]">하루 놀이 60분</div>
         </button>
       </div>
     </div>
 
     <!-- Difficulty Control Panel -->
-    <div id="difficulty-control-panel" class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10 mb-6">
+    <div id="difficulty-control-panel" class="g-panel mb-6">
       <div class="flex items-end justify-between mb-4">
         <div>
-          <h2 class="text-lg font-bold text-white flex items-center gap-2">
-            <span id="current-label" class="bg-[#d7ff00]/15 text-[#d7ff00] border border-[#d7ff00]/30 px-2.5 py-0.5 rounded-md text-sm font-black">기초</span>
-            <span id="current-age" class="text-slate-400 text-sm font-medium">7세 (예비 초)</span>
+          <h2 class="text-lg font-bold text-[#34425a] flex items-center gap-2">
+            <span id="current-label" class="bg-[#fff0e8] text-[#e86a58] border border-[#ffc9bd] px-2.5 py-0.5 rounded-md text-sm font-black">기초</span>
+            <span id="current-age" class="text-[#686779] text-sm font-medium">7세 (예비 초)</span>
           </h2>
-          <p class="text-xs text-slate-400 mt-1">선택한 레벨은 아이 풀이 기록을 바꾸지 않고 기준 난이도로만 적용됩니다.</p>
+          <p class="text-xs text-[#686779] mt-1">선택한 레벨은 아이 풀이 기록을 바꾸지 않고 기준 난이도로만 적용됩니다.</p>
         </div>
-        <div class="text-3xl font-black text-[#d7ff00]/40 font-mono" id="level-display">Lv. 1</div>
+        <div class="text-3xl font-black text-[#ff7f6b]/60 font-mono" id="level-display">Lv. 1</div>
       </div>
 
       <div class="relative py-4">
-        <input type="range" id="level-slider" min="0" max="6" value="1" step="1" data-action="slider-change">
-        <div class="flex justify-between text-[10px] sm:text-xs text-slate-400 font-medium px-1 mt-3">
+        <input type="range" id="level-slider" class="g-slider" min="0" max="6" value="1" step="1" data-action="slider-change">
+        <div class="flex justify-between text-[10px] sm:text-xs text-[#686779] font-medium px-1 mt-3">
           <span>5~6세</span>
           <span>7세</span>
           <span>초1</span>
@@ -279,14 +208,14 @@
       </div>
 
       <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <p id="difficulty-status" class="text-[11px] text-slate-400"></p>
-        <button type="button" id="reset-difficulty-btn" data-action="reset-difficulty" class="text-[11px] px-2.5 py-1 rounded-full border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 cursor-pointer">
+        <p id="difficulty-status" class="text-[11px] text-[#686779]"></p>
+        <button type="button" id="reset-difficulty-btn" data-action="reset-difficulty" class="g-btn g-btn--ghost g-btn--sm text-[11px]">
           자동(풀이 기록 기준)으로 초기화
         </button>
       </div>
 
       <div class="mt-8 flex justify-end">
-        <button id="save-btn" data-action="save-settings" class="bg-[#d7ff00] text-black px-6 py-3 rounded-xl font-black text-sm w-full sm:w-auto hover:bg-[#c7ee00] transition-all shadow-[0_0_20px_rgba(215,255,0,0.4)] flex items-center justify-center gap-2">
+        <button id="save-btn" data-action="save-settings" class="g-btn g-btn--primary w-full sm:w-auto">
           이 난이도로 적용하기
         </button>
       </div>
@@ -294,8 +223,8 @@
 
     <!-- Preview Section -->
     <div id="preview-section">
-      <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
-        <svg class="w-4 h-4 text-[#d7ff00]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+      <h3 class="text-sm font-bold text-[#34425a] mb-3 flex items-center gap-2">
+        <svg class="w-4 h-4 text-[#e86a58]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
         <span>이런 문제들이 출제됩니다</span>
       </h3>
       
@@ -305,77 +234,77 @@
     </div>
 
     <!-- Weekly Test Words Section (English Only) -->
-    <div id="weekly-words-section" class="border-t border-white/10 pt-8 mb-8" style="display: none;">
-      <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+    <div id="weekly-words-section" class="border-t border-[#e9e1d3] pt-8 mb-8" style="display: none;">
+      <h3 class="text-sm font-bold text-[#34425a] mb-4 flex items-center gap-2">
         <span>📝</span> 영어 주간 시험 단어 (집중 학습)
       </h3>
-      <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10">
+      <div class="g-panel">
         <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-semibold text-sky-300 flex items-center gap-1.5">
-            <span>📋</span> 현재 시험지 세트: <span id="ww-set-id" class="text-white font-mono">2026-09-18</span>
+          <span class="text-xs font-semibold text-[#0369a1] flex items-center gap-1.5">
+            <span>📋</span> 현재 시험지 세트: <span id="ww-set-id" class="text-[#34425a] font-mono">2026-09-18</span>
           </span>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-sky-950/60 border border-sky-500/30 text-sky-300 font-semibold">단일 진실 소스 연동</span>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-700 font-semibold">단일 진실 소스 연동</span>
         </div>
-        <p class="text-xs text-slate-400 mb-4">입력한 단어가 주간 시험 및 일반 영어 게임 중 <strong class="text-[#38bdf8] font-bold">60% 이상의 확률</strong>로 자주 등장합니다. (영유/학원 주간 숙제용)</p>
+        <p class="text-xs text-[#686779] mb-4">입력한 단어가 주간 시험 및 일반 영어 게임 중 <strong class="text-[#0369a1] font-bold">60% 이상의 확률</strong>로 자주 등장합니다. (영유/학원 주간 숙제용)</p>
         
-        <div class="flex flex-col gap-3 bg-white/5 p-4 rounded-xl mb-6 border border-white/10">
+        <div class="flex flex-col gap-3 bg-[#faf5ea] p-4 rounded-xl mb-6 border border-[#e9e1d3]">
           <div class="flex gap-2">
-            <input type="text" id="ww-en" placeholder="영단어만 입력하세요 (예: apple)" class="flex-1 px-3.5 py-2.5 bg-black/40 border border-white/15 rounded-lg text-sm text-white focus:outline-none focus:border-[#38bdf8]">
-            <button data-action="add-weekly-word" class="bg-[#38bdf8] text-black px-6 py-2.5 rounded-lg font-black text-sm hover:bg-[#0ea5e9] transition-all shadow-[0_0_15px_rgba(56,189,248,0.4)] shrink-0">단어 추가</button>
+            <input type="text" id="ww-en" placeholder="영단어만 입력하세요 (예: apple)" class="g-input flex-1 text-sm">
+            <button data-action="add-weekly-word" class="g-btn g-btn--primary shrink-0">단어 추가</button>
           </div>
-          <p class="text-[10px] text-slate-400">영단어만 입력하면 게임 단어 사전에서 뜻과 이모지를 자동으로 가져옵니다.</p>
+          <p class="text-[10px] text-[#686779]">영단어만 입력하면 게임 단어 사전에서 뜻과 이모지를 자동으로 가져옵니다.</p>
         </div>
 
         <div id="ww-list" class="space-y-2">
           <!-- Weekly words will be rendered here -->
-          <div class="text-center py-4 text-xs text-slate-500 italic">등록된 주간 단어가 없습니다.</div>
+          <div class="text-center py-4 text-xs text-[#8a8794] italic">등록된 주간 단어가 없습니다.</div>
         </div>
 
-        <div id="ww-results" class="mt-6 pt-6 border-t border-white/10">
-          <h4 class="text-xs font-bold text-sky-200 flex items-center gap-1.5 mb-2">
+        <div id="ww-results" class="mt-6 pt-6 border-t border-[#e9e1d3]">
+          <h4 class="text-xs font-bold text-[#0369a1] flex items-center gap-1.5 mb-2">
             <span>🧾</span> 최근 시험 기록
           </h4>
-          <div id="ww-results-list" class="space-y-1.5 text-xs text-slate-300">
-            <div class="text-center py-2 text-[11px] text-slate-500 italic">불러오는 중...</div>
+          <div id="ww-results-list" class="space-y-1.5 text-xs text-[#4a5568]">
+            <div class="text-center py-2 text-[11px] text-[#8a8794] italic">불러오는 중...</div>
           </div>
         </div>
 
         <!-- Agent Onboarding / Token Management UI -->
-        <div class="mt-6 pt-6 border-t border-white/10" id="ww-agent-token-section">
+        <div class="mt-6 pt-6 border-t border-[#e9e1d3]" id="ww-agent-token-section">
           <div class="flex items-center justify-between mb-2">
-            <h4 class="text-xs font-bold text-sky-200 flex items-center gap-1.5">
+            <h4 class="text-xs font-bold text-[#0369a1] flex items-center gap-1.5">
               <span>🤖</span> 외부 Agent 연동 토큰 관리
             </h4>
-            <span class="text-[10px] text-slate-400">학원 시험지 자동 등록용</span>
+            <span class="text-[10px] text-[#686779]">학원 시험지 자동 등록용</span>
           </div>
-          <p class="text-[11px] text-slate-400 mb-3">
+          <p class="text-[11px] text-[#686779] mb-3">
             Claude Code나 터미널 에이전트가 주간 단어 시험지를 자동 등록할 때 사용하는 권한 토큰입니다. 발급 시 1회만 표시됩니다.
           </p>
 
           <!-- Newly Minted Token Alert Box (Hidden by default) -->
-          <div id="agent-token-mint-result" class="hidden bg-emerald-950/80 border border-emerald-500/40 rounded-xl p-3 mb-4 space-y-2">
+          <div id="agent-token-mint-result" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 mb-4 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-emerald-300">✅ 토큰이 발급되었습니다</span>
-              <span class="text-[10px] text-amber-300 font-bold">⚠️ 다시 표시되지 않습니다!</span>
+              <span class="text-xs font-bold text-emerald-700">✅ 토큰이 발급되었습니다</span>
+              <span class="text-[10px] text-amber-700 font-bold">⚠️ 다시 표시되지 않습니다!</span>
             </div>
             <div class="flex items-center gap-2">
-              <input type="text" id="agent-minted-token-input" readonly class="flex-1 bg-black/60 border border-emerald-500/30 rounded px-2.5 py-1.5 text-xs text-white font-mono select-all">
-              <button id="agent-token-copy-btn" data-action="copy-minted-token" class="px-3 py-1.5 bg-emerald-500 text-black font-bold text-xs rounded hover:bg-emerald-400 transition shrink-0">복사</button>
+              <input type="text" id="agent-minted-token-input" readonly class="flex-1 bg-[#faf5ea] border border-emerald-200 rounded px-2.5 py-1.5 text-xs text-[#34425a] font-mono select-all">
+              <button id="agent-token-copy-btn" data-action="copy-minted-token" class="px-3 py-1.5 bg-emerald-500 text-white font-bold text-xs rounded hover:bg-emerald-600 transition shrink-0">복사</button>
             </div>
-            <p class="text-[10px] text-emerald-200/80">안전한 곳에 즉시 복사하세요. 이 토큰을 환경 변수나 에이전트 스크립트에 설정하면 추가 설정 없이 자동 등록됩니다.</p>
+            <p class="text-[10px] text-emerald-700">안전한 곳에 즉시 복사하세요. 이 토큰을 환경 변수나 에이전트 스크립트에 설정하면 추가 설정 없이 자동 등록됩니다.</p>
           </div>
 
           <!-- Token Mint Form -->
           <div class="flex gap-2 mb-4">
-            <input type="text" id="agent-token-desc-input" placeholder="토큰 용도 설명 (예: Claude Code 시험지 에이전트)" class="flex-1 px-3 py-2 bg-black/40 border border-white/15 rounded-lg text-xs text-white focus:outline-none focus:border-sky-400">
-            <button id="mint-agent-token-btn" data-action="mint-agent-token" class="px-4 py-2 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-bold text-xs rounded-lg transition shrink-0">새 토큰 발급</button>
+            <input type="text" id="agent-token-desc-input" placeholder="토큰 용도 설명 (예: Claude Code 시험지 에이전트)" class="g-input flex-1 text-xs">
+            <button id="mint-agent-token-btn" data-action="mint-agent-token" class="px-4 py-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-bold text-xs rounded-lg transition shrink-0">새 토큰 발급</button>
           </div>
 
           <!-- Token List Table -->
           <div class="space-y-1.5">
-            <div class="text-[11px] font-semibold text-slate-300 mb-1">발급된 토큰 목록</div>
+            <div class="text-[11px] font-semibold text-[#4a5568] mb-1">발급된 토큰 목록</div>
             <div id="agent-token-list-container" class="space-y-1 text-xs">
-              <div class="text-center py-2 text-[11px] text-slate-500 italic">토큰 목록을 불러오는 중...</div>
+              <div class="text-center py-2 text-[11px] text-[#8a8794] italic">토큰 목록을 불러오는 중...</div>
             </div>
           </div>
         </div>
@@ -383,32 +312,32 @@
     </div>
 
     <!-- Reward Customization Panel -->
-    <div class="border-t border-white/10 pt-8" id="reward-custom-section">
+    <div class="border-t border-[#e9e1d3] pt-8" id="reward-custom-section">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+        <h3 class="text-sm font-bold text-[#34425a] flex items-center gap-2">
           <span>💎</span> 보상 상점 관리
         </h3>
-        <button type="button" data-action="show-audit" class="text-xs px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[#d7ff00] border border-[#d7ff00]/30 font-bold transition-all cursor-pointer">
+        <button type="button" data-action="show-audit" class="text-xs px-3 py-1.5 rounded-full bg-[#faf5ea] hover:bg-[#f3ecdd] text-[#e86a58] border border-[#ffc9bd] font-bold transition-all cursor-pointer">
           🧾 획득·사용 감사 로그 / 전체 초기화 →
         </button>
       </div>
-      <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10 mb-6">
-        <p class="text-xs text-slate-400 mb-4">유튜브·간식·마블은 기본 예시입니다. 이름·가격·아이콘은 각 행에서 <strong class="text-slate-200">편집</strong>할 수 있고, 완전히 새 보상은 아래 양식에서 <strong class="text-slate-200">추가하기</strong>로 넣을 수 있습니다.</p>
+      <div class="g-panel mb-6">
+        <p class="text-xs text-[#686779] mb-4">유튜브·간식·마블은 기본 예시입니다. 이름·가격·아이콘은 각 행에서 <strong class="text-[#34425a]">편집</strong>할 수 있고, 완전히 새 보상은 아래 양식에서 <strong class="text-[#34425a]">추가하기</strong>로 넣을 수 있습니다.</p>
         
-        <div class="flex flex-col gap-3 bg-white/5 p-4 rounded-xl mb-6 border border-white/10">
+        <div class="flex flex-col gap-3 bg-[#faf5ea] p-4 rounded-xl mb-6 border border-[#e9e1d3]">
           <div>
             <div class="flex gap-2">
-              <input type="text" id="cr-icon" placeholder="아이콘" class="w-20 px-3 py-2 bg-black/40 border border-white/15 rounded-lg text-center text-lg text-white focus:outline-none focus:border-[#d7ff00]" value="🎁" aria-describedby="cr-icon-hint">
-              <input type="text" id="cr-label" placeholder="보상 이름 (예: 게임 30분)" class="flex-1 px-3 py-2 bg-black/40 border border-white/15 rounded-lg text-sm text-white focus:outline-none focus:border-[#d7ff00]">
+              <input type="text" id="cr-icon" placeholder="아이콘" class="g-input w-20 text-center text-lg" value="🎁" aria-describedby="cr-icon-hint">
+              <input type="text" id="cr-label" placeholder="보상 이름 (예: 게임 30분)" class="g-input flex-1 text-sm">
             </div>
-            <p id="cr-icon-hint" class="text-xs text-slate-400 mt-1.5">Windows: <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white font-sans text-[0.7rem]">Win</kbd> + <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white font-sans text-[0.7rem]">.</kbd> 를 누르면 이모지 패널이 열립니다.</p>
+            <p id="cr-icon-hint" class="text-xs text-[#686779] mt-1.5">Windows: <kbd class="g-kbd">Win</kbd> + <kbd class="g-kbd">.</kbd> 를 누르면 이모지 패널이 열립니다.</p>
           </div>
-          <input type="text" id="cr-desc" placeholder="상세 설명 (선택)" class="w-full px-3 py-2 bg-black/40 border border-white/15 rounded-lg text-sm text-white focus:outline-none focus:border-[#d7ff00]">
+          <input type="text" id="cr-desc" placeholder="상세 설명 (선택)" class="g-input text-sm">
           <div class="flex gap-2 items-center justify-between">
-            <div class="flex items-center gap-2 text-sm text-slate-300">
-              <span class="font-bold">가격:</span> 💎 <input type="number" id="cr-price" value="1" min="1" class="w-16 px-2 py-1 bg-black/40 border border-white/15 rounded-md text-center text-white focus:outline-none focus:border-[#d7ff00]"> 개
+            <div class="flex items-center gap-2 text-sm text-[#4a5568]">
+              <span class="font-bold">가격:</span> 💎 <input type="number" id="cr-price" value="1" min="1" class="g-input w-16 text-center"> 개
             </div>
-            <button data-action="add-custom-reward" class="bg-[#d7ff00] text-black px-4 py-2 rounded-lg font-black text-sm hover:bg-[#c7ee00] transition-all shadow-[0_0_15px_rgba(215,255,0,0.4)]">추가하기</button>
+            <button data-action="add-custom-reward" class="g-btn g-btn--primary">추가하기</button>
           </div>
         </div>
 
@@ -420,18 +349,18 @@
 
     <!-- Weekly Growth Summary Panel (hidden by default) -->
     <div id="growth-panel" class="hidden">
-      <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+      <h3 class="text-sm font-bold text-[#34425a] mb-4 flex items-center gap-2">
         <span>📊</span> 주간 성장 요약
       </h3>
-      <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10 mb-6">
-        <div id="growth-loading" class="text-center py-8 text-sm text-slate-400">
+      <div class="g-panel mb-6">
+        <div id="growth-loading" class="text-center py-8 text-sm text-[#686779]">
           로딩 중...
         </div>
         <div id="growth-content" class="hidden">
           <div id="growth-summary-cards" class="space-y-3 mb-6">
             <!-- Subject growth cards rendered here -->
           </div>
-          <div id="growth-weekly-total" class="bg-white/5 border border-white/10 rounded-xl p-4 mb-4">
+          <div id="growth-weekly-total" class="bg-[#faf5ea] border border-[#e9e1d3] rounded-xl p-4 mb-4">
             <!-- Weekly totals -->
           </div>
           <div id="growth-insights" class="space-y-2">
@@ -443,66 +372,66 @@
 
     <!-- Reward Audit & Reset Panel (hidden by default unless #audit selected) -->
     <div id="audit-panel" class="hidden">
-      <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+      <h3 class="text-sm font-bold text-[#34425a] mb-4 flex items-center gap-2">
         <span>🧾</span> 보상 획득·사용 원장 감사 및 전체 초기화
       </h3>
       <div id="audit-panel-body"></div>
     </div>
 
     <!-- Local Backup and Restore Section -->
-    <div class="border-t border-white/10 pt-8" id="local-backup-section">
-      <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+    <div class="border-t border-[#e9e1d3] pt-8" id="local-backup-section">
+      <h3 class="text-sm font-bold text-[#34425a] mb-4 flex items-center gap-2">
         <span>📦</span> 데이터 백업 및 복원
       </h3>
-      <div class="bg-[#0e1422]/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10 mb-6">
-        <p class="text-xs text-slate-400 mb-5 leading-relaxed">
-          수학 학습 기록, 일일 목표, 보석 및 보상 설정을 하나의 백업 파일(<code class="text-[#d7ff00] font-mono text-[11px]">.json</code>)로 안전하게 보관하거나 다른 기기에서 복원할 수 있습니다.
+      <div class="g-panel mb-6">
+        <p class="text-xs text-[#686779] mb-5 leading-relaxed">
+          수학 학습 기록, 일일 목표, 보석 및 보상 설정을 하나의 백업 파일(<code class="g-code">.json</code>)로 안전하게 보관하거나 다른 기기에서 복원할 수 있습니다.
         </p>
 
         <div class="flex flex-col sm:flex-row gap-3">
-          <button id="export-backup-btn" data-action="export-backup" class="flex-1 bg-[#d7ff00] text-black px-5 py-3 rounded-xl font-black text-sm hover:bg-[#c7ee00] transition-all shadow-[0_0_15px_rgba(215,255,0,0.3)] flex items-center justify-center gap-2">
+          <button id="export-backup-btn" data-action="export-backup" class="g-btn g-btn--primary flex-1">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
             <span>백업 파일 저장</span>
           </button>
 
-          <button id="import-backup-trigger-btn" data-action="import-backup-trigger" class="flex-1 bg-white/10 text-white hover:bg-white/20 border border-white/15 px-5 py-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2">
-            <svg class="w-4 h-4 text-[#38bdf8]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+          <button id="import-backup-trigger-btn" data-action="import-backup-trigger" class="g-btn g-btn--ghost flex-1">
+            <svg class="w-4 h-4 text-[#0369a1]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
             <span>백업 파일 불러오기</span>
           </button>
 
           <input type="file" id="backup-file-input" accept=".json" class="hidden">
         </div>
 
-        <div id="backup-status-msg" class="mt-4 text-xs font-medium text-slate-400 hidden"></div>
+        <div id="backup-status-msg" class="mt-4 text-xs font-medium text-[#686779] hidden"></div>
       </div>
     </div>
 
     <!-- Restore Confirmation Modal (Hidden by default) -->
-    <div id="backup-restore-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden" role="dialog" aria-modal="true" aria-labelledby="restore-modal-title">
-      <div class="bg-[#0e1422] border border-white/15 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+    <div id="backup-restore-modal" class="g-modal hidden" role="dialog" aria-modal="true" aria-labelledby="restore-modal-title">
+      <div class="g-modal-box max-w-md space-y-4">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center justify-center text-lg shrink-0">
+          <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center text-lg shrink-0">
             ⚠️
           </div>
           <div>
-            <h4 id="restore-modal-title" class="font-bold text-white text-base">백업 데이터 복원 확인</h4>
-            <p class="text-xs text-slate-400">파일의 내용을 확인한 후 복원을 진행하세요.</p>
+            <h4 id="restore-modal-title" class="font-bold text-[#34425a] text-base">백업 데이터 복원 확인</h4>
+            <p class="text-xs text-[#686779]">파일의 내용을 확인한 후 복원을 진행하세요.</p>
           </div>
         </div>
 
-        <div id="restore-modal-summary" class="bg-black/30 border border-white/10 rounded-xl p-4 space-y-2 text-xs text-slate-300 font-mono">
+        <div id="restore-modal-summary" class="bg-[#faf5ea] border border-[#e9e1d3] rounded-xl p-4 space-y-2 text-xs text-[#4a5568] font-mono">
           <!-- JS will render summary here -->
         </div>
 
-        <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-xs text-rose-300 leading-relaxed font-medium">
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 leading-relaxed font-medium">
           ⚠️ <strong>주의:</strong> 현재 기기에 저장된 학습 기록과 보상 데이터가 백업 파일의 내용으로 완전히 교체됩니다. 복원 후 되돌릴 수 없습니다.
         </div>
 
         <div class="flex gap-2 justify-end pt-2">
-          <button type="button" data-action="cancel-restore" id="cancel-restore-btn" class="px-4 py-2.5 rounded-xl border border-white/15 text-slate-300 text-sm font-medium hover:bg-white/10 transition-all">
+          <button type="button" data-action="cancel-restore" id="cancel-restore-btn" class="g-btn g-btn--ghost">
             취소
           </button>
-          <button type="button" data-action="confirm-restore" id="confirm-restore-btn" class="px-5 py-2.5 rounded-xl bg-[#d7ff00] text-black text-sm font-black hover:bg-[#c7ee00] transition-all shadow-[0_0_15px_rgba(215,255,0,0.4)]">
+          <button type="button" data-action="confirm-restore" id="confirm-restore-btn" class="g-btn g-btn--primary">
             복원 실행
           </button>
         </div>
@@ -510,34 +439,34 @@
     </div>
 
     <!-- Reward Full Reset Confirmation Modal (Hidden by default) -->
-    <div id="reward-reset-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden" role="dialog" aria-modal="true" aria-labelledby="reward-reset-modal-title">
-      <div class="bg-[#0e1422] border border-white/15 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+    <div id="reward-reset-modal" class="g-modal hidden" role="dialog" aria-modal="true" aria-labelledby="reward-reset-modal-title">
+      <div class="g-modal-box max-w-md space-y-4">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center justify-center text-lg shrink-0">
+          <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center text-lg shrink-0">
             🔄
           </div>
           <div>
-            <h4 id="reward-reset-modal-title" class="font-bold text-white text-base">모든 획득 보상 0 초기화 확인</h4>
-            <p class="text-xs text-slate-400">새 감사 기준점(Epoch)을 시작하고 모든 보유 보상을 0으로 정리합니다.</p>
+            <h4 id="reward-reset-modal-title" class="font-bold text-[#34425a] text-base">모든 획득 보상 0 초기화 확인</h4>
+            <p class="text-xs text-[#686779]">새 감사 기준점(Epoch)을 시작하고 모든 보유 보상을 0으로 정리합니다.</p>
           </div>
         </div>
 
-        <div id="reward-reset-modal-summary" class="bg-black/30 border border-white/10 rounded-xl p-4 space-y-2 text-xs text-slate-300 font-mono"></div>
+        <div id="reward-reset-modal-summary" class="bg-[#faf5ea] border border-[#e9e1d3] rounded-xl p-4 space-y-2 text-xs text-[#4a5568] font-mono"></div>
 
         <div>
-          <label for="reward-reset-note-input" class="block text-xs font-bold text-slate-300 mb-1.5">초기화 메모 (감사 로그에 영구 기록됨 · 선택)</label>
-          <input type="text" id="reward-reset-note-input" placeholder="예: 주간 정산 완료 / 테스트 초기화" class="w-full px-3 py-2 bg-black/40 border border-white/15 rounded-lg text-xs text-white focus:outline-none focus:border-[#d7ff00]">
+          <label for="reward-reset-note-input" class="block text-xs font-bold text-[#4a5568] mb-1.5">초기화 메모 (감사 로그에 영구 기록됨 · 선택)</label>
+          <input type="text" id="reward-reset-note-input" placeholder="예: 주간 정산 완료 / 테스트 초기화" class="g-input text-xs">
         </div>
 
-        <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-xs text-rose-300 leading-relaxed font-medium">
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 leading-relaxed font-medium">
           ⚠️ 실행 즉시 현재 기기 및 연결된 클라우드 계정의 보석·자유시간·간식·커스텀 수량·진행 중 자유시간 세션이 모두 <strong>0</strong>으로 초기화되며, 이전 기기의 예전 잔액도 다시 살아나지 않습니다. (단, 영어 주간 단어 및 학습 통계는 그대로 보존됩니다.)
         </div>
 
         <div class="flex gap-2 justify-end pt-2">
-          <button type="button" data-action="cancel-reward-reset" id="cancel-reward-reset-btn" class="px-4 py-2.5 rounded-xl border border-white/15 text-slate-300 text-sm font-medium hover:bg-white/10 transition-all">
+          <button type="button" data-action="cancel-reward-reset" id="cancel-reward-reset-btn" class="g-btn g-btn--ghost">
             취소
           </button>
-          <button type="button" data-action="confirm-reward-reset" id="confirm-reward-reset-btn" class="px-5 py-2.5 rounded-xl bg-rose-500 text-white text-sm font-black hover:bg-rose-400 transition-all shadow-[0_0_15px_rgba(244,63,94,0.4)]">
+          <button type="button" data-action="confirm-reward-reset" id="confirm-reward-reset-btn" class="g-btn g-btn--danger-solid">
             0으로 초기화 실행
           </button>
         </div>

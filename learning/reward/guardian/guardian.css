@@ -1,0 +1,435 @@
+/* 보호자 관리 페이지 테마 — 메인 허브(styles.css)의 밝은 클레이 테마를 미러링한다.
+   색 토큰은 허브 :root와 같은 값을 쓴다. 허브가 바뀌면 이 파일도 같이 맞춘다. */
+
+:root {
+  color-scheme: light;
+  --g-bg: #fff9ec;
+  --g-panel: #ffffff;
+  --g-panel-border: #e9e1d3;
+  --g-text: #34425a;
+  --g-ink-soft: #686779;
+  --g-accent: #ff7f6b;
+  --g-accent-deep: #e86a58;
+  --g-accent-soft: #fff0e8;
+  --g-yellow: #ffd55c;
+  --g-mint: #62cfa5;
+  --g-sky: #72cde3;
+  --g-purple: #8b7be8;
+  --g-row: #faf5ea;
+  --g-track: #efe7d8;
+  --g-soft-shadow: 0 12px 32px rgba(87, 68, 36, 0.10);
+  --g-focus: #7565d8;
+  --g-mono: "SFMono-Regular", Consolas, monospace;
+}
+
+body.guardian-page {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 8% 8%, rgba(255, 213, 92, 0.14), transparent 24rem),
+    radial-gradient(circle at 94% 32%, rgba(114, 205, 227, 0.12), transparent 28rem),
+    var(--g-bg);
+  color: var(--g-text);
+  font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 600;
+  word-break: keep-all;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.guardian-page ::selection {
+  background: #ffe295;
+  color: var(--g-text);
+}
+
+/* ── 패널 카드 ─────────────────────────────────────────── */
+
+.g-panel {
+  background: var(--g-panel);
+  border: 1px solid var(--g-panel-border);
+  border-radius: 24px;
+  box-shadow: var(--g-soft-shadow);
+  padding: 24px;
+  color: var(--g-text);
+}
+
+.g-panel--tight {
+  padding: 20px;
+}
+
+.g-panel--warn {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+
+.g-panel--good {
+  border-color: #a7f3d0;
+  background: #f0fdf9;
+}
+
+.g-panel--info {
+  border-color: #bae6fd;
+  background: #f0f9ff;
+}
+
+.g-panel--alert {
+  border-color: #fecdd3;
+  background: #fff5f5;
+}
+
+/* 목록 행: 패널 안에서 구분되는 옅은 행 */
+.g-row {
+  background: var(--g-row);
+  border: 1px solid var(--g-panel-border);
+  border-radius: 14px;
+}
+
+/* ── 탭 ────────────────────────────────────────────────── */
+
+.g-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 32px;
+  scrollbar-width: none;
+}
+
+.g-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.g-tab {
+  flex-shrink: 0;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--g-panel);
+  color: var(--g-ink-soft);
+  border: 1px solid var(--g-panel-border);
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.g-tab:hover {
+  background: var(--g-row);
+  color: var(--g-text);
+}
+
+.g-tab.active-tab {
+  background: var(--g-accent);
+  border-color: var(--g-accent-deep);
+  color: #ffffff;
+  font-weight: 900;
+  box-shadow: 0 6px 16px rgba(242, 114, 94, 0.30);
+}
+
+.g-tab.inactive-tab {
+  background: var(--g-panel);
+  color: var(--g-ink-soft);
+}
+
+/* ── 프리셋 선택 버튼 ──────────────────────────────────── */
+
+.g-preset {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--g-panel);
+  border: 1px solid var(--g-panel-border);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.g-preset:hover {
+  background: var(--g-row);
+}
+
+.g-preset.is-selected {
+  border-color: var(--g-accent);
+  background: var(--g-accent-soft);
+  box-shadow: 0 4px 12px rgba(242, 114, 94, 0.18);
+}
+
+/* ── 버튼 ──────────────────────────────────────────────── */
+
+.g-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 14px;
+  font-weight: 900;
+  font-size: 14px;
+  padding: 12px 20px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+  text-decoration: none;
+}
+
+.g-btn--primary {
+  background: var(--g-accent);
+  border-color: var(--g-accent-deep);
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px rgba(242, 114, 94, 0.30);
+}
+
+.g-btn--primary:hover {
+  background: #f2725e;
+  transform: translateY(-1px);
+}
+
+.g-btn--primary:active {
+  transform: translateY(1px);
+}
+
+.g-btn--primary.is-saved {
+  background: #10b981;
+  border-color: #059669;
+  box-shadow: 0 8px 18px rgba(16, 185, 129, 0.30);
+}
+
+.g-btn--ghost {
+  background: var(--g-panel);
+  border-color: var(--g-panel-border);
+  color: var(--g-text);
+}
+
+.g-btn--ghost:hover {
+  background: var(--g-row);
+}
+
+.g-btn--danger-ghost {
+  background: var(--g-panel);
+  border-color: #fda4af;
+  color: #e11d48;
+}
+
+.g-btn--danger-ghost:hover {
+  background: #fff1f2;
+}
+
+.g-btn--danger-solid {
+  background: #f43f5e;
+  border-color: #e11d48;
+  color: #ffffff !important;
+}
+
+.g-btn--danger-solid:hover {
+  background: #e11d48;
+}
+
+.g-btn--sm {
+  padding: 8px 14px;
+  font-size: 12px;
+  border-radius: 12px;
+}
+
+/* ── 입력 ──────────────────────────────────────────────── */
+
+.g-input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--g-panel-border);
+  background: var(--g-panel);
+  color: var(--g-text);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.g-input::placeholder {
+  color: #a8a29e;
+}
+
+.g-input:focus {
+  outline: none;
+  border-color: var(--g-accent);
+  box-shadow: 0 0 0 3px rgba(255, 128, 107, 0.18);
+}
+
+/* ── 배지·행 · 안내 ───────────────────────────────────── */
+
+.g-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  border: 1px solid var(--g-panel-border);
+  background: var(--g-row);
+  color: var(--g-ink-soft);
+}
+
+.g-badge--accent {
+  background: var(--g-accent-soft);
+  border-color: #ffc9bd;
+  color: var(--g-accent-deep);
+}
+
+.g-empty {
+  text-align: center;
+  padding: 16px 8px;
+  font-size: 12px;
+  font-style: italic;
+  color: #9ca3af;
+}
+
+.g-hint {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--g-row);
+  border: 1px solid var(--g-panel-border);
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 12px;
+  color: var(--g-ink-soft);
+}
+
+.g-kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--g-panel);
+  border: 1px solid var(--g-panel-border);
+  box-shadow: 0 1px 0 var(--g-panel-border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--g-text);
+}
+
+.g-code {
+  font-family: var(--g-mono);
+  font-size: 11px;
+  color: var(--g-accent-deep);
+  background: var(--g-accent-soft);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+/* ── 난이도 슬라이더 ──────────────────────────────────── */
+
+.g-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.g-slider::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--g-track);
+}
+
+.g-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 26px;
+  width: 26px;
+  border-radius: 50%;
+  background: var(--g-accent);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(242, 114, 94, 0.40);
+  margin-top: -10px;
+  transition: transform 0.15s ease;
+}
+
+.g-slider::-webkit-slider-thumb:active {
+  transform: scale(1.12);
+}
+
+.g-slider::-moz-range-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--g-track);
+}
+
+.g-slider::-moz-range-thumb {
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  background: var(--g-accent);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(242, 114, 94, 0.40);
+}
+
+/* ── 모달·PIN 잠금 ────────────────────────────────────── */
+
+.g-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(52, 66, 90, 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.g-modal:not(.hidden) {
+  display: flex;
+}
+
+.g-modal-box {
+  background: var(--g-panel);
+  border: 1px solid var(--g-panel-border);
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(87, 68, 36, 0.25);
+  width: 100%;
+  padding: 24px;
+  color: var(--g-text);
+}
+
+.g-lock {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(255, 249, 236, 0.96);
+}
+
+.g-lock.is-open {
+  display: flex;
+}
+
+.g-lock-box {
+  background: var(--g-panel);
+  border: 1px solid var(--g-panel-border);
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(87, 68, 36, 0.25);
+  width: 100%;
+  max-width: 24rem;
+  padding: 24px;
+  color: var(--g-text);
+}
+
+/* ── 포커스·모션 ──────────────────────────────────────── */
+
+.guardian-page button:focus-visible,
+.guardian-page a:focus-visible,
+.guardian-page input:focus-visible,
+.guardian-page summary:focus-visible {
+  outline: 3px solid var(--g-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guardian-page *,
+  .guardian-page *::before,
+  .guardian-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

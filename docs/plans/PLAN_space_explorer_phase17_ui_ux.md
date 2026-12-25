@@ -1,6 +1,6 @@
 # PLAN: Space Explorer phase 17 — 기존 기능 UI/UX 개선
 
-- **상태:** 첫 두 항목(행성 포커스 유지, 세로·분할 시프트) 구현 완료, 나머지 후보는 미착수
+- **상태:** 세 항목 모두 완료(포커스 유지, 세로·분할 시프트, 리본 전환·선택 일관성 고정)
 - **시작:** 2026-12-25, 사용자 결정 "재개 + 첫 작업은 phase 17 문서 정의"에 이어
 - **선행 결정:** `AGENTS.md` — Space Explorer 재개, "개발 중" 배지 제거(정식 페이지)
 
@@ -41,12 +41,15 @@
 회귀 계약: 같은 시험 파일의 `test_view_shift_follows_card_not_bare_focus`,
 `test_close_detail_resyncs_view_shift`.
 
-### 3. 후보로 남은 항목 (아직 미구현)
+### 3. 리본 전환·리본 선택 일관성 (2026-12-25 확인, 코드 변경 없음)
 
-사용자가 "등 개선"으로 열어 둔 것. 착수 전 각 항목을 이 절에 계약으로 정의한다.
+확인 결과: 카드가 열린 채 리본의 다른 행성을 누르면 같은 `focusBody` 경로로
+가며 카드는 swap 애니메이션으로 교체된다. 리본 선택·이름표 흐림은
+`selectedBodyId`를 따르는데 `hideDetailCard`는 이를 유지하므로 포커스 유지 중
+표시는 일관된다. 회귀로 고정한다.
 
-- 카드가 열린 상태에서 행성 리본의 다른 행성을 누르는 전환 동작 점검.
-- 포커스 유지 중 리본 선택 표시와 개요 버튼의 일관성 점검.
+회귀 계약: 같은 시험 파일의 `test_ribbon_click_routes_to_focus_body`,
+`test_switching_planet_while_card_open_swaps_instead_of_reopening`.
 
 ## 검증
 

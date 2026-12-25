@@ -96,3 +96,20 @@ def test_close_detail_resyncs_view_shift() -> None:
 
     body = source.split("closeDetail() {", 1)[1].split("\n  },", 1)[0]
     assert "syncViewShift();" in body
+
+
+def test_ribbon_click_routes_to_focus_body() -> None:
+    source = CONTROLS.read_text(encoding="utf-8")
+
+    ribbon = source.split("elements.planetRibbon.addEventListener", 1)[1].split("});", 1)[0]
+    # 카드가 열린 채 다른 행성을 눌러도 같은 포커스 경로로 간다.
+    assert "actions.focusBody(button.dataset.body);" in ribbon
+
+
+def test_switching_planet_while_card_open_swaps_instead_of_reopening() -> None:
+    source = CONTROLS.read_text(encoding="utf-8")
+
+    show = source.split("function showDetail(body)", 1)[1].split("\n  }", 1)[0]
+    # 이미 열린 카드에서는 다시 열기 애니메이션이 아니라 교체 애니메이션을 쓴다.
+    assert 'replayAnimation(elements.detailCard, "detail--swap");' in show
+    assert 'replayAnimation(elements.detailCard, "detail--opening");' in show

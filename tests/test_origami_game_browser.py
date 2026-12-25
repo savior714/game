@@ -1,0 +1,110 @@
+"""Browser acceptance tests for the origami free-play journey."""
+
+from __future__ import annotations
+
+import functools
+import http.server
+import os
+import threading
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="module")
+def server():
+    handler = functools.partial(
+        http.server.SimpleHTTPRequestHandler, directory=str(ROOT)
+    )
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{srv.server_port}"
+    srv.shutdown()
+    srv.server_close()
+    thread.join()
+
+
+@pytest.fixture
+def page(server):
+    with sync_playwright() as playwright:
+        options = {
+            "headless": True,
+            "args": ["--no-sandbox", "--disable-dev-shm-usage"],
+        }
+        if os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE"):
+            options["executable_path"] = os.environ["PLAYWRIGHT_CHROMIUM_EXECUTABLE"]
+        browser = playwright.chromium.launch(**options)
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        page.set_default_timeout(10000)
+        page.route(
+            "**/*",
+            lambda route: (
+                route.continue_()
+                if route.request.url.startswith(server)
+                else route.abort()
+            ),
+        )
+        yield page
+        browser.close()
+
+
+def test_origami_drag_tap_completion_and_reentry_browser(page, server) -> None:
+    page.goto(f"{server}/games/origami/index.html", wait_until="domcontentloaded")
+
+    expect(page.locator("#aiden-auth-gate")).to_be_hidden()
+    expect(page.locator("#model-screen")).to_be_visible()
+    expect(page.locator(".model-card")).to_have_count(3)
+    expect(page.locator(".study-game-choice")).to_have_count(0)
+
+    page.locator('[data-model="boat"]').click()
+    expect(page.locator("#step-title")).to_have_text("종이를 반으로 접어요")
+
+    # A drag in the instructed direction completes the current fold.
+    box = page.locator("#paper-stage").bounding_box()
+    assert box is not None
+    center_x = box["x"] + box["width"] / 2
+    center_y = box["y"] + box["height"] / 2
+    page.mouse.move(center_x, center_y)
+    page.mouse.down()
+    page.mouse.move(center_x, center_y - 100, steps=5)
+    page.mouse.up()
+    expect(page.locator("#step-counter")).to_have_text("2 / 4단계")
+
+    page.locator("#replay-step").click()
+    expect(page.locator("#game-feedback")).to_contain_text("다시")
+
+    # The button is the tap/keyboard alternative for the remaining folds.
+    for _ in range(3):
+        page.locator("#fold-button").click()
+    expect(page.locator("#completion-screen")).to_be_visible()
+    expect(page.locator("#completion-title")).to_have_text("배 완성!")
+
+    state = page.evaluate("OrigamiGame.getState()")
+    assert state["progress"]["progress"]["boat"] == 4
+    assert "boat" in state["progress"]["completed"]
+
+    page.reload(wait_until="domcontentloaded")
+    expect(page.locator("#model-screen")).to_be_visible()
+    expect(page.locator('[data-model="boat"] .model-card__status')).to_contain_text(
+        "완성했어요"
+    )
+
+
+def test_origami_tablet_portrait_keeps_core_flow_visible(page, server) -> None:
+    page.set_viewport_size({"width": 768, "height": 1024})
+    page.goto(f"{server}/games/origami/index.html", wait_until="domcontentloaded")
+
+    expect(page.locator("#model-screen")).to_be_visible()
+    expect(page.locator(".model-card")).to_have_count(3)
+    assert page.evaluate(
+        "document.documentElement.scrollWidth <= window.innerWidth + 1"
+    )
+
+    page.locator('[data-model="crane"]').click()
+    expect(page.locator("#game-screen")).to_be_visible()
+    page.locator("#fold-button").click()
+    expect(page.locator("#step-counter")).to_have_text("2 / 4단계")

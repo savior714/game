@@ -33,6 +33,7 @@ GATED_PAGES = {
     "games/bubble/index.html": "../../learning/auth/auth-gate.js",
     "games/electricity/index.html": "../../learning/auth/auth-gate.js",
     "games/magnet/index.html": "../../learning/auth/auth-gate.js",
+    "games/origami/index.html": "../../learning/auth/auth-gate.js",
     "games/marble/index.html": "../../learning/auth/auth-gate.js",
     "games/space-explorer/index.html": "../../learning/auth/auth-gate.js",
     "games/space-explorer/dino-escape.html": "../../learning/auth/auth-gate.js",

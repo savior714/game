@@ -38,6 +38,7 @@
   // 게임 진행 저장. 퀴즈 통계와 같이 계정을 따라가고 백업에도 포함한다.
   const GAME_PROGRESS_KEYS = [
     'aidengame.oceanRescue.progression',
+    'aidengame.origami.progression',
     'aidengame.oceanRescue.profile',
     'aiden_electricity_lab_v1',
     'aiden_magnet_lab_v1',
@@ -701,6 +702,45 @@
     };
   }
 
+  /* Origami progress is a set of furthest folds, so devices can merge without losing progress. */
+  function mergeOrigamiProgression(local, remote) {
+    const clean = (payload) => {
+      const value = isPlainObject(payload) ? payload : {};
+      const rawProgress = isPlainObject(value.progress) ? value.progress : {};
+      const progress = {};
+      Object.keys(rawProgress).forEach((key) => {
+        const count = Number(rawProgress[key]);
+        if (Number.isFinite(count) && count >= 0) progress[key] = Math.floor(count);
+      });
+      const completed = Array.isArray(value.completed)
+        ? [...new Set(value.completed.filter((item) => typeof item === 'string'))]
+        : [];
+      const updatedAt = Number(value._updated_at);
+      return {
+        schemaVersion: 1,
+        progress,
+        completed,
+        ...(Number.isFinite(updatedAt) && updatedAt > 0
+          ? { _updated_at: Math.floor(updatedAt) }
+          : {}),
+      };
+    };
+    const left = clean(local);
+    const right = clean(remote);
+    const progress = { ...left.progress };
+    Object.keys(right.progress).forEach((key) => {
+      progress[key] = Math.max(progress[key] || 0, right.progress[key]);
+    });
+    const merged = {
+      schemaVersion: 1,
+      progress,
+      completed: [...new Set([...left.completed, ...right.completed])],
+    };
+    const updatedAt = Math.max(left._updated_at || 0, right._updated_at || 0);
+    if (updatedAt > 0) merged._updated_at = updatedAt;
+    return merged;
+  }
+
   const DOMAIN_MERGERS = {
     study_rewards: mergeStudyRewardsPayload,
     study_youtube_free_time_session_v1: mergeFreeTimeSessionPayload,
@@ -715,6 +755,7 @@
     aiden_english_word_stages_v1: mergeEnglishStagePayload,
     englishWeeklyTestResultsV1: mergeEnglishWeeklyTestResults,
     'aidengame.oceanRescue.progression': mergeOceanRescueProgression,
+    'aidengame.origami.progression': mergeOrigamiProgression,
   };
 
   /** 병합된 보상 상태가 클라우드 행과 다른 사실(새 epoch·이벤트·영수증·치유된 잔액·메타)을 담고 있는지 확인한다. */
@@ -831,6 +872,11 @@
     }
     if (key === 'aiden_english_word_stages_v1') {
       return isPlainObject(parsed.words) && Object.keys(parsed.words).length > 0;
+    }
+    if (key === 'aidengame.origami.progression') {
+      const progress = isPlainObject(parsed.progress) ? parsed.progress : {};
+      return Object.values(progress).some((value) => Number(value) > 0)
+        || (Array.isArray(parsed.completed) && parsed.completed.length > 0);
     }
     if (CANONICAL_STATS_KEYS.includes(key)) {
       for (const dom of Object.values(parsed)) {
@@ -1311,6 +1357,7 @@
     mergeEnglishStagePayload,
     mergeEnglishWeeklyTestResults,
     mergeOceanRescueProgression,
+    mergeOrigamiProgression,
     getLastSyncAt: () => _lastSyncAt,
     isSyncInProgress: () => _syncInProgress,
   };

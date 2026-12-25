@@ -1374,6 +1374,32 @@ svg {
   grid-column: span 2;
 }
 
+.quick-lab-item--origami {
+  --lab-bg: #fff4e8;
+  --lab-border: #ecd0b5;
+  grid-column: 1 / -1;
+}
+
+.quick-lab-enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: #ef8f68;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #c96343;
+}
+
+.quick-lab-item--origami:hover .quick-lab-enter {
+  background: #f39b78;
+  transform: translateY(-1px);
+}
+
 .quick-lab-emoji {
   display: grid;
   place-items: center;
@@ -2163,6 +2189,8 @@ html body .study-game-choice button:focus-visible {
   .core-subject-grid,
   .quick-labs-list { grid-template-columns: 1fr; }
   .quick-lab-item--dino { grid-column: auto; }
+  .quick-lab-item--origami { grid-template-columns: auto minmax(0, 1fr); }
+  .quick-lab-enter { grid-column: 1 / -1; justify-self: end; }
   .console-card { padding: 19px; }
   .subject-copy small { font-size: 11px; }
 }

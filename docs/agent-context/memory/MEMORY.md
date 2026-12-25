@@ -2,7 +2,7 @@
 id: MEMORY
 type: MEM
 status: active
-last_verified: 2026-12-21
+last_verified: 2026-12-25
 ---
 
 # Memory
@@ -14,6 +14,7 @@ last_verified: 2026-12-21
 - 제품 방향과 경계는 `AGENTS.md` 제품 판단 절이 소유한다.
 - Math curriculum skill → mastery → adaptive daily goal vertical slice는 **구현되어 동작 중**이다(`learning/math/{skills,evidence,mastery,adaptive-selector,daily-goal,placement,retention,choices}.js`).
 - child-facing 기능은 확인된 Supabase 로그인 session이 필수이며, session이 없거나 확인할 수 없으면 `learning/auth/auth-gate.js`가 fail-closed로 차단한다.
+- 종이접기 자유 놀이(`games/origami/index.html`)는 로그인 gate를 유지하되 학습 적격·5분 제한 없이 배·학·비행기 3개 도안을 제공한다. 진행 키 `aidengame.origami.progression`은 SyncEngine과 LocalBackup의 게임 진행 목록에 등록되어 있다.
 
 ## Verified baseline
 
@@ -68,8 +69,9 @@ last_verified: 2026-12-21
 
 ## Next execution boundary
 
-1. 콘텐츠 확장: 다음 교육과정 단원과 새 주제(수학 스킬 추가, 국어·과학 상위 주제).
-2. 전체 브라우저 시험 재실행으로 흔들리는 시험 포함 잔여 확인.
+1. 종이접기 브라우저 시험 재실행: Chromium 실행 파일이 없어 현재 BLOCKED(Playwright CDN 다운로드 차단). Node 계약 시험과 jsdom 스모크는 통과했다.
+2. 콘텐츠 확장: 다음 교육과정 단원과 새 주제(수학 스킬 추가, 국어·과학 상위 주제).
+3. 전체 브라우저 시험 재실행으로 흔들리는 시험 포함 잔여 확인.
 
 Ocean Rescue 시험 격리는 2026-12-23에 끝났다(다시 하지 않는다): 각 모듈이 `--outDir`·`--emptyOutDir`로 자기 임시 `dist`에 빌드하고(`tmp_path_factory` 모듈 픽스처), `wp20` 브라우저 시험은 `/src`·`/dist` URL을 유지하는 임시 서빙 루트를 쓴다. `render_packaging`만 세션 공유 `ocean_production_bundle`을 읽는다.
 

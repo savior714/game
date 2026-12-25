@@ -1,0 +1,697 @@
+:root {
+  --origami-ink: #25324a;
+  --origami-muted: #68758b;
+  --origami-paper: #fffdf8;
+  --origami-line: #e8dfd2;
+  --origami-accent: #ef8f68;
+  --origami-accent-dark: #c96343;
+  --origami-blue: #62c4e8;
+  --origami-shadow: 0 16px 38px rgba(70, 80, 105, 0.10);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body.origami-page {
+  margin: 0;
+  color: var(--origami-ink);
+  background:
+    radial-gradient(circle at 12% 12%, rgba(98, 196, 232, 0.18), transparent 28rem),
+    radial-gradient(circle at 88% 18%, rgba(243, 154, 183, 0.16), transparent 25rem),
+    linear-gradient(145deg, #fffaf0 0%, #f5f8ff 100%);
+  font-family: Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 4px solid #3478d4;
+  outline-offset: 4px;
+}
+
+.origami-shell {
+  width: min(1180px, 100%);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 22px clamp(18px, 4vw, 44px) 28px;
+}
+
+.origami-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 54px;
+}
+
+.origami-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.origami-brand__mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 14px;
+  background: #fff0d7;
+  color: #b87632;
+  font-size: 25px;
+  transform: rotate(-8deg);
+}
+
+.origami-brand strong,
+.origami-brand small {
+  display: block;
+}
+
+.origami-brand strong {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.origami-brand small {
+  margin-top: 3px;
+  color: var(--origami-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.origami-free-badge {
+  margin-left: auto;
+  padding: 8px 13px;
+  border: 1px solid #d8e7d2;
+  border-radius: 999px;
+  background: #f0f9e9;
+  color: #4e7743;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.origami-screen {
+  padding-top: clamp(28px, 5vh, 54px);
+}
+
+.origami-hero {
+  max-width: 680px;
+  margin: 0 auto 30px;
+  text-align: center;
+}
+
+.origami-kicker {
+  margin: 0 0 10px;
+  color: #b87632;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+}
+
+.origami-hero h1 {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 52px);
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+}
+
+.origami-hero h1 span {
+  color: var(--origami-accent-dark);
+}
+
+.origami-hero > p:last-child {
+  margin: 15px 0 0;
+  color: var(--origami-muted);
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.7;
+  word-break: keep-all;
+}
+
+.model-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2.5vw, 24px);
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.model-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 330px;
+  padding: 18px;
+  overflow: hidden;
+  border: 2px solid var(--origami-line);
+  border-radius: 28px;
+  background: rgba(255, 253, 248, 0.94);
+  color: var(--origami-ink);
+  box-shadow: 0 12px 28px rgba(70, 80, 105, 0.08);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.model-card:hover {
+  border-color: #d5b98e;
+  box-shadow: 0 18px 34px rgba(70, 80, 105, 0.14);
+  transform: translateY(-5px) rotate(-1deg);
+}
+
+.model-card:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.model-card--boat {
+  background: linear-gradient(155deg, #f2fcff, #fffdf8 70%);
+}
+
+.model-card--crane {
+  background: linear-gradient(155deg, #fff5f8, #fffdf8 70%);
+}
+
+.model-card--plane {
+  background: linear-gradient(155deg, #fffbed, #fffdf8 70%);
+}
+
+.model-card__art {
+  display: grid;
+  place-items: center;
+  height: 190px;
+  margin: -4px -4px 8px;
+}
+
+.model-card__art svg {
+  width: min(100%, 220px);
+  height: 190px;
+  overflow: visible;
+}
+
+.model-card__copy {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: auto;
+}
+
+.model-card__emoji {
+  font-size: 27px;
+  line-height: 1;
+}
+
+.model-card__copy strong {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+}
+
+.model-card__description {
+  min-height: 42px;
+  margin: 8px 0 14px;
+  color: var(--origami-muted);
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.model-card__status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.8);
+  color: #526078;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.model-card__status::after {
+  content: "→";
+  color: var(--origami-accent-dark);
+  font-size: 17px;
+}
+
+.model-card__status.is-complete {
+  background: #eaf7e5;
+  color: #4e7743;
+}
+
+.origami-howto {
+  margin: 26px auto 0;
+  color: var(--origami-muted);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.origami-howto span {
+  margin-right: 5px;
+}
+
+.game-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1000px;
+  margin: 0 auto 18px;
+}
+
+.origami-text-button,
+.origami-secondary-button,
+.origami-primary-button {
+  min-height: 48px;
+  border-radius: 15px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.origami-text-button {
+  min-height: 42px;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: #526078;
+  font-size: 14px;
+}
+
+.origami-text-button:hover {
+  color: var(--origami-accent-dark);
+}
+
+.step-counter {
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: #fff0d7;
+  color: #9a682d;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(18px, 3vw, 32px);
+  align-items: stretch;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.instruction-panel,
+.paper-panel,
+.completion-screen {
+  border: 2px solid var(--origami-line);
+  border-radius: 28px;
+  background: rgba(255, 253, 248, 0.96);
+  box-shadow: 0 12px 28px rgba(70, 80, 105, 0.08);
+}
+
+.instruction-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 440px;
+  padding: clamp(24px, 4vw, 42px);
+}
+
+.instruction-panel__model {
+  margin: 0 0 18px;
+  color: var(--origami-accent-dark);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.instruction-panel h2 {
+  margin: 0;
+  font-size: clamp(25px, 3.4vw, 38px);
+  line-height: 1.3;
+  letter-spacing: -0.04em;
+  word-break: keep-all;
+}
+
+.step-instruction {
+  margin: 22px 0 0;
+  color: #43516a;
+  font-size: clamp(17px, 2vw, 21px);
+  font-weight: 800;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.step-hint {
+  margin: 14px 0 24px;
+  color: var(--origami-muted);
+  font-size: 14px;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+.origami-secondary-button {
+  padding: 11px 17px;
+  border: 1px solid #d9e1ec;
+  background: #f5f8fc;
+  color: #526078;
+  font-size: 14px;
+}
+
+.origami-secondary-button:hover {
+  background: #eaf1f8;
+  transform: translateY(-2px);
+}
+
+.origami-primary-button {
+  min-width: 150px;
+  padding: 13px 25px;
+  border: 0;
+  background: var(--origami-accent);
+  color: #fff;
+  box-shadow: 0 6px 0 var(--origami-accent-dark), 0 12px 22px rgba(201, 99, 67, 0.18);
+  font-size: 20px;
+}
+
+.origami-primary-button:hover {
+  background: #f39b78;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 var(--origami-accent-dark), 0 15px 25px rgba(201, 99, 67, 0.2);
+}
+
+.origami-primary-button:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--origami-accent-dark);
+}
+
+.paper-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 440px;
+  padding: clamp(18px, 3vw, 30px);
+  background: linear-gradient(145deg, #f0f8ff, #fffdf8 75%);
+}
+
+.paper-stage {
+  display: grid;
+  place-items: center;
+  width: min(100%, 380px);
+  aspect-ratio: 1;
+  border: 1px dashed #d4e1ec;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.72);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.paper-stage:active,
+.paper-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.paper-stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: transform 160ms ease;
+}
+
+.paper-stage.is-replaying .fold-guide {
+  animation: origami-guide-pulse 650ms ease 2;
+}
+
+.paper-panel .origami-primary-button {
+  margin-top: 20px;
+}
+
+.paper-panel__help {
+  margin: 17px 0 0;
+  color: var(--origami-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.paper-panel__help strong {
+  color: var(--origami-accent-dark);
+}
+
+.origami-progress {
+  width: min(1000px, 100%);
+  height: 12px;
+  margin: 22px auto 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e7edf3;
+}
+
+.origami-progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--origami-blue), var(--origami-accent));
+  transition: width 220ms ease;
+}
+
+.game-feedback {
+  min-height: 26px;
+  margin: 12px auto 0;
+  color: #526078;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.completion-screen {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 48px);
+  text-align: center;
+  animation: origami-celebrate 450ms ease both;
+}
+
+.completion-art {
+  width: min(100%, 300px);
+  height: 260px;
+  margin: 0 auto 4px;
+}
+
+.completion-art svg {
+  width: 100%;
+  height: 100%;
+}
+
+.completion-screen h2 {
+  margin: 0;
+  color: var(--origami-accent-dark);
+  font-size: clamp(32px, 5vw, 48px);
+  letter-spacing: -0.05em;
+}
+
+#completion-message {
+  margin: 16px 0 0;
+  color: #43516a;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.completion-progress {
+  margin: 10px 0 24px;
+  color: var(--origami-muted);
+  font-size: 14px;
+}
+
+.completion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 13px;
+}
+
+.origami-footer {
+  margin-top: 34px;
+  color: #8a94a5;
+  font-size: 12px;
+  text-align: center;
+}
+
+@keyframes origami-guide-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@keyframes origami-celebrate {
+  from { opacity: 0; transform: scale(0.94) translateY(12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@media (max-width: 760px) {
+  .origami-shell {
+    padding: 16px 16px 24px;
+  }
+
+  .origami-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .origami-free-badge {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    text-align: center;
+  }
+
+  .origami-screen {
+    padding-top: 26px;
+  }
+
+  .model-list {
+    grid-template-columns: 1fr;
+    max-width: 430px;
+  }
+
+  .model-card {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 12px;
+    min-height: 190px;
+    padding: 13px;
+    border-radius: 22px;
+  }
+
+  .model-card__art {
+    grid-row: 1 / 4;
+    height: 160px;
+    margin: 0;
+  }
+
+  .model-card__art svg {
+    width: 130px;
+    height: 160px;
+  }
+
+  .model-card__copy {
+    align-self: end;
+  }
+
+  .model-card__description {
+    min-height: 0;
+    margin: 5px 0 10px;
+  }
+
+  .model-card__status {
+    align-self: start;
+  }
+
+  .game-layout {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+  }
+
+  .instruction-panel,
+  .paper-panel {
+    min-height: 0;
+  }
+
+  .instruction-panel {
+    padding: 24px;
+  }
+
+  .paper-stage {
+    width: min(100%, 330px);
+  }
+
+  .completion-screen {
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 420px) {
+  .origami-brand strong {
+    font-size: 10px;
+  }
+
+  .origami-brand small {
+    font-size: 12px;
+  }
+
+  .origami-hero h1 {
+    font-size: 31px;
+  }
+
+  .model-card {
+    grid-template-columns: 105px minmax(0, 1fr);
+  }
+
+  .model-card__art,
+  .model-card__art svg {
+    width: 105px;
+  }
+
+  .model-card__copy strong {
+    font-size: 20px;
+  }
+
+  .instruction-panel h2 {
+    font-size: 27px;
+  }
+
+  .completion-actions {
+    flex-direction: column;
+  }
+
+  .completion-actions button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .model-card:hover,
+  .origami-primary-button:hover,
+  .origami-secondary-button:hover {
+    transform: none;
+  }
+}

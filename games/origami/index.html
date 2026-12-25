@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff7e8">
+  <meta name="description" content="배, 학, 비행기를 탭과 드래그로 접어 보는 어린이용 종이접기 게임">
+  <title>종이접기 놀이 | AIDEN GAME LABS</title>
+  <link rel="stylesheet" href="../../shared/ui/home-button.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="origami-page">
+  <!-- 로그인 gate: 세션이 확인되기 전에는 기능 surface를 fail-closed로 차단한다. -->
+  <script src="../../learning/auth/auth-gate.js"></script>
+
+  <div class="origami-shell">
+    <header class="origami-header">
+      <a href="../../index.html" class="ag-home-btn" aria-label="놀이터 홈으로 이동" title="놀이터 홈으로">
+        <span class="ag-home-btn__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </span>
+        <span class="ag-home-btn__label">홈</span>
+      </a>
+      <div class="origami-brand" aria-label="AIDEN GAME LABS 종이접기 놀이">
+        <span class="origami-brand__mark" aria-hidden="true">✂</span>
+        <span><strong>AIDEN GAME LABS</strong><small>종이접기 놀이</small></span>
+      </div>
+      <span class="origami-free-badge">학습 없이 자유롭게</span>
+    </header>
+
+    <main id="origami-main">
+      <section id="model-screen" class="origami-screen model-screen" aria-labelledby="origami-title">
+        <div class="origami-hero">
+          <p class="origami-kicker">PAPER FOLDING LAB</p>
+          <h1 id="origami-title">종이를 접어 <span>만들어 봐요!</span></h1>
+          <p>마음에 드는 도안을 고르고, 단계마다 한 걸음씩 접어 보세요.</p>
+        </div>
+        <div id="model-list" class="model-list" aria-label="종이접기 도안 선택"></div>
+        <p class="origami-howto"><span aria-hidden="true">👆</span> 종이를 드래그하거나 탭해서 접을 수 있어요.</p>
+      </section>
+
+      <section id="game-screen" class="origami-screen game-screen" aria-labelledby="step-title" hidden>
+        <div class="game-topline">
+          <button id="back-to-models" class="origami-text-button" type="button">← 도안 고르기</button>
+          <span id="step-counter" class="step-counter" aria-live="polite">1 / 4단계</span>
+        </div>
+        <div class="game-layout">
+          <section class="instruction-panel" aria-label="이번 접기 단계">
+            <p id="model-name" class="instruction-panel__model">배 도안</p>
+            <h2 id="step-title" tabindex="-1">종이를 반으로 접어요</h2>
+            <p id="step-instruction" class="step-instruction">아래쪽을 위로 밀어 주세요.</p>
+            <p id="step-hint" class="step-hint">가운데 선에 맞추면 더 예쁘게 접을 수 있어요.</p>
+            <button id="replay-step" class="origami-secondary-button" type="button"><span aria-hidden="true">↻</span> 다시 보기</button>
+          </section>
+          <section class="paper-panel" aria-label="종이접기 작업 공간">
+            <div id="paper-stage" class="paper-stage" tabindex="0" role="button" aria-label="종이를 접어요. 드래그하거나 Enter 키를 눌러 주세요."></div>
+            <button id="fold-button" class="origami-primary-button" type="button">접기!</button>
+            <p class="paper-panel__help">종이를 밀거나 <strong>접기!</strong> 버튼을 탭해 주세요.</p>
+          </section>
+        </div>
+        <div class="origami-progress" role="progressbar" aria-label="접기 진행률" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+          <span id="progress-fill"></span>
+        </div>
+        <p id="game-feedback" class="game-feedback" aria-live="polite"></p>
+      </section>
+
+      <section id="completion-screen" class="origami-screen completion-screen" aria-labelledby="completion-title" hidden>
+        <div id="completion-art" class="completion-art" aria-hidden="true"></div>
+        <p class="origami-kicker">FOLDING COMPLETE</p>
+        <h2 id="completion-title">완성!</h2>
+        <p id="completion-message">예쁜 종이접기가 완성됐어요!</p>
+        <p id="completion-progress" class="completion-progress">4단계를 모두 접었어요.</p>
+        <div class="completion-actions">
+          <button id="replay-model" class="origami-primary-button" type="button">다시 접기</button>
+          <button id="choose-another" class="origami-secondary-button" type="button">다른 도안 고르기</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="origami-footer">한 단계씩 접을수록 더 예쁘게 완성돼요. 😊</footer>
+  </div>
+
+  <script src="../../shared/domain/reward-ledger.js"></script>
+  <script src="../../learning/sync/sync-engine.js"></script>
+  <script src="./core.js"></script>
+  <script src="./origami.js"></script>
+  <script src="../../shared/ui/fullscreen-toggle.js"></script>
+</body>
+</html>

@@ -1374,6 +1374,12 @@ svg {
   grid-column: span 2;
 }
 
+.quick-lab-item--origami {
+  --lab-bg: #fff4e8;
+  --lab-border: #ecd0b5;
+  grid-column: 1 / -1;
+}
+
 .quick-lab-emoji {
   display: grid;
   place-items: center;

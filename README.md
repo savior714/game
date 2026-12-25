@@ -18,6 +18,7 @@ AidenGame은 초등 저학년 어린이가 스스로 반복해서 사용하면�
 - 보호자 관리: `learning/reward/guardian/index.html`
 - Ocean Rescue source/package: `games/ocean-rescue/source/`
 - Ocean Rescue production artifact: `games/ocean-rescue/index.html`
+- 종이접기 자유 놀이: `games/origami/index.html`
 - 배포 라우팅 설정: `vercel.json`
 - 로그인 gate: `learning/auth/auth-gate.js`
 - 검증 진입점: 루트 `verify.sh`
@@ -30,6 +31,7 @@ AidenGame은 초등 저학년 어린이가 스스로 반복해서 사용하면�
 | Core Quiz 4과목 | `learning/{math,english,korean,science}/index.html` | 운영중 | adaptive learning의 학습 surface |
 | Guardian / Reward | `learning/reward/guardian/index.html` | 운영중 | 성장·목표·보상 관리 |
 | Ocean Rescue | `games/ocean-rescue/index.html` | 운영중·active feature | 학습 완료 후 reward game |
+| 종이접기 자유 놀이 | `games/origami/index.html` | 운영중 | 로그인 후 학습 없이 자유 플레이 |
 | 우주 탐험 실험 페이지 | `games/space-explorer/index.html` | 배포된 artifact·`PAUSED_REFERENCE_ONLY` | 참고 전용 |
 | 전기 발전 실험실 | `games/electricity/index.html` | 운영중 | 전기 발전 일곱 가지 실험 |
 | 자석 실험실 | `games/magnet/index.html` | 운영중 | 자기장·자석 놀이 실험 |

@@ -44,14 +44,28 @@ def test_hub_links_origami_as_free_play_not_study_reward() -> None:
     hub = (ROOT / "index.html").read_text(encoding="utf-8")
     page = (ORIGAMI_DIR / "index.html").read_text(encoding="utf-8")
 
-    assert "./games/origami/index.html" in hub
+    origami_href = "./games/origami/index.html"
+    assert hub.count(origami_href) == 1
     assert 'id="origami-entry-button"' in hub
-    assert "입장하기 →" in hub
-    assert hub.index('id="origami-entry-button"') < hub.index(
-        "./games/electricity/index.html"
-    )
-    assert "종이접기 놀이" in hub
-    assert "배·학·비행기를 접어 봐요" in hub
+
+    play_heading = '<span aria-hidden="true">🎮</span> 놀이</h2>'
+    play_section = hub.split(play_heading, 1)[1].split("<!-- 작은 놀이와 실험 -->", 1)[
+        0
+    ]
+    assert origami_href in play_section
+
+    entry_id = hub.index('id="origami-entry-button"')
+    entry_start = hub.rfind("<a ", 0, entry_id)
+    entry_end = hub.index("</a>", entry_id) + len("</a>")
+    entry_card = hub[entry_start:entry_end]
+    assert "console-card console-card--origami" in entry_card
+    assert 'aria-labelledby="origami-card-title"' in entry_card
+    assert "입장하기" in entry_card
+    assert "종이접기 놀이" in entry_card
+    assert "배·학·비행기를 접어 봐요" in entry_card
+
+    quick_labs = hub.split('<div class="quick-labs-list">', 1)[1]
+    assert origami_href not in quick_labs
     assert page.count("../../learning/auth/auth-gate.js") == 1
     assert "study-game-admission.js" not in page
     assert "play-allowance.js" not in page

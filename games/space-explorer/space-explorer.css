@@ -163,8 +163,6 @@ kbd {
   flex-wrap: nowrap;
 }
 
-/* 브랜드 안의 집 아이콘은 이미 있는 '홈' 버튼과 겹치므로 쓰지 않는다. */
-#space-app .topbar .ag-hud__brand-home { display: none; }
 
 /* 넓은 화면: 한 줄로 편다. */
 @media (min-width: 1280px) {

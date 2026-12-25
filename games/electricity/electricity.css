@@ -363,25 +363,6 @@ a {
   box-shadow: 0 0 0 4px rgba(215, 255, 0, 0.18), 0 0 18px rgba(215, 255, 0, 0.85);
 }
 
-.brand-home {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 15px;
-  height: 15px;
-  flex: none;
-  color: var(--muted);
-  transition: color 0.14s ease;
-}
-
-.brand-home svg {
-  width: 15px;
-  height: 15px;
-}
-
-.lab-brand:hover .brand-home {
-  color: var(--volt);
-}
 
 .brand-text {
   display: flex;

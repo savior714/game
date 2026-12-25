@@ -51,7 +51,7 @@ JS_INJECTED_CHROME_PAGES = {"games/marble/index.html"}
 # 메인 허브는 이미 홈이다 → 홈 버튼을 두지 않는다.
 HUB_PAGE = "index.html"
 
-# brand cluster(워드마크 링크) 클래스 — 보조 홈 동선
+# brand cluster(워드마크) 클래스 — 홈 버튼과 중복되던 보조 동선은 제거됨
 BRAND_CLASSES = (
     "ag-hud__brand",
     "lab-brand",
@@ -211,13 +211,16 @@ def test_home_button_href_resolves_to_the_root_hub() -> None:
         )
 
 
-def test_brand_link_remains_as_secondary_home_affordance() -> None:
-    """로고 링크는 보조 홈 동선으로 남는다 (제거하면 성인 관례가 깨진다)."""
+def test_brand_is_not_a_second_home_path() -> None:
+    """홈 동선은 홈 버튼 하나로 통일된다 — 브랜드는 장식으로만 남는다."""
     for rel_path, target, _iframe in HOME_BUTTON_PAGES:
         if rel_path in JS_INJECTED_CHROME_PAGES:
             content = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
             assert 'class="brand-badge"' in content, (
-                f"{rel_path} must keep the brand home link"
+                f"{rel_path} keeps the brand as decoration"
+            )
+            assert '<a href="../../index.html" target="_top" class="brand-badge"' not in content, (
+                f"{rel_path} brand must not link home again"
             )
             continue
 
@@ -227,7 +230,7 @@ def test_brand_link_remains_as_secondary_home_affordance() -> None:
             if anchor["href"] == target
             and any(c in BRAND_CLASSES for c in anchor["class"])
         ]
-        assert brand_links, f"{rel_path} must keep the brand link to {target}"
+        assert not brand_links, f"{rel_path} brand must not link home again"
 
 
 def test_main_hub_does_not_need_a_home_button() -> None:

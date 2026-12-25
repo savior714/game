@@ -259,7 +259,7 @@ def test_reward_design_preview_redirects_to_main_hub() -> None:
 
 def test_js_injected_marble_hud_exposes_home_link() -> None:
     html = (ROOT / "games/marble/index.html").read_text(encoding="utf-8")
-    assert 'href="../../index.html" target="_top" class="brand-badge"' in html, (
+    assert 'class="ag-home-btn"' in html, (
         "marble must inject a top-level home affordance into its HUD"
     )
 

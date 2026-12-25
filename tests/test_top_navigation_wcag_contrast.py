@@ -85,10 +85,9 @@ def test_styles_css_top_hud_and_header_readability() -> None:
     assert ".arena-subtitle" in styles
     assert "color: #625f58;" in styles
 
-    # 3. Brand home affordance is styled by the shared HUD sheet
+    # 3. 브랜드는 장식으로만 남는다 — 집 아이콘 규칙은 공유 시트에서 제거됨
     hud_css = (ROOT / "shared/ui/hud.css").read_text(encoding="utf-8")
-    assert ".ag-hud__brand-home" in hud_css
-    assert ".ag-hud__brand-home svg" in hud_css
+    assert ".ag-hud__brand-home" not in hud_css
     assert ".footer-cheer small" in styles
     assert "color: #777065;" in styles
 

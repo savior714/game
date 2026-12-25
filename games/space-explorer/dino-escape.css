@@ -380,26 +380,6 @@ kbd {
   line-height: 1.2;
 }
 
-.hud-brand-home {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 15px;
-  height: 15px;
-  flex: 0 0 auto;
-  color: var(--muted);
-  transition: color 0.18s ease;
-}
-
-.hud-brand-home svg {
-  width: 15px;
-  height: 15px;
-}
-
-.hud-brand:hover .hud-brand-home {
-  color: var(--volt);
-}
-
 .hud-center {
   display: flex;
   flex-direction: column;

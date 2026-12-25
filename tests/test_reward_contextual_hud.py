@@ -81,8 +81,8 @@ def test_core_learning_screens_have_compact_hud_and_gem_only_mount() -> None:
         assert "ag-hud__brand" in header_html, (
             f"{rel_path} header must own the brand link"
         )
-        assert "ag-hud__brand-home" in header_html, (
-            f"{rel_path} brand must carry its small home hint"
+        assert "ag-hud__brand-home" not in header_html, (
+            f"{rel_path} brand must not carry a second home path"
         )
         assert "ag-hud__home" not in header_html, (
             f"{rel_path} header must not resurrect the dead .ag-hud__home class"

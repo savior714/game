@@ -568,5 +568,5 @@ def test_legacy_rollback_builds_current_source_artifact(tmp_path: Path) -> None:
         f"legacy rollback build failed (exit {result.returncode}): {result.stderr}"
     )
     html = output.read_text(encoding="utf-8")
-    assert html.count("<script>") == 31
+    assert html.count("<script>") == 32
     assert re.search(r"<script\s+[^>]*src\s*=", html) is None

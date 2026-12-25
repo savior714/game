@@ -39,6 +39,7 @@ SRC_DIR = REPO_ROOT / "games" / "ocean-rescue" / "source" / "src"
 TEMPLATE = SRC_DIR / "index.template.html"
 STYLE = SRC_DIR / "style.css"
 APP_JS = SRC_DIR / "app.js"
+PROFILE_CHOICE_JS = SRC_DIR / "profile-choice.js"
 CONTROLLER_TS = SRC_DIR / "controllers" / "profile-mission-selection.ts"
 ARTIFACT = REPO_ROOT / "games" / "ocean-rescue" / "index.html"
 
@@ -105,7 +106,7 @@ def test_artifact_carries_the_same_crew_presentation() -> None:
 
 
 def test_renderers_build_portrait_cards_with_roles() -> None:
-    for path in (APP_JS, CONTROLLER_TS):
+    for path in (PROFILE_CHOICE_JS, CONTROLLER_TS):
         source = path.read_text(encoding="utf-8")
         assert "ocean-rescue-crew-card-portrait" in source, path
         assert "ocean-rescue-crew-card-name" in source, path

@@ -62,6 +62,7 @@ CANONICAL_SOURCE_FILES = [
     "pause-controller.js",
     "travel-runtime.js",
     "rescue-runtime.js",
+    "profile-choice.js",
     "app.js",
 ]
 
@@ -298,6 +299,15 @@ class TestManifest:
                 ],
             },
             {
+                "file": "profile-choice.js",
+                "namespace": "OceanRescue.ProfileChoice",
+                "depends_on": [
+                    "OceanRescue.State",
+                    "OceanRescue.Profile",
+                    "OceanRescue.MissionFlow",
+                ],
+            },
+            {
                 "file": "app.js",
                 "namespace": "OceanRescue.App",
                 "depends_on": [
@@ -328,6 +338,7 @@ class TestManifest:
                     "OceanRescue.PauseController",
                     "OceanRescue.TravelRuntime",
                     "OceanRescue.RescueRuntime",
+                    "OceanRescue.ProfileChoice",
                 ],
             },
         ]
@@ -357,7 +368,7 @@ class TestManifest:
             (SOURCE_ROOT / "build-manifest.legacy.json").read_text(encoding="utf-8")
         )
         assert set(legacy.keys()) == {"template", "styles", "scripts", "assets"}
-        assert len(legacy["scripts"]) == 31
+        assert len(legacy["scripts"]) == 32
         actual_scripts = [
             {
                 "file": entry["file"],

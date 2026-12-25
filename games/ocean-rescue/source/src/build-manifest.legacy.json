@@ -243,6 +243,15 @@
       ]
     },
     {
+      "file": "profile-choice.js",
+      "namespace": "OceanRescue.ProfileChoice",
+      "depends_on": [
+        "OceanRescue.State",
+        "OceanRescue.Profile",
+        "OceanRescue.MissionFlow"
+      ]
+    },
+    {
       "file": "app.js",
       "namespace": "OceanRescue.App",
       "depends_on": [
@@ -272,7 +281,8 @@
         "OceanRescue.MissionSuccessPresentation",
         "OceanRescue.PauseController",
         "OceanRescue.TravelRuntime",
-        "OceanRescue.RescueRuntime"
+        "OceanRescue.RescueRuntime",
+        "OceanRescue.ProfileChoice"
       ]
     }
   ],

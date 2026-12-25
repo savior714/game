@@ -49,6 +49,7 @@ _BOOTSTRAP = textwrap.dedent(
     const PAUSE_CONTROLLER_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/pause-controller.js", "utf8");
     const TRAVEL_RUNTIME_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/travel-runtime.js", "utf8");
     const RESCUE_RUNTIME_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/rescue-runtime.js", "utf8");
+    const PROFILE_CHOICE_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/profile-choice.js", "utf8");
     const APP_SOURCE = fs.readFileSync("games/ocean-rescue/source/src/app.js", "utf8");
 
     function plain(value) {
@@ -631,6 +632,7 @@ _BOOTSTRAP = textwrap.dedent(
       vm.runInContext(PAUSE_CONTROLLER_SOURCE, sandbox, { filename: "pause-controller.js" });
       vm.runInContext(TRAVEL_RUNTIME_SOURCE, sandbox, { filename: "travel-runtime.js" });
       vm.runInContext(RESCUE_RUNTIME_SOURCE, sandbox, { filename: "rescue-runtime.js" });
+      vm.runInContext(PROFILE_CHOICE_SOURCE, sandbox, { filename: "profile-choice.js" });
       vm.runInContext(APP_SOURCE, sandbox, { filename: "app.js" });
       const OceanRescue = sandbox.window.OceanRescue;
       return {

@@ -219,9 +219,10 @@ def test_brand_is_not_a_second_home_path() -> None:
             assert 'class="brand-badge"' in content, (
                 f"{rel_path} keeps the brand as decoration"
             )
-            assert '<a href="../../index.html" target="_top" class="brand-badge"' not in content, (
-                f"{rel_path} brand must not link home again"
-            )
+            assert (
+                '<a href="../../index.html" target="_top" class="brand-badge"'
+                not in content
+            ), f"{rel_path} brand must not link home again"
             continue
 
         brand_links = [

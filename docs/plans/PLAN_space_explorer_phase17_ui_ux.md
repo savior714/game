@@ -73,6 +73,11 @@
 먼지 시트 2개(0.05·0.04, DUST)를 바깥에 추가했다. 스크린샷으로 고리 계로
 읽히는 것 확인.
 
+위성 설명 채움(같은 날, 웹 조사 근거): 이오·유로파·가니메데·칼리스토·타이탄·
+트리톤에 highlight·overview·stats 4줄·facts 3줄을 채웠다(가니메데 최대 위성·
+자기장, 타이탄 질소 대기·메탄 호수, 트리톤 역행 궤도·질소 간헐천 등).
+회귀: `test_every_moon_has_a_full_description`(위성 7개 전 필드).
+
 ## 검증
 
 - 회귀: `uv run pytest tests/test_space_explorer_phase17_detail_close_keeps_focus.py`

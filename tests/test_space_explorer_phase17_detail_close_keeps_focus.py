@@ -145,3 +145,14 @@ def test_camera_transitions_are_slower_than_one_second() -> None:
     assert "duration: reducedMotion ? 0.02 : 2.1," in source
     assert "0.02 : 1.05" not in source
     assert "0.02 : 1.15" not in source
+
+
+def test_every_moon_has_a_full_description() -> None:
+    data = (EXPERIMENTS / "data.js").read_text(encoding="utf-8")
+
+    moons = data.split("export const MOONS = [", 1)[1].split("\n];", 1)[0]
+    # 달 포함 위성 7개 모두 설명 네 필드를 갖춘다.
+    assert moons.count("highlight:") == 7
+    assert moons.count("overview:") == 7
+    assert moons.count("stats:") == 7
+    assert moons.count("facts:") == 7

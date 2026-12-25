@@ -24,7 +24,6 @@ def test_stable_control_selectors_exist() -> None:
         "effects-btn",
         "help-btn",
         "overview-btn",
-        "planet-ribbon",
         "detail-card",
         "detail-close",
         "help-modal",
@@ -54,7 +53,7 @@ def test_controls_helpers_exist_in_script() -> None:
     controls = read("controls.js")
 
     assert "export function createUiController({ state, actions })" in controls
-    assert "function buildRibbon()" in controls
+    assert "function buildRibbon()" not in controls
     assert "function buildSpeedControls()" in controls
     assert "function buildLabels()" in controls
     assert "function showDetail(body)" in controls

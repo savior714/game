@@ -1,5 +1,5 @@
 // 태양계 3D 탐험대 — 화면 UI 바인딩
-// 리본, 시간 조작, 천체 정보 카드, 이름표, 로딩/가이드/오류 화면을 담당한다.
+// 시간 조작, 천체 정보 카드, 이름표, 로딩/가이드/오류 화면을 담당한다.
 
 import * as THREE from "three";
 
@@ -20,7 +20,6 @@ export function createUiController({ state, actions }) {
   const elements = {
     dateDisplay: el("date-display"),
     speedBadge: el("speed-badge"),
-    planetRibbon: el("planet-ribbon"),
     speedControls: el("speed-controls"),
     pauseBtn: el("pause-btn"),
     todayBtn: el("today-btn"),
@@ -111,23 +110,6 @@ export function createUiController({ state, actions }) {
     );
   }
 
-  // ── 리본 ────────────────────────────────────────────────
-  function buildRibbon() {
-    const items = [SUN, ...PLANETS];
-    elements.planetRibbon.innerHTML = items
-      .map(
-        (body) =>
-          `<button type="button" data-body="${body.id}" aria-label="${body.name} 보기">` +
-          `<span class="ribbon-dot" style="color:${body.color};background:${body.color}" aria-hidden="true"></span>` +
-          `<span aria-hidden="true">${body.icon}</span>${body.name}</button>`,
-      )
-      .join("");
-    elements.planetRibbon.addEventListener("click", (event) => {
-      const button = event.target.closest("button[data-body]");
-      if (button) actions.focusBody(button.dataset.body);
-    });
-  }
-
   function buildSpeedControls() {
     elements.speedControls.innerHTML = SPEED_PRESETS.map(
       (preset) =>
@@ -208,22 +190,10 @@ export function createUiController({ state, actions }) {
       replayAnimation(elements.detailCard, "detail--swap");
     }
     showWithFade(elements.overviewBtn, "overview-btn--out");
-    document.querySelectorAll("#planet-ribbon button").forEach((button) => {
-      const selected = button.dataset.body === body.id;
-      button.classList.toggle("selected", selected);
-      button.setAttribute("aria-pressed", String(selected));
-      if (selected) {
-        button.scrollIntoView?.({
-          behavior: prefersReducedMotion() ? "auto" : "smooth",
-          block: "nearest",
-          inline: "center",
-        });
-      }
-    });
     announce(`${body.name} 정보를 열었어요.`);
   }
 
-  // 정보 카드만 닫는다. 포커스(추적·카메라·개요 버튼·리본 선택)는 유지한다.
+  // 정보 카드만 닫는다. 포커스(추적·카메라·개요 버튼)는 유지한다.
   function hideDetailCard() {
     elements.detailCard.classList.remove("detail--opening", "detail--swap");
     hideWithFade(elements.detailCard, "detail--closing");
@@ -234,10 +204,6 @@ export function createUiController({ state, actions }) {
     elements.detailCard.classList.remove("detail--opening", "detail--swap");
     hideWithFade(elements.overviewBtn, "overview-btn--out");
     hideWithFade(elements.detailCard, "detail--closing");
-    document.querySelectorAll("#planet-ribbon button").forEach((button) => {
-      button.classList.remove("selected");
-      button.setAttribute("aria-pressed", "false");
-    });
   }
 
   // ── 이름표 ──────────────────────────────────────────────
@@ -395,7 +361,6 @@ export function createUiController({ state, actions }) {
     elements.reloadBtn.addEventListener("click", () => window.location.reload());
   }
 
-  buildRibbon();
   buildSpeedControls();
   buildLabels();
   bind();

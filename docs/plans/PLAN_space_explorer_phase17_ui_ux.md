@@ -78,6 +78,11 @@
 자기장, 타이탄 질소 대기·메탄 호수, 트리톤 역행 궤도·질소 간헐천 등).
 회귀: `test_every_moon_has_a_full_description`(위성 7개 전 필드).
 
+하단 행성 버튼 제거(같은 날, 사용자 지시): 하단 리본(`#planet-ribbon`)을
+없애고 장면에서 행성·이름표를 직접 누르는 경로로 통일했다. controls의
+buildRibbon·리본 선택 루프·CSS·상단 버튼 단언(phase3)을 함께 정리했다.
+회귀: `test_planet_ribbon_is_removed`.
+
 ## 검증
 
 - 회귀: `uv run pytest tests/test_space_explorer_phase17_detail_close_keeps_focus.py`

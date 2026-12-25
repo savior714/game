@@ -260,7 +260,6 @@ kbd {
 }
 .icon-btn,
 .time-controls button,
-.planet-ribbon button,
 .overview-btn {
   display: inline-flex;
   align-items: center;
@@ -277,15 +276,13 @@ kbd {
   transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 .icon-btn:hover,
-.time-controls button:hover,
-.planet-ribbon button:hover {
+.time-controls button:hover {
   transform: translateY(-1px);
   background: rgba(22, 54, 88, 0.92);
   border-color: var(--line-strong);
 }
 .icon-btn:active,
-.time-controls button:active,
-.planet-ribbon button:active { transform: scale(0.97); }
+.time-controls button:active { transform: scale(0.97); }
 .icon-btn[aria-pressed="false"] {
   opacity: 0.58;
   border-color: rgba(148, 163, 184, 0.2);
@@ -391,10 +388,8 @@ kbd {
 }
 
 .detail::-webkit-scrollbar,
-.planet-ribbon::-webkit-scrollbar,
 .time-controls::-webkit-scrollbar { width: 5px; height: 5px; }
 .detail::-webkit-scrollbar-thumb,
-.planet-ribbon::-webkit-scrollbar-thumb,
 .time-controls::-webkit-scrollbar-thumb {
   background: rgba(110, 231, 255, 0.32);
   border-radius: 999px;
@@ -582,33 +577,6 @@ kbd {
 }
 .bottom-suite > * { pointer-events: auto; }
 
-.planet-ribbon {
-  width: 100%;
-  padding: 7px;
-  border-radius: 17px;
-  display: flex;
-  justify-content: center;
-  gap: 5px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-.planet-ribbon button {
-  flex: 0 0 auto;
-  padding: 7px 10px;
-  font-size: 11px;
-  gap: 5px;
-}
-.planet-ribbon button .ribbon-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  box-shadow: 0 0 8px currentColor;
-}
-.planet-ribbon button.selected {
-  color: #fff0b4;
-  border-color: rgba(255, 205, 96, 0.62);
-  background: rgba(112, 74, 12, 0.48);
-}
 
 .time-controls {
   max-width: min(960px, 100%);
@@ -866,7 +834,6 @@ kbd {
 /* ── 반응형 ───────────────────────────────────────────── */
 @media (max-width: 980px) {
   .detail { bottom: 136px; width: min(340px, 42vw); }
-  .planet-ribbon { justify-content: flex-start; }
   .time-controls { justify-content: flex-start; }
 }
 
@@ -903,7 +870,6 @@ kbd {
   .detail-hint { display: none; }
   .bottom-suite { width: calc(100vw - 12px); bottom: 5px; gap: 4px; }
   .time-controls { justify-content: flex-start; }
-  .planet-ribbon { border-radius: 14px; }
   .scale-note { display: none; }
   .space-label { font-size: 10px; padding: 3px 7px; }
   .space-label--moon { font-size: 8px; padding: 2px 5px; }
@@ -912,7 +878,6 @@ kbd {
 @media (max-width: 460px) {
   .time-controls .separator { display: none; }
   .time-controls button { padding: 7px 7px; font-size: 10px; }
-  .planet-ribbon button { padding: 6px 8px; font-size: 10px; }
   .icon-btn { padding: 8px; }
 }
 

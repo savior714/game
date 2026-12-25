@@ -80,3 +80,19 @@ def test_ui_exports_detail_open_state_and_card_hider() -> None:
         'isDetailOpen: () => !elements.detailCard.classList.contains("hidden"),'
         in source
     )
+
+
+def test_view_shift_follows_card_not_bare_focus() -> None:
+    source = MAIN.read_text(encoding="utf-8")
+
+    shift = source.split("function syncViewShift() {", 1)[1].split("\n}", 1)[0]
+    # 시프트는 포커스만으로 유지하지 않고 카드가 열려 있을 때만 둔다.
+    assert "ui.isDetailOpen()" in shift
+    assert "!focused || !cardOpen" in shift
+
+
+def test_close_detail_resyncs_view_shift() -> None:
+    source = MAIN.read_text(encoding="utf-8")
+
+    body = source.split("closeDetail() {", 1)[1].split("\n  },", 1)[0]
+    assert "syncViewShift();" in body

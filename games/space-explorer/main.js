@@ -45,8 +45,11 @@ function syncViewShift() {
   const narrow = window.innerWidth <= 700;
   const wide = window.innerWidth > 980;
   const focused = Boolean(state.followId);
+  // 장면 시프트는 정보 카드가 공간을 차지하는 동안만 둔다.
+  // 카드를 닫고 포커스만 남은 상태에서는 시프트를 제자리로 돌린다.
+  const cardOpen = ui ? ui.isDetailOpen() : false;
   // 모바일: 하단 시트 위로 장면을 올린다. 와이드: 우측 정보 카드 왼쪽으로 장면을 민다.
-  const shift = !focused
+  const shift = !focused || !cardOpen
     ? { x: 0, y: 0 }
     : narrow
       ? { x: 0, y: 0.12 }
@@ -134,6 +137,7 @@ const actions = {
   closeDetail() {
     if (!scene) return;
     ui.hideDetailCard();
+    syncViewShift();
     ui.announce("정보 카드를 닫았어요. 행성을 드래그해 자세히 볼 수 있어요.");
   },
 

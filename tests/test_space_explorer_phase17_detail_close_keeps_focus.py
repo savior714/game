@@ -133,6 +133,9 @@ def test_uranus_rings_use_many_narrow_bands() -> None:
     bands = [line for line in block.splitlines() if line.strip().startswith("[")]
     # 실제 천왕성 고리처럼 좁은 띠가 여러 개인 표를 유지한다.
     assert len(bands) >= 8
+    # ε 고리가 가장 밝고, 바깥에 먼지 고리 시트가 있다.
+    assert "[2.0, 0.03, 0.45, BRIGHT]," in block
+    assert "[2.1, 0.1, 0.05, DUST]," in block
 
 
 def test_camera_transitions_are_slower_than_one_second() -> None:

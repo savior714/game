@@ -364,21 +364,27 @@ function createPlanetGroup(planet, maps, scene, gfx, gpuMaterials) {
   }
 
   if (planet.faintRings) {
-    // 천왕성 고리는 실제처럼 좁고 어두운 띠 여러 개로 만든다.
-    // [중심 반지름(행성 반지름 배수), 띠 두께, 불투명도]. 가장 바깥의
-    // 좁고 밝은 띠는 실제 ε 고리 역할이다.
+    // 천왕성 고리는 실제처럼 어둡고 좁은 주 고리들이 한 덩어리로 몰리고,
+    // 가장 밝은 ε 고리와 바깥의 먼지 고리로 마친다.
+    // [중심 반지름(행성 반지름 배수), 띠 두께, 불투명도, 색].
+    const DARK = 0x7d97a1;
+    const BRIGHT = 0xdff5f9;
+    const DUST = 0x86a7b1;
     const faintRings = new THREE.Group();
-    for (const [offset, width, opacity] of [
-      [1.6, 0.012, 0.1],
-      [1.66, 0.01, 0.08],
-      [1.72, 0.014, 0.12],
-      [1.79, 0.01, 0.09],
-      [1.86, 0.016, 0.13],
-      [1.93, 0.012, 0.1],
-      [2.0, 0.02, 0.3],
-      [2.08, 0.012, 0.1],
-      [2.15, 0.014, 0.11],
-      [2.22, 0.01, 0.08],
+    for (const [offset, width, opacity, color] of [
+      [1.64, 0.012, 0.16, DARK],
+      [1.68, 0.01, 0.13, DARK],
+      [1.72, 0.014, 0.18, DARK],
+      [1.76, 0.01, 0.14, DARK],
+      [1.8, 0.016, 0.2, DARK],
+      [1.85, 0.012, 0.15, DARK],
+      [1.9, 0.014, 0.18, DARK],
+      [1.95, 0.01, 0.13, DARK],
+      // ε 고리: 가장 밝고 가장 두꺼운 주 고리.
+      [2.0, 0.03, 0.45, BRIGHT],
+      // 바깥 먼지 고리: 넓고 아주 옅은 시트.
+      [2.1, 0.1, 0.05, DUST],
+      [2.24, 0.08, 0.04, DUST],
     ]) {
       const geometry = createRingGeometry(
         planet.displayRadius * offset,
@@ -386,7 +392,7 @@ function createPlanetGroup(planet, maps, scene, gfx, gpuMaterials) {
         { radialSegments: 2, angularSegments: 128 },
       );
       const material = new THREE.MeshBasicMaterial({
-        color: 0x9fc4cf,
+        color,
         transparent: true,
         opacity,
         side: THREE.DoubleSide,

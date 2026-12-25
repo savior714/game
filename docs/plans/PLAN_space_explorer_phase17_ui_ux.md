@@ -1,6 +1,6 @@
 # PLAN: Space Explorer phase 17 — 기존 기능 UI/UX 개선
 
-- **상태:** 세 항목 모두 완료(포커스 유지, 세로·분할 시프트, 리본 전환·선택 일관성 고정)
+- **상태:** 포커스 유지·세로 시프트·리본 일관성·속도 시작값·천왕성 고리·전환 속도 완료
 - **시작:** 2026-12-25, 사용자 결정 "재개 + 첫 작업은 phase 17 문서 정의"에 이어
 - **선행 결정:** `AGENTS.md` — Space Explorer 재개, "개발 중" 배지 제거(정식 페이지)
 
@@ -50,6 +50,22 @@
 
 회귀 계약: 같은 시험 파일의 `test_ribbon_click_routes_to_focus_body`,
 `test_switching_planet_while_card_open_swaps_instead_of_reopening`.
+
+### 4. 속도 시작값·천왕성 고리·전환 속도 (2026-12-25 구현, 사용자 지시 3건)
+
+- 속도 시작값: 프리셋에 `3시간/초`(0.125일/초)를 추가하고 `DEFAULT_SPEED_ID`를
+  `hour3`로 바꾼다. 배지와 속도 버튼 선택이 이 값으로 시작한다.
+- 천왕성 고리: 세 개의 굵은 띠 대신 좁고 어두운 띠 10개(가장 바깥의 밝은
+  띠는 ε 고리 역할)로 그린다. 색은 0x9fc4cf.
+- 전환 속도: 행성 포커스 트윈 1.05초 → 1.9초, 전체 보기 트윈 1.15초 → 2.1초.
+  모션 감소 설정은 그대로 0.02초.
+
+회귀 계약: 같은 시험 파일의 `test_default_speed_is_three_hours_per_second`,
+`test_uranus_rings_use_many_narrow_bands`, `test_camera_transitions_are_slower_than_one_second`,
+그리고 phase10의 프리셋 목록·시작값 단언 갱신.
+
+브라우저 증거(2026-12-25): 배지 "3시간 / 초"·버튼 선택 "3시간/초", 천왕성
+포커스 스크린샷에 좁은 고리 띠 여러 개.
 
 ## 검증
 

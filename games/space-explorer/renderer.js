@@ -364,11 +364,21 @@ function createPlanetGroup(planet, maps, scene, gfx, gpuMaterials) {
   }
 
   if (planet.faintRings) {
+    // 천왕성 고리는 실제처럼 좁고 어두운 띠 여러 개로 만든다.
+    // [중심 반지름(행성 반지름 배수), 띠 두께, 불투명도]. 가장 바깥의
+    // 좁고 밝은 띠는 실제 ε 고리 역할이다.
     const faintRings = new THREE.Group();
     for (const [offset, width, opacity] of [
-      [1.55, 0.03, 0.22],
-      [1.78, 0.018, 0.16],
-      [2.02, 0.025, 0.12],
+      [1.6, 0.012, 0.1],
+      [1.66, 0.01, 0.08],
+      [1.72, 0.014, 0.12],
+      [1.79, 0.01, 0.09],
+      [1.86, 0.016, 0.13],
+      [1.93, 0.012, 0.1],
+      [2.0, 0.02, 0.3],
+      [2.08, 0.012, 0.1],
+      [2.15, 0.014, 0.11],
+      [2.22, 0.01, 0.08],
     ]) {
       const geometry = createRingGeometry(
         planet.displayRadius * offset,
@@ -376,7 +386,7 @@ function createPlanetGroup(planet, maps, scene, gfx, gpuMaterials) {
         { radialSegments: 2, angularSegments: 128 },
       );
       const material = new THREE.MeshBasicMaterial({
-        color: 0xbfe9f2,
+        color: 0x9fc4cf,
         transparent: true,
         opacity,
         side: THREE.DoubleSide,

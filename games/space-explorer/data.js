@@ -431,6 +431,7 @@ export const KUIPER_BELT = {
 
 export const SPEED_PRESETS = [
   { id: "realtime", label: "실시간", daysPerSecond: 1 / 86400 },
+  { id: "hour3", label: "3시간/초", daysPerSecond: 0.125 },
   { id: "hour", label: "1시간/초", daysPerSecond: 1 / 24 },
   { id: "day", label: "1일/초", daysPerSecond: 1 },
   { id: "week", label: "7일/초", daysPerSecond: 7 },
@@ -438,4 +439,4 @@ export const SPEED_PRESETS = [
   { id: "year", label: "1년/초", daysPerSecond: 365.256 },
 ];
 
-export const DEFAULT_SPEED_ID = "day";
+export const DEFAULT_SPEED_ID = "hour3";

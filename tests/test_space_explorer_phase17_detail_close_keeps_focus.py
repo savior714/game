@@ -115,3 +115,30 @@ def test_switching_planet_while_card_open_swaps_instead_of_reopening() -> None:
     # 이미 열린 카드에서는 다시 열기 애니메이션이 아니라 교체 애니메이션을 쓴다.
     assert 'replayAnimation(elements.detailCard, "detail--swap");' in show
     assert 'replayAnimation(elements.detailCard, "detail--opening");' in show
+
+
+def test_default_speed_is_three_hours_per_second() -> None:
+    data = (EXPERIMENTS / "data.js").read_text(encoding="utf-8")
+
+    assert 'export const DEFAULT_SPEED_ID = "hour3";' in data
+    assert '{ id: "hour3", label: "3시간/초", daysPerSecond: 0.125 },' in data
+
+
+def test_uranus_rings_use_many_narrow_bands() -> None:
+    renderer = (EXPERIMENTS / "renderer.js").read_text(encoding="utf-8")
+
+    block = renderer.split("if (planet.faintRings) {", 1)[1].split(
+        "tilt.add(faintRings);", 1
+    )[0]
+    bands = [line for line in block.splitlines() if line.strip().startswith("[")]
+    # 실제 천왕성 고리처럼 좁은 띠가 여러 개인 표를 유지한다.
+    assert len(bands) >= 8
+
+
+def test_camera_transitions_are_slower_than_one_second() -> None:
+    source = MAIN.read_text(encoding="utf-8")
+
+    assert "duration: reducedMotion ? 0.02 : 1.9," in source
+    assert "duration: reducedMotion ? 0.02 : 2.1," in source
+    assert "0.02 : 1.05" not in source
+    assert "0.02 : 1.15" not in source

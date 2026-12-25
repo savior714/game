@@ -125,7 +125,7 @@ const actions = {
       fromOffset: scene.camera.position.clone().sub(body.position),
       toOffset: scratchOffset.clone(),
       elapsed: 0,
-      duration: reducedMotion ? 0.02 : 1.05,
+      duration: reducedMotion ? 0.02 : 1.9,
     };
     followPrevious.copy(body.position);
     ui.showDetail(body.data);
@@ -154,7 +154,7 @@ const actions = {
       toPosition: overviewPosition(),
       toTarget: new THREE.Vector3(0, 0, 0),
       elapsed: 0,
-      duration: reducedMotion ? 0.02 : 1.15,
+      duration: reducedMotion ? 0.02 : 2.1,
     };
     syncViewShift();
     ui.announce("태양계 전체 보기로 돌아왔어요.");

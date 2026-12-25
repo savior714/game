@@ -29,11 +29,11 @@ def test_time_control_markup_is_present_and_accessible() -> None:
 def test_speed_presets_cover_realtime_to_year() -> None:
     data = read("data.js")
 
-    for preset_id in ("realtime", "hour", "day", "week", "month", "year"):
+    for preset_id in ("realtime", "hour3", "hour", "day", "week", "month", "year"):
         assert f'id: "{preset_id}"' in data
     assert "1 / 86400" in data
     assert "365.256" in data
-    assert 'export const DEFAULT_SPEED_ID = "day";' in data
+    assert 'export const DEFAULT_SPEED_ID = "hour3";' in data
 
 
 def test_default_speed_is_one_day_per_second() -> None:

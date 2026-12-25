@@ -699,6 +699,38 @@ a:focus-visible,
   overflow: visible;
 }
 
+/* 접히는 동안 앞면/뒷면을 겹쳐 두는 그룹 — opacity 는 JS/markup 가 잡는다. */
+.flap-face,
+.flap-back {
+  will-change: opacity;
+}
+
+/* 새 단계가 깔리면 안내가 스르르 들어온다(화면이 갈아치우는 느낌이 아니게).
+   SVG 그룹이라 축을 자기 자리에 맞춰야 scale 이 옆으로 밀리지 않는다. */
+.paper-stage .fold-guide,
+.paper-stage .fold-ghost {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: origami-guide-in 240ms ease both;
+}
+
+/* 단계가 갈리는 순간: 겹의 안쪽 실선만 새로 드러난다(윤곽은 같다).
+   선을 0.19s 동안 눌러 들어오게 해 '같은 종이가 이어진다'고 읽히게 만든다. */
+.paper-stage.is-stitched .paper-base polygon,
+.paper-stage.is-stitched .flap polygon {
+  animation: origami-stitch 190ms ease-out both;
+}
+
+@keyframes origami-stitch {
+  from { stroke-opacity: 0.1; }
+  to { stroke-opacity: 1; }
+}
+
+/* 접기 끝: 도착한 가장자리를 한 번 비춘다 — 화살표가 가리킨 곳이 여기다. */
+.paper-stage.is-landed .paper-base {
+  animation: origami-land 210ms ease-out both;
+}
+
 /* flap 은 JS 가 transform 을 갱신한다. lift 가 클수록 종이에서 떠오른 그림자. */
 .paper-stage .flap {
   filter: drop-shadow(
@@ -768,9 +800,10 @@ a:focus-visible,
   filter: drop-shadow(0 14px 12px rgba(28, 43, 71, 0.26));
 }
 
-/* '이렇게 접혀요' 재연 중에는 안내가 맥동한다. */
+/* '이렇게 접혀요' 재연 중에는 안내를 지우지 않고 맥동만 시킨다. */
 .paper-stage.is-replaying .fold-guide {
-  animation: origami-guide-pulse 800ms ease 2;
+  opacity: 1;
+  animation: origami-guide-pulse 800ms ease infinite;
 }
 
 .paper-stage.is-replaying {
@@ -980,6 +1013,16 @@ a:focus-visible,
   text-align: center;
 }
 
+@keyframes origami-guide-in {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes origami-land {
+  0% { filter: brightness(1.16) saturate(1.06); }
+  100% { filter: none; }
+}
+
 @keyframes origami-dash-flow {
   to { stroke-dashoffset: -21; }
 }
@@ -1152,7 +1195,13 @@ a:focus-visible,
     transform: none;
   }
 
-  .fold-guide__crease {
+  .fold-guide__crease,
+  .paper-stage .fold-guide,
+  .paper-stage .fold-ghost,
+  .paper-stage.is-replaying .fold-guide,
+  .paper-stage.is-landed .paper-base,
+  .paper-stage.is-stitched .paper-base polygon,
+  .paper-stage.is-stitched .flap polygon {
     animation: none;
   }
 }

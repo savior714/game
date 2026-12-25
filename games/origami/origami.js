@@ -5,9 +5,14 @@
  *  1. 드래그 도중에는 innerHTML을 한 번도 쓰지 않는다. 단계 SVG는 한 번 그리고,
  *     손이 움직이는 동안에는 flap 그룹의 transform 속성만 바꾼다. (매 프레임
  *     다시 그리는 접근은 태블릿에서 접는 동작이 뚝뚝 끊긴다.)
- *  2. 단계가 바뀌는 순간은 두 장면을 blend 하지 않는다. 새 장면을 *이전 뷰*로
- *     먼저 깔고 새 뷰까지 트랜스폼만 트윙한다 — 접힌 종이가 제자리에 앉아 있는
- *     것처럼 보이면서 DOM은 한 번만 갈린다.
+ *  2. 카메라는 접는 손과 함께 간다. 한 접기의 progress 가 0→1 로 가는 동안 뷰를
+ *     '접기 전 상자'에서 '다음 단계가 쓰는 상자'로 보간하므로, 단계가 갈리는
+ *     순간에는 이미 종이도 카메라도 제자리다. 그래서 화면 전환이 보이지 않는다.
+ *     (접기 끝에서 뷰를 트윙하던 예전 방식은 '다음 화면이 떠지는' 느낌이었다.)
+ *  3. flap 은 절반을 지나면 뒷면으로 넘어간다(faceMix). 접기 직전과 직후의 면
+ *     색이 같아야 갈리는 순간에 색이 튀지 않는다.
+ *  4. 윤곽은 연속이지만 겹의 안쪽 실선만 새로 드러난다. 그 선을 is-stitched 로
+ *     짧게 눌러 들어온다.
  */
 ((root) => {
   const Core = root.OrigamiCore;
@@ -21,8 +26,18 @@
   const Sound = root.OrigamiAudio || Silent;
 
   const STEP_MS = 260;
-  const FOLD_MS = 300;
-  const UNFOLD_MS = 240;
+  /** 한 접기. 아이가 눈으로 쫓을 수 있게 길게, 끝은 부드럽게 앉는 곡선으로. */
+  const FOLD_MS = 460;
+  /** 접힌 자세를 잠깐 보여주는 체류 — 화살표가 가리킨 곳이 새 가장자리임을 확인한다. */
+  const LAND_MS = 210;
+  const UNFOLD_MS = 320;
+  /** 단계가 갈리는 순간: 윤곽은 이미 같고 겹의 안쪽 실선만 새로 뜬다. 그 선을
+      짧게 번지게 눌러야 '같은 종이가 이어진다'고 읽힌다. */
+  const STITCH_MS = 190;
+  /** '이렇게 접혀요' 재연은 실제 접기보다 느리게. 가르치는 쪽이 더 느려야 한다. */
+  const REPLAY_MS = 900;
+  const REPLAY_HOLD = 380;
+  const REPLAY_BACK = 640;
   /** 손가락을 완전히 뗐다고 봐 주는 거리(CSS px). 이보다 적게 움직이면 탭. */
   const TAP_SLOP = 14;
   /** 이만큼 접으면 "의사 표시" — 그대로 마무리한다. */
@@ -71,11 +86,14 @@
     phase: 'idle',
     progress: 0,
     view: { scale: 1, x: 0, y: 0 },
+    /* 이 단계의 시작 카메라와, 접기를 마쳤을 때의 카메라. 접는 손과 함께 간다. */
+    views: null,
     flaps: [],
     frame: null,
     drag: null,
     timers: [],
-    raf: 0,
+    foldRaf: 0,
+    viewRaf: 0,
     praiseIndex: 0,
     rustleAt: 0,
   };
@@ -255,7 +273,7 @@
     if (els.resumeNote) {
       els.resumeNote.hidden = resume === 0;
       els.resumeNote.textContent = resume > 0
-        ? `${resume + 1}단계에서 이어서 접어요.`
+        ? `${resume + 1}번째 접기에서 이어서 접어요.`
         : '';
     }
     say(resume > 0 ? '여기까지 접혀 있어요. 계속 접어 봐요.' : '종이를 밀어서 접어 봐요.');
@@ -280,7 +298,7 @@
         + (index < current ? ' is-done' : '')
         + (index === current ? ' is-current' : '');
       dot.dataset.step = String(index);
-      dot.setAttribute('aria-label', `${index + 1}단계${index < current ? ' (접은 단계)' : index === current ? ' (지금)' : ' (다음)'}`);
+      dot.setAttribute('aria-label', `${index + 1}번째 접기${index < current ? ' (접었어요)' : index === current ? ' (지금)' : ' (다음)'}`);
       dot.disabled = index > current;
       if (index <= current) {
         dot.addEventListener('click', () => {
@@ -315,10 +333,14 @@
     }));
     setFoldProgress(opts.progress === undefined ? 0 : opts.progress);
 
+    if (opts.stitch && !reducedMotion() && els.stage.classList) {
+      els.stage.classList.add('is-stitched');
+      later(() => els.stage?.classList.remove('is-stitched'), STITCH_MS);
+    }
     els.stage.dataset.model = model.id;
     els.stage.dataset.step = String(state.step);
     els.stage.setAttribute('aria-label',
-      `${model.name} ${state.step + 1}단계: ${step.title}. ${axisOf(step.direction).phrase} 밀어 주세요.`);
+      `${model.name} ${state.step + 1}번째 접기: ${step.title}. ${axisOf(step.direction).phrase} 밀어 주세요.`);
 
     setText('model-name', `${model.emoji} ${model.name} 도안`);
     els.stepTitle.textContent = step.title;
@@ -343,10 +365,17 @@
 
     const geometry = Art.stepGeometry(model.id, state.step);
     const target = geometry ? geometry.view : previousView;
-    if (opts.animateView !== false && !reducedMotion()) {
-      tweenView(previousView, target, STEP_MS);
+    const cameras = typeof Art.stepViews === 'function' ? Art.stepViews(model.id, state.step) : null;
+    state.views = cameras || { before: target, after: target };
+    const progress = opts.progress === undefined ? 0 : opts.progress;
+    if (progress > 0) {
+      /* 접힌 자세에서 시작하는 경우(되돌리기)는 카메라도 접힌 쪽에 선다.
+         이후 setFoldProgress 가 1 → 0 을 잇는다. */
+      applyView(mixView(state.views.before, state.views.after, smooth(progress)));
+    } else if (opts.animateView !== false && !reducedMotion()) {
+      tweenView(previousView, state.views.before, STEP_MS);
     } else {
-      applyView(target);
+      applyView(state.views.before);
     }
   }
 
@@ -359,7 +388,7 @@
   }
 
   function tweenView(from, to, ms) {
-    if (state.raf) root.cancelAnimationFrame(state.raf);
+    if (state.viewRaf) root.cancelAnimationFrame(state.viewRaf);
     if (reducedMotion() || ms <= 0) {
       applyView(to);
       return;
@@ -373,22 +402,54 @@
         x: from.x + (to.x - from.x) * eased,
         y: from.y + (to.y - from.y) * eased,
       });
-      if (t < 1) state.raf = root.requestAnimationFrame(step);
-      else state.raf = 0;
+      if (t < 1) state.viewRaf = root.requestAnimationFrame(step);
+      else state.viewRaf = 0;
     };
-    state.raf = root.requestAnimationFrame(step);
+    state.viewRaf = root.requestAnimationFrame(step);
   }
 
-  /** flap 그룹만 회전시킨다. progress 0 → 펼침, 1 → 완전히 접힘. */
+  const smooth = (t) => t * t * (3 - 2 * t);
+  /** 종이는 빨리 올라가다 마지막에 부드럽게 앉는다. 선형은 딱딱해 보인다. */
+  const easeFold = (t) => 1 - (1 - t) ** 2.4;
+
+  function mixView(from, to, t) {
+    return {
+      scale: from.scale + (to.scale - from.scale) * t,
+      x: from.x + (to.x - from.x) * t,
+      y: from.y + (to.y - from.y) * t,
+    };
+  }
+
+  /** 접기 동안 아무것도 하지 않고 자세만 보여주는 시간. */
+  function hold(ms) {
+    return new Promise((resolve) => {
+      if (reducedMotion() || ms <= 0) {
+        resolve();
+        return;
+      }
+      later(resolve, ms);
+    });
+  }
+
+  /**
+   * flap 그룹의 transform 만 돌리고, 카메라를 접기 진행도에 맞춰 잇는다.
+   * progress 0 → 펼침(시작 뷰), 1 → 완전히 접힘(다음 단계의 뷰).
+   * 그래서 단계가 갈리는 순간에 이미 카메라가 다음 단계 자리라 화면 전환이 안 보인다.
+   */
   function setFoldProgress(progress) {
     state.progress = Math.min(1, Math.max(0, progress));
     const lift = Art.flapLift(state.progress);
     state.flaps.forEach((flap) => {
       flap.node.setAttribute('transform', Art.flapTransform(flap.crease, state.progress));
     });
+    if (state.views) {
+      applyView(mixView(state.views.before, state.views.after, smooth(state.progress)));
+    }
     if (els.stage) {
       els.stage.style.setProperty('--fold-lift', Fold.round(lift, 3));
-      els.stage.classList.toggle('is-folding', state.progress > 0.02 && state.progress < 0.98);
+      /* 재연 중에는 안내를 남긴다 — 어느 방향으로 접히는지 보여 주는 장면이므로. */
+      els.stage.classList.toggle('is-folding', state.phase !== 'replay'
+        && state.progress > 0.02 && state.progress < 0.98);
     }
   }
 
@@ -405,13 +466,13 @@
         const t = Math.min(1, (now - startedAt) / ms);
         setFoldProgress(from + (to - from) * curve(t));
         if (t < 1) {
-          state.raf = root.requestAnimationFrame(frame);
+          state.foldRaf = root.requestAnimationFrame(frame);
         } else {
-          state.raf = 0;
+          state.foldRaf = 0;
           resolve();
         }
       };
-      state.raf = root.requestAnimationFrame(frame);
+      state.foldRaf = root.requestAnimationFrame(frame);
     });
   }
 
@@ -442,7 +503,16 @@
     state.phase = 'folding';
     Sound.fold();
     vibrate(14);
-    await animateProgress(state.progress, 1, FOLD_MS);
+    await animateProgress(state.progress, 1, FOLD_MS, easeFold);
+    if (state.model !== model || state.step !== stepIndex) {
+      state.phase = 'idle';
+      return;
+    }
+    /* 접힌 자리를 짧게 강조하고 머문다 — 아이가 "어디까지 왔는지" 확인하는 순간. */
+    if (els.stage) els.stage.classList.add('is-landed');
+    vibrate(8);
+    await hold(LAND_MS);
+    if (els.stage) els.stage.classList.remove('is-landed');
     if (state.model !== model || state.step !== stepIndex) {
       state.phase = 'idle';
       return;
@@ -457,7 +527,9 @@
     }
     Sound.success();
     state.step = reached;
-    renderStep({ fromView: state.view, animateView: true, progress: 0 });
+    /* 카메라는 이미 다음 단계 자리. 뷰 트윙 없이 같은 화면에서 이어서 깔린다.
+       새로 드러나는 겹 실선만 짧게 눌러 잇는다(윤곽은 그대로다). */
+    renderStep({ fromView: state.view, animateView: false, progress: 0, stitch: true });
     say(nextPraise());
     focusStep();
   }
@@ -470,7 +542,7 @@
     state.phase = 'moving';
     state.step = previous;
     renderStep({ fromView: state.view, animateView: false, progress: 1 });
-    await animateProgress(1, 0, UNFOLD_MS, (t) => t * t * (3 - 2 * t));
+    await animateProgress(1, 0, UNFOLD_MS, smooth);
     state.phase = 'idle';
     say('한 접기 되돌렸어요. 다시 밀어 보세요.');
     focusStep();
@@ -481,6 +553,7 @@
     const target = Math.min(Math.max(0, Number(index) || 0), state.step);
     if (target === state.step) return;
     state.step = target;
+    /* 돌아가는 자리까지 한 번에 깐 뒤, 그 단계의 '접힌 상태'에서 펼쳐 보인다. */
     renderStep({ fromView: state.view, animateView: true, progress: 0 });
     say(`${target + 1}접기로 돌아갔어요.`);
     focusStep();
@@ -495,13 +568,12 @@
     const step = model.steps[state.step];
     say(`${step.title} — 이렇게 접혀요.`);
     els.stage.classList.add('is-replaying');
-    await animateProgress(0, 1, 760, (t) => t * t * (3 - 2 * t));
-    later(async () => {
-      await animateProgress(1, 0, 620, (t) => t * t * (3 - 2 * t));
-      els.stage.classList.remove('is-replaying');
-      state.phase = 'idle';
-      say(step.instruction);
-    }, 420);
+    await animateProgress(0, 1, REPLAY_MS, smooth);
+    await hold(REPLAY_HOLD);
+    await animateProgress(1, 0, REPLAY_BACK, smooth);
+    els.stage.classList.remove('is-replaying');
+    state.phase = 'idle';
+    say(step.instruction);
   }
 
   /* ── 완성 ────────────────────────────────────────────────────── */
@@ -840,6 +912,21 @@
     /* 시험·디버깅용 표면. 아이 화면은 이 객체를 쓰지 않는다. */
     root.OrigamiGame = Object.freeze({
       storageKey: Core.STORAGE_KEY,
+      /* 테스트가 '얼마나 오래 걸리는 동작인지' 상수를 복제하지 않도록 그대로 노출한다. */
+      timings: Object.freeze({
+        STEP_MS,
+        FOLD_MS,
+        LAND_MS,
+        UNFOLD_MS,
+        STITCH_MS,
+        REPLAY_MS,
+        REPLAY_HOLD,
+        REPLAY_BACK,
+        COMMIT_AT,
+        RETURN_AT,
+        TAP_SLOP,
+        DRAG_TRAVEL,
+      }),
       startModel,
       fold: () => commitFold(),
       undo: () => undoFold(),

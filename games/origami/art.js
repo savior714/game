@@ -88,6 +88,34 @@
     return Fold.cull(layers).map((layer) => layerMarkup(model, uid, layer)).join('');
   }
 
+  const otherFace = (face) => (face === 'back' ? 'front' : 'back');
+
+  /** flap 의 겹들을 뒤집은 면으로 다시 묶는다(접는 중 뒤집힘을 그리는 데 쓴다). */
+  function flipFaces(layers) {
+    return layers.map((layer) => ({ ...layer, face: otherFace(layer.face) }));
+  }
+
+  /**
+   * flap 이 어디까지 뒤집혔는지 0(앞면) → 1(뒷면).
+   * 종이가 서 있는 0.5 부근에서 면이 바뀌어야 실제로 넘어가는 것처럼 보인다.
+   */
+  function faceMix(progress) {
+    const p = Math.min(1, Math.max(0, Number(progress) || 0));
+    const t = (p - 0.3) / 0.4;
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    return t * t * (3 - 2 * t);
+  }
+
+  /** flap 내용: 진행도에 따라 앞면/뒷면, 그 사이에서는 두 면을 겹쳐 크로스페이드. */
+  function flapMarkup(model, uid, layers, progress) {
+    const turning = faceMix(progress);
+    if (turning <= 0.001) return layersMarkup(model, uid, layers);
+    if (turning >= 0.999) return layersMarkup(model, uid, flipFaces(layers));
+    return `<g class="flap-face" opacity="${n(1 - turning, 3)}">${layersMarkup(model, uid, layers)}</g>`
+      + `<g class="flap-back" opacity="${n(turning, 3)}">${layersMarkup(model, uid, flipFaces(layers))}</g>`;
+  }
+
   /* ── 도해 안내 ───────────────────────────────────────────────── */
 
   /**
@@ -270,6 +298,22 @@
   }
 
   /**
+   * 한 단계를 잇는 두 카메라.
+   *  - before: 지금 단계 종이가 놓인 뷰(접기 전).
+   *  - after : 이 접기를 마쳤을 때 다음 단계가 쓰는 뷰. 마지막 접기라면 완성 종이 뷰.
+   * 컨트롤러가 progress 에 따라 이 둘을 보간하면, 단계가 바뀌는 순간 카메라가
+   * 이미 제자리라 화면 전환이 눈에 보이지 않는다.
+   */
+  function stepViews(modelId, stepIndex) {
+    const current = stepGeometry(modelId, stepIndex);
+    if (!current) return null;
+    const total = Core.stepCount(modelId);
+    const index = current.index;
+    const next = index >= total ? current : stepGeometry(modelId, index + 1);
+    return { before: current.view, after: next ? next.view : current.view, finished: index >= total };
+  }
+
+  /**
    * 단계 화면 SVG.
    * opts: { uid, guide:boolean, progress:0..1, tone }
    *  - guide:false 는 안내(점선·화살표·목적지 윤곽) 없이 종이만 그린다.
@@ -286,10 +330,9 @@
       ? `${model.name} 접기를 마친 종이`
       : `${model.name} ${geometry.index + 1}단계 접기 그림`;
 
-    /* 남는 쪽: 접히는 동안에도 제자리에 있다. flap 을 덮친 겹은 next 로 채운다. */
-    const settled = progress > 0.999
-      ? layersMarkup(model, uid, geometry.next)
-      : layersMarkup(model, uid, geometry.base);
+    /* 남는 쪽만 바탕에 깐다. 접히는 겹은 flap 이 같은 자리에서 뒷면까지 그려
+       내므로, 접기 끝 그림과 다음 단계의 시작 그림이 픽셀 단위로 같다. */
+    const settled = layersMarkup(model, uid, geometry.base);
     /* 접는 선은 한 번만 자른다: flap 의 data-crease 와 점선이 같은 선을 가리켜야
        "이 그림이 이 접기에서 나왔다"를 마크업만으로 확인할 수 있다. */
     const spans = geometry.groups.map((group) => guideSegment(group.crease, geometry.base, geometry.paperBox));
@@ -300,7 +343,7 @@
         + `data-crease-deg="${n(group.crease.angle)}" `
         + `data-crease="${span ? span.map((pt) => `${n(pt[0])} ${n(pt[1])}`).join(' ') : ''}" `
         + `transform="${flapTransform(group.crease, progress)}">`
-        + layersMarkup(model, uid, group.moving)
+        + flapMarkup(model, uid, group.moving, progress)
         + '</g>';
     }).join('');
 
@@ -470,6 +513,9 @@
     foldArrow,
     flapTransform,
     flapLift,
+    faceMix,
+    flapMarkup,
+    stepViews,
     MIN_FLAP_SCALE,
     stepGeometry,
     paperArt,

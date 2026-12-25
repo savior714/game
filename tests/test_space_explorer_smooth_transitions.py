@@ -1,4 +1,4 @@
-"""태양계 3D 탐험대 — 개발 중 표시와 부드러운 화면 전환 계약.
+"""태양계 3D 탐험대 — 정식 페이지 상태와 부드러운 화면 전환 계약.
 
 정보 카드·가이드 모달·이름표·시야 이동은 숨김/표시를 즉시 끊지 않고
 짧은 페이드로 이어야 한다. 전환 상태 클래스가 사라지면 다시 툭 튀기 때문이다.
@@ -16,14 +16,13 @@ def read(name: str) -> str:
     return (SPACE_DIR / name).read_text(encoding="utf-8")
 
 
-def test_space_explorer_page_is_marked_as_in_development() -> None:
+def test_space_explorer_page_is_not_marked_as_in_development() -> None:
     html = read("index.html")
     css = read("space-explorer.css")
 
-    assert 'class="dev-badge"' in html
-    assert "개발 중" in html
-    assert ".dev-badge {" in css
-    assert ".dev-badge__dot {" in css
+    assert 'class="dev-badge"' not in html
+    assert ".dev-badge {" not in css
+    assert ".dev-badge__dot {" not in css
 
 
 def test_detail_card_and_modal_animate_both_ways() -> None:

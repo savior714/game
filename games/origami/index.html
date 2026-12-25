@@ -25,7 +25,10 @@
         <span class="origami-brand__mark" aria-hidden="true">✂</span>
         <span><strong>AIDEN GAME LABS</strong><small>종이접기 놀이</small></span>
       </div>
-      <span class="origami-free-badge">학습 없이 자유롭게</span>
+      <div class="origami-header-actions ag-hud__right">
+        <button id="sound-button" class="origami-sound-button" type="button" aria-pressed="true" aria-label="효과음 끄기">🔊 소리</button>
+        <span class="origami-free-badge">학습 없이 자유롭게</span>
+      </div>
     </header>
 
     <main id="origami-main">
@@ -47,10 +50,15 @@
         <div class="game-layout">
           <section class="instruction-panel" aria-label="이번 접기 단계">
             <p id="model-name" class="instruction-panel__model">배 도안</p>
+            <div id="step-dots" class="step-dots" aria-hidden="true"></div>
             <h2 id="step-title" tabindex="-1">종이를 반으로 접어요</h2>
             <p id="step-instruction" class="step-instruction">아래쪽을 위로 밀어 주세요.</p>
             <p id="step-hint" class="step-hint">가운데 선에 맞추면 더 예쁘게 접을 수 있어요.</p>
-            <button id="replay-step" class="origami-secondary-button" type="button"><span aria-hidden="true">↻</span> 다시 보기</button>
+            <p id="direction-chip" class="direction-chip" aria-hidden="true">↑ 위로 밀어요</p>
+            <div class="instruction-actions">
+              <button id="replay-step" class="origami-secondary-button" type="button"><span aria-hidden="true">↻</span> 다시 보기</button>
+              <button id="read-step" class="origami-secondary-button" type="button"><span aria-hidden="true">🔊</span> 읽어 주기</button>
+            </div>
           </section>
           <section class="paper-panel" aria-label="종이접기 작업 공간">
             <div id="paper-stage" class="paper-stage" tabindex="0" role="button" aria-label="종이를 접어요. 드래그하거나 Enter 키를 눌러 주세요."></div>
@@ -80,9 +88,15 @@
     <footer class="origami-footer">한 단계씩 접을수록 더 예쁘게 완성돼요. 😊</footer>
   </div>
 
+  <canvas id="confetti" class="confetti-canvas" aria-hidden="true"></canvas>
+  <noscript><p class="origami-noscript">종이접기 놀이는 자바스크립트가 필요해요.</p></noscript>
+
   <script src="../../shared/domain/reward-ledger.js"></script>
   <script src="../../learning/sync/sync-engine.js"></script>
   <script src="./core.js"></script>
+  <script src="./art.js"></script>
+  <script src="./audio.js"></script>
+  <script src="../../shared/ui/read-aloud.js"></script>
   <script src="./origami.js"></script>
   <script src="../../shared/ui/fullscreen-toggle.js"></script>
 </body>

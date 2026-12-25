@@ -129,6 +129,14 @@ const actions = {
     syncViewShift();
   },
 
+  // 정보 카드의 X: 카드를 닫고 행성 포커스는 유지한다.
+  // 태양 전체 보기로의 복귀는 개요 버튼과 Escape(카드가 닫힌 뒤)가 맡는다.
+  closeDetail() {
+    if (!scene) return;
+    ui.hideDetailCard();
+    ui.announce("정보 카드를 닫았어요. 행성을 드래그해 자세히 볼 수 있어요.");
+  },
+
   overview() {
     if (!scene) return;
     clearFollow(state);
@@ -292,6 +300,8 @@ function bindKeyboard() {
     if (event.key === "Escape") {
       if (ui?.isHelpOpen()) {
         ui.closeHelp();
+      } else if (ui?.isDetailOpen()) {
+        actions.closeDetail();
       } else if (state.followId) {
         actions.overview();
       }

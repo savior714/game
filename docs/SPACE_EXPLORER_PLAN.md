@@ -1,15 +1,15 @@
 # Space Explorer 기술 참고
 
-- **상태:** `PAUSED_REFERENCE_ONLY`
+- **상태:** `ACTIVE` (2026-12-25 재개 결정, `AGENTS.md` 정본)
 - **제품 방향 SSOT:** [`AGENTS.md`](../AGENTS.md)
-- **현재 다음 작업:** 없음
-- **재개 조건:** 사용자가 제품 방향에서 Space Explorer 재개를 명시적으로 결정한 경우
+- **현재 다음 작업:** phase 17 UI/UX 개선 — [`docs/plans/PLAN_space_explorer_phase17_ui_ux.md`](plans/PLAN_space_explorer_phase17_ui_ux.md)
+- **재개 조건:** 사용자가 제품 방향에서 Space Explorer 재개를 명시적으로 결정한 경우 (2026-12-25에 결정됨)
 
 ## 1. 역할
 
 이 문서는 Space Explorer의 기존 runtime 구조와 유지보수 경계를 보존하는 기술 참고다. 일정, 완료율, 자동 재개 조건을 소유하지 않는다.
 
-`AGENTS.md` 제품 판단 절에서 Space Explorer 재개는 검토 중이고, 결정 전까지 신규 개발을 하지 않는다. Core Quiz reliability 단계의 종료 여부와 무관하게, 명시적 제품 방향 변경 전에는 다음을 신규 개발하지 않는다.
+`AGENTS.md` 제품 판단 절에서 Space Explorer 재개가 결정됐고(2026-12-25), 첫 작업은 phase 17 UI/UX 개선이다. 재개 전 동결 기간에 금지했던 항목(신규 행성·천체 콘텐츠, 렌더링 고도화, 추가 제스처·카메라, 외부 데이터, 레이아웃·테마 확장, 구조 이전)은 phase 17 범위에서 명시적으로 정한 경우에만 연다.
 
 - 신규 행성·천체 콘텐츠
 - 2D/3D 렌더링 고도화

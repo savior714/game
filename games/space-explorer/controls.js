@@ -223,6 +223,12 @@ export function createUiController({ state, actions }) {
     announce(`${body.name} 정보를 열었어요.`);
   }
 
+  // 정보 카드만 닫는다. 포커스(추적·카메라·개요 버튼·리본 선택)는 유지한다.
+  function hideDetailCard() {
+    elements.detailCard.classList.remove("detail--opening", "detail--swap");
+    hideWithFade(elements.detailCard, "detail--closing");
+  }
+
   function hideDetail() {
     selectedBodyId = null;
     elements.detailCard.classList.remove("detail--opening", "detail--swap");
@@ -385,7 +391,7 @@ export function createUiController({ state, actions }) {
       if (event.target === elements.helpModal) closeHelp();
     });
     elements.overviewBtn.addEventListener("click", () => actions.overview());
-    elements.detailClose.addEventListener("click", () => actions.overview());
+    elements.detailClose.addEventListener("click", () => actions.closeDetail());
     elements.reloadBtn.addEventListener("click", () => window.location.reload());
   }
 
@@ -402,6 +408,8 @@ export function createUiController({ state, actions }) {
     syncToggles,
     showDetail,
     hideDetail,
+    hideDetailCard,
+    isDetailOpen: () => !elements.detailCard.classList.contains("hidden"),
     updateLabels,
     setLoadingProgress,
     finishLoading,

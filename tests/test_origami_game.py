@@ -1,4 +1,4 @@
-"""Origami game data, persistence, sync, and page-contract tests."""
+"""Origami game data, persistence, sync, controller, and page-contract tests."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGAMI_DIR = ROOT / "games" / "origami"
+RUNTIME_HARNESS = ROOT / "tests" / "fixtures" / "origami_runtime_smoke.mjs"
 CORE_PATH = ORIGAMI_DIR / "core.js"
 SYNC_PATH = ROOT / "learning" / "sync" / "sync-engine.js"
 BACKUP_PATH = ROOT / "learning" / "reward" / "guardian" / "local-backup.js"
@@ -109,6 +110,89 @@ def test_three_models_have_complete_guided_step_data() -> None:
             assert step["instruction"]
             assert step["hint"]
             assert step["direction"] in {"up", "down", "left", "right"}
+
+
+def test_every_step_is_a_real_fold_of_the_current_paper() -> None:
+    """단계 데이터는 그려지기 위한 설정이 아니라, 시뮬레이션 가능한 접기여야 한다."""
+    report = _run_node(
+        f"const Core = require({json.dumps(str(ORIGAMI_DIR / 'core.js'))});\n"
+        f"const Fold = require({json.dumps(str(ORIGAMI_DIR / 'fold.js'))});\n"
+        """
+        const rows = [];
+        for (const model of Core.MODELS) {
+          let stack = Fold.stackFrom(model.sheet);
+          model.steps.forEach((step, index) => {
+            const state = Fold.stepState(model, index);
+            const before = Fold.stackArea(stack);
+            const moved = Fold.stackArea(state.moving);
+            const after = Fold.stackArea(state.next);
+            rows.push({
+              model: model.id,
+              step: index + 1,
+              ops: step.fold.length,
+              vectors: Core.foldVectors(step.fold).map((v) => `${v.x},${v.y}`),
+              direction: step.direction,
+              before,
+              moved,
+              after,
+              hasCrease: state.groups.every((group) => group.crease.origin && group.crease.dir),
+            });
+            stack = state.next;
+          });
+          const finalStack = Fold.layersAt(model, model.steps.length);
+          rows.push({
+            model: model.id,
+            step: 'final',
+            layers: finalStack.length,
+            area: Fold.stackArea(finalStack),
+            sheetArea: Fold.stackArea(Fold.stackFrom(model.sheet)),
+          });
+        }
+        console.log(JSON.stringify(rows));
+        """
+    )
+
+    assert len(report) == 15
+    for row in report:
+        if row["step"] == "final":
+            # 다 접으면 겹이 쌓여 두꺼워지고, 종이 전체 넓이는보존되어야 한다.
+            assert row["layers"] >= 8, row
+            assert row["area"] == pytest.approx(row["sheetArea"], rel=1e-6), row
+            continue
+        assert row["ops"] >= 1 and row["hasCrease"], row
+        assert 0 < row["moved"] < row["before"], f"nothing is folded away: {row}"
+        assert row["after"] == pytest.approx(row["before"], rel=1e-6), (
+            f"folding must not create or destroy paper: {row}"
+        )
+        assert len(row["vectors"]) == row["ops"], row
+        for vector in row["vectors"]:
+            x, y = (float(value) for value in vector.split(","))
+            assert x * x + y * y == pytest.approx(1.0, abs=0.01), row
+        axis = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}[
+            row["direction"]
+        ]
+        # 두 겹을 동시에 접는 단계는 좌/우(또는 양/옆) 두 방향을 허용한다.
+        assert any(
+            x * axis[0] + y * axis[1] > 0
+            for x, y in (map(float, vector.split(",")) for vector in row["vectors"])
+        ), row
+
+
+def test_runtime_smoke_harness_runs_the_controller_without_a_browser() -> None:
+    """컨트롤러를 실제로 굴려 '접히고, 저장되고, 완까지되는가'를 본다."""
+    result = subprocess.run(
+        [_node(), "--no-deprecation", str(RUNTIME_HARNESS)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert result.returncode == 0, f"{result.stdout[-4000:]}\n{result.stderr[-2000:]}"
+    report = json.loads(result.stdout.strip().splitlines()[-1])
+    assert report["failedChecks"] == [], report
+    assert report["ok"] is True
+    # 도안 고르기 → 접기 → 완성 → 재입장까지의 회수 + 15개 단계 기하 계약.
+    assert report["total"] >= 100, report
 
 
 def test_progress_never_decreases_and_device_merge_keeps_furthest_fold() -> None:

@@ -702,43 +702,67 @@
     };
   }
 
-  /* Origami progress is a set of furthest folds, so devices can merge without losing progress. */
+  /* Origami progress is a set of furthest folds, so devices can merge without losing progress.
+     v1(진행·완성만)과 v2(resume·gallery 추가)를 함께 받는다: 코어가 로드된 종이접기
+     페이지는 OrigamiCore.mergeProgress에 위임하고, 허브·보호자처럼 코어가 없는
+     페이지에서는 아래 독립 병합기가 무손실로 합친다. */
   function mergeOrigamiProgression(local, remote) {
-    const clean = (payload) => {
-      const value = isPlainObject(payload) ? payload : {};
-      const rawProgress = isPlainObject(value.progress) ? value.progress : {};
-      const progress = {};
-      Object.keys(rawProgress).forEach((key) => {
-        const count = Number(rawProgress[key]);
-        if (Number.isFinite(count) && count >= 0) progress[key] = Math.floor(count);
-      });
-      const completed = Array.isArray(value.completed)
-        ? [...new Set(value.completed.filter((item) => typeof item === 'string'))]
-        : [];
-      const updatedAt = Number(value._updated_at);
+    if (typeof window !== 'undefined' && window.OrigamiCore
+      && typeof window.OrigamiCore.mergeProgress === 'function') {
+      return window.OrigamiCore.mergeProgress(local, remote);
+    }
+
+    function norm(raw) {
+      const o = raw && typeof raw === 'object' ? raw : {};
       return {
-        schemaVersion: 1,
-        progress,
-        completed,
-        ...(Number.isFinite(updatedAt) && updatedAt > 0
-          ? { _updated_at: Math.floor(updatedAt) }
-          : {}),
+        schemaVersion: Math.max(2, Number(o.schemaVersion) || 1),
+        progress: o.progress && typeof o.progress === 'object' ? Object.assign({}, o.progress) : {},
+        completed: Array.isArray(o.completed) ? o.completed.slice() : [],
+        resume: o.resume && typeof o.resume === 'object' && o.resume.modelId ? Object.assign({}, o.resume) : null,
+        gallery: Array.isArray(o.gallery) ? o.gallery.slice() : [],
+        _updated_at: Number(o._updated_at) || 0
       };
-    };
-    const left = clean(local);
-    const right = clean(remote);
-    const progress = { ...left.progress };
-    Object.keys(right.progress).forEach((key) => {
-      progress[key] = Math.max(progress[key] || 0, right.progress[key]);
+    }
+
+    const a = norm(local);
+    const b = norm(remote);
+    const progress = {};
+    const keys = Array.from(new Set(Object.keys(a.progress).concat(Object.keys(b.progress))));
+    keys.forEach(function (k) {
+      progress[k] = Math.max(Number(a.progress[k]) || 0, Number(b.progress[k]) || 0);
     });
-    const merged = {
-      schemaVersion: 1,
-      progress,
-      completed: [...new Set([...left.completed, ...right.completed])],
+
+    const completed = Array.from(new Set(a.completed.concat(b.completed)));
+
+    const galMap = new Map();
+    a.gallery.concat(b.gallery).forEach(function (item) {
+      if (!item || !item.modelId) return;
+      const key = item.modelId + '::' + (item.paperId || 'default');
+      const prev = galMap.get(key);
+      if (!prev || (item.completedAt || 0) >= (prev.completedAt || 0)) {
+        galMap.set(key, item);
+      }
+    });
+
+    return {
+      schemaVersion: 2,
+      progress: progress,
+      completed: completed,
+      resume: a._updated_at >= b._updated_at ? a.resume : b.resume,
+      gallery: Array.from(galMap.values()),
+      _updated_at: Math.max(a._updated_at, b._updated_at) || Date.now()
     };
-    const updatedAt = Math.max(left._updated_at || 0, right._updated_at || 0);
-    if (updatedAt > 0) merged._updated_at = updatedAt;
-    return merged;
+  }
+
+  function hasMeaningfulOrigamiData(parsed) {
+    if (!parsed || typeof parsed !== 'object') return false;
+    if (Array.isArray(parsed.completed) && parsed.completed.length > 0) return true;
+    if (Array.isArray(parsed.gallery) && parsed.gallery.length > 0) return true;
+    if (parsed.resume && typeof parsed.resume === 'object' && parsed.resume.modelId) return true;
+    if (parsed.progress && typeof parsed.progress === 'object') {
+      return Object.keys(parsed.progress).some(function (k) { return Number(parsed.progress[k]) > 0; });
+    }
+    return false;
   }
 
   const DOMAIN_MERGERS = {
@@ -874,9 +898,7 @@
       return isPlainObject(parsed.words) && Object.keys(parsed.words).length > 0;
     }
     if (key === 'aidengame.origami.progression') {
-      const progress = isPlainObject(parsed.progress) ? parsed.progress : {};
-      return Object.values(progress).some((value) => Number(value) > 0)
-        || (Array.isArray(parsed.completed) && parsed.completed.length > 0);
+      return hasMeaningfulOrigamiData(parsed);
     }
     if (CANONICAL_STATS_KEYS.includes(key)) {
       for (const dom of Object.values(parsed)) {

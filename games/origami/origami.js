@@ -762,7 +762,13 @@
         hideGuides: true,
         reducedMotion: prefersReducedMotion()
       });
-      completeRenderer.render(scene, paper);
+      const fxOpts = state.finalePlaying && root.OrigamiFinaleFX ? {
+        fx: root.OrigamiFinaleFX,
+        actionId: m.finaleAction ? m.finaleAction.id : null,
+        phase: state.finalePhase,
+        reducedMotion: prefersReducedMotion()
+      } : null;
+      completeRenderer.render(scene, paper, fxOpts);
     }
 
     function bindCompleteTurntable() {

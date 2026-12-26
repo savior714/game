@@ -435,13 +435,18 @@
     /**
      * 프레임 렌더링 엔트리 포인트
      */
-    function render(scene, paper) {
+    function render(scene, paper, fxOpts) {
       const p = paper || { id: 'coral', front: '#F27D72', back: '#FAF5EB', pattern: 'solid' };
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       // Layer 0: 공예 작업대
       drawCraftDesk(scene.width, scene.height);
+
+      // Layer 0.5: 완성 놀이 배경 무대 (도안별 절차 합성)
+      if (fxOpts && fxOpts.fx && fxOpts.actionId) {
+        fxOpts.fx.drawBackdrop(ctx, scene.width, scene.height, fxOpts.actionId, fxOpts.phase, fxOpts.reducedMotion);
+      }
 
       // Layer 1: 작업대 접촉 그림자
       drawTableShadow(scene.tableShadowPolys);
@@ -463,6 +468,11 @@
       // Layer 4: 다림질 확정 빛 스윕
       if (scene.ironingProgress > 0 && scene.ironingLines.length) {
         drawIroningGlow(scene.ironingLines, scene.ironingProgress);
+      }
+
+      // Layer 4.5: 완성 놀이 전경 (바람선·파동·반짝임·물방울)
+      if (fxOpts && fxOpts.fx && fxOpts.actionId) {
+        fxOpts.fx.drawForeground(ctx, scene.width, scene.height, fxOpts.actionId, fxOpts.phase, fxOpts.reducedMotion);
       }
 
       ctx.restore();

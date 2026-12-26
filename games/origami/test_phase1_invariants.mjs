@@ -71,7 +71,10 @@ for (const model of C.MODELS) {
       const b2 = M.meshBounds3D(nextMesh);
       assert.ok(Math.abs(b1.minX - b2.minX) < 1e-4 && Math.abs(b1.maxX - b2.maxX) < 1e-4);
       assert.ok(Math.abs(b1.minY - b2.minY) < 1e-4 && Math.abs(b1.maxY - b2.maxY) < 1e-4);
-      assert.ok(Math.abs(b2.minZ) < 1e-5 && Math.abs(b2.maxZ) < 1e-5, `${step.id} nextMesh가 평면이 아님`);
+      // sculpt3D는 의도적으로 3D 입체로 착지하므로 평면 단정에서 제외한다.
+      if (step.action.type !== 'sculpt3D') {
+        assert.ok(Math.abs(b2.minZ) < 1e-5 && Math.abs(b2.maxZ) < 1e-5, `${step.id} nextMesh가 평면이 아님`);
+      }
     } else {
       // crease 완료 후 영구 주름선 기록 + 형태 복원 검증
       assert.ok(nextMesh.creases.length > prevMesh.creases.length, `${step.id} crease 주름이 기록되지 않음`);
@@ -82,10 +85,12 @@ for (const model of C.MODELS) {
     const movedFaces = st.groups.reduce((acc, g) => acc + g.faces.length, 0);
     assert.ok(movedFaces > 0, `${step.id} 이동 대상 면이 0개임!`);
 
-    // 1-d. 모든 정지 상태 면은 법선 +z (CCW) 정규화 확인
-    for (const f of nextMesh.faces) {
-      const n = M.faceNormal(f.verts);
-      assert.ok(n.z > 0.999, `${step.id} 정규화 실패: normal.z=${n.z}`);
+    // 1-d. 모든 정지 상태 면은 법선 +z (CCW) 정규화 확인 (sculpt3D는 기울어진 면이 정답)
+    if (step.action.type !== 'sculpt3D') {
+      for (const f of nextMesh.faces) {
+        const n = M.faceNormal(f.verts);
+        assert.ok(n.z > 0.999, `${step.id} 정규화 실패: normal.z=${n.z}`);
+      }
     }
 
     // 1-e. 전개도(Crease Pattern) 왕복 검증: 어느 단계에서 펼쳐도 원래 종이 크기 복원

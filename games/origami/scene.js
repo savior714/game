@@ -372,6 +372,29 @@
     const type = state.actionType;
     const fade = Math.max(0, 1 - progress * 2.4); // 드래그 시작하면 부드럽게 페이드아웃
 
+    // 복합 3D 접기(squashOrOpen / reverseFold / sculpt3D) 커스텀 3D 아치 화살표 투영
+    if (Array.isArray(state.guideArrows3D) && state.guideArrows3D.length) {
+      const arrows3D = state.guideArrows3D.map(function (a) {
+        return {
+          kind: type === 'sculpt3D' ? 'crease' : 'valley',
+          start: projectPoint(cam, a.from),
+          ctrl: projectPoint(cam, a.ctrl),
+          end: projectPoint(cam, a.to)
+        };
+      });
+      const targets3D = state.guideArrows3D.map(function (a) {
+        return projectPoint(cam, a.to);
+      });
+      return {
+        type: type,
+        opacity: fade,
+        creaseSegments: [],
+        arrows: arrows3D,
+        ghosts: [],
+        targets: targets3D
+      };
+    }
+
     if (type === 'turnOver') {
       const b = M.meshBounds3D(prevMesh);
       const midY = (b.minY + b.maxY) / 2;
@@ -528,9 +551,9 @@
       }
     }
 
-    // 1. 시네마틱 카메라 각도 코레오그래피
-    let pitchDeg = o.pitchDeg !== undefined ? o.pitchDeg : 76;
-    let yawDeg = o.yawDeg || 0;
+    // 1. 시네마틱 카메라 각도 코레오그래피 (복합 3D 접기 자동 틸트-인)
+    let pitchDeg = o.pitchDeg !== undefined ? o.pitchDeg : (isCompletedView ? 52 : 76);
+    let yawDeg = o.yawDeg !== undefined ? o.yawDeg : (isCompletedView ? 28 : 0);
     if (!o.reducedMotion && !isCompletedView && state) {
       const sinT = Math.sin(Math.PI * t);
       if (actionType === 'mountain') {
@@ -538,16 +561,25 @@
         yawDeg += 11 * sinT;
       } else if (actionType === 'turnOver') {
         pitchDeg -= 10 * sinT;
+      } else if (actionType === 'squashOrOpen' || actionType === 'reverseFold') {
+        // 주머니 속 벌어짐과 안쪽 접힘이 한눈에 보이도록 76° → 54° 입체 틸트
+        pitchDeg -= 22 * sinT;
+        yawDeg += 14 * sinT;
+      } else if (actionType === 'sculpt3D') {
+        // 입체 완성 시 자연스럽게 3D 전시 앵글(52°, 28°)로 전환!
+        pitchDeg = 76 - 24 * t;
+        yawDeg = 28 * t;
       }
     }
     pitchDeg += (o.peekPitch || 0);
     yawDeg += (o.peekYaw || 0);
     pitchDeg = Math.max(-80, Math.min(89, pitchDeg));
 
-    // 2. 단계 전후 연속 피팅 (이음새 튐 방지)
+    // 2. 단계 전후 연속 피팅 (이음새 튐 방지).
+    //    중간 자세(가장 입체적인 순간)까지 피팅에 넣어 서 있는 종이가 무대 밖으로 나가지 않게 한다.
     const fitMeshes = isCompletedView
       ? [activeMesh]
-      : [prevMesh, state.next];
+      : [prevMesh, state.next, state.evaluateAt(0.5)];
     const cam = fitCamera(fitMeshes, stageW, stageH, {
       pitchDeg: pitchDeg,
       yawDeg: yawDeg,

@@ -200,3 +200,299 @@ def test_e2e_keyboard_only_crane_completion(browser, static_server):
         assert not errors, f"종이학 키보드 완주 오류: {errors}"
     finally:
         ctx.close()
+
+
+def open_guardian_page(browser, base_url, viewport=None):
+    """보호자 화면을 같은 시험용 세션 목으로 연다(PIN 미설정 → 잠금 없음)."""
+    ctx = browser.new_context(viewport=viewport or {"width": 1280, "height": 900})
+    page = ctx.new_page()
+    page.add_init_script(
+        "if (!sessionStorage.getItem('__origami_e2e_cleared')) {"
+        "  localStorage.clear();"
+        "  sessionStorage.setItem('__origami_e2e_cleared', '1');"
+        "}"
+        "window.supabase = { createClient: () => ({ auth: { "
+        "getSession: async () => ({ data: { session: { user: { email: 'tester@aiden.test' } } } }), "
+        "onAuthStateChange: () => {} } }) };"
+    )
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(f"{base_url}/learning/reward/guardian/index.html", wait_until="networkidle")
+    return ctx, page, errors
+
+
+def seed_origami_progress(page, payload):
+    page.evaluate(
+        "(p) => localStorage.setItem('aidengame.origami.progression', JSON.stringify(p))",
+        payload,
+    )
+
+
+def test_e2e_animations_no_reduced_motion(browser, static_server):
+    """④ 비-reduced-motion: 고스트 데모 중단, crease 재전개, 전개도, 완성 연출·타임랩스, RAF 정지"""
+    ctx, page, errors = open_origami_page(
+        browser, static_server, {"width": 1280, "height": 840}, reduced_motion=False
+    )
+    try:
+        # 고스트 데모: 3.5초 방치 후 활성화 → 포인터 조작으로 즉시 중단 → 탭으로 1단계 확정
+        page.locator('[data-model-id="cup"]').click()
+        page.wait_for_selector("#screen-play:not([hidden])")
+        page.wait_for_function("window.OrigamiGame.getState().demoActive === true", timeout=6000)
+        box = page.locator("#stage-box").bounding_box()
+        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        page.mouse.down()
+        page.mouse.up()
+        page.wait_for_function(
+            "window.OrigamiGame.getState().demoActive === false && window.OrigamiGame.getState().busy === false",
+            timeout=3000,
+        )
+        page.wait_for_function("window.OrigamiGame.getState().stepIndex === 1", timeout=3000)
+
+        # crease 단계 재전개: 비행기 1단계(주름)가 접힘→다림질→재전개 후 다음 단계로 간다
+        page.locator("#btn-back-select").click()
+        page.locator('[data-model-id="plane"]').click()
+        page.locator("#btn-fold-now").click()
+        page.wait_for_function(
+            "window.OrigamiGame.getState().stepIndex === 1 && window.OrigamiGame.getState().busy === false",
+            timeout=6000,
+        )
+
+        # 전개도 토글 애님
+        page.locator("#btn-unfold-toggle").click()
+        assert page.locator("#btn-unfold-toggle").get_attribute("aria-pressed") == "true"
+        page.locator("#btn-unfold-toggle").click()
+        assert page.locator("#btn-unfold-toggle").get_attribute("aria-pressed") == "false"
+
+        # 비행기 9단계 완주 → 완성 무대 연출
+        for _ in range(8):
+            page.wait_for_function("window.OrigamiGame.getState().busy === false", timeout=5000)
+            page.locator("#btn-fold-now").click()
+        page.wait_for_selector("#screen-complete:not([hidden])", timeout=6000)
+
+        # 컨페티 캔버스가 실제로 그려졌는지 픽셀 검증
+        confetti_pixels = page.evaluate("""() => {
+            const c = document.getElementById('ori-confetti-canvas');
+            const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+            let painted = 0;
+            for (let i = 3; i < d.length; i += 4) if (d[i] > 0) painted++;
+            return painted;
+        }""")
+        assert confetti_pixels > 100, "컨페티 캔버리가 그려지지 않음"
+
+        # 놀이 액션(날려보기) → 타임랩스 → 자동 종료
+        page.locator("#btn-finale-play").click()
+        page.wait_for_function("window.OrigamiGame.getState().finalePlaying === true", timeout=3000)
+        page.locator("#btn-complete-timelapse").click()
+        page.wait_for_function("window.OrigamiGame.getState().timelapseActive === true", timeout=3000)
+        page.wait_for_function("window.OrigamiGame.getState().timelapseActive === false", timeout=10000)
+
+        # 선택 화면 복귀 후 작업대 캔버리가 더 이상 갱신되지 않음(RAF 누수 없음)
+        page.locator("#btn-complete-home").click()
+        page.wait_for_selector("#screen-select:not([hidden])")
+        snapshot_a = page.evaluate("document.getElementById('ori-canvas').toDataURL()")
+        page.wait_for_timeout(500)
+        snapshot_b = page.evaluate("document.getElementById('ori-canvas').toDataURL()")
+        assert snapshot_a == snapshot_b, "선택 화면에서 작업대 캔버리가 계속 갱신됨(RAF 누수)"
+        assert not errors, f"비-reduced-motion 오류: {errors}"
+    finally:
+        ctx.close()
+
+
+def test_e2e_sync_receive_rerenders_select(browser, static_server):
+    """⑤ 클라우드 동기화 수신(cloud-sync-complete): 선택 화면 재렌더 + 플레이 중 충돌 없음"""
+    ctx, page, errors = open_origami_page(
+        browser, static_server, {"width": 1280, "height": 840}, reduced_motion=True
+    )
+    try:
+        seed_origami_progress(page, {
+            "schemaVersion": 2,
+            "progress": {"cup": 2, "plane": 0, "boat": 0, "crane": 0},
+            "completed": [],
+            "resume": {"modelId": "cup", "stepIndex": 2, "paperId": "coral"},
+            "gallery": [],
+            "_updated_at": 1000,
+        })
+        page.reload(wait_until="networkidle")
+        assert "2 / 7단계 기록" in page.locator('[data-model-id="cup"]').inner_text()
+
+        # 원격 수신: 컵 5단계 + 비행기 완성 + 갤러리 등록 → 새로고침 없이 재렌더
+        page.evaluate("""() => {
+            localStorage.setItem('aidengame.origami.progression', JSON.stringify({
+                schemaVersion: 2,
+                progress: { cup: 5, plane: 9, boat: 0, crane: 0 },
+                completed: ['plane'],
+                resume: null,
+                gallery: [{ modelId: 'plane', paperId: 'coral', completedAt: 2000 }],
+                _updated_at: 2000
+            }));
+            window.dispatchEvent(new CustomEvent('cloud-sync-complete'));
+        }""")
+        assert "5 / 7단계 기록" in page.locator('[data-model-id="cup"]').inner_text()
+        assert page.locator("#gallery-section").is_visible()
+
+        # 작업대 플레이 중 수신: 화면이 강제 초기화되지 않고 양쪽 진행도가 모두 보존된다
+        page.locator('[data-model-id="cup"]').click()
+        page.wait_for_selector("#screen-play:not([hidden])")
+        page.locator("#btn-fold-now").click()
+        assert page.evaluate("window.OrigamiGame.getState().stepIndex") == 1
+        page.evaluate("""() => {
+            localStorage.setItem('aidengame.origami.progression', JSON.stringify({
+                schemaVersion: 2,
+                progress: { cup: 5, plane: 9, boat: 6, crane: 0 },
+                completed: ['plane'],
+                resume: { modelId: 'boat', stepIndex: 6, paperId: 'teal' },
+                gallery: [{ modelId: 'plane', paperId: 'coral', completedAt: 2000 }],
+                _updated_at: 3000
+            }));
+            window.dispatchEvent(new CustomEvent('cloud-sync-complete'));
+        }""")
+        st = page.evaluate("window.OrigamiGame.getState()")
+        assert st["screen"] == "play" and st["stepIndex"] == 1, "플레이 중 동기화 수신이 화면을 흔들었음"
+        page.locator("#btn-back-select").click()
+        page.wait_for_selector("#screen-select:not([hidden])")
+        assert "5 / 7단계 기록" in page.locator('[data-model-id="cup"]').inner_text()
+        assert "6 / 11단계 기록" in page.locator('[data-model-id="boat"]').inner_text()
+        assert not errors, f"동기화 수신 오류: {errors}"
+    finally:
+        ctx.close()
+
+
+def test_e2e_gallery_same_model_different_paper(browser, static_server):
+    """⑥ 갤러리 (도안+색종이) 조합별 1건 누적: 다른 색종이는 추가, 같은 조합은 갱신"""
+    ctx, page, errors = open_origami_page(
+        browser, static_server, {"width": 1280, "height": 840}, reduced_motion=True
+    )
+    try:
+        def complete_cup_with_swatch(index):
+            page.locator(".ori-swatch").nth(index).click()
+            page.locator('[data-model-id="cup"]').click()
+            page.wait_for_selector("#screen-play:not([hidden])")
+            for _ in range(7):
+                page.locator("#btn-fold-now").click()
+            page.wait_for_selector("#screen-complete:not([hidden])")
+            page.locator("#btn-complete-home").click()
+            page.wait_for_selector("#screen-select:not([hidden])")
+
+        complete_cup_with_swatch(0)  # 코랄 분홍
+        assert page.locator(".ori-gallery-item").count() == 1
+        complete_cup_with_swatch(1)  # 하늘 파랑
+        assert page.locator(".ori-gallery-item").count() == 2
+        complete_cup_with_swatch(0)  # 코랄 분홍 다시 → 중복 생성 없음
+        assert page.locator(".ori-gallery-item").count() == 2
+
+        page.reload(wait_until="networkidle")
+        assert page.locator(".ori-gallery-item").count() == 2, "새로고침 후 갤러리 유실"
+        assert not errors, f"갤러리 누적 오류: {errors}"
+    finally:
+        ctx.close()
+
+
+def test_e2e_guardian_origami_summary(browser, static_server):
+    """⑦ 보호자 화면: 데이터 없음 비노출 → 노출·4건 상한 → cloud-sync-complete 갱신"""
+    ctx, page, errors = open_guardian_page(browser, static_server)
+    try:
+        section = page.locator("#origami-summary-section")
+        assert section.is_hidden(), "데이터 없는데 종이접기 요약이 보임"
+
+        seed_origami_progress(page, {
+            "schemaVersion": 2,
+            "progress": {"cup": 7, "plane": 4, "boat": 0, "crane": 0},
+            "completed": ["cup"],
+            "resume": {"modelId": "plane", "stepIndex": 4, "paperId": "coral"},
+            "gallery": [
+                {"modelId": "cup", "paperId": "sky", "completedAt": 100},
+                {"modelId": "plane", "paperId": "coral", "completedAt": 200},
+            ],
+            "_updated_at": 300,
+        })
+        page.reload(wait_until="networkidle")
+        section = page.locator("#origami-summary-section")
+        assert section.is_visible()
+        text = section.inner_text()
+        assert "1 / 4 도안 완성" in text
+        assert "종이컵" in text
+        assert "접는 중" in text and "종이비행기" in text
+
+        # 갤러리 5건 세팅 후 동기화 이벤트 → 최근 4건만 노출 + 수치 갱신
+        page.evaluate("""() => {
+            localStorage.setItem('aidengame.origami.progression', JSON.stringify({
+                schemaVersion: 2,
+                progress: { cup: 7, plane: 9, boat: 3, crane: 0 },
+                completed: ['cup', 'plane'],
+                resume: { modelId: 'boat', stepIndex: 3, paperId: 'teal' },
+                gallery: [
+                    { modelId: 'cup', paperId: 'sky', completedAt: 100 },
+                    { modelId: 'plane', paperId: 'coral', completedAt: 200 },
+                    { modelId: 'cup', paperId: 'mint', completedAt: 300 },
+                    { modelId: 'plane', paperId: 'sky', completedAt: 400 },
+                    { modelId: 'boat', paperId: 'teal', completedAt: 500 }
+                ],
+                _updated_at: 600
+            }));
+            window.dispatchEvent(new CustomEvent('cloud-sync-complete'));
+        }""")
+        section = page.locator("#origami-summary-section")
+        assert "2 / 4 도안 완성" in section.inner_text()
+        assert section.locator(".ori-g-gallery-item").count() == 4, "갤러리 4건 상한 위반"
+        overflow = page.evaluate(
+            "document.documentElement.scrollWidth > window.innerWidth"
+        )
+        assert not overflow, "보호자 화면 가로 넘침"
+        assert not errors, f"보호자 화면 오류: {errors}"
+    finally:
+        ctx.close()
+
+
+def test_e2e_keyboard_contextmenu_and_tablet_landscape(browser, static_server):
+    """⑧ 회귀: 버튼 포커스 충돌, 우클릭 차단, 단계 낭독, 태블릿 가로(1024×768) 레이아웃"""
+    ctx, page, errors = open_origami_page(
+        browser, static_server, {"width": 1024, "height": 768}, reduced_motion=True
+    )
+    try:
+        assert not page.evaluate("document.documentElement.scrollWidth > window.innerWidth"), \
+            "태블릿 가로 도안 선택 화면 가로 넘침"
+        page.locator('[data-model-id="cup"]').click()
+        page.wait_for_selector("#screen-play:not([hidden])")
+        assert not page.evaluate("document.documentElement.scrollWidth > window.innerWidth"), \
+            "태블릿 가로 작업대 화면 가로 넘침"
+
+        # 음소거 버튼 포커스: Space/Enter가 접기를 건드리지 않고 버튼만 동작
+        page.locator("#btn-mute-play").focus()
+        page.keyboard.press(" ")
+        page.keyboard.press("Enter")
+        assert page.evaluate("window.OrigamiGame.getState().stepIndex") == 0, \
+            "버튼 포커스 키 입력이 접기로 새어 나감"
+
+        # 접기 버튼 포커스 Space 1회 → 정확히 1단계
+        page.locator("#btn-fold-now").focus()
+        page.keyboard.press(" ")
+        page.wait_for_function("window.OrigamiGame.getState().stepIndex === 1", timeout=3000)
+
+        # 스테이지 포커스 Space → 다음 1단계 + 스크린리더 낭독 갱신
+        page.locator("#stage-box").focus()
+        page.keyboard.press(" ")
+        page.wait_for_function("window.OrigamiGame.getState().stepIndex === 2", timeout=3000)
+        assert "3단계" in page.locator("#origami-step-announcer").text_content()
+
+        # 우클릭 contextmenu 차단(캔버스 한정)
+        prevented = page.evaluate("""() => {
+            const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+            document.getElementById('stage-box').dispatchEvent(ev);
+            return ev.defaultPrevented;
+        }""")
+        assert prevented, "작업대 캔버스 우클릭 메뉴가 차단되지 않음"
+
+        # 3개 화면 전체화면 버튼 존재
+        for selector in ("#btn-fullscreen-select", "#btn-fullscreen-play", "#btn-fullscreen-complete"):
+            assert page.locator(selector).count() == 1, f"전체화면 버튼 누락: {selector}"
+
+        # 완성 화면 진입 후에도 전체화면 버튼 존재 + 가로 넘침 없음
+        for _ in range(5):
+            page.locator("#btn-fold-now").click()
+        page.wait_for_selector("#screen-complete:not([hidden])")
+        assert page.locator("#btn-fullscreen-complete").is_visible()
+        assert not page.evaluate("document.documentElement.scrollWidth > window.innerWidth"), \
+            "태블릿 가로 완성 화면 가로 넘침"
+        assert not errors, f"키보드·우클릭·태블릿 가로 오류: {errors}"
+    finally:
+        ctx.close()

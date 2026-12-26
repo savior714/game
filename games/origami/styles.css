@@ -399,3 +399,81 @@ html, body {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* 스크린리더 전용 (보이는 화면에서는 감춤) */
+.ori-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 스테이지 키보드 포커스 링 */
+.ori-stage-box:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* 놀이 시간 종료 차단 오버레이 */
+.ori-timeup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(44, 38, 33, 0.62);
+}
+.ori-timeup-overlay[hidden] { display: none; }
+.ori-timeup-box {
+  width: min(100%, 420px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+.ori-timeup-box strong { font-size: 1.2rem; color: var(--accent-strong); }
+.ori-timeup-box p { margin: 0; color: var(--ink-muted); font-weight: 600; }
+.ori-timeup-home { display: inline-flex; align-items: center; justify-content: center; min-width: 160px; text-decoration: none; }
+
+/* 필수 모듈 로드·초기화 실패 폴백 화면 */
+.ori-error-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--bg-desk);
+}
+.ori-error-fallback[hidden] { display: none; }
+.ori-error-box {
+  width: min(100%, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 30px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+.ori-error-box strong { font-size: 1.15rem; }
+.ori-error-box p { margin: 0; color: var(--ink-muted); font-weight: 600; }
+.ori-error-actions { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+.ori-error-actions .ori-btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }

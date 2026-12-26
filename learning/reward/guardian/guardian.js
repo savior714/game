@@ -51,6 +51,15 @@ const STORAGE_KEYS = {
 let currentSubject = 'math';
 let currentLevel = 1;
 
+// 종이접기 자유 놀이 요약 카드: 데이터가 없으면 컨테이너가 통째로 숨겨진다.
+function renderOrigamiSummary() {
+  const container = document.getElementById('origami-summary-section');
+  if (!container) return;
+  if (window.OrigamiGuardianSummary && typeof window.OrigamiGuardianSummary.mount === 'function') {
+    window.OrigamiGuardianSummary.mount(container);
+  }
+}
+
 function refreshGuardianFromSync() {
   loadRewards();
   if (currentSubject === 'math') {
@@ -62,6 +71,8 @@ function refreshGuardianFromSync() {
 
   // 수학 외 과목은 통계·단어 기록을 간단한 요약 카드로 보여 준다.
   renderSubjectSummary();
+  // 종이접기 자유 놀이 요약도 같은 시점에 갱신한다(백업 복원은 새로고침으로 처리된다).
+  renderOrigamiSummary();
 }
 
 // 초기화
@@ -69,6 +80,7 @@ window.addEventListener('DOMContentLoaded', () => {
   setSubject('math');
   loadRewards();
   renderPlayLimit();
+  renderOrigamiSummary();
 });
 
 window.addEventListener('cloud-sync-complete', refreshGuardianFromSync);

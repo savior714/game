@@ -20,6 +20,11 @@
     crane: '종이학'
   };
   const MODEL_TOTAL_STEPS = { cup: 7, plane: 9, boat: 11, crane: 15 };
+  const PAPER_NAMES = {
+    coral: '코랄 분홍', sky: '하늘 파랑', mint: '민트 연두', sun: '개나리 노랑',
+    lavender: '라벤더 보라', teal: '바다 청록', dots: '땡땡이 분홍',
+    stars: '별빛 남색', sunset: '노을 그라데이션', hanji: '전통 한지 격자'
+  };
 
   function summarize(raw) {
     if (!raw || typeof raw !== 'object') return null;
@@ -90,6 +95,15 @@
         info.inProgress.stepIndex + '/' + info.inProgress.totalSteps + '단계)</p>'
       : '';
 
+    const galleryHtml = info.recentGallery.length
+      ? '<ul class="ori-g-gallery" aria-label="최근 작품">' +
+        info.recentGallery.map(function (g) {
+          return '<li class="ori-g-gallery-item"><span>' + g.modelName + '</span>' +
+            '<small>' + (PAPER_NAMES[g.paperId] || g.paperId) + '</small></li>';
+        }).join('') +
+        '</ul>'
+      : '';
+
     containerEl.hidden = false;
     containerEl.innerHTML =
       '<div class="ori-guardian-card" role="region" aria-label="종이접기 자유 놀이 기록">' +
@@ -99,6 +113,7 @@
         '</div>' +
         '<div class="ori-g-chips">' + chips + '</div>' +
         resumeHtml +
+        galleryHtml +
       '</div>';
     return true;
   }

@@ -27,7 +27,11 @@ const REQUIRED_IDS = [
   'btn-read-aloud', 'btn-undo', 'btn-demo', 'btn-fold-now',
   'complete-model-name', 'complete-stage-box', 'ori-complete-canvas', 'ori-confetti-canvas',
   'complete-praise', 'btn-complete-home', 'btn-finale-play',
-  'btn-complete-unfold', 'btn-complete-timelapse', 'btn-complete-again'
+  'btn-complete-unfold', 'btn-complete-timelapse', 'btn-complete-again',
+  // 2026-12-26 추가: 3화면 전체화면, 단계 낭독, 놀이 시간 종료, 오류 폴백
+  'btn-fullscreen-select', 'btn-fullscreen-play', 'btn-fullscreen-complete',
+  'origami-step-announcer', 'ori-timeup-overlay', 'btn-timeup-home',
+  'origami-error-fallback', 'btn-error-reload'
 ];
 
 for (const id of REQUIRED_IDS) {
@@ -45,7 +49,12 @@ for (const src of EXPECTED_SCRIPT_ORDER) {
   assert.ok(pos > lastIdx, `index.html 스크립트 누락 또는 순서 오류: ${src}`);
   lastIdx = pos;
 }
-console.log('✓ 1. index.html 필수 ID(42개) 및 스크립트 로딩 순서 계약 통과');
+// 놀이 시간 상한 모듈: 인증 게이트 다음, 종이접기 엔진보다 먼저 로드된다.
+const gatePos = html.indexOf('src="../../learning/auth/auth-gate.js"');
+const allowancePos = html.indexOf('src="../../shared/domain/play-allowance.js"');
+assert.ok(gatePos > -1 && allowancePos > gatePos, 'play-allowance.js는 auth-gate.js 다음에 로드되어야 한다');
+assert.ok(allowancePos < html.indexOf('src="mesh3d.js"'), 'play-allowance.js는 종이접기 엔진보다 먼저 로드되어야 한다');
+console.log(`✓ 1. index.html 필수 ID(${REQUIRED_IDS.length}개) 및 스크립트 로딩 순서 계약 통과`);
 
 // --- 2. 최소 무의존성 브라우저 DOM + Canvas 2D Mock 환경 생성기 ---
 function createFakeEnv(initialStorage = {}) {

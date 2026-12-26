@@ -8,6 +8,8 @@
 </head>
 <body class="ori-body">
   <script src="../../learning/auth/auth-gate.js"></script>
+  <!-- 놀이 시간 하루 상한(보호자 설정): 다른 보상 게임과 동일한 정책을 쓴다 -->
+  <script src="../../shared/domain/play-allowance.js"></script>
   <!-- 1. 도안 선택 화면 -->
   <section id="screen-select" class="ori-screen ori-screen--active" aria-label="종이접기 도안 선택">
     <header class="ori-topbar">
@@ -18,7 +20,7 @@
       </div>
       <div class="ori-topbar-actions">
         <button id="btn-mute-select" class="ori-icon-btn" type="button" aria-label="소리 켜기/끄기">🔊</button>
-        <button id="btn-fullscreen-select" class="ori-icon-btn" type="button" data-fullscreen-toggle aria-label="전체화면">⛶</button>
+        <button id="btn-fullscreen-select" class="ori-icon-btn" type="button" data-fullscreen-toggle data-ag-fullscreen-toggle aria-label="전체화면 켜기">⛶</button>
       </div>
     </header>
 
@@ -74,6 +76,7 @@
         <button id="btn-peek-toggle" class="ori-icon-btn" type="button" aria-pressed="false" title="3D 돌려 엿보기">3D 엿보기</button>
         <button id="btn-restart-model" class="ori-icon-btn" type="button" title="처음부터 다시 접기">처음부터</button>
         <button id="btn-mute-play" class="ori-icon-btn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+        <button id="btn-fullscreen-play" class="ori-icon-btn" type="button" data-fullscreen-toggle aria-label="전체화면 켜기">⛶</button>
       </div>
     </header>
 
@@ -85,13 +88,16 @@
 
     <!-- 중앙 3D 하이브리드 스테이지 (Canvas 2D 본체 + SVG 요시자와 가이드 오버레이) -->
     <main class="ori-stage-wrap">
-      <div id="stage-box" class="ori-stage-box">
+      <div id="stage-box" class="ori-stage-box" tabindex="0" aria-label="접기 작업대. Enter 또는 스페이스로 접습니다.">
         <canvas id="ori-canvas" class="ori-canvas"></canvas>
         <svg id="ori-guide-svg" class="ori-guide-svg" aria-hidden="true"></svg>
         <div id="milestone-toast" class="ori-milestone-toast" role="status" aria-live="polite" hidden></div>
         <div id="feedback-pill" class="ori-feedback-pill" role="status" aria-live="polite" hidden></div>
       </div>
     </main>
+
+    <!-- 단계 변경을 스크린리더에 알리는 전용 영역 -->
+    <div id="origami-step-announcer" class="ori-sr-only" aria-live="polite" aria-atomic="true"></div>
 
     <!-- 하단 안내 카드 + 촉각 액션 바 -->
     <footer class="ori-controls">
@@ -116,10 +122,13 @@
     <header class="ori-topbar">
       <button id="btn-complete-home" class="ori-icon-btn" type="button">← 도안 목록</button>
       <div class="ori-play-title">
-        <strong id="complete-model-name">종이학 완성!</strong>
+        <strong id="complete-model-name" tabindex="-1">종이학 완성!</strong>
         <span class="ori-subhint">손가락으로 360° 돌려보세요</span>
       </div>
-      <button id="btn-mute-complete" class="ori-icon-btn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+      <div class="ori-topbar-actions">
+        <button id="btn-mute-complete" class="ori-icon-btn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+        <button id="btn-fullscreen-complete" class="ori-icon-btn" type="button" data-fullscreen-toggle aria-label="전체화면 켜기">⛶</button>
+      </div>
     </header>
 
     <main class="ori-complete-main">
@@ -140,6 +149,27 @@
     </main>
   </section>
 
+  <!-- 놀이 시간 종료 차단 오버레이 -->
+  <div id="ori-timeup-overlay" class="ori-timeup-overlay" role="alertdialog" aria-modal="true" aria-labelledby="ori-timeup-title" hidden>
+    <div class="ori-timeup-box">
+      <strong id="ori-timeup-title">오늘 놀이 시간을 다 썼어요!</strong>
+      <p>내일 다시 만나요. 접던 종이는 그대로 남겨 두었어요.</p>
+      <a id="btn-timeup-home" class="ori-btn ori-btn--primary ori-timeup-home" href="../../index.html">홈으로 가기</a>
+    </div>
+  </div>
+
+  <!-- 필수 모듈 로드·초기화 실패 폴백 화면 -->
+  <div id="origami-error-fallback" class="ori-error-fallback" role="alert" hidden>
+    <div class="ori-error-box">
+      <strong>종이접기 도구를 준비하지 못했어요.</strong>
+      <p>브라우저를 다시 열어볼까요?</p>
+      <div class="ori-error-actions">
+        <button id="btn-error-reload" class="ori-btn ori-btn--primary" type="button">다시 불러오기</button>
+        <a class="ori-btn ori-btn--ghost" href="../../index.html">홈으로 가기</a>
+      </div>
+    </div>
+  </div>
+
   <!-- 외부 공용 연동 (존재 시 자동 결합) -->
   <script defer src="../../learning/sync/sync-engine.js"></script>
   <script defer src="../../shared/ui/read-aloud.js"></script>
@@ -156,5 +186,23 @@
   <script defer src="art.js"></script>
   <script defer src="audio.js"></script>
   <script defer src="origami.js"></script>
+
+  <!-- 부트 가드: origami.js가 로드되지 않거나 3초 안에 시험 표면을 못 만들면 폴백 화면을 띄운다 -->
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        if (window.OrigamiGame) return;
+        ['screen-select', 'screen-play', 'screen-complete'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.hidden = true;
+        });
+        var fb = document.getElementById('origami-error-fallback');
+        if (fb) {
+          fb.hidden = false;
+          fb.setAttribute('data-error-code', 'boot-timeout');
+        }
+      }, 3000);
+    });
+  </script>
 </body>
 </html>

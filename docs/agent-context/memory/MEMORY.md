@@ -2,7 +2,7 @@
 id: MEMORY
 type: MEM
 status: active
-last_verified: 2026-12-25
+last_verified: 2026-12-26
 ---
 
 # Memory
@@ -14,7 +14,7 @@ last_verified: 2026-12-25
 - 제품 방향과 경계는 `AGENTS.md` 제품 판단 절이 소유한다.
 - Math curriculum skill → mastery → adaptive daily goal vertical slice는 **구현되어 동작 중**이다(`learning/math/{skills,evidence,mastery,adaptive-selector,daily-goal,placement,retention,choices}.js`).
 - child-facing 기능은 확인된 Supabase 로그인 session이 필수이며, session이 없거나 확인할 수 없으면 `learning/auth/auth-gate.js`가 fail-closed로 차단한다.
-- 종이접기 자유 놀이(`games/origami/index.html`)는 로그인 gate를 유지하되 학습 적격·5분 제한 없이 배·학·비행기 3개 도안을 제공한다. 진행 키 `aidengame.origami.progression`은 SyncEngine과 LocalBackup의 게임 진행 목록에 등록되어 있다.
+- 종이접기 자유 놀이(`games/origami/index.html`)는 로그인 gate를 유지하되 학습 적격·5분 제한 없이 컵·비행기·배·학 4개 도안(총 42단계)을 제공한다. 놀이 시간 하루 상한(`shared/domain/play-allowance.js`)을 다른 보상 게임과 동일하게 적용하고, 진행 키 `aidengame.origami.progression`은 SyncEngine과 LocalBackup의 게임 진행 목록에 등록되어 있다. 보호자 화면에는 `games/origami/guardian-summary.js` 요약 카드가 마운트되고 `cloud-sync-complete` 때 갱신된다. 이어 접기는 도안 1건만 저장하는 단일 `resume`을 의도적으로 유지한다(다른 도안을 열면 이전 이어 접기가 덮어써진다).
 
 ## Verified baseline
 
@@ -67,9 +67,22 @@ last_verified: 2026-12-25
 - 주간 단어 등록 감사 기록: Supabase 쪽 백엔드 작업.
 - 콘텐츠: 교육과정 전체 단원으로 계속 확장 중.
 
-## Next execution boundary
+## 이번 세션(2026-12-26)에 반영된 것
 
-1. 종이접기 브라우저 시험 재실행: Chromium 실행 파일이 없어 현재 BLOCKED(Playwright CDN 다운로드 차단). Node 계약 시험과 jsdom 스모크는 통과했다.
+종이접기 페이지 개선 계획안(`main` @ `bb16ee7` 기준)의 Phase A·B·D를 실행했다.
+
+- 허브 카드 문구를 실제 4도안(컵·비행기·배·학)에 맞게 고치고, 계약 테스트로 문구-도안 일치를 고정했다.
+- 종이접기에 놀이 시간 하루 상한을 적용했다(Gate A = 적용). 시간 종료 시 진행 중 단계를 저장한 채 차단 오버레이를 띄우고 RAF·타이머·음성을 정지한다.
+- 작업대 전역 키보드가 포커스된 버튼과 겹쳐 1회 입력으로 2단계가 접히던 충돌을 막았다(인터랙티브 요소 위에서는 Enter/Space/화살표를 버튼에 양보).
+- 캔버스 우클릭 3D 엿보기에서 브라우저 컨텍스트 메뉴가 뜨던 것을 차단하고, 포인터 캡처 상실·창 이탈 시 엿보기 상태가 고착되지 않게 했다.
+- 보호자 화면에 종이접기 요약 카드를 마운트했다(데이터 없을 때 자동 숨김, `cloud-sync-complete`·백업 복원 후 재렌더).
+- 필수 모듈 로드 실패 시 폴백 화면, 저장 실패·JSON 파손 시 비차단 안내(파손 시 `_updated_at: 0`으로 클라우드를 덮어쓰지 않음), 3개 화면 전체 전체화면 버튼, 화면 전환 포커스·단계 스크린리더 안내·TTS 정리를 넣었다.
+- 종이접기의 `sync-stats-updated` 리스너는 발행자가 없는 죽은 리스너였다. 실제 동기화 완료 이벤트인 `cloud-sync-complete`도 함께 수신하도록 고쳤다.
+- 브라우저 E2E 사각지대를 채웠다: 비-reduced-motion 애니메이션, 동기화 수신, 갤러리 동일 도안·다른 색종이 누적, 보호자 화면, 키보드·우클릭·태블릿 가로 회귀.
+
+## 다음 실행 경계
+
+1. 종이접기 브라우저 시험: Playwright 캐시 Chromium으로 `uv run pytest tests/test_origami_e2e.py`가 통과한다(이전 기록의 "Chromium 없음 BLOCKED"는 낡은 정보다).
 2. 콘텐츠 확장: 다음 교육과정 단원과 새 주제(수학 스킬 추가, 국어·과학 상위 주제).
 3. 전체 브라우저 시험 재실행으로 흔들리는 시험 포함 잔여 확인.
 

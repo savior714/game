@@ -11,7 +11,43 @@
   const S = root.OrigamiScene;
   const R = root.OrigamiCanvasRenderer;
   const A = root.OrigamiArt;
+  const M = root.OrigamiMesh3D;
   const AudioMod = root.OrigamiAudio;
+
+  // 필수 모듈이 하나라도 없으면 화면을 죽지 않고 폴백으로 바꾼다.
+  const REQUIRED_MODULES = [
+    ['OrigamiMesh3D', 'mesh3d.js'],
+    ['OrigamiCore', 'core.js'],
+    ['OrigamiFold', 'fold.js'],
+    ['OrigamiScene', 'scene.js'],
+    ['OrigamiCanvasRenderer', 'render-canvas.js'],
+    ['OrigamiArt', 'art.js']
+  ];
+
+  function missingRequiredModules() {
+    const globals = {
+      OrigamiMesh3D: M, OrigamiCore: C, OrigamiFold: F,
+      OrigamiScene: S, OrigamiCanvasRenderer: R, OrigamiArt: A
+    };
+    return REQUIRED_MODULES
+      .filter(function (pair) { return !globals[pair[0]]; })
+      .map(function (pair) { return pair[1]; });
+  }
+
+  function showFatalFallback(missingModules) {
+    try {
+      console.error('[origami] 필수 모듈을 준비하지 못했어요:', missingModules.join(', '));
+      ['screen-select', 'screen-play', 'screen-complete'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.hidden = true;
+      });
+      const fb = document.getElementById('origami-error-fallback');
+      if (fb) {
+        fb.hidden = false;
+        fb.setAttribute('data-error-code', 'missing:' + missingModules.join(','));
+      }
+    } catch (_) { /* 폴백도 못 띄우면 그대로 둔다 */ }
+  }
 
   const PRAISES = [
     '와, 정말 반듯하게 접었어요!',
@@ -56,8 +92,35 @@
   function easeInOutQuad(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
   function initOrigamiApp() {
-    if (!C || !F || !S || !R || !A) return null;
+    // 폴백 화면의 다시 불러오기 버튼은 모듈 검사보다 먼저 연결해 초기화 실패 때도 동작하게 한다.
+    const btnErrorReload = document.getElementById('btn-error-reload');
+    if (btnErrorReload && btnErrorReload.addEventListener) {
+      btnErrorReload.addEventListener('click', function () {
+        try {
+          if (typeof location !== 'undefined' && location.reload) location.reload();
+        } catch (_) { /* 시험 환경 등 location 없는 환경에서는 무시 */ }
+      });
+    }
 
+    const missing = missingRequiredModules();
+    if (missing.length) {
+      showFatalFallback(missing);
+      return null;
+    }
+    if (!AudioMod) {
+      try { console.warn('[origami] 오디오 모듈이 없어 무음으로 진행합니다.'); } catch (_) {}
+    }
+
+    try {
+      return initOrigamiAppCore();
+    } catch (err) {
+      console.error('[origami] 초기화 실패:', err);
+      showFatalFallback(['초기화 예외']);
+      return null;
+    }
+  }
+
+  function initOrigamiAppCore() {
     // --- DOM 참조 ---
     const elSelect = document.getElementById('screen-select');
     const elPlay = document.getElementById('screen-play');
@@ -112,6 +175,14 @@
       document.getElementById('btn-mute-complete')
     ].filter(Boolean);
 
+    const elStepAnnouncer = document.getElementById('origami-step-announcer');
+    const elTimeUpOverlay = document.getElementById('ori-timeup-overlay');
+    const fullscreenButtons = [
+      document.getElementById('btn-fullscreen-select'),
+      document.getElementById('btn-fullscreen-play'),
+      document.getElementById('btn-fullscreen-complete')
+    ].filter(Boolean);
+
     const audio = AudioMod ? AudioMod.createAudio() : null;
     const playRenderer = elCanvas ? R.createRenderer(elCanvas) : null;
     const completeRenderer = elCompleteCanvas ? R.createRenderer(elCompleteCanvas) : null;
@@ -146,29 +217,54 @@
       timelapseActive: false,
       timelapseStep: 0,
       timelapseT: 0,
-      lastScene: null
+      lastScene: null,
+      // 놀이 시간 상한 종료로 차단됐는지, 복귀할 도안 카드(포커스 복귀용)
+      timeUp: false,
+      lastModelCard: null,
+      demoActive: false
     };
 
     let idleTimer = null;
     let rafId = null;
     let feedbackTimer = null;
     let milestoneTimer = null;
+    let storageWarned = false;
 
     // --- 저장 · SyncEngine · LocalBackup 연동 ---
     function loadProgression() {
+      let txt = null;
       try {
-        const raw = localStorage.getItem(C.STORAGE_KEY);
-        return C.migrateProgress(raw ? JSON.parse(raw) : null);
+        txt = localStorage.getItem(C.STORAGE_KEY);
       } catch (_) {
         return C.emptyState();
       }
+      if (txt === null || txt === '') return C.emptyState();
+      try {
+        return C.migrateProgress(JSON.parse(txt));
+      } catch (_) {
+        // JSON 파손: 기본값으로 안전 초기화하되 _updated_at을 0으로 두어
+        // 클라우드의 최신 기록을 빈 기본값이 덮어쓰지 않게 한다.
+        try { console.warn('[origami] 저장된 진행 기록이 손상이어서 새로 시작합니다.'); } catch (_) {}
+        const broken = C.emptyState();
+        broken._updated_at = 0;
+        return broken;
+      }
+    }
+
+    function warnStorageOnce() {
+      if (storageWarned) return;
+      storageWarned = true;
+      showFeedback('저장 공간이 부족해 지금 접는 기록은 브라우저를 닫으면 사라질 수 있어요', 3200);
     }
 
     function saveProgression(nextState) {
       state.progression = nextState;
       try {
         localStorage.setItem(C.STORAGE_KEY, JSON.stringify(nextState));
-      } catch (_) {}
+      } catch (_) {
+        // 용량 초과·사생활 보호 모드: 플레이는 메모리 상태로 계속하고 세션당 1회만 알린다.
+        warnStorageOnce();
+      }
       if (typeof window !== 'undefined') {
         try {
           window.dispatchEvent(new CustomEvent('origami-progress-saved', { detail: nextState }));
@@ -208,7 +304,38 @@
       milestoneTimer = setTimeout(function () { elMilestoneToast.hidden = true; }, 2200);
     }
 
-    function showScreen(name) {
+    function stopSpeech() {
+      try {
+        if (window.ReadAloud && typeof window.ReadAloud.cancel === 'function') {
+          window.ReadAloud.cancel();
+        } else if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_) { /* 읽어주기가 없는 환경에서는 무시 */ }
+    }
+
+    function focusScreen(name) {
+      let target = null;
+      if (name === 'play') {
+        target = elStageBox;
+      } else if (name === 'complete') {
+        target = elCompleteName;
+      } else {
+        // 이전에 클릭했던 도안 카드, 없으면 첫 카드, 그것도 없으면 이어 접기 버튼으로 복귀한다.
+        target = state.lastModelCard;
+        if ((!target || !target.parentNode) && elModelGrid && elModelGrid.children && elModelGrid.children.length) {
+          target = elModelGrid.children[0];
+        }
+        if (!target) target = btnResumeGo;
+      }
+      if (target && typeof target.focus === 'function') {
+        try { target.focus({ preventScroll: true }); } catch (_) {
+          try { target.focus(); } catch (__) { /* 포커스 실패는 치명적이지 않다 */ }
+        }
+      }
+    }
+
+    function showScreen(name, options) {
       state.screen = name;
       if (elSelect) elSelect.hidden = name !== 'select';
       if (elPlay) elPlay.hidden = name !== 'play';
@@ -231,6 +358,10 @@
         }
         renderCompleteScreen();
       }
+
+      // 화면을 바꾸면 이전 화면의 낭독을 멈추고 포커스를 새 화면으로 옮긴다.
+      stopSpeech();
+      if (options && options.focus) focusScreen(name);
     }
 
     function resizeStage(boxEl, renderer) {
@@ -308,6 +439,7 @@
 
           card.addEventListener('click', function () {
             if (audio) audio.playClick();
+            state.lastModelCard = card;
             startModel(model.id, 0, state.selectedPaperId);
           });
           elModelGrid.appendChild(card);
@@ -347,6 +479,7 @@
       state.selectedPaperId = paperId || m.defaultPaper || state.selectedPaperId;
       state.progress = 0;
       state.busy = false;
+      state.demoActive = false;
       state.unfoldingCrease = false;
       state.unfoldT = 0;
       state.isUnfolded = false;
@@ -356,7 +489,7 @@
       state.ironingProgress = 0;
       if (btnUnfoldToggle) btnUnfoldToggle.setAttribute('aria-pressed', 'false');
       if (btnPeekToggle) btnPeekToggle.setAttribute('aria-pressed', 'false');
-      showScreen('play');
+      showScreen('play', { focus: true });
     }
 
     function updatePlayChrome() {
@@ -369,6 +502,11 @@
       if (elActionBadge) elActionBadge.textContent = ACTION_LABELS[step.action.type] || '접기';
       if (elStepTitle) elStepTitle.textContent = step.title;
       if (elStepHint) elStepHint.textContent = step.hint;
+      if (elStepAnnouncer) {
+        // 드래그 중 중간 프레임이 아니라 단계가 확정된 시점에만 낭독한다.
+        elStepAnnouncer.textContent = m.steps.length + '단계 중 ' + (state.stepIndex + 1) + '단계, ' +
+          (ACTION_LABELS[step.action.type] || '접기') + '. ' + step.title + ' ' + step.hint;
+      }
 
       if (btnUndo) btnUndo.disabled = state.stepIndex === 0 || state.busy;
       if (btnRestartModel) btnRestartModel.disabled = state.stepIndex === 0 || state.busy;
@@ -389,7 +527,7 @@
         });
       }
 
-      // 단계 이동 점(도트)
+      // 단계 이동 점(도트): tablist 위젯으로 만들어 스크린리더가 선택 단계를 알리게 한다
       if (elStepDots) {
         elStepDots.innerHTML = '';
         m.steps.forEach(function (s, idx) {
@@ -397,6 +535,8 @@
           dot.type = 'button';
           dot.className = 'ori-dot' +
             (idx === state.stepIndex ? ' ori-dot--active' : idx < state.stepIndex ? ' ori-dot--done' : '');
+          dot.setAttribute('role', 'tab');
+          dot.setAttribute('aria-selected', idx === state.stepIndex ? 'true' : 'false');
           dot.setAttribute('aria-label', (idx + 1) + '단계: ' + s.title);
           dot.disabled = idx > state.stepIndex; // 완료한 이전 단계 어디든 자유 이동
           dot.addEventListener('click', function () {
@@ -463,21 +603,36 @@
     }
 
     /** "이렇게 접혀요" 느린 3D 시연 */
+    let demoToken = 0;
+    function cancelGhostDemo() {
+      demoToken++;
+      state.demoActive = false;
+      state.busy = false;
+      state.progress = 0;
+      renderPlayFrame();
+    }
     function playGhostDemo() {
       if (state.busy || state.screen !== 'play') return;
       if (state.isUnfolded) toggleUnfold();
       state.busy = true;
+      state.demoActive = true;
+      const token = ++demoToken;
       clearTimeout(idleTimer);
       animateValue(0, 0.92, TIMING.DEMO_MS * 0.6, easeInOutQuad, function (v) {
+        if (token !== demoToken) return;
         state.progress = v;
         renderPlayFrame();
       }, function () {
+        if (token !== demoToken) return;
         animateValue(0.92, 0, TIMING.DEMO_MS * 0.4, easeOutCubic, function (v) {
+          if (token !== demoToken) return;
           state.progress = v;
           renderPlayFrame();
         }, function () {
+          if (token !== demoToken) return;
           state.progress = 0;
           state.busy = false;
+          state.demoActive = false;
           renderPlayFrame();
         });
       });
@@ -485,7 +640,7 @@
 
     /** 단계 확정: 착지 → 다림질 빛 스윕 → (crease면 펼치기) → 저장 → 다음 단계/완성 */
     function commitCurrentStep(fromProgress) {
-      if (state.busy) return;
+      if (state.busy || state.timeUp) return;
       state.busy = true;
       clearTimeout(idleTimer);
       const step = state.model.steps[state.stepIndex];
@@ -597,7 +752,11 @@
       let wrongDirWarned = false;
 
       elStageBox.addEventListener('pointerdown', function (e) {
-        if (state.screen !== 'play' || state.busy || state.isUnfolded) return;
+        if (state.screen !== 'play' || state.timeUp) return;
+        // 고스트 데모 중에는 포인터 조작이 시연을 즉시 멈추고 접기를 이어받는다.
+        if (state.demoActive) cancelGhostDemo();
+        if (state.busy || state.isUnfolded) return;
+        if (e.button !== 0 && e.button !== 2) return; // 좌클릭(접기)·우클릭(엿보기)만 인정
         pointerId = e.pointerId;
         startX = lastX = e.clientX;
         startY = lastY = e.clientY;
@@ -688,6 +847,22 @@
 
       elStageBox.addEventListener('pointerup', onPointerEnd);
       elStageBox.addEventListener('pointercancel', onPointerEnd);
+      // 캡처가 중간에 끊기면(창 이탈·포인터 상실) 접기·엿보기가 고착되지 않게 정리한다.
+      elStageBox.addEventListener('lostpointercapture', onPointerEnd);
+      // 우클릭 3D 엿보기 중 브라우저 컨텍스트 메뉴가 조작을 가리지 않게 한다(캔버스 한정).
+      elStageBox.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      window.addEventListener('blur', function () {
+        if (pointerId === null) return;
+        const wasPeek = draggingPeek;
+        pointerId = null;
+        if (wasPeek && !state.peekMode) {
+          animateValue(1, 0, 260, easeOutCubic, function (v) {
+            state.peekPitch *= v;
+            state.peekYaw *= v;
+            renderPlayFrame();
+          }, function () { state.peekPitch = 0; state.peekYaw = 0; renderPlayFrame(); });
+        }
+      });
     }
 
     // --- 3. 살아있는 3D 완성 무대 (Phase 5: 360° 턴테이블 + 놀이 액션 + 타임랩스 + 컨페티) ---
@@ -710,7 +885,7 @@
       }
       if (btnCompleteUnfold) btnCompleteUnfold.textContent = '펼쳐 보기';
 
-      showScreen('complete');
+      showScreen('complete', { focus: true });
       if (audio) audio.playComplete();
       if (typeof navigator !== 'undefined' && navigator.vibrate && !prefersReducedMotion()) {
         try { navigator.vibrate([40, 60, 80]); } catch (_) {}
@@ -791,6 +966,8 @@
       function up(e) { if (e.pointerId === ptr) ptr = null; }
       elCompleteStageBox.addEventListener('pointerup', up);
       elCompleteStageBox.addEventListener('pointercancel', up);
+      // 완성 무대 턴테이블도 우클릭 드래그를 지원하므로 컨텍스트 메뉴만 막는다.
+      elCompleteStageBox.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     }
 
     function launchConfetti() {
@@ -841,6 +1018,7 @@
     // --- 연속 애니메이션 루프 (살랑거림 + 턴테이블 놀이 + 타임랩스) ---
     let lastTickTime = performance.now();
     function mainLoop(now) {
+      if (state.timeUp) { rafId = null; return; }
       const dt = Math.min(0.05, (now - lastTickTime) / 1000);
       lastTickTime = now;
 
@@ -881,7 +1059,7 @@
         if (res) startModel(res.modelId, res.stepIndex, res.paperId);
       });
     }
-    if (btnBackSelect) btnBackSelect.addEventListener('click', function () { showScreen('select'); });
+    if (btnBackSelect) btnBackSelect.addEventListener('click', function () { showScreen('select', { focus: true }); });
     if (btnFoldNow) btnFoldNow.addEventListener('click', function () { commitCurrentStep(state.progress); });
     if (btnUndo) btnUndo.addEventListener('click', undoStep);
     if (btnDemo) btnDemo.addEventListener('click', playGhostDemo);
@@ -918,7 +1096,7 @@
       });
     }
 
-    if (btnCompleteHome) btnCompleteHome.addEventListener('click', function () { showScreen('select'); });
+    if (btnCompleteHome) btnCompleteHome.addEventListener('click', function () { showScreen('select', { focus: true }); });
     if (btnCompleteAgain) btnCompleteAgain.addEventListener('click', function () { startModel(state.model.id, 0, state.selectedPaperId); });
     if (btnFinalePlay) {
       btnFinalePlay.addEventListener('click', function () {
@@ -952,27 +1130,191 @@
     }
 
     // 키보드 접근성 (Enter/Space/화살표 = 접기, Backspace = 되돌리기)
+    // 포커스가 버튼·탭·라디오 등 인터랙티브 요소에 있으면 전역 접기를 실행하지 않고
+    // 브라우저의 기본 활성화에 양보한다(1회 입력으로 2단계가 접히던 충돌 방지).
+    const INTERACTIVE_SELECTOR =
+      'button, a[href], input, select, textarea, [role="button"], [role="tab"], [role="radio"], [contenteditable="true"]';
+    function interactiveAncestor(target) {
+      if (!target || typeof target.closest !== 'function') return null;
+      return target.closest(INTERACTIVE_SELECTOR);
+    }
     document.addEventListener('keydown', function (e) {
-      if (state.screen !== 'play' || state.busy) return;
+      if (state.screen !== 'play' || state.busy || state.timeUp) return;
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+      const interactive = interactiveAncestor(e.target);
       if (e.key === 'Enter' || e.key === ' ' || e.key.indexOf('Arrow') === 0) {
+        if (interactive) return; // 버튼 클릭·위젯 탐색에 양보
+        if (e.repeat) return;    // 길게 눌러도 한 번씩만 접기
         e.preventDefault();
         commitCurrentStep(state.progress);
       } else if (e.key === 'Backspace') {
+        if (e.target && typeof e.target.closest === 'function' &&
+            e.target.closest('input, textarea, [contenteditable="true"]')) return;
         e.preventDefault();
         undoStep();
       }
     });
 
-    // 클라우드 동기화 수신 시 목록 자동 재렌더
-    window.addEventListener('sync-stats-updated', function () {
+    // 단계 점 tablist 안에서 화살표로 완료 단계를 이동한다.
+    if (elStepDots && elStepDots.addEventListener) {
+      elStepDots.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const dots = [];
+        for (let i = 0; i < elStepDots.children.length; i++) {
+          const child = elStepDots.children[i];
+          if (child && !child.disabled) dots.push(child);
+        }
+        if (!dots.length) return;
+        const current = document.activeElement;
+        let idx = dots.indexOf(current);
+        if (idx === -1) idx = 0;
+        else idx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + dots.length) % dots.length;
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof dots[idx].focus === 'function') dots[idx].focus();
+      });
+    }
+
+    // 클라우드 동기화 수신 시 목록 자동 재렌더.
+    // 실제 동기화 완료 이벤트는 SyncEngine의 'cloud-sync-complete'이고,
+    // 'sync-stats-updated'는 과거 호환용 별칭으로 함께 수신한다.
+    function refreshFromSync() {
       state.progression = loadProgression();
       if (state.screen === 'select') renderSelectScreen();
-    });
+    }
+    window.addEventListener('cloud-sync-complete', refreshFromSync);
+    window.addEventListener('sync-stats-updated', refreshFromSync);
 
     window.addEventListener('resize', function () {
       if (state.screen === 'play') { resizeStage(elStageBox, playRenderer); renderPlayFrame(); }
       else if (state.screen === 'complete') { resizeStage(elCompleteStageBox, completeRenderer); renderCompleteScreen(); }
     });
+
+    // --- 전체화면 토글 (3개 화면 공통, 상태는 fullscreenchange로만 맞춘다) ---
+    function fullscreenSupported() {
+      return typeof document !== 'undefined' &&
+        document.fullscreenEnabled !== false &&
+        document.webkitFullscreenEnabled !== false;
+    }
+    function isFullscreen() {
+      return typeof document !== 'undefined' &&
+        Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+    function syncFullscreenUI() {
+      const active = isFullscreen();
+      fullscreenButtons.forEach(function (b) {
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.setAttribute('aria-label', active ? '전체화면 끄기' : '전체화면 켜기');
+        b.title = active ? '전체화면 끄기' : '전체화면 켜기';
+      });
+    }
+    function toggleFullscreen() {
+      const rootEl = document.documentElement;
+      try {
+        if (isFullscreen()) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) exit.call(document);
+        } else {
+          const req = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+          if (req) req.call(rootEl);
+        }
+      } catch (_) { /* 거부돼도 학습 흐름은 그대로 */ }
+    }
+    if (fullscreenButtons.length) {
+      if (!fullscreenSupported()) {
+        // API 자체가 없는 브라우저(iOS Safari 등)에서는 먹통 버튼을 숨긴다.
+        fullscreenButtons.forEach(function (b) { b.hidden = true; });
+      } else {
+        fullscreenButtons.forEach(function (b) {
+          b.addEventListener('click', toggleFullscreen);
+        });
+        ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (eventName) {
+          document.addEventListener(eventName, function () {
+            syncFullscreenUI();
+            // 전체화면 전환 뒤 캔버스 크기가 흐려지지 않게 즉시 재계산한다.
+            if (state.screen === 'play') { resizeStage(elStageBox, playRenderer); renderPlayFrame(); }
+            else if (state.screen === 'complete') { resizeStage(elCompleteStageBox, completeRenderer); renderCompleteScreen(); }
+          });
+        });
+        syncFullscreenUI();
+      }
+    }
+
+    // --- 놀이 시간 하루 상한 (다른 보상 게임과 동일 정책) ---
+    const Allowance = root.PlayAllowance || null;
+    let allowanceTimer = null;
+    let allowanceTickAt = 0;
+    let allowancePendingMs = 0;
+    let allowanceFlushAt = 0;
+
+    function allowanceRemainingMs() {
+      if (!Allowance) return Infinity;
+      try {
+        return Allowance.remainingMs(Allowance.loadUsage(), Allowance.getLimitMinutes());
+      } catch (_) {
+        return Infinity;
+      }
+    }
+    function flushAllowance(now) {
+      if (!Allowance || allowancePendingMs <= 0) return;
+      try { Allowance.addUsageMs(allowancePendingMs, now); } catch (_) { /* 저장 실패는 무시 */ }
+      allowancePendingMs = 0;
+      allowanceFlushAt = now;
+    }
+    function enterTimeUp() {
+      if (state.timeUp) return;
+      state.timeUp = true;
+      clearTimeout(idleTimer);
+      clearTimeout(allowanceTimer);
+      allowanceTimer = null;
+      if (rafId && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      stopSpeech();
+      // 단계마다 저장해 두었으므로 진행 중 단계는 그대로 남는다.
+      if (elTimeUpOverlay) elTimeUpOverlay.hidden = false;
+      const homeBtn = document.getElementById('btn-timeup-home');
+      if (homeBtn && typeof homeBtn.focus === 'function') {
+        try { homeBtn.focus({ preventScroll: true }); } catch (_) { /* 무시 */ }
+      }
+    }
+    function scheduleAllowanceTick() {
+      if (!Allowance || state.timeUp || typeof setTimeout !== 'function') return;
+      clearTimeout(allowanceTimer);
+      allowanceTimer = setTimeout(function () {
+        allowanceTimer = null;
+        const now = Date.now();
+        const visible = typeof document === 'undefined' || document.visibilityState !== 'hidden';
+        if (allowanceTickAt) {
+          const delta = now - allowanceTickAt;
+          // 배경 탭에서 돌아온 큰 공백은 노는 시간으로 세지 않는다.
+          if (visible && delta > 0 && delta <= 5000) allowancePendingMs += delta;
+        }
+        allowanceTickAt = now;
+        if (allowancePendingMs > 0 && now - allowanceFlushAt >= 2000) flushAllowance(now);
+        if (visible && allowanceRemainingMs() <= 0) {
+          flushAllowance(now);
+          enterTimeUp();
+          return;
+        }
+        scheduleAllowanceTick();
+      }, 1000);
+    }
+    if (Allowance) {
+      if (typeof document !== 'undefined' && document.addEventListener) {
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'hidden') {
+            flushAllowance(Date.now());
+          } else if (!state.timeUp) {
+            allowanceTickAt = 0;
+            scheduleAllowanceTick();
+          }
+        });
+      }
+      if (allowanceRemainingMs() <= 0) enterTimeUp();
+      else scheduleAllowanceTick();
+    }
 
     bindPlayStageEvents();
     bindCompleteTurntable();
@@ -994,6 +1336,10 @@
           progress: state.progress,
           paperId: state.selectedPaperId,
           busy: state.busy,
+          demoActive: state.demoActive,
+          finalePlaying: state.finalePlaying,
+          timelapseActive: state.timelapseActive,
+          timeUp: state.timeUp,
           progression: state.progression
         };
       },
@@ -1004,6 +1350,7 @@
       playDemo: playGhostDemo,
       destroy: function () {
         clearTimeout(idleTimer);
+        clearTimeout(allowanceTimer);
         if (rafId) cancelAnimationFrame(rafId);
       }
     };

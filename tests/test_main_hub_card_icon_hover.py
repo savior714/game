@@ -58,10 +58,11 @@ def _frame(block: str, stop: str) -> str:
 def test_hub_card_icons_are_anchored_in_icon_tiles() -> None:
     html = _read("index.html")
 
-    # 다섯 장의 카드 아이콘 모두 고유 타일 + SVG 글리프 구조를 가진다.
-    assert len(re.findall(r'<div class="card-icon[ "]', html)) == 5
-    assert html.count(CARD_ICON_GLYPH_SELECTOR) == 5
-    assert len(re.findall(r'<svg class="card-icon-glyph"', html)) == 5
+    # 여섯 장의 카드 아이콘(수학·영어·국어·과학·종이접기·신나는 놀이마당) 모두
+    # 고유 타일 + SVG 글리프 구조를 가진다.
+    assert len(re.findall(r'<div class="card-icon[ "]', html)) == 6
+    assert html.count(CARD_ICON_GLYPH_SELECTOR) == 6
+    assert len(re.findall(r'<svg class="card-icon-glyph"', html)) == 6
 
     # 이탈의 원인이었던 "가로 전체 블록 scale" 호버 클래스는 더 이상 쓰지 않는다.
     assert "group-hover:scale-110" not in html

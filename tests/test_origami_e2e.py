@@ -5,6 +5,7 @@ tests/test_origami_e2e.py
 - 인증 게이트는 시험용 Supabase 클라이언트 목으로 세션을 부여해 열린다.
 - 시스템 Chrome/Chromium 자동 폴백 지원으로 BLOCKED 최소화
 """
+
 import functools
 import http.server
 import os
@@ -22,7 +23,12 @@ def find_chromium_executable():
     env_bin = os.environ.get("ORIGAMI_CHROMIUM_BIN")
     if env_bin and pathlib.Path(env_bin).exists():
         return env_bin
-    for name in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable"):
+    for name in (
+        "chromium",
+        "chromium-browser",
+        "google-chrome",
+        "google-chrome-stable",
+    ):
         found = shutil.which(name)
         if found:
             return found
@@ -31,7 +37,9 @@ def find_chromium_executable():
 
 @pytest.fixture(scope="module")
 def static_server():
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
+    handler = functools.partial(
+        http.server.SimpleHTTPRequestHandler, directory=str(ROOT)
+    )
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -49,7 +57,9 @@ def browser():
         except Exception:
             exe = find_chromium_executable()
             if not exe:
-                pytest.skip("Chromium 미설치: `python3 -m playwright install chromium` 실행 필요")
+                pytest.skip(
+                    "Chromium 미설치: `python3 -m playwright install chromium` 실행 필요"
+                )
             b = p.chromium.launch(executable_path=exe, **launch_kwargs)
         yield b
         b.close()
@@ -80,7 +90,9 @@ def open_origami_page(browser, base_url, viewport, reduced_motion=False):
 
 def test_e2e_cup_full_flow_and_3d_turntable(browser, static_server):
     """① 데스크톱: 색종이 선택 → 종이컵 드래그/탭/전개도 → 3D 완성 턴테이블 & 리로드 선반"""
-    ctx, page, errors = open_origami_page(browser, static_server, {"width": 1280, "height": 840}, reduced_motion=True)
+    ctx, page, errors = open_origami_page(
+        browser, static_server, {"width": 1280, "height": 840}, reduced_motion=True
+    )
     try:
         assert page.locator(".ori-model-card").count() == 4
         # 별빛 남색 색종이 선택 후 종이컵 시작
@@ -104,13 +116,17 @@ def test_e2e_cup_full_flow_and_3d_turntable(browser, static_server):
         box = page.locator("#stage-box").bounding_box()
         page.mouse.move(box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.72)
         page.mouse.down()
-        page.mouse.move(box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.22, steps=8)
+        page.mouse.move(
+            box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.22, steps=8
+        )
         page.mouse.up()
         assert page.evaluate("window.OrigamiGame.getState().stepIndex") == 1
 
         # 전개도 토글 확인
         page.locator("#btn-unfold-toggle").click()
-        assert page.locator("#btn-unfold-toggle").get_attribute("aria-pressed") == "true"
+        assert (
+            page.locator("#btn-unfold-toggle").get_attribute("aria-pressed") == "true"
+        )
         page.locator("#btn-unfold-toggle").click()
 
         # 나머지 단계 완료 → 3D 완성 화면 진입
@@ -137,15 +153,21 @@ def test_e2e_cup_full_flow_and_3d_turntable(browser, static_server):
 
 def test_e2e_tablet_portrait_768x1024_and_resume(browser, static_server):
     """② 태블릿 세로(768×1024): 가로 넘침 0, 종이배 6단계 중간 저장 후 새로고침 재개"""
-    ctx, page, errors = open_origami_page(browser, static_server, {"width": 768, "height": 1024}, reduced_motion=True)
+    ctx, page, errors = open_origami_page(
+        browser, static_server, {"width": 768, "height": 1024}, reduced_motion=True
+    )
     try:
         # 가로 스크롤바/레이아웃 이탈 없음 검증
-        overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
+        overflow = page.evaluate(
+            "document.documentElement.scrollWidth > window.innerWidth"
+        )
         assert not overflow, "태블릿 세로 도안 선택 화면 가로 넘침 발생"
 
         page.locator('[data-model-id="boat"]').click()
         page.wait_for_selector("#screen-play:not([hidden])")
-        overflow_play = page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
+        overflow_play = page.evaluate(
+            "document.documentElement.scrollWidth > window.innerWidth"
+        )
         assert not overflow_play, "태블릿 세로 접기 화면 가로 넘침 발생"
 
         # 6단계(모자 마일스톤)까지 접고 새로고침
@@ -165,7 +187,9 @@ def test_e2e_tablet_portrait_768x1024_and_resume(browser, static_server):
 
 def test_e2e_keyboard_only_crane_completion(browser, static_server):
     """③ 접근성: 키보드만으로 종이학 15단계(사각주머니·꽃잎접기·안쪽뒤집기·3D날개) 완주"""
-    ctx, page, errors = open_origami_page(browser, static_server, {"width": 1024, "height": 768}, reduced_motion=True)
+    ctx, page, errors = open_origami_page(
+        browser, static_server, {"width": 1024, "height": 768}, reduced_motion=True
+    )
     try:
         page.locator('[data-model-id="crane"]').click()
         page.wait_for_selector("#screen-play:not([hidden])")

@@ -3,6 +3,7 @@ tests/test_origami_v2_contracts.py
 실행: pytest tests/test_origami_v2_contracts.py -v
 기존 21건 계약 + 3D 등거리/BSP/Sync/스모크 전체를 pytest에서 일괄 검증한다.
 """
+
 import json
 import pathlib
 import re
@@ -49,8 +50,7 @@ def test_node_suites_pass(script_name):
 def test_korean_copy_and_no_broken_placeholders():
     """모든 도안 제목·설명·힌트가 자연스러운 한국어이며 빈 문자열이 없음"""
     data = run_node_json(
-        "const C = require('./core.js');"
-        "console.log(JSON.stringify(C.MODELS));"
+        "const C = require('./core.js');console.log(JSON.stringify(C.MODELS));"
     )
     hangul = re.compile(r"[가-힣]")
     assert len(data) == 4
@@ -94,4 +94,6 @@ def test_all_steps_svg_and_stage_bounds():
         "console.log(JSON.stringify(out));"
     )
     assert len(summary) == 42
-    assert all(row["ok"] for row in summary), f"SVG 오류 단계: {[r for r in summary if not r['ok']]}"
+    assert all(row["ok"] for row in summary), (
+        f"SVG 오류 단계: {[r for r in summary if not r['ok']]}"
+    )

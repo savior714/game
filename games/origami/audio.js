@@ -1,205 +1,192 @@
-/*
- * Origami sound effects — tiny procedural WebAudio synth.
- * No audio assets: paper rustle is filtered noise, praise chimes are
- * sine/triangle oscillators. The context is created lazily on the first
- * user gesture and every method is a safe no-op when audio is unavailable
- * (Node tests, blocked autoplay, muted preference).
+/**
+ * games/origami/audio.js
+ * 무에셋 절차적 WebAudio 종이 질감 효과음 엔진
+ * - 연속 종이 쓸림(각도 연동 필터 변조) · 착지+손톱 다림질 · 뒤집기 휘릭 · 주머니 바스락
+ * - 단계/마일스톤 차임 · 완성 멜로디 · 오류/클릭 · 음소거 영속화(aidengame.origami.muted)
  */
-((root, factory) => {
-  const api = factory();
+(function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = api;
+    module.exports = factory();
   } else {
-    root.OrigamiAudio = api;
+    root.OrigamiAudio = factory();
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
   const MUTE_KEY = 'aidengame.origami.muted';
 
-  let context = null;
-  let noiseBuffer = null;
-  let muted = readMuted();
+  function createAudio() {
+    let ctx = null;
+    let noiseBuf = null;
+    let lastRustleAt = 0;
+    let muted = false;
 
-  function readMuted() {
     try {
-      return typeof localStorage !== 'undefined' && localStorage.getItem(MUTE_KEY) === '1';
-    } catch (_error) {
-      return false;
+      muted = typeof localStorage !== 'undefined' && localStorage.getItem(MUTE_KEY) === '1';
+    } catch (_) {
+      muted = false;
     }
-  }
 
-  function persistMuted() {
-    try {
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
+    function ensureContext() {
+      if (muted) return null;
+      if (typeof window === 'undefined') return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) {
+        try { ctx = new AC(); } catch (_) { return null; }
       }
-    } catch (_error) {
-      /* storage unavailable — mute still applies for this session */
-    }
-  }
-
-  function ensureContext() {
-    if (muted) return null;
-    const g = typeof window !== 'undefined' ? window : globalThis;
-    const Ctor = g.AudioContext || g.webkitAudioContext;
-    if (typeof Ctor !== 'function') return null;
-    try {
-      if (!context) context = new Ctor();
-      if (context.state === 'suspended' && typeof context.resume === 'function') {
-        context.resume().catch(() => {});
+      if (ctx.state === 'suspended' && ctx.resume) {
+        ctx.resume().catch(function () {});
       }
-      return context;
-    } catch (_error) {
-      return null;
+      if (!noiseBuf && ctx) {
+        const len = Math.floor(ctx.sampleRate * 1.0);
+        noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        // 핑크 성향 부드러운 종이 노이즈
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          data[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + white * 0.18) * 1.8));
+        }
+      }
+      return ctx;
     }
-  }
 
-  function getNoiseBuffer(ctx) {
-    if (noiseBuffer) return noiseBuffer;
-    const length = Math.floor(ctx.sampleRate * 0.5);
-    noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    const channel = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < length; i += 1) {
-      channel[i] = Math.random() * 2 - 1;
+    function setMuted(val) {
+      muted = Boolean(val);
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
+        }
+      } catch (_) {}
+      return muted;
     }
-    return noiseBuffer;
-  }
 
-  function tone(ctx, frequency, startAt, duration, type, gainValue) {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type || 'sine';
-    osc.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.0001, startAt);
-    gain.gain.exponentialRampToValueAtTime(gainValue || 0.12, startAt + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(startAt);
-    osc.stop(startAt + duration + 0.05);
-  }
+    function isMuted() { return muted; }
 
-  function fold() {
-    const ctx = ensureContext();
-    if (!ctx) return;
-    try {
-      const source = ctx.createBufferSource();
-      source.buffer = getNoiseBuffer(ctx);
-      const filter = ctx.createBiquadFilter();
+    function playTone(freq, startOffset, dur, gainVal, type) {
+      const c = ensureContext();
+      if (!c) return;
+      const t0 = c.currentTime + (startOffset || 0);
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gainVal || 0.12, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    }
+
+    function playFilteredNoise(startOffset, dur, freqStart, freqEnd, q, gainVal) {
+      const c = ensureContext();
+      if (!c || !noiseBuf) return;
+      const t0 = c.currentTime + (startOffset || 0);
+      const src = c.createBufferSource();
+      src.buffer = noiseBuf;
+      const filter = c.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.Q.value = 0.8;
-      const now = ctx.currentTime;
-      filter.frequency.setValueAtTime(900, now);
-      filter.frequency.exponentialRampToValueAtTime(2400, now + 0.16);
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
-      source.connect(filter).connect(gain).connect(ctx.destination);
-      source.start(now);
-      source.stop(now + 0.22);
-    } catch (_error) {
-      /* audio is decorative — never break the fold flow */
+      filter.Q.setValueAtTime(q || 1.6, t0);
+      filter.frequency.setValueAtTime(freqStart, t0);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(80, freqEnd), t0 + dur);
+
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(gainVal || 0.16, t0 + Math.min(0.03, dur * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(c.destination);
+      src.start(t0, Math.random() * 0.4, dur + 0.02);
     }
-  }
 
-  function success() {
-    const ctx = ensureContext();
-    if (!ctx) return;
-    try {
-      const now = ctx.currentTime;
-      tone(ctx, 659.25, now, 0.16, 'sine', 0.1);
-      tone(ctx, 880, now + 0.09, 0.22, 'sine', 0.1);
-    } catch (_error) {
-      /* ignore */
+    /** 드래그 중 실시간 종이 쓸림 (접힘 각도 sin(πt)에 따라 필터 공명 변조) */
+    function playRustle(intensity, progress) {
+      const now = Date.now();
+      if (now - lastRustleAt < 160) return;
+      lastRustleAt = now;
+      const clamped = Math.max(0.15, Math.min(1, intensity || 0.5));
+      const arc = Math.sin(Math.PI * Math.max(0, Math.min(1, progress || 0.5)));
+      const f0 = 900 + arc * 1300;
+      playFilteredNoise(0, 0.13, f0, f0 * 0.78, 1.8, 0.09 * clamped);
     }
-  }
 
-  function complete() {
-    const ctx = ensureContext();
-    if (!ctx) return;
-    try {
-      const now = ctx.currentTime;
-      tone(ctx, 523.25, now, 0.18, 'triangle', 0.12);
-      tone(ctx, 659.25, now + 0.1, 0.18, 'triangle', 0.12);
-      tone(ctx, 783.99, now + 0.2, 0.18, 'triangle', 0.12);
-      tone(ctx, 1046.5, now + 0.3, 0.34, 'sine', 0.12);
-    } catch (_error) {
-      /* ignore */
+    /** 착지 + 손톱으로 주름선을 스윽 다리는 소리 */
+    function playCreaseIron() {
+      playFilteredNoise(0, 0.055, 650, 320, 1.2, 0.18);      // 찰싹 착지
+      playFilteredNoise(0.04, 0.24, 3200, 1650, 2.4, 0.14);  // 스으윽 다림질
     }
-  }
 
-  /**
-   * 드래그 중 종이가 스치는 소리. 접힐수록 필터가 낮아져 "무게가 내려앉는" 느낌.
-   * 손이 움직이는 동안 계속 트리거되면 소란스러우므로 컨트롤러가 간격을 조절한다.
-   */
-  function rustle(intensity) {
-    const ctx = ensureContext();
-    if (!ctx) return;
-    try {
-      const strength = Math.min(1, Math.max(0.1, Number(intensity) || 0.3));
-      const source = ctx.createBufferSource();
-      source.buffer = getNoiseBuffer(ctx);
-      source.playbackRate.value = 0.7 + strength * 0.5;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.Q.value = 0.7;
-      const now = ctx.currentTime;
-      filter.frequency.setValueAtTime(1600 - strength * 700, now);
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.03 + strength * 0.05, now + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
-      source.connect(filter).connect(gain).connect(ctx.destination);
-      source.start(now);
-      source.stop(now + 0.15);
-    } catch (_error) {
-      /* audio is decorative */
+    /** 종이 뒤집기/회전 휘릭 소리 */
+    function playFlipWhoosh() {
+      playFilteredNoise(0, 0.14, 240, 580, 1.3, 0.15);
+      playFilteredNoise(0.11, 0.16, 560, 210, 1.4, 0.12);
     }
-  }
 
-  function error() {
-    const ctx = ensureContext();
-    if (!ctx) return;
-    try {
-      tone(ctx, 150, ctx.currentTime, 0.14, 'sine', 0.08);
-    } catch (_error) {
-      /* ignore */
+    /** 사각주머니·모자·꽃잎 펼칠 때 바스락 3연타 */
+    function playPocketCrinkle() {
+      playFilteredNoise(0.00, 0.08, 1800, 1100, 2.0, 0.12);
+      playFilteredNoise(0.07, 0.09, 2300, 1300, 2.2, 0.13);
+      playFilteredNoise(0.15, 0.11, 1500, 900, 1.8, 0.11);
     }
-  }
 
-  function click() {
-    const ctx = ensureContext();
-    if (!ctx) return;
-    try {
-      tone(ctx, 1200, ctx.currentTime, 0.05, 'sine', 0.05);
-    } catch (_error) {
-      /* ignore */
+    /** 단계 성공 차임 (마일스톤이면 3화음 아르페지오) */
+    function playSuccess(isMilestone) {
+      if (isMilestone) {
+        playTone(523.25, 0.00, 0.24, 0.13, 'triangle'); // C5
+        playTone(659.25, 0.09, 0.24, 0.13, 'triangle'); // E5
+        playTone(783.99, 0.18, 0.30, 0.14, 'triangle'); // G5
+        playTone(1046.5, 0.27, 0.42, 0.13, 'sine');     // C6
+      } else {
+        playTone(587.33, 0.00, 0.18, 0.10, 'triangle'); // D5
+        playTone(880.00, 0.08, 0.25, 0.11, 'sine');     // A5
+      }
     }
+
+    /** 작품 완성 축하 멜로디 */
+    function playComplete() {
+      const notes = [
+        [523.25, 0.00, 0.22],
+        [659.25, 0.11, 0.22],
+        [783.99, 0.22, 0.22],
+        [1046.5, 0.34, 0.35],
+        [1318.5, 0.48, 0.55]
+      ];
+      notes.forEach(function (n) {
+        playTone(n[0], n[1], n[2], 0.13, 'triangle');
+      });
+    }
+
+    function playError() {
+      playTone(240, 0.00, 0.14, 0.09, 'sine');
+      playTone(196, 0.09, 0.18, 0.08, 'sine');
+    }
+
+    function playClick() {
+      playTone(660, 0.00, 0.055, 0.07, 'sine');
+    }
+
+    return {
+      isMuted: isMuted,
+      setMuted: setMuted,
+      toggleMute: function () { return setMuted(!muted); },
+      playRustle: playRustle,
+      playCreaseIron: playCreaseIron,
+      playFlipWhoosh: playFlipWhoosh,
+      playPocketCrinkle: playPocketCrinkle,
+      playSuccess: playSuccess,
+      playComplete: playComplete,
+      playError: playError,
+      playClick: playClick
+    };
   }
 
-  function unlock() {
-    ensureContext();
-  }
-
-  function setMuted(value) {
-    muted = Boolean(value);
-    persistMuted();
-    return muted;
-  }
-
-  function isMuted() {
-    return muted;
-  }
-
-  return Object.freeze({
-    MUTE_KEY,
-    fold,
-    rustle,
-    success,
-    complete,
-    error,
-    click,
-    unlock,
-    setMuted,
-    isMuted,
-  });
+  return { createAudio: createAudio };
 });

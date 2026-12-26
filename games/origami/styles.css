@@ -1,1207 +1,401 @@
-/*
- * Origami atelier — 종이를 다루는 감각의 화면.
- *
- * 설계 규칙:
- *  • 기준 기기는 가로 태블릿(Galaxy Tab S10). 헤더 + 안내 + 종이 + 진행 바가
- *    한 화면에 다 들어야 아이는 "뭘 밀어야 하는지"를 잃지 않는다.
- *  • 종이가 놓인 판(page)이 이 화면의 주인공이다. 나머지 패널은 모두 종이를
- *    받치는 흰 종이 조각(카드) 모양으로 같은 종이 문법을 쓴다.
- *  • 색은 잉크(#24334d) + 따뜻한 종이(#fffaf0) + 접는 안내 색(#e2603c).
- *    안내 색은 점선·화살표·프레이즈 칩에만 나와 "이 방향"을 가리킨다.
- *  • 모든 터치 타깃은 >= 48px, 포커스는 4px 테두리, 움직임은 prefers-reduced-motion
- *    으로 끈다.
- */
+/* games/origami/styles.css — Warm Tactile Craft Desk 테마 */
 :root {
-  --origami-ink: #24334d;
-  --origami-ink-soft: #43516a;
-  --origami-muted: #6d7a8f;
-  --origami-paper: #fffdf8;
-  --origami-line: #e8dfd2;
-  --origami-accent: #e2603c;
-  --origami-accent-dark: #b9482a;
-  --origami-accent-soft: #fff0e6;
-  --origami-blue: #54b8e6;
-  --origami-shadow: 0 14px 34px rgba(70, 80, 105, 0.10);
-  --origami-radius: 26px;
+  --bg-desk: #f4ede3;
+  --bg-card: #fffdf9;
+  --bg-soft: #efe6d9;
+  --ink: #2c2621;
+  --ink-muted: #6c6157;
+  --accent: #d96b43;
+  --accent-strong: #bf5630;
+  --accent-soft: #fcebe4;
+  --navy: #2f4858;
+  --mint: #4f9e81;
+  --border: rgba(82, 64, 46, 0.14);
+  --shadow-sm: 0 4px 12px rgba(64, 46, 28, 0.08);
+  --shadow-md: 0 12px 28px rgba(64, 46, 28, 0.12);
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --font: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-[hidden] {
-  display: none !important;
-}
-
-html,
-body {
-  min-height: 100%;
-}
-
-body.origami-page {
+html, body {
   margin: 0;
-  color: var(--origami-ink);
-  background:
-    radial-gradient(circle at 10% 8%, rgba(84, 184, 230, 0.14), transparent 26rem),
-    radial-gradient(circle at 92% 14%, rgba(242, 134, 159, 0.13), transparent 24rem),
-    radial-gradient(circle at 50% 100%, rgba(240, 188, 70, 0.12), transparent 30rem),
-    radial-gradient(rgba(36, 51, 77, 0.06) 1.2px, transparent 1.2px),
-    linear-gradient(160deg, #fffaf0 0%, #f6f9ff 100%);
-  background-size: auto, auto, auto, 24px 24px, auto;
-  font-family: Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", system-ui, sans-serif;
-  -webkit-tap-highlight-color: transparent;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-desk);
+  color: var(--ink);
+  font-family: var(--font);
+  overflow-x: hidden;
 }
 
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
-}
-
-button {
-  font: inherit;
-}
-
-button:focus-visible,
-a:focus-visible,
-[tabindex]:focus-visible {
-  outline: 4px solid var(--origami-accent-dark);
-  outline-offset: 4px;
-}
-
-.origami-shell {
-  width: min(1200px, 100%);
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: 20px clamp(16px, 3.6vw, 44px) 26px;
-}
-
-/* ── 헤더 ──────────────────────────────────────────────────────── */
-
-.origami-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 52px;
-}
-
-.origami-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.origami-brand__mark {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
-  border-radius: 13px;
-  background: var(--origami-accent-soft);
-  color: var(--origami-accent-dark);
-  transform: rotate(-7deg);
-}
-
-.origami-brand__mark svg {
-  width: 24px;
-  height: 24px;
-}
-
-.origami-brand strong,
-.origami-brand small {
-  display: block;
-}
-
-.origami-brand strong {
-  font-size: 12px;
-  letter-spacing: 0.12em;
-}
-
-.origami-brand small {
-  margin-top: 3px;
-  color: var(--origami-muted);
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.origami-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.origami-sound-button {
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1.5px solid var(--origami-line);
-  border-radius: 999px;
-  background: rgba(255, 253, 248, 0.9);
-  color: var(--origami-ink-soft);
-  font-size: 13px;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 150ms ease, transform 150ms ease;
-}
-
-.origami-sound-button:hover {
-  background: var(--origami-accent-soft);
-  transform: translateY(-1px);
-}
-
-.origami-sound-button:active {
-  transform: scale(0.96);
-}
-
-.origami-header .ag-fs-toggle {
-  min-height: 44px;
-  border-color: var(--origami-line);
-  background-color: rgba(255, 253, 248, 0.9);
-  color: var(--origami-ink-soft);
-}
-
-.origami-header .ag-fs-toggle:hover {
-  border-color: #cbb99b;
-  background-color: var(--origami-accent-soft);
-  color: var(--origami-ink);
-}
-
-.origami-header .ag-fs-toggle[aria-pressed="true"] {
-  border-color: #c4b18d;
-  background-color: #fff0d7;
-  color: #9a682d;
-}
-
-.origami-free-badge {
-  padding: 8px 13px;
-  border: 1.5px solid #d8e7d2;
-  border-radius: 999px;
-  background: #f0f9e9;
-  color: #46703c;
-  font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-/* ── 공용 종이 카드 ───────────────────────────────────────────── */
-
-.origami-screen {
-  padding-top: clamp(18px, 3.4vh, 38px);
-}
-
-.model-screen,
-.instruction-panel,
-.paper-panel,
-.completion-screen {
-  border: 2px solid var(--origami-line);
-  border-radius: var(--origami-radius);
-  background: rgba(255, 253, 248, 0.95);
-  box-shadow: var(--origami-shadow);
-}
-
-.origami-kicker {
-  margin: 0 0 10px;
-  color: var(--origami-accent-dark);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.18em;
-}
-
-/* ── ① 도안 고르기 ────────────────────────────────────────────── */
-
-.model-screen {
-  padding: clamp(22px, 4vw, 42px) clamp(16px, 3vw, 34px) clamp(24px, 4vw, 36px);
-}
-
-.origami-hero {
-  max-width: 660px;
-  margin: 0 auto 26px;
-  text-align: center;
-}
-
-.origami-hero h1 {
-  margin: 0;
-  font-size: clamp(28px, 4.6vw, 48px);
-  line-height: 1.22;
-  letter-spacing: -0.045em;
-}
-
-.origami-hero h1 span {
-  color: var(--origami-accent-dark);
-}
-
-.origami-hero > p:last-child {
-  margin: 14px 0 0;
-  color: var(--origami-muted);
-  font-size: clamp(15px, 1.9vw, 17px);
-  line-height: 1.7;
-  word-break: keep-all;
-}
-
-.model-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 2.4vw, 22px);
-  max-width: 1020px;
-  margin: 0 auto;
-}
-
-.model-card {
-  position: relative;
+.ori-screen {
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  min-width: 0;
-  min-height: 328px;
-  padding: 16px 16px 14px;
-  border: 2px solid var(--origami-line);
-  border-radius: 24px;
-  background: var(--origami-paper);
-  color: var(--origami-ink);
-  box-shadow: 0 10px 24px rgba(70, 80, 105, 0.08);
-  cursor: pointer;
-  text-align: left;
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 12px 16px 18px;
+  gap: 12px;
 }
+.ori-screen[hidden] { display: none; }
 
-/* 카드 위의 점테이프 — 공방에서 종이를 붙여 둔 모양 */
-.model-card__tape {
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  width: 84px;
-  height: 21px;
-  border-radius: 2px;
-  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.4) 0 6px, rgba(255, 255, 255, 0.05) 6px 12px);
-  opacity: 0.92;
-  transform: translateX(-50%) rotate(-3deg);
-  box-shadow: 0 2px 5px rgba(70, 80, 105, 0.14);
-}
-
-.model-card--boat .model-card__tape {
-  background-color: rgba(84, 184, 230, 0.5);
-}
-
-.model-card--crane .model-card__tape {
-  background-color: rgba(242, 134, 159, 0.5);
-}
-
-.model-card--plane .model-card__tape {
-  background-color: rgba(240, 188, 70, 0.55);
-}
-
-.model-card:hover {
-  border-color: #d9bd94;
-  box-shadow: 0 18px 34px rgba(70, 80, 105, 0.14);
-  transform: translateY(-5px) rotate(-0.6deg);
-}
-
-.model-card:active {
-  transform: translateY(0) scale(0.985);
-}
-
-.model-card--boat {
-  background: linear-gradient(158deg, #f0fbff, var(--origami-paper) 62%);
-}
-
-.model-card--crane {
-  background: linear-gradient(158deg, #fff4f8, var(--origami-paper) 62%);
-}
-
-.model-card--plane {
-  background: linear-gradient(158deg, #fffaea, var(--origami-paper) 62%);
-}
-
-.model-card.is-complete {
-  border-color: #bfe0b4;
-}
-
-.model-card__art {
-  display: grid;
-  place-items: center;
-  height: 178px;
-  margin: 2px 0 6px;
-}
-
-.model-card__art .origami-art {
-  width: 100%;
-  height: 100%;
-}
-
-.model-card__copy {
-  display: block;
-}
-
-.model-card__copy strong {
-  display: block;
-  font-size: 22px;
-  letter-spacing: -0.04em;
-}
-
-.model-card__description {
-  display: block;
-  min-height: 40px;
-  margin: 6px 0 10px;
-  color: var(--origami-muted);
-  font-size: 13.5px;
-  line-height: 1.55;
-  word-break: keep-all;
-}
-
-.model-card__dots {
+/* 상단 바 */
+.ori-topbar {
   display: flex;
-  gap: 5px;
-  margin: 0 0 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
-
-.model-card__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: #e6ebf2;
-  transform: rotate(45deg);
+.ori-brand { display: flex; align-items: center; gap: 10px; }
+.ori-brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+.ori-badge {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 999px;
 }
+.ori-topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-.model-card__dot.is-filled {
-  background: var(--origami-accent);
-}
-
-.model-card__status {
-  display: block;
-  margin-bottom: 9px;
-  color: #4f5c72;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.model-card.is-complete .model-card__status {
-  color: #45764a;
-}
-
-.model-card__go {
+.ori-icon-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+.ori-icon-btn:active { transform: scale(0.96); }
+.ori-icon-btn[aria-pressed="true"] {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+}
+.ori-icon-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+/* 도안 선택 화면 */
+.ori-select-main { display: flex; flex-direction: column; gap: 18px; }
+
+.ori-resume-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #fff8f1, #fcece3);
+  border: 1.5px solid rgba(217, 107, 67, 0.35);
+  box-shadow: var(--shadow-sm);
+}
+.ori-resume-banner[hidden] { display: none; }
+.ori-resume-info { display: flex; flex-direction: column; gap: 3px; }
+.ori-resume-tag { font-size: 0.78rem; font-weight: 700; color: var(--accent-strong); }
+
+.ori-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.ori-section-head h2 { margin: 0; font-size: 1.08rem; }
+.ori-subhint, .ori-paper-label { font-size: 0.85rem; color: var(--ink-muted); font-weight: 600; }
+
+/* 색종이 선택 트레이 */
+.ori-paper-picker {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+.ori-paper-tray {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+}
+.ori-swatch {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: 2.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 8px rgba(45, 32, 18, 0.16);
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.ori-swatch[aria-checked="true"] {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 0 0 3px var(--accent), 0 6px 14px rgba(217, 107, 67, 0.32);
+}
+
+/* 도안 카드 그리드 */
+.ori-model-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+.ori-model-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.ori-model-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.ori-model-card--suggested { border-color: rgba(217, 107, 67, 0.55); }
+.ori-card-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  background: #f6efe6;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ori-card-thumb svg { width: 100%; height: 100%; display: block; }
+.ori-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ori-card-name { font-size: 1.05rem; font-weight: 800; }
+.ori-diff-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--navy);
+}
+.ori-card-prog { font-size: 0.82rem; color: var(--ink-muted); font-weight: 600; }
+.ori-card-prog--done { color: var(--mint); }
+
+/* 작품 선반 */
+.ori-gallery-shelf {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 6px 2px 10px;
+}
+.ori-gallery-item {
+  flex: 0 0 116px;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+.ori-gallery-item svg { width: 100%; aspect-ratio: 1; display: block; }
+
+/* 접기 작업대 화면 */
+.ori-play-title { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ori-play-title strong { font-size: 1.08rem; }
+.ori-play-title span { font-size: 0.8rem; color: var(--ink-muted); font-weight: 700; }
+
+.ori-roadmap { display: flex; flex-direction: column; gap: 6px; }
+.ori-chapter-bar { display: flex; gap: 6px; }
+.ori-chapter-seg {
+  flex: 1;
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--ink-muted);
+}
+.ori-chapter-seg--active { background: var(--navy); color: #fff; }
+.ori-chapter-seg--done { background: #e1f2ea; color: #2b7a5e; }
+
+.ori-step-dots {
+  display: flex;
   justify-content: center;
   gap: 6px;
-  min-height: 40px;
-  border-radius: 13px;
-  background: var(--origami-accent);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 900;
-  box-shadow: 0 4px 0 var(--origami-accent-dark);
-}
-
-.model-card.is-complete .model-card__go {
-  background: #5d9c68;
-  box-shadow: 0 4px 0 #3f7449;
-}
-
-.origami-howto {
-  display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px clamp(14px, 3vw, 26px);
-  margin: 26px 0 0;
+}
+.ori-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  border: none;
   padding: 0;
-  list-style: none;
-  color: var(--origami-muted);
-  font-size: 13.5px;
-  font-weight: 800;
-  text-align: center;
-}
-
-.origami-howto li {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.origami-howto__mark {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  background: #fff3e0;
-  font-size: 15px;
-}
-
-/* ── ② 접기 화면 ─────────────────────────────────────────────── */
-
-.game-topline {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 1040px;
-  margin: 0 auto 14px;
-}
-
-.game-topline__model {
-  margin: 0;
-  color: var(--origami-accent-dark);
-  font-size: 14px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-}
-
-.game-topline .step-counter {
-  margin-left: auto;
-}
-
-.origami-text-button,
-.origami-secondary-button,
-.origami-primary-button {
-  min-height: 48px;
-  border-radius: 15px;
-  font-weight: 900;
+  background: rgba(82, 64, 46, 0.2);
   cursor: pointer;
-  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  transition: transform 0.15s ease, background 0.15s ease;
 }
+.ori-dot--done { background: var(--mint); }
+.ori-dot--active { background: var(--accent); transform: scale(1.35); }
 
-.origami-text-button {
-  min-height: 44px;
-  padding: 7px 4px;
-  border: 0;
-  background: transparent;
-  color: #526078;
-  font-size: 14px;
-}
-
-.origami-text-button:hover {
-  color: var(--origami-accent-dark);
-}
-
-.step-counter {
-  padding: 8px 13px;
-  border-radius: 999px;
-  background: #fff0d7;
-  color: #8f611f;
-  font-size: 13px;
-  font-weight: 900;
-  white-space: nowrap;
-}
-
-.game-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-  gap: clamp(14px, 2.4vw, 26px);
-  align-items: stretch;
-  max-width: 1040px;
-  margin: 0 auto;
-}
-
-.instruction-panel {
+/* 3D 하이브리드 스테이지 */
+.ori-stage-wrap {
+  flex: 1;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 4px;
-  min-height: 400px;
-  padding: clamp(20px, 3.4vw, 36px);
-}
-
-.step-dots {
-  display: flex;
-  gap: 9px;
-  margin: 0 0 14px;
-}
-
-/* 진행 점은 접은 종이 조각: 지나간 조각은 색이 들고, 지금 조각은 기울어 있다. */
-.step-dot {
-  width: 17px;
-  height: 17px;
-  padding: 0;
-  border: 2px solid #dfe6ee;
-  border-radius: 5px;
-  background: #f4f7fa;
-  transform: rotate(45deg);
-  cursor: default;
-  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
-}
-
-.step-dot.is-done {
-  border-color: var(--origami-accent-dark);
-  background: var(--origami-accent);
-  cursor: pointer;
-}
-
-.step-dot.is-done:hover {
-  transform: rotate(45deg) scale(1.16);
-}
-
-.step-dot.is-current {
-  border-color: var(--origami-accent-dark);
-  background: #fff;
-  transform: rotate(45deg) scale(1.2);
-  box-shadow: 0 0 0 3px rgba(226, 96, 60, 0.22);
-}
-
-.instruction-panel h2 {
-  margin: 0;
-  font-size: clamp(24px, 3.2vw, 36px);
-  line-height: 1.3;
-  letter-spacing: -0.04em;
-  word-break: keep-all;
-}
-
-.step-instruction {
-  margin: 16px 0 0;
-  color: var(--origami-ink-soft);
-  font-size: clamp(16px, 1.9vw, 20px);
-  font-weight: 800;
-  line-height: 1.6;
-  word-break: keep-all;
-}
-
-.direction-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin: 14px 0 0;
-  padding: 8px 15px;
-  border: 1.5px dashed rgba(226, 96, 60, 0.5);
-  border-radius: 999px;
-  background: var(--origami-accent-soft);
-  color: #a63f22;
-  font-size: 15px;
-  font-weight: 900;
-}
-
-.step-note,
-.step-hint {
-  margin: 12px 0 0;
-  color: var(--origami-muted);
-  font-size: 13.5px;
-  line-height: 1.6;
-  word-break: keep-all;
-}
-
-.instruction-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 20px;
-}
-
-.origami-secondary-button {
-  padding: 11px 15px;
-  border: 1.5px solid var(--origami-line);
-  background: #f7f9fc;
-  color: #4d5a70;
-  font-size: 13.5px;
-}
-
-.origami-secondary-button:hover:not(:disabled) {
-  background: var(--origami-accent-soft);
-  border-color: #f0cbb8;
-  color: #8f3d21;
-  transform: translateY(-2px);
-}
-
-.origami-secondary-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.origami-secondary-button span {
-  margin-right: 5px;
-  font-size: 15px;
-}
-
-.origami-primary-button {
-  min-width: 160px;
-  min-height: 58px;
-  padding: 13px 26px;
-  border: 0;
-  background: var(--origami-accent);
-  color: #fff;
-  box-shadow: 0 6px 0 var(--origami-accent-dark), 0 12px 22px rgba(185, 72, 42, 0.2);
-  font-size: 20px;
-}
-
-.origami-primary-button:hover {
-  background: #e86f4c;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 0 var(--origami-accent-dark), 0 15px 25px rgba(185, 72, 42, 0.24);
-}
-
-.origami-primary-button:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 var(--origami-accent-dark);
-}
-
-.paper-panel {
-  display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 400px;
-  padding: clamp(14px, 2.6vw, 26px);
-  background:
-    radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.9), transparent 70%),
-    linear-gradient(158deg, #eef8ff, var(--origami-paper) 70%);
+  min-height: 300px;
 }
-
-.resume-note {
-  margin: 0 0 10px;
-  padding: 7px 13px;
-  border-radius: 999px;
-  background: #fff3d9;
-  color: #8f611f;
-  font-size: 12.5px;
-  font-weight: 800;
-}
-
-.paper-stage {
-  display: grid;
-  place-items: center;
-  width: min(100%, 420px);
-  aspect-ratio: 1;
-  border: 2px dashed #cfdfeb;
-  border-radius: 22px;
-  background:
-    radial-gradient(rgba(36, 51, 77, 0.05) 1px, transparent 1px),
-    rgba(255, 255, 255, 0.62);
-  background-size: 18px 18px, auto;
-  cursor: grab;
+.ori-stage-box {
+  position: relative;
+  width: min(100%, 540px);
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-md);
   touch-action: none;
   user-select: none;
-  -webkit-user-select: none;
+  cursor: grab;
+  background: #f2eae0;
 }
+.ori-stage-box:active { cursor: grabbing; }
+.ori-stage-box--complete { width: min(100%, 520px); }
 
-.paper-stage:active,
-.paper-stage.is-dragging {
-  cursor: grabbing;
-  border-color: var(--origami-accent);
-  background-color: rgba(255, 244, 236, 0.72);
-}
-
-.paper-stage.is-wrong-way {
-  border-color: #d9a13a;
-}
-
-/* 종이 전체를 감는 프레임: 종이가 판 위에서 떠 있는 느낌을 부드러운 섀도로 준다. */
-.origami-art .paper-frame {
-  filter: drop-shadow(0 5px 8px rgba(28, 43, 71, 0.13));
-}
-
-.origami-art--final {
-  overflow: visible;
-}
-
-.paper-stage .origami-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-/* 접히는 동안 앞면/뒷면을 겹쳐 두는 그룹 — opacity 는 JS/markup 가 잡는다. */
-.flap-face,
-.flap-back {
-  will-change: opacity;
-}
-
-/* 새 단계가 깔리면 안내가 스르르 들어온다(화면이 갈아치우는 느낌이 아니게).
-   SVG 그룹이라 축을 자기 자리에 맞춰야 scale 이 옆으로 밀리지 않는다. */
-.paper-stage .fold-guide,
-.paper-stage .fold-ghost {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: origami-guide-in 240ms ease both;
-}
-
-/* 단계가 갈리는 순간: 겹의 안쪽 실선만 새로 드러난다(윤곽은 같다).
-   선을 0.19s 동안 눌러 들어오게 해 '같은 종이가 이어진다'고 읽히게 만든다. */
-.paper-stage.is-stitched .paper-base polygon,
-.paper-stage.is-stitched .flap polygon {
-  animation: origami-stitch 190ms ease-out both;
-}
-
-@keyframes origami-stitch {
-  from { stroke-opacity: 0.1; }
-  to { stroke-opacity: 1; }
-}
-
-/* 접기 끝: 도착한 가장자리를 한 번 비춘다 — 화살표가 가리킨 곳이 여기다. */
-.paper-stage.is-landed .paper-base {
-  animation: origami-land 210ms ease-out both;
-}
-
-/* flap 은 JS 가 transform 을 갱신한다. lift 가 클수록 종이에서 떠오른 그림자. */
-.paper-stage .flap {
-  filter: drop-shadow(
-    0 calc(var(--fold-lift, 0) * 13px) calc(var(--fold-lift, 0) * 10px)
-      rgba(28, 43, 71, calc(var(--fold-lift, 0) * 0.3))
-  );
-}
-
-.paper-base,
-.flap {
-  transition: none;
-}
-
-/* 종이 겹의 윤곽: 접힌 자리에 얹히는 조각은 테두리가 진해 두께가 읽힌다. */
-.paper-base polygon {
-  paint-order: stroke;
-}
-
-.flap {
-  will-change: transform;
-}
-
-/* 접힐 자리(고스트): 종이 위에 얹는 점선 윤곽. */
-.fold-ghost {
-  fill: none;
-  stroke: var(--origami-accent);
-  stroke-width: 2.2;
-  stroke-dasharray: 7 6;
-  stroke-linecap: round;
-  opacity: 0.62;
-}
-
-.fold-guide__crease {
-  stroke: var(--origami-accent);
-  stroke-width: 3.6;
-  stroke-dasharray: 12 9;
-  stroke-linecap: round;
-  animation: origami-dash-flow 1.2s linear infinite;
-}
-
-.fold-guide__arrow {
-  fill: none;
-  stroke: var(--origami-accent);
-  stroke-width: 5.4;
-  stroke-linecap: round;
-}
-
-.fold-guide__head {
-  fill: var(--origami-accent);
-}
-
-/* 드래그가 시작되면 안내를 지운다 — 아이 시선은 종이에 있어야 한다. */
-.paper-stage.is-dragging .fold-guide,
-.paper-stage.is-dragging .fold-ghost {
-  opacity: 0.18;
-  transition: opacity 160ms ease;
-}
-
-/* 손이 종이를 들어 올리는 동안: 안내는 물러나고 그림자는 깊어진다. */
-.paper-stage.is-folding .fold-guide,
-.paper-stage.is-folding .fold-ghost {
-  opacity: 0.12;
-  transition: opacity 140ms ease;
-}
-
-.paper-stage.is-folding .flap {
-  filter: drop-shadow(0 14px 12px rgba(28, 43, 71, 0.26));
-}
-
-/* '이렇게 접혀요' 재연 중에는 안내를 지우지 않고 맥동만 시킨다. */
-.paper-stage.is-replaying .fold-guide {
-  opacity: 1;
-  animation: origami-guide-pulse 800ms ease infinite;
-}
-
-.paper-stage.is-replaying {
-  border-color: var(--origami-accent);
-}
-
-.paper-panel .origami-primary-button {
-  margin-top: 16px;
-}
-
-.paper-panel__help {
-  margin: 13px 0 0;
-  color: var(--origami-muted);
-  font-size: 13px;
-  line-height: 1.5;
-  text-align: center;
-  word-break: keep-all;
-}
-
-.paper-panel__help strong {
-  color: var(--origami-accent-dark);
-}
-
-.origami-progress {
-  width: min(1040px, 100%);
-  height: 12px;
-  margin: 18px auto 0;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #e7edf3;
-}
-
-.origami-progress span {
-  display: block;
-  width: 0;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--origami-blue), var(--origami-accent));
-  transition: width 240ms ease;
-}
-
-.game-feedback {
-  min-height: 26px;
-  margin: 11px auto 0;
-  color: #4d5a70;
-  font-size: 14px;
-  font-weight: 800;
-  text-align: center;
-  word-break: keep-all;
-}
-
-/* ── ③ 완성 ──────────────────────────────────────────────────── */
-
-.completion-screen {
-  position: relative;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: clamp(22px, 4.4vw, 40px);
-  text-align: center;
-  animation: origami-celebrate 460ms ease both;
-}
-
-.completion-art {
-  width: min(100%, 290px);
-  height: 250px;
-  margin: 0 auto;
-}
-
-.completion-art .origami-art {
-  width: 100%;
-  height: 100%;
-}
-
-.completion-screen h2 {
-  margin: 6px 0 0;
-  color: var(--origami-accent-dark);
-  font-size: clamp(30px, 4.6vw, 44px);
-  letter-spacing: -0.05em;
-}
-
-#completion-message {
-  margin: 12px 0 0;
-  color: var(--origami-ink-soft);
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1.6;
-  word-break: keep-all;
-}
-
-.completion-progress {
-  margin: 8px 0 0;
-  color: var(--origami-muted);
-  font-size: 13.5px;
-  font-weight: 700;
-}
-
-.completion-tip {
-  margin: 14px auto 0;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: #f2f9ef;
-  border: 1.5px dashed #c6e2bd;
-  color: #45764a;
-  font-size: 14px;
-  font-weight: 800;
-  max-width: 420px;
-  word-break: keep-all;
-}
-
-.completion-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.completion-next {
-  margin-top: 24px;
-  padding-top: 18px;
-  border-top: 2px dashed var(--origami-line);
-}
-
-.completion-next__title {
-  margin: 0 0 12px;
-  color: var(--origami-muted);
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.02em;
-}
-
-.next-list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-}
-
-.next-card {
-  display: grid;
-  grid-template-columns: 66px minmax(0, 1fr);
-  align-items: center;
-  gap: 4px 10px;
-  min-width: 210px;
-  padding: 10px 14px 10px 10px;
-  border: 2px solid var(--origami-line);
-  border-radius: 18px;
-  background: var(--origami-paper);
-  color: var(--origami-ink);
-  cursor: pointer;
-  text-align: left;
-  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
-}
-
-.next-card:hover {
-  border-color: #d9bd94;
-  box-shadow: 0 10px 20px rgba(70, 80, 105, 0.12);
-  transform: translateY(-3px);
-}
-
-.next-card__art {
-  width: 66px;
-  height: 56px;
-}
-
-.next-card__art .origami-art {
-  width: 100%;
-  height: 100%;
-}
-
-.next-card__label {
-  font-size: 16px;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-}
-
-.next-card small {
-  grid-column: 2;
-  color: var(--origami-muted);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.origami-footer {
-  margin-top: 28px;
-  color: #8a94a5;
-  font-size: 12px;
-  text-align: center;
-  word-break: keep-all;
-}
-
-.confetti-canvas {
-  position: fixed;
+.ori-canvas, .ori-guide-svg, .ori-confetti-canvas {
+  position: absolute;
   inset: 0;
-  z-index: 60;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ori-guide-svg, .ori-confetti-canvas { pointer-events: none; }
+
+.ori-milestone-toast, .ori-feedback-pill {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.92rem;
+  box-shadow: var(--shadow-md);
   pointer-events: none;
+  white-space: nowrap;
+}
+.ori-milestone-toast { top: 14px; background: var(--mint); color: #fff; }
+.ori-feedback-pill { bottom: 14px; background: rgba(44, 38, 33, 0.88); color: #fff; }
+
+/* 하단 설명 카드 & 버튼 */
+.ori-controls { display: flex; flex-direction: column; gap: 10px; }
+.ori-instruction-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.ori-instruction-text h2 { margin: 4px 0 3px; font-size: 1.06rem; }
+.ori-instruction-text p { margin: 0; font-size: 0.88rem; color: var(--ink-muted); }
+.ori-action-badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.ori-read-btn {
+  flex: 0 0 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  font-size: 1.25rem;
+  cursor: pointer;
 }
 
-.origami-noscript {
-  max-width: 520px;
-  margin: 40px auto;
-  padding: 20px;
+.ori-action-bar {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1.35fr;
+  gap: 10px;
+}
+.ori-btn {
+  min-height: 50px;
+  padding: 0 16px;
   border-radius: 16px;
-  background: #fff0d7;
-  color: #8f611f;
+  border: 1.5px solid transparent;
+  font: inherit;
+  font-size: 0.98rem;
   font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.ori-btn:active { transform: scale(0.97); }
+.ori-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.ori-btn--primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(217, 107, 67, 0.32);
+}
+.ori-btn--soft { background: var(--accent-soft); color: var(--accent-strong); }
+.ori-btn--ghost { background: var(--bg-card); color: var(--ink); border-color: var(--border); }
+
+/* 완성 화면 */
+.ori-complete-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.ori-complete-card {
+  width: min(100%, 520px);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
   text-align: center;
 }
-
-@keyframes origami-guide-in {
-  from { opacity: 0; transform: scale(0.985); }
-  to { opacity: 1; transform: scale(1); }
+.ori-praise { margin: 0 0 12px; font-size: 1.08rem; font-weight: 800; color: var(--navy); }
+.ori-complete-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
-@keyframes origami-land {
-  0% { filter: brightness(1.16) saturate(1.06); }
-  100% { filter: none; }
+/* 태블릿 세로 (768×1024) & 작은 화면 최적화 */
+@media (max-width: 820px) and (min-height: 850px) {
+  .ori-stage-box { width: min(100%, 580px); }
+}
+@media (max-width: 520px) {
+  .ori-screen { padding: 10px 12px 14px; }
+  .ori-action-bar { grid-template-columns: 1fr 1fr; }
+  #btn-fold-now { grid-column: span 2; }
 }
 
-@keyframes origami-dash-flow {
-  to { stroke-dashoffset: -21; }
-}
-
-@keyframes origami-guide-pulse {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 1; }
-}
-
-@keyframes origami-celebrate {
-  from { opacity: 0; transform: scale(0.95) translateY(14px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-/* ── 세로 화면 · 좁은 화면: 종이를 먼저, 안내를 아래에 ─────────── */
-
-@media (max-width: 820px) {
-  .model-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .game-layout {
-    grid-template-columns: 1fr;
-    max-width: 560px;
-  }
-
-  .paper-panel {
-    order: -1;
-    min-height: 0;
-  }
-
-  .instruction-panel {
-    min-height: 0;
-    padding: 22px;
-  }
-
-  .paper-stage {
-    width: min(100%, 360px);
-  }
-}
-
-@media (max-width: 620px) {
-  .origami-shell {
-    padding: 14px 14px 22px;
-  }
-
-  .origami-header {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .origami-header-actions {
-    order: 3;
-    width: 100%;
-    margin-left: 0;
-    justify-content: center;
-  }
-
-  .origami-screen {
-    padding-top: 20px;
-  }
-
-  .model-screen {
-    padding: 20px 14px 22px;
-  }
-
-  .model-list {
-    grid-template-columns: 1fr;
-    max-width: 430px;
-  }
-
-  .model-card {
-    display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
-    grid-template-areas:
-      "art copy"
-      "art dots"
-      "art status"
-      "art go";
-    column-gap: 12px;
-    min-height: 0;
-    padding: 13px;
-    border-radius: 20px;
-  }
-
-  .model-card__tape {
-    display: none;
-  }
-
-  .model-card__art {
-    grid-area: art;
-    height: 118px;
-    margin: 0;
-  }
-
-  .model-card__copy {
-    grid-area: copy;
-    align-self: end;
-  }
-
-  .model-card__copy strong {
-    font-size: 19px;
-  }
-
-  .model-card__description {
-    min-height: 0;
-    margin: 4px 0 0;
-    font-size: 12.5px;
-  }
-
-  .model-card__dots {
-    grid-area: dots;
-    align-self: center;
-    margin: 0;
-  }
-
-  .model-card__status {
-    grid-area: status;
-    align-self: center;
-    margin: 0;
-  }
-
-  .model-card__go {
-    grid-area: go;
-    width: 100%;
-  }
-
-  .game-topline {
-    flex-wrap: wrap;
-  }
-
-  .game-topline__model {
-    width: 100%;
-    order: 3;
-    margin-top: 2px;
-  }
-
-  .instruction-panel h2 {
-    font-size: 25px;
-  }
-
-  .completion-actions {
-    flex-direction: column;
-  }
-
-  .completion-actions .origami-primary-button,
-  .completion-actions .origami-secondary-button {
-    width: 100%;
-  }
-
-  .next-card {
-    width: 100%;
-  }
-}
-
+/* 모션 줄임 접근성 존중 */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+  *, *::before, *::after {
     transition-duration: 0.01ms !important;
-  }
-
-  .model-card:hover,
-  .origami-primary-button:hover,
-  .origami-secondary-button:hover,
-  .step-dot.is-done:hover {
-    transform: none;
-  }
-
-  .fold-guide__crease,
-  .paper-stage .fold-guide,
-  .paper-stage .fold-ghost,
-  .paper-stage.is-replaying .fold-guide,
-  .paper-stage.is-landed .paper-base,
-  .paper-stage.is-stitched .paper-base polygon,
-  .paper-stage.is-stitched .flap polygon {
-    animation: none;
+    animation-duration: 0.01ms !important;
   }
 }

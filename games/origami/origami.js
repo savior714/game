@@ -1,952 +1,1016 @@
-/*
- * Origami page controller — 화면 전환 · 접기 입력 · 피드백 · 축하.
- *
- * 설계를 움직이는 두 가지 규칙:
- *  1. 드래그 도중에는 innerHTML을 한 번도 쓰지 않는다. 단계 SVG는 한 번 그리고,
- *     손이 움직이는 동안에는 flap 그룹의 transform 속성만 바꾼다. (매 프레임
- *     다시 그리는 접근은 태블릿에서 접는 동작이 뚝뚝 끊긴다.)
- *  2. 카메라는 접는 손과 함께 간다. 한 접기의 progress 가 0→1 로 가는 동안 뷰를
- *     '접기 전 상자'에서 '다음 단계가 쓰는 상자'로 보간하므로, 단계가 갈리는
- *     순간에는 이미 종이도 카메라도 제자리다. 그래서 화면 전환이 보이지 않는다.
- *     (접기 끝에서 뷰를 트윙하던 예전 방식은 '다음 화면이 떠지는' 느낌이었다.)
- *  3. flap 은 절반을 지나면 뒷면으로 넘어간다(faceMix). 접기 직전과 직후의 면
- *     색이 같아야 갈리는 순간에 색이 튀지 않는다.
- *  4. 윤곽은 연속이지만 겹의 안쪽 실선만 새로 드러난다. 그 선을 is-stitched 로
- *     짧게 눌러 들어온다.
+/**
+ * games/origami/origami.js
+ * 3화면 전환 · 촉각 드래그/탭/키보드 · 3D 엿보기 · 고스트 데모 · 전개도 토글 ·
+ * 주름 다림질 · 살아있는 3D 턴테이블/놀이 액션 · SyncEngine/LocalBackup 연동 · OrigamiGame 시험 표면
  */
-((root) => {
-  const Core = root.OrigamiCore;
-  const Art = root.OrigamiArt;
-  const Fold = root.OrigamiFold;
-  if (!Core || !Art || !Fold) throw new Error('origami.js requires OrigamiCore, OrigamiArt, OrigamiFold');
-  const Silent = {
-    fold() {}, success() {}, complete() {}, error() {}, click() {}, rustle() {},
-    unlock() {}, setMuted() { return false; }, isMuted() { return false; },
-  };
-  const Sound = root.OrigamiAudio || Silent;
+(function (root) {
+  'use strict';
 
-  const STEP_MS = 260;
-  /** 한 접기. 아이가 눈으로 쫓을 수 있게 길게, 끝은 부드럽게 앉는 곡선으로. */
-  const FOLD_MS = 460;
-  /** 접힌 자세를 잠깐 보여주는 체류 — 화살표가 가리킨 곳이 새 가장자리임을 확인한다. */
-  const LAND_MS = 210;
-  const UNFOLD_MS = 320;
-  /** 단계가 갈리는 순간: 윤곽은 이미 같고 겹의 안쪽 실선만 새로 뜬다. 그 선을
-      짧게 번지게 눌러야 '같은 종이가 이어진다'고 읽힌다. */
-  const STITCH_MS = 190;
-  /** '이렇게 접혀요' 재연은 실제 접기보다 느리게. 가르치는 쪽이 더 느려야 한다. */
-  const REPLAY_MS = 900;
-  const REPLAY_HOLD = 380;
-  const REPLAY_BACK = 640;
-  /** 손가락을 완전히 뗐다고 봐 주는 거리(CSS px). 이보다 적게 움직이면 탭. */
-  const TAP_SLOP = 14;
-  /** 이만큼 접으면 "의사 표시" — 그대로 마무리한다. */
-  const COMMIT_AT = 0.62;
-  /** 되돌려 보내는 기준. 이보다 적게 접었다면 종이를 다시 편다. */
-  const RETURN_AT = 0.24;
-  /** 종이 짧은 변의 이 비율을 밀면 100% 가 된다 — 화면 크기가 바뀌어도 감각이 같다. */
-  const DRAG_TRAVEL = 0.34;
+  const C = root.OrigamiCore;
+  const F = root.OrigamiFold;
+  const S = root.OrigamiScene;
+  const R = root.OrigamiCanvasRenderer;
+  const A = root.OrigamiArt;
+  const AudioMod = root.OrigamiAudio;
 
-  const byId = (id) => document.getElementById(id);
-  const setText = (id, value) => {
-    const node = byId(id);
-    if (node) node.textContent = value;
-  };
-  const els = {
-    screens: {
-      models: byId('model-screen'),
-      game: byId('game-screen'),
-      completion: byId('completion-screen'),
-    },
-    modelList: byId('model-list'),
-    stage: byId('paper-stage'),
-    foldButton: byId('fold-button'),
-    undoButton: byId('undo-step'),
-    replayButton: byId('replay-step'),
-    feedback: byId('game-feedback'),
-    progressBar: document.querySelector('.origami-progress'),
-    progressFill: byId('progress-fill'),
-    stepTitle: byId('step-title'),
-    stepDots: byId('step-dots'),
-    stepNote: byId('step-note'),
-    directionChip: byId('direction-chip'),
-    soundButton: byId('sound-button'),
-    readButton: byId('read-step'),
-    confetti: byId('confetti'),
-    completionArt: byId('completion-art'),
-    resumeNote: byId('resume-note'),
-    nextList: byId('next-models'),
+  const PRAISES = [
+    '와, 정말 반듯하게 접었어요!',
+    '손끝이 참 야무지네요!',
+    '종이접기 장인이 따로 없어요!',
+    '차근차근 끝까지 해냈어요!',
+    '멋진 3D 작품이 완성됐어요!',
+    '색종이 선택도 정말 잘 어울려요!'
+  ];
+
+  const ACTION_LABELS = {
+    valley: '계곡접기 (앞으로)',
+    mountain: '산접기 (뒤로)',
+    crease: '주름 잡기 (접었다 펴기)',
+    turnOver: '종이 뒤집기',
+    rotate: '종이 돌리기',
+    squashOrOpen: '벌려 눌러 접기',
+    reverseFold: '안쪽 뒤집어 접기',
+    sculpt3D: '입체 완성!'
   };
 
-  const state = {
-    saved: Core.emptyProgress(),
-    model: null,
-    step: 0,
-    /* phase: idle | dragging | folding | unfolding | replay | moving */
-    phase: 'idle',
-    progress: 0,
-    view: { scale: 1, x: 0, y: 0 },
-    /* 이 단계의 시작 카메라와, 접기를 마쳤을 때의 카메라. 접는 손과 함께 간다. */
-    views: null,
-    flaps: [],
-    frame: null,
-    drag: null,
-    timers: [],
-    foldRaf: 0,
-    viewRaf: 0,
-    praiseIndex: 0,
-    rustleAt: 0,
+  const TIMING = {
+    COMMIT_THRESHOLD: 0.62,
+    ENCOURAGE_THRESHOLD: 0.24,
+    TAP_MAX_PX: 14,
+    AUTO_FOLD_MS: 420,
+    DEMO_MS: 900,
+    IRONING_MS: 260,
+    UNFOLD_CREASES_MS: 380,
+    IDLE_DEMO_DELAY_MS: 3500,
+    TIMELAPSE_STEP_MS: 320,
+    CONFETTI_MS: 2900
   };
 
-  /* ── 공통 도우미 ─────────────────────────────────────────────── */
-
-  function reducedMotion() {
-    return typeof root.matchMedia === 'function'
-      && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function prefersReducedMotion() {
+    return typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  function clearTimers() {
-    state.timers.forEach((id) => {
-      root.clearTimeout(id);
-    });
-    state.timers = [];
-  }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInOutQuad(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
-  function later(fn, ms) {
-    state.timers.push(root.setTimeout(fn, ms));
-  }
+  function initOrigamiApp() {
+    if (!C || !F || !S || !R || !A) return null;
 
-  function vibrate(pattern) {
-    try {
-      if (root.navigator && typeof root.navigator.vibrate === 'function') {
-        root.navigator.vibrate(pattern);
+    // --- DOM 참조 ---
+    const elSelect = document.getElementById('screen-select');
+    const elPlay = document.getElementById('screen-play');
+    const elComplete = document.getElementById('screen-complete');
+
+    const elResumeBanner = document.getElementById('resume-banner');
+    const elResumeTitle = document.getElementById('resume-title');
+    const btnResumeGo = document.getElementById('btn-resume-go');
+    const elPaperTray = document.getElementById('paper-tray');
+    const elPaperName = document.getElementById('selected-paper-name');
+    const elModelGrid = document.getElementById('model-grid');
+    const elGallerySection = document.getElementById('gallery-section');
+    const elGalleryShelf = document.getElementById('gallery-shelf');
+    const elGalleryCount = document.getElementById('gallery-count');
+
+    const elPlayModelName = document.getElementById('play-model-name');
+    const elStepCounter = document.getElementById('play-step-counter');
+    const elChapterBar = document.getElementById('chapter-bar');
+    const elStepDots = document.getElementById('step-dots');
+    const elStageBox = document.getElementById('stage-box');
+    const elCanvas = document.getElementById('ori-canvas');
+    const elGuideSvg = document.getElementById('ori-guide-svg');
+    const elMilestoneToast = document.getElementById('milestone-toast');
+    const elFeedbackPill = document.getElementById('feedback-pill');
+    const elActionBadge = document.getElementById('action-badge');
+    const elStepTitle = document.getElementById('step-title');
+    const elStepHint = document.getElementById('step-hint');
+
+    const btnBackSelect = document.getElementById('btn-back-select');
+    const btnUnfoldToggle = document.getElementById('btn-unfold-toggle');
+    const btnPeekToggle = document.getElementById('btn-peek-toggle');
+    const btnRestartModel = document.getElementById('btn-restart-model');
+    const btnReadAloud = document.getElementById('btn-read-aloud');
+    const btnUndo = document.getElementById('btn-undo');
+    const btnDemo = document.getElementById('btn-demo');
+    const btnFoldNow = document.getElementById('btn-fold-now');
+
+    const elCompleteName = document.getElementById('complete-model-name');
+    const elCompleteStageBox = document.getElementById('complete-stage-box');
+    const elCompleteCanvas = document.getElementById('ori-complete-canvas');
+    const elConfettiCanvas = document.getElementById('ori-confetti-canvas');
+    const elCompletePraise = document.getElementById('complete-praise');
+    const btnCompleteHome = document.getElementById('btn-complete-home');
+    const btnFinalePlay = document.getElementById('btn-finale-play');
+    const btnCompleteUnfold = document.getElementById('btn-complete-unfold');
+    const btnCompleteTimelapse = document.getElementById('btn-complete-timelapse');
+    const btnCompleteAgain = document.getElementById('btn-complete-again');
+
+    const muteButtons = [
+      document.getElementById('btn-mute-select'),
+      document.getElementById('btn-mute-play'),
+      document.getElementById('btn-mute-complete')
+    ].filter(Boolean);
+
+    const audio = AudioMod ? AudioMod.createAudio() : null;
+    const playRenderer = elCanvas ? R.createRenderer(elCanvas) : null;
+    const completeRenderer = elCompleteCanvas ? R.createRenderer(elCompleteCanvas) : null;
+    const guideOverlay = elGuideSvg ? A.createGuideOverlay(elGuideSvg) : null;
+
+    // --- 상태 ---
+    const state = {
+      screen: 'select',
+      progression: loadProgression(),
+      selectedPaperId: C.PAPERS[0].id,
+      model: C.MODELS[0],
+      stepIndex: 0,
+      progress: 0,
+      busy: false,
+      unfoldingCrease: false,
+      unfoldT: 0,
+      isUnfolded: false,
+      peekMode: false,
+      peekPitch: 0,
+      peekYaw: 0,
+      ironingProgress: 0,
+      idlePhase: 0,
+      praiseIndex: 0,
+      stageSize: 480,
+      // 완성 화면 3D 턴테이블 & 놀이 액션
+      orbitPitch: 48,
+      orbitYaw: 28,
+      completeUnfoldT: 0,
+      completeIsUnfolded: false,
+      finalePlaying: false,
+      finalePhase: 0,
+      timelapseActive: false,
+      timelapseStep: 0,
+      timelapseT: 0,
+      lastScene: null
+    };
+
+    let idleTimer = null;
+    let rafId = null;
+    let feedbackTimer = null;
+    let milestoneTimer = null;
+
+    // --- 저장 · SyncEngine · LocalBackup 연동 ---
+    function loadProgression() {
+      try {
+        const raw = localStorage.getItem(C.STORAGE_KEY);
+        return C.migrateProgress(raw ? JSON.parse(raw) : null);
+      } catch (_) {
+        return C.emptyState();
       }
-    } catch (_error) {
-      /* 진동은 장식 — 실패해도 접기에 영향 없다. */
     }
-  }
 
-  function nextPraise() {
-    const line = Core.PRAISE[state.praiseIndex % Core.PRAISE.length];
-    state.praiseIndex += 1;
-    return line;
-  }
-
-  function axisOf(direction) {
-    return Core.AXES[direction] || Core.AXES.down;
-  }
-
-  /**
-   * 단계마다 손이 가야 할 거리와 축.
-   * 두 끝을 같이 접는 대칭 접기는 어느 방향으로 밀어도 성립하므로 절대로 읽는다.
-   */
-  function dragHint(step) {
-    const vectors = Core.foldVectors(step.fold);
-    const primary = vectors[0] || Core.foldVector(step.fold);
-    /* 두 끝을 안쪽/바깥쪽으로 같이 접는 단계는 어느 방향으로 밀어도 옳다. */
-    const mirrored = vectors.length > 1
-      && vectors.some((vector) => vector.x * primary.x + vector.y * primary.y < -0.5);
-    return { vector: primary, mirrored };
-  }
-
-  /* ── 저장 · 동기화 ──────────────────────────────────────────── */
-
-  function readProgress() {
-    try {
-      const raw = root.localStorage.getItem(Core.STORAGE_KEY);
-      return Core.normalizeProgress(raw ? JSON.parse(raw) : null);
-    } catch (_error) {
-      return Core.emptyProgress();
+    function saveProgression(nextState) {
+      state.progression = nextState;
+      try {
+        localStorage.setItem(C.STORAGE_KEY, JSON.stringify(nextState));
+      } catch (_) {}
+      if (typeof window !== 'undefined') {
+        try {
+          window.dispatchEvent(new CustomEvent('origami-progress-saved', { detail: nextState }));
+        } catch (_) {}
+        if (window.SyncEngine && typeof window.SyncEngine.pushStats === 'function') {
+          try { window.SyncEngine.pushStats(C.STORAGE_KEY, nextState); } catch (_) {}
+        }
+      }
     }
-  }
 
-  function persistProgress() {
-    const timestamp = Date.now();
-    state.saved = Core.normalizeProgress({ ...state.saved, _updated_at: timestamp });
-    try {
-      root.localStorage.setItem(Core.STORAGE_KEY, JSON.stringify(state.saved));
-    } catch (_error) {
-      say('이번에는 저장할 수 없지만 계속 접을 수 있어요.');
+    function getPaper(id) {
+      return C.PAPERS.find(function (p) { return p.id === id; }) || C.PAPERS[0];
     }
-    if (root.SyncEngine && typeof root.SyncEngine.pushStats === 'function') {
-      root.SyncEngine.pushStats(Core.STORAGE_KEY, state.saved);
-    }
-    root.dispatchEvent(new CustomEvent('origami-progress-saved', {
-      detail: { storageKey: Core.STORAGE_KEY, progress: state.saved },
-    }));
-  }
 
-  /* ── 화면 전환 ───────────────────────────────────────────────── */
-
-  function showScreen(name) {
-    Object.entries(els.screens).forEach(([screenName, element]) => {
-      if (element) element.hidden = screenName !== name;
-    });
-    document.body.dataset.screen = name;
-  }
-
-  function say(text) {
-    if (els.feedback) els.feedback.textContent = text;
-  }
-
-  /* ── 도안 선택 ───────────────────────────────────────────────── */
-
-  function renderModelList() {
-    if (!els.modelList) return;
-    els.modelList.replaceChildren();
-    Core.MODELS.forEach((model) => {
-      const count = state.saved.progress[model.id] || 0;
-      const complete = state.saved.completed.includes(model.id);
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = `model-card model-card--${model.id}${complete ? ' is-complete' : ''}`;
-      card.dataset.model = model.id;
-      card.setAttribute('aria-labelledby', `model-card-${model.id}-title`);
-      card.setAttribute('aria-describedby', `model-card-${model.id}-status`);
-
-      const art = document.createElement('span');
-      art.className = 'model-card__art';
-      art.setAttribute('aria-hidden', 'true');
-      art.innerHTML = Art.finalArt(model.id, { uid: `card-${model.id}` });
-
-      const tape = document.createElement('span');
-      tape.className = 'model-card__tape';
-      tape.setAttribute('aria-hidden', 'true');
-
-      const copy = document.createElement('span');
-      copy.className = 'model-card__copy';
-      const title = document.createElement('strong');
-      title.id = `model-card-${model.id}-title`;
-      title.textContent = `${model.emoji} ${model.name}`;
-      const description = document.createElement('span');
-      description.className = 'model-card__description';
-      description.textContent = model.description;
-      copy.append(title, description);
-
-      const steps = document.createElement('span');
-      steps.className = 'model-card__dots';
-      steps.setAttribute('aria-hidden', 'true');
-      model.steps.forEach((_step, index) => {
-        const dot = document.createElement('i');
-        dot.className = `model-card__dot${index < count ? ' is-filled' : ''}`;
-        steps.append(dot);
+    // --- 유틸 UI 피드백 ---
+    function syncMuteUI() {
+      const m = audio ? audio.isMuted() : false;
+      muteButtons.forEach(function (b) {
+        b.textContent = m ? '🔇' : '🔊';
+        b.setAttribute('aria-pressed', m ? 'true' : 'false');
       });
-
-      const status = document.createElement('span');
-      status.id = `model-card-${model.id}-status`;
-      status.className = `model-card__status${complete ? ' is-complete' : ''}`;
-      status.textContent = complete
-        ? '완성했어요 · 다시 접기'
-        : count > 0
-          ? `이어 접기 · ${count} / ${model.steps.length}`
-          : `${model.steps.length}접기 · 새로 시작`;
-      const action = document.createElement('span');
-      action.className = 'model-card__go';
-      action.setAttribute('aria-hidden', 'true');
-      action.textContent = complete ? '다시' : count > 0 ? '이어하기' : '접기 시작';
-
-      card.append(tape, art, copy, steps, status, action);
-      card.addEventListener('click', () => {
-        Sound.unlock();
-        Sound.click();
-        startModel(model.id);
-      });
-      els.modelList.append(card);
-    });
-  }
-
-  /**
-   * 도안 입장. 완성된 도안은 처음부터, 진행 중인 도안은 서 있는 단계부터.
-   * 저장된 값은 "가장 멀리 접은 곳"이므로 이어 접기 기준점으로 정확하다.
-   */
-  function startModel(modelId) {
-    const model = Core.getModel(modelId);
-    if (!model) return;
-    const done = state.saved.completed.includes(modelId);
-    const resume = done ? 0 : Math.min(state.saved.progress[modelId] || 0, model.steps.length - 1);
-    state.model = model;
-    state.step = resume;
-    state.progress = 0;
-    clearTimers();
-    renderStep({ animateView: false });
-    showScreen('game');
-    if (els.resumeNote) {
-      els.resumeNote.hidden = resume === 0;
-      els.resumeNote.textContent = resume > 0
-        ? `${resume + 1}번째 접기에서 이어서 접어요.`
-        : '';
     }
-    say(resume > 0 ? '여기까지 접혀 있어요. 계속 접어 봐요.' : '종이를 밀어서 접어 봐요.');
-    focusStep();
-  }
 
-  /* ── 단계 렌더 ───────────────────────────────────────────────── */
-
-  function focusStep() {
-    if (els.stepTitle && typeof els.stepTitle.focus === 'function') {
-      try { els.stepTitle.focus({ preventScroll: true }); } catch (_error) { /* ignore */ }
+    function showFeedback(text, ms) {
+      if (!elFeedbackPill) return;
+      clearTimeout(feedbackTimer);
+      elFeedbackPill.textContent = text;
+      elFeedbackPill.hidden = false;
+      feedbackTimer = setTimeout(function () { elFeedbackPill.hidden = true; }, ms || 1900);
     }
-  }
 
-  function renderStepDots(total, current) {
-    if (!els.stepDots) return;
-    els.stepDots.replaceChildren();
-    for (let index = 0; index < total; index += 1) {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'step-dot'
-        + (index < current ? ' is-done' : '')
-        + (index === current ? ' is-current' : '');
-      dot.dataset.step = String(index);
-      dot.setAttribute('aria-label', `${index + 1}번째 접기${index < current ? ' (접었어요)' : index === current ? ' (지금)' : ' (다음)'}`);
-      dot.disabled = index > current;
-      if (index <= current) {
-        dot.addEventListener('click', () => {
-          Sound.click();
-          goToStep(index);
+    function showMilestone(text) {
+      if (!elMilestoneToast) return;
+      clearTimeout(milestoneTimer);
+      elMilestoneToast.textContent = '★ ' + text;
+      elMilestoneToast.hidden = false;
+      milestoneTimer = setTimeout(function () { elMilestoneToast.hidden = true; }, 2200);
+    }
+
+    function showScreen(name) {
+      state.screen = name;
+      if (elSelect) elSelect.hidden = name !== 'select';
+      if (elPlay) elPlay.hidden = name !== 'play';
+      if (elComplete) elComplete.hidden = name !== 'complete';
+
+      if (name === 'select') {
+        clearTimeout(idleTimer);
+        renderSelectScreen();
+      } else if (name === 'play') {
+        resizeStage(elStageBox, playRenderer);
+        updatePlayChrome();
+        renderPlayFrame();
+        scheduleIdleDemo();
+      } else if (name === 'complete') {
+        clearTimeout(idleTimer);
+        resizeStage(elCompleteStageBox, completeRenderer);
+        if (elConfettiCanvas) {
+          elConfettiCanvas.width = state.stageSize;
+          elConfettiCanvas.height = state.stageSize;
+        }
+        renderCompleteScreen();
+      }
+    }
+
+    function resizeStage(boxEl, renderer) {
+      if (!boxEl || !renderer) return;
+      const rect = boxEl.getBoundingClientRect ? boxEl.getBoundingClientRect() : { width: 480 };
+      const size = Math.max(260, Math.round(rect.width || 480));
+      state.stageSize = size;
+      renderer.resize(size, size);
+    }
+
+    // --- 1. 도안 선택 화면 렌더링 ---
+    function renderSelectScreen() {
+      // 이어 접기 배너
+      const res = state.progression.resume;
+      const resModel = res ? C.getModel(res.modelId) : null;
+      if (elResumeBanner && resModel && res.stepIndex > 0 && res.stepIndex < resModel.steps.length) {
+        elResumeBanner.hidden = false;
+        elResumeTitle.textContent = resModel.name + ' (' + res.stepIndex + '/' + resModel.steps.length + '단계)';
+      } else if (elResumeBanner) {
+        elResumeBanner.hidden = true;
+      }
+
+      // 색종이 선택 트레이
+      if (elPaperTray) {
+        elPaperTray.innerHTML = '';
+        const curPaper = getPaper(state.selectedPaperId);
+        if (elPaperName) elPaperName.textContent = curPaper.name;
+        C.PAPERS.forEach(function (paper) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ori-swatch';
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-label', paper.name);
+          btn.setAttribute('aria-checked', paper.id === state.selectedPaperId ? 'true' : 'false');
+          btn.style.background = paper.pattern === 'gradient'
+            ? 'linear-gradient(135deg, ' + paper.front + ', ' + paper.accent + ')'
+            : paper.front;
+          btn.addEventListener('click', function () {
+            if (audio) audio.playClick();
+            state.selectedPaperId = paper.id;
+            renderSelectScreen();
+          });
+          elPaperTray.appendChild(btn);
         });
       }
-      els.stepDots.append(dot);
-    }
-  }
 
-  function renderStep(options) {
-    const model = state.model;
-    if (!model) return;
-    const opts = options || {};
-    const step = model.steps[state.step];
-    if (!step) return;
-    const total = model.steps.length;
+      // 도안 카드 목록 (정적 SVG 3D 완성 미리보기)
+      if (elModelGrid) {
+        const suggested = C.suggestNext(state.progression);
+        const paper = getPaper(state.selectedPaperId);
+        elModelGrid.innerHTML = '';
 
-    /* 뷰 트윙의 출발점은 지금 화면의 프레임. */
-    const previousView = opts.fromView || state.view;
-    els.stage.innerHTML = Art.paperArt(model.id, state.step, {
-      uid: `stage-${model.id}-${state.step}`,
-    });
-    state.frame = els.stage.querySelector('.paper-frame');
-    state.flaps = Array.from(els.stage.querySelectorAll('.flap')).map((node) => ({
-      node,
-      crease: {
-        origin: [Number(node.dataset.creaseX), Number(node.dataset.creaseY)],
-        angle: Number(node.dataset.creaseDeg),
-      },
-    }));
-    setFoldProgress(opts.progress === undefined ? 0 : opts.progress);
+        C.MODELS.forEach(function (model) {
+          const best = state.progression.progress[model.id] || 0;
+          const done = state.progression.completed.indexOf(model.id) !== -1;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'ori-model-card' + (suggested.indexOf(model.id) !== -1 ? ' ori-model-card--suggested' : '');
+          card.dataset.modelId = model.id;
 
-    if (opts.stitch && !reducedMotion() && els.stage.classList) {
-      els.stage.classList.add('is-stitched');
-      later(() => els.stage?.classList.remove('is-stitched'), STITCH_MS);
-    }
-    els.stage.dataset.model = model.id;
-    els.stage.dataset.step = String(state.step);
-    els.stage.setAttribute('aria-label',
-      `${model.name} ${state.step + 1}번째 접기: ${step.title}. ${axisOf(step.direction).phrase} 밀어 주세요.`);
+          const previewScene = S.buildScene(model, model.steps.length, 0, {
+            width: 240, height: 180, pitchDeg: 52, yawDeg: 26, hideGuides: true
+          });
+          const svgMarkup = A.renderStaticSVG(previewScene, paper, { includeBackground: false });
 
-    setText('model-name', `${model.emoji} ${model.name} 도안`);
-    els.stepTitle.textContent = step.title;
-    setText('step-instruction', step.instruction);
-    setText('step-hint', step.hint);
-    setText('step-counter', `${state.step + 1} / ${total}접기`);
-    if (els.directionChip) {
-      const arrow = { up: '↑', down: '↓', left: '←', right: '→' }[step.direction] || '→';
-      els.directionChip.textContent = `${arrow} ${axisOf(step.direction).phrase} 밀기`;
-      els.directionChip.dataset.axis = step.direction;
-    }
-    if (els.stepNote) {
-      els.stepNote.textContent = step.note || '';
-      els.stepNote.hidden = !step.note;
-    }
-    renderStepDots(total, state.step);
-    renderProgress();
-    if (els.undoButton) els.undoButton.disabled = state.step === 0;
-    if (els.foldButton) {
-      els.foldButton.textContent = state.step === total - 1 ? '마지막 접기!' : '접기!';
-    }
+          card.innerHTML =
+            '<div class="ori-card-thumb">' + svgMarkup + '</div>' +
+            '<div class="ori-card-meta">' +
+              '<span class="ori-card-name">' + model.name + '</span>' +
+              '<span class="ori-diff-pill">' + model.difficultyLabel + ' · ' + model.steps.length + '단계</span>' +
+            '</div>' +
+            '<div class="ori-card-prog ' + (done ? 'ori-card-prog--done' : '') + '">' +
+              (done ? '★ 완성했어요!' : (best > 0 ? best + ' / ' + model.steps.length + '단계 기록' : '새로 접어보기')) +
+            '</div>';
 
-    const geometry = Art.stepGeometry(model.id, state.step);
-    const target = geometry ? geometry.view : previousView;
-    const cameras = typeof Art.stepViews === 'function' ? Art.stepViews(model.id, state.step) : null;
-    state.views = cameras || { before: target, after: target };
-    const progress = opts.progress === undefined ? 0 : opts.progress;
-    if (progress > 0) {
-      /* 접힌 자세에서 시작하는 경우(되돌리기)는 카메라도 접힌 쪽에 선다.
-         이후 setFoldProgress 가 1 → 0 을 잇는다. */
-      applyView(mixView(state.views.before, state.views.after, smooth(progress)));
-    } else if (opts.animateView !== false && !reducedMotion()) {
-      tweenView(previousView, state.views.before, STEP_MS);
-    } else {
-      applyView(state.views.before);
-    }
-  }
-
-  function applyView(view) {
-    state.view = view;
-    if (state.frame) {
-      state.frame.setAttribute('transform',
-        `translate(${Fold.round(view.x)} ${Fold.round(view.y)}) scale(${Fold.round(view.scale, 4)})`);
-    }
-  }
-
-  function tweenView(from, to, ms) {
-    if (state.viewRaf) root.cancelAnimationFrame(state.viewRaf);
-    if (reducedMotion() || ms <= 0) {
-      applyView(to);
-      return;
-    }
-    const startedAt = performance.now();
-    const step = (now) => {
-      const t = Math.min(1, (now - startedAt) / ms);
-      const eased = 1 - (1 - t) ** 3;
-      applyView({
-        scale: from.scale + (to.scale - from.scale) * eased,
-        x: from.x + (to.x - from.x) * eased,
-        y: from.y + (to.y - from.y) * eased,
-      });
-      if (t < 1) state.viewRaf = root.requestAnimationFrame(step);
-      else state.viewRaf = 0;
-    };
-    state.viewRaf = root.requestAnimationFrame(step);
-  }
-
-  const smooth = (t) => t * t * (3 - 2 * t);
-  /** 종이는 빨리 올라가다 마지막에 부드럽게 앉는다. 선형은 딱딱해 보인다. */
-  const easeFold = (t) => 1 - (1 - t) ** 2.4;
-
-  function mixView(from, to, t) {
-    return {
-      scale: from.scale + (to.scale - from.scale) * t,
-      x: from.x + (to.x - from.x) * t,
-      y: from.y + (to.y - from.y) * t,
-    };
-  }
-
-  /** 접기 동안 아무것도 하지 않고 자세만 보여주는 시간. */
-  function hold(ms) {
-    return new Promise((resolve) => {
-      if (reducedMotion() || ms <= 0) {
-        resolve();
-        return;
+          card.addEventListener('click', function () {
+            if (audio) audio.playClick();
+            startModel(model.id, 0, state.selectedPaperId);
+          });
+          elModelGrid.appendChild(card);
+        });
       }
-      later(resolve, ms);
-    });
-  }
 
-  /**
-   * flap 그룹의 transform 만 돌리고, 카메라를 접기 진행도에 맞춰 잇는다.
-   * progress 0 → 펼침(시작 뷰), 1 → 완전히 접힘(다음 단계의 뷰).
-   * 그래서 단계가 갈리는 순간에 이미 카메라가 다음 단계 자리라 화면 전환이 안 보인다.
-   */
-  function setFoldProgress(progress) {
-    state.progress = Math.min(1, Math.max(0, progress));
-    const lift = Art.flapLift(state.progress);
-    state.flaps.forEach((flap) => {
-      flap.node.setAttribute('transform', Art.flapTransform(flap.crease, state.progress));
-    });
-    if (state.views) {
-      applyView(mixView(state.views.before, state.views.after, smooth(state.progress)));
-    }
-    if (els.stage) {
-      els.stage.style.setProperty('--fold-lift', Fold.round(lift, 3));
-      /* 재연 중에는 안내를 남긴다 — 어느 방향으로 접히는지 보여 주는 장면이므로. */
-      els.stage.classList.toggle('is-folding', state.phase !== 'replay'
-        && state.progress > 0.02 && state.progress < 0.98);
-    }
-  }
-
-  function animateProgress(from, to, ms, easing) {
-    return new Promise((resolve) => {
-      if (reducedMotion() || ms <= 0) {
-        setFoldProgress(to);
-        resolve();
-        return;
-      }
-      const startedAt = performance.now();
-      const curve = easing || ((t) => 1 - (1 - t) ** 3);
-      const frame = (now) => {
-        const t = Math.min(1, (now - startedAt) / ms);
-        setFoldProgress(from + (to - from) * curve(t));
-        if (t < 1) {
-          state.foldRaf = root.requestAnimationFrame(frame);
+      // 내 작품 선반 갤러리
+      if (elGallerySection && elGalleryShelf) {
+        const gal = state.progression.gallery || [];
+        if (gal.length === 0) {
+          elGallerySection.hidden = true;
         } else {
-          state.foldRaf = 0;
-          resolve();
+          elGallerySection.hidden = false;
+          if (elGalleryCount) elGalleryCount.textContent = gal.length + '개 완성';
+          elGalleryShelf.innerHTML = '';
+          gal.slice().reverse().forEach(function (item) {
+            const m = C.getModel(item.modelId);
+            if (!m) return;
+            const p = getPaper(item.paperId);
+            const sc = S.buildScene(m, m.steps.length, 0, {
+              width: 120, height: 120, pitchDeg: 50, yawDeg: 32, hideGuides: true
+            });
+            const div = document.createElement('div');
+            div.className = 'ori-gallery-item';
+            div.innerHTML = A.renderStaticSVG(sc, p) + '<div>' + m.name + '</div>';
+            elGalleryShelf.appendChild(div);
+          });
         }
-      };
-      state.foldRaf = root.requestAnimationFrame(frame);
-    });
-  }
-
-  /* ── 접기 진행 · 되돌리기 ───────────────────────────────────── */
-
-  function renderProgress() {
-    if (!state.model) return;
-    const total = state.model.steps.length;
-    const done = Math.min(state.step, total);
-    if (els.progressFill) {
-      els.progressFill.style.width = `${Math.round((done / total) * 100)}%`;
+      }
     }
-    if (els.progressBar) {
-      els.progressBar.setAttribute('aria-valuemax', String(total));
-      els.progressBar.setAttribute('aria-valuenow', String(done));
-      els.progressBar.setAttribute('aria-valuetext', `${done} / ${total} 접기`);
+
+    // --- 2. 접기 작업대 컨트롤 ---
+    function startModel(modelId, startStep, paperId) {
+      const m = C.getModel(modelId) || C.MODELS[0];
+      state.model = m;
+      state.stepIndex = Math.max(0, Math.min(m.steps.length - 1, startStep || 0));
+      state.selectedPaperId = paperId || m.defaultPaper || state.selectedPaperId;
+      state.progress = 0;
+      state.busy = false;
+      state.unfoldingCrease = false;
+      state.unfoldT = 0;
+      state.isUnfolded = false;
+      state.peekMode = false;
+      state.peekPitch = 0;
+      state.peekYaw = 0;
+      state.ironingProgress = 0;
+      if (btnUnfoldToggle) btnUnfoldToggle.setAttribute('aria-pressed', 'false');
+      if (btnPeekToggle) btnPeekToggle.setAttribute('aria-pressed', 'false');
+      showScreen('play');
     }
-  }
 
-  /**
-   * 이번 접기를 마친다.
-   * flap 을 끝까지 접은 뒤 -> 저장을 기록하고 -> 다음 단계 장면을 같은 자리에서 시작한다.
-   */
-  async function commitFold() {
-    const model = state.model;
-    const stepIndex = state.step;
-    if (!model || state.phase === 'folding' || state.phase === 'moving' || stepIndex >= model.steps.length) return;
-    state.phase = 'folding';
-    Sound.fold();
-    vibrate(14);
-    await animateProgress(state.progress, 1, FOLD_MS, easeFold);
-    if (state.model !== model || state.step !== stepIndex) {
-      state.phase = 'idle';
-      return;
+    function updatePlayChrome() {
+      const m = state.model;
+      const step = m.steps[state.stepIndex];
+      if (!step) return;
+
+      if (elPlayModelName) elPlayModelName.textContent = m.name;
+      if (elStepCounter) elStepCounter.textContent = (state.stepIndex + 1) + ' / ' + m.steps.length;
+      if (elActionBadge) elActionBadge.textContent = ACTION_LABELS[step.action.type] || '접기';
+      if (elStepTitle) elStepTitle.textContent = step.title;
+      if (elStepHint) elStepHint.textContent = step.hint;
+
+      if (btnUndo) btnUndo.disabled = state.stepIndex === 0 || state.busy;
+      if (btnRestartModel) btnRestartModel.disabled = state.stepIndex === 0 || state.busy;
+
+      // 챕터 세그먼트 바
+      if (elChapterBar) {
+        elChapterBar.innerHTML = '';
+        (m.chapters || []).forEach(function (ch) {
+          const div = document.createElement('div');
+          const cls = ch.id < step.chapter
+            ? 'ori-chapter-seg ori-chapter-seg--done'
+            : ch.id === step.chapter
+              ? 'ori-chapter-seg ori-chapter-seg--active'
+              : 'ori-chapter-seg';
+          div.className = cls;
+          div.textContent = (ch.id + 1) + '. ' + ch.title;
+          elChapterBar.appendChild(div);
+        });
+      }
+
+      // 단계 이동 점(도트)
+      if (elStepDots) {
+        elStepDots.innerHTML = '';
+        m.steps.forEach(function (s, idx) {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'ori-dot' +
+            (idx === state.stepIndex ? ' ori-dot--active' : idx < state.stepIndex ? ' ori-dot--done' : '');
+          dot.setAttribute('aria-label', (idx + 1) + '단계: ' + s.title);
+          dot.disabled = idx > state.stepIndex; // 완료한 이전 단계 어디든 자유 이동
+          dot.addEventListener('click', function () {
+            if (state.busy || idx >= state.stepIndex) return;
+            if (audio) audio.playClick();
+            state.stepIndex = idx;
+            state.progress = 0;
+            updatePlayChrome();
+            renderPlayFrame();
+            scheduleIdleDemo();
+          });
+          elStepDots.appendChild(dot);
+        });
+      }
     }
-    /* 접힌 자리를 짧게 강조하고 머문다 — 아이가 "어디까지 왔는지" 확인하는 순간. */
-    if (els.stage) els.stage.classList.add('is-landed');
-    vibrate(8);
-    await hold(LAND_MS);
-    if (els.stage) els.stage.classList.remove('is-landed');
-    if (state.model !== model || state.step !== stepIndex) {
-      state.phase = 'idle';
-      return;
-    }
-    const reached = stepIndex + 1;
-    state.saved = Core.recordFold(state.saved, model.id, reached, Date.now());
-    persistProgress();
-    state.phase = 'idle';
-    if (reached >= model.steps.length) {
-      finishModel();
-      return;
-    }
-    Sound.success();
-    state.step = reached;
-    /* 카메라는 이미 다음 단계 자리. 뷰 트윙 없이 같은 화면에서 이어서 깔린다.
-       새로 드러나는 겹 실선만 짧게 눌러 잇는다(윤곽은 그대로다). */
-    renderStep({ fromView: state.view, animateView: false, progress: 0, stitch: true });
-    say(nextPraise());
-    focusStep();
-  }
 
-  /** 한 접기 되돌리기: 이전 단계를 "접힌 상태"에서 시작해 펼쳐 보인다. */
-  async function undoFold() {
-    if (!state.model || state.step === 0 || state.phase !== 'idle') return;
-    const previous = state.step - 1;
-    Sound.click();
-    state.phase = 'moving';
-    state.step = previous;
-    renderStep({ fromView: state.view, animateView: false, progress: 1 });
-    await animateProgress(1, 0, UNFOLD_MS, smooth);
-    state.phase = 'idle';
-    say('한 접기 되돌렸어요. 다시 밀어 보세요.');
-    focusStep();
-  }
-
-  function goToStep(index) {
-    if (!state.model || state.phase !== 'idle') return;
-    const target = Math.min(Math.max(0, Number(index) || 0), state.step);
-    if (target === state.step) return;
-    state.step = target;
-    /* 돌아가는 자리까지 한 번에 깐 뒤, 그 단계의 '접힌 상태'에서 펼쳐 보인다. */
-    renderStep({ fromView: state.view, animateView: true, progress: 0 });
-    say(`${target + 1}접기로 돌아갔어요.`);
-    focusStep();
-  }
-
-  /** 이 단계의 접기를 천천히 보여 준다 — 밀어보기 전에 한 번 훑어볼 수 있게. */
-  async function replayStep() {
-    const model = state.model;
-    if (!model || state.phase !== 'idle') return;
-    state.phase = 'replay';
-    Sound.click();
-    const step = model.steps[state.step];
-    say(`${step.title} — 이렇게 접혀요.`);
-    els.stage.classList.add('is-replaying');
-    await animateProgress(0, 1, REPLAY_MS, smooth);
-    await hold(REPLAY_HOLD);
-    await animateProgress(1, 0, REPLAY_BACK, smooth);
-    els.stage.classList.remove('is-replaying');
-    state.phase = 'idle';
-    say(step.instruction);
-  }
-
-  /* ── 완성 ────────────────────────────────────────────────────── */
-
-  function finishModel() {
-    const model = state.model;
-    if (!model) return;
-    state.step = model.steps.length;
-    renderProgress();
-    if (els.completionArt) {
-      els.completionArt.innerHTML = Art.finalArt(model.id, { uid: `done-${model.id}` });
-    }
-    setText('completion-title', `${model.name} 완성!`);
-    setText('completion-message', model.completion);
-    setText('completion-progress', `${model.steps.length}접기를 모두 마쳤어요.`);
-    setText('completion-tip', Core.NEXT_TIPS[model.id] || '');
-    renderNextList();
-    showScreen('completion');
-    Sound.complete();
-    vibrate([26, 40, 26]);
-    celebrate([model.color, model.light, model.dark, model.accent, '#ffffff']);
-  }
-
-  /** 완성 화면의 "다음 도안" 칩 — 화면을 벗어나지 않고 바로 이어서 접게. */
-  function renderNextList() {
-    if (!els.nextList) return;
-    els.nextList.replaceChildren();
-    Core.suggestNext(state.saved).forEach((modelId) => {
-      const model = Core.getModel(modelId);
-      if (!model) return;
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'next-card';
-      chip.dataset.model = model.id;
-      const art = document.createElement('span');
-      art.className = 'next-card__art';
-      art.setAttribute('aria-hidden', 'true');
-      art.innerHTML = Art.finalArt(model.id, { uid: `next-${model.id}`, shadow: false });
-      const label = document.createElement('span');
-      label.className = 'next-card__label';
-      label.textContent = `${model.emoji} ${model.name}`;
-      const count = state.saved.progress[model.id] || 0;
-      const hint = document.createElement('small');
-      hint.textContent = state.saved.completed.includes(model.id)
-        ? '다시 접기'
-        : count > 0 ? `${count}접기까지 했어요` : '아직 전이에요';
-      chip.append(art, label, hint);
-      chip.addEventListener('click', () => {
-        Sound.click();
-        startModel(model.id);
+    function renderPlayFrame() {
+      if (state.screen !== 'play' || !playRenderer) return;
+      const scene = S.buildScene(state.model, state.stepIndex, state.progress, {
+        width: state.stageSize,
+        height: state.stageSize,
+        idlePhase: state.busy || state.isUnfolded || state.peekMode ? undefined : state.idlePhase,
+        reducedMotion: prefersReducedMotion(),
+        unfolding: state.unfoldingCrease,
+        unfoldT: state.unfoldT,
+        peekPitch: state.peekPitch,
+        peekYaw: state.peekYaw,
+        ironingProgress: state.ironingProgress,
+        hideGuides: state.isUnfolded || state.peekMode
       });
-      els.nextList.append(chip);
-    });
-  }
-
-  /* ── 접기 입력 ───────────────────────────────────────────────── */
-
-  /** 화면 위 dragHint 축으로 얼마나 밀었는지 0~1 (대칭 접기는 절대값). */
-  function foldDistance(event) {
-    const step = state.model?.steps[state.step];
-    if (!step) return null;
-    const hint = dragHint(step);
-    const deltaX = event.clientX - state.drag.x;
-    const deltaY = event.clientY - state.drag.y;
-    const projected = deltaX * hint.vector.x + deltaY * hint.vector.y;
-    const travel = (hint.mirrored ? Math.abs(projected) : projected) / travelDistance();
-    const distance = Math.hypot(deltaX, deltaY);
-    return { progress: Math.min(1, Math.max(0, travel)), distance, wrongWay: projected < -8 };
-  }
-
-  /** 접을 거리는 지금 종이가 화면에서 얼마나 큰지에서 나온다. */
-  function travelDistance() {
-    const box = els.stage && typeof els.stage.getBoundingClientRect === 'function'
-      ? els.stage.getBoundingClientRect()
-      : { width: 320, height: 320 };
-    const geometry = state.model ? Art.stepGeometry(state.model.id, state.step) : null;
-    const paperSpan = geometry
-      ? Math.min(geometry.box.width, geometry.box.height) * geometry.view.scale
-      : 200;
-    return Math.max(46, (box.width || 320) * DRAG_TRAVEL, paperSpan * DRAG_TRAVEL);
-  }
-
-  function onPointerDown(event) {
-    if (!state.model || state.phase !== 'idle') return;
-    if (state.step >= state.model.steps.length) return;
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    Sound.unlock();
-    state.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
-    state.phase = 'dragging';
-    els.stage.classList.add('is-dragging');
-    if (typeof els.stage.setPointerCapture === 'function') {
-      try { els.stage.setPointerCapture(event.pointerId); } catch (_error) { /* ignore */ }
+      state.lastScene = scene;
+      playRenderer.render(scene, getPaper(state.selectedPaperId));
+      if (guideOverlay) guideOverlay.update(scene);
     }
-  }
 
-  function onPointerMove(event) {
-    if (!state.drag || event.pointerId !== state.drag.id) return;
-    const result = foldDistance(event);
-    if (!result) return;
-    if (result.distance > TAP_SLOP) state.drag.moved = true;
-    setFoldProgress(result.progress);
-    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    if (result.progress > 0.05 && now - state.rustleAt > 220) {
-      state.rustleAt = now;
-      if (typeof Sound.rustle === 'function') Sound.rustle(result.progress);
-    }
-    els.stage.classList.toggle('is-wrong-way', result.wrongWay && result.progress === 0);
-  }
-
-  async function onPointerUp(event) {
-    if (!state.drag || event.pointerId !== state.drag.id || !state.model) return;
-    const step = state.model.steps[state.step];
-    const result = foldDistance(event);
-    const tapped = !state.drag.moved;
-    state.drag = null;
-    state.phase = 'idle';
-    els.stage.classList.remove('is-dragging', 'is-wrong-way');
-    if (typeof els.stage.hasPointerCapture === 'function'
-      && els.stage.hasPointerCapture(event.pointerId)) {
-      try { els.stage.releasePointerCapture(event.pointerId); } catch (_error) { /* ignore */ }
-    }
-    if (!result || !step) return;
-    /* 손가락을 거의 움직이지 않았다면 '접기!' 버튼과 같은 탭으로 본다. */
-    if (tapped || result.distance < TAP_SLOP) {
-      await commitFold();
-      return;
-    }
-    if (result.progress >= COMMIT_AT) {
-      await commitFold();
-      return;
-    }
-    /*중간 지점: 여기까지 접었다가 되돌린다. 손의 노력이 화면에 남아 있어야 한다. */
-    await animateProgress(state.progress, 0, result.progress >= RETURN_AT ? 220 : 140,
-      (t) => 1 - (1 - t) ** 2);
-    if (result.progress > RETURN_AT) {
-      say('거의 다 접었어요. 같은 방향으로 계속 밀어 봐요.');
-      return;
-    }
-    if (result.wrongWay) {
-      Sound.error();
-      say(`반대예요. ${axisOf(step.direction).phrase} 밀어 봐요.`);
-      return;
-    }
-    if (result.distance > TAP_SLOP) {
-      Sound.error();
-      say(`${axisOf(step.direction).phrase} 밀어야 접혀요. 다시 한 번!`);
-    }
-  }
-
-  function onPointerCancel() {
-    if (!state.drag) return;
-    state.drag = null;
-    state.phase = 'idle';
-    els.stage.classList.remove('is-dragging', 'is-wrong-way');
-    void animateProgress(state.progress, 0, 180);
-  }
-
-  function onStageKeydown(event) {
-    if (event.target !== els.stage || !state.model) return;
-    const step = state.model.steps[state.step];
-    if (!step) return;
-    const arrowAxis = {
-      ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
-    }[event.key];
-    const opposite = { up: 'down', down: 'up', left: 'right', right: 'left' };
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      void commitFold();
-    } else if (arrowAxis && arrowAxis === step.direction) {
-      event.preventDefault();
-      void commitFold();
-    } else if (arrowAxis && opposite[arrowAxis] === step.direction) {
-      event.preventDefault();
-      void undoFold();
-    } else if (event.key === 'Backspace' || event.key === 'Delete') {
-      event.preventDefault();
-      void undoFold();
-    }
-  }
-
-  /* ── 소리 · 읽어 주기 ───────────────────────────────────────── */
-
-  function renderSoundButton() {
-    if (!els.soundButton) return;
-    const muted = Sound.isMuted();
-    els.soundButton.setAttribute('aria-pressed', String(!muted));
-    els.soundButton.setAttribute('aria-label', muted ? '효과음 켜기' : '효과음 끄기');
-    els.soundButton.textContent = muted ? '🔇 조용히' : '🔊 소리';
-  }
-
-  function toggleSound() {
-    Sound.setMuted(!Sound.isMuted());
-    renderSoundButton();
-    if (!Sound.isMuted()) Sound.click();
-  }
-
-  function stepText() {
-    const step = state.model?.steps[state.step];
-    return step ? `${step.title}. ${step.instruction}` : '';
-  }
-
-  function bindReadAloud() {
-    if (!els.readButton) return;
-    if (root.AidenReadAloud && typeof root.AidenReadAloud.bindReadButton === 'function') {
-      root.AidenReadAloud.bindReadButton(els.readButton, stepText);
-      return;
-    }
-    els.readButton.addEventListener('click', () => {
-      try {
-        if ('speechSynthesis' in root) {
-          root.speechSynthesis.cancel();
-          const utterance = new root.SpeechSynthesisUtterance(stepText());
-          utterance.lang = 'ko-KR';
-          root.speechSynthesis.speak(utterance);
+    function animateValue(from, to, ms, easeFn, onUpdate, onDone) {
+      if (prefersReducedMotion() || ms <= 0) {
+        onUpdate(to);
+        if (onDone) onDone();
+        return;
+      }
+      const start = performance.now();
+      function tick(now) {
+        const raw = Math.min(1, (now - start) / ms);
+        const val = from + (to - from) * (easeFn ? easeFn(raw) : raw);
+        onUpdate(val);
+        if (raw < 1) {
+          requestAnimationFrame(tick);
+        } else if (onDone) {
+          onDone();
         }
-      } catch (_error) {
-        /* 음성은 선택 기능 */
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function scheduleIdleDemo() {
+      clearTimeout(idleTimer);
+      if (prefersReducedMotion() || state.screen !== 'play' || state.busy || state.isUnfolded) return;
+      idleTimer = setTimeout(function () {
+        if (state.screen === 'play' && !state.busy && state.progress === 0 && !state.isUnfolded) {
+          playGhostDemo();
+        }
+      }, TIMING.IDLE_DEMO_DELAY_MS);
+    }
+
+    /** "이렇게 접혀요" 느린 3D 시연 */
+    function playGhostDemo() {
+      if (state.busy || state.screen !== 'play') return;
+      if (state.isUnfolded) toggleUnfold();
+      state.busy = true;
+      clearTimeout(idleTimer);
+      animateValue(0, 0.92, TIMING.DEMO_MS * 0.6, easeInOutQuad, function (v) {
+        state.progress = v;
+        renderPlayFrame();
+      }, function () {
+        animateValue(0.92, 0, TIMING.DEMO_MS * 0.4, easeOutCubic, function (v) {
+          state.progress = v;
+          renderPlayFrame();
+        }, function () {
+          state.progress = 0;
+          state.busy = false;
+          renderPlayFrame();
+        });
+      });
+    }
+
+    /** 단계 확정: 착지 → 다림질 빛 스윕 → (crease면 펼치기) → 저장 → 다음 단계/완성 */
+    function commitCurrentStep(fromProgress) {
+      if (state.busy) return;
+      state.busy = true;
+      clearTimeout(idleTimer);
+      const step = state.model.steps[state.stepIndex];
+      const type = step.action.type;
+
+      // 동작별 효과음
+      if (audio) {
+        if (type === 'turnOver' || type === 'rotate') audio.playFlipWhoosh();
+        else if (type === 'squashOrOpen' || type === 'reverseFold') audio.playPocketCrinkle();
+      }
+
+      const remainingMs = Math.max(120, Math.round(TIMING.AUTO_FOLD_MS * (1 - fromProgress)));
+      animateValue(fromProgress, 1, remainingMs, easeOutCubic, function (v) {
+        state.progress = v;
+        renderPlayFrame();
+      }, function () {
+        if (audio && (type === 'valley' || type === 'mountain' || type === 'crease')) {
+          audio.playCreaseIron();
+        }
+
+        // 주름 다림질 글로우
+        animateValue(0, 1, TIMING.IRONING_MS, null, function (p) {
+          state.ironingProgress = p;
+          renderPlayFrame();
+        }, function () {
+          state.ironingProgress = 0;
+
+          function finishStep() {
+            const nextCount = state.stepIndex + 1;
+            const saved = C.recordFold(state.progression, state.model.id, nextCount, state.selectedPaperId);
+            saveProgression(saved);
+
+            if (step.milestone) {
+              showMilestone(step.milestone);
+              if (audio) audio.playSuccess(true);
+            } else if (nextCount < state.model.steps.length) {
+              if (audio) audio.playSuccess(false);
+            }
+
+            if (nextCount >= state.model.steps.length) {
+              state.busy = false;
+              enterCompleteScreen();
+            } else {
+              state.stepIndex = nextCount;
+              state.progress = 0;
+              state.unfoldingCrease = false;
+              state.peekPitch = 0;
+              state.peekYaw = 0;
+              state.busy = false;
+              updatePlayChrome();
+              renderPlayFrame();
+              scheduleIdleDemo();
+            }
+          }
+
+          // crease 타입은 주름 확정 후 스르륵 다시 펼쳐지며 영구 주름선 각인!
+          if (type === 'crease') {
+            state.unfoldingCrease = true;
+            animateValue(0, 1, TIMING.UNFOLD_CREASES_MS, easeOutCubic, function (v) {
+              state.progress = v;
+              renderPlayFrame();
+            }, finishStep);
+          } else {
+            finishStep();
+          }
+        });
+      });
+    }
+
+    /** 되돌리기: 이전 단계를 접힌 상태에서 펼쳐 보이는 부드러운 애니메이션 */
+    function undoStep() {
+      if (state.busy || state.stepIndex <= 0) return;
+      state.busy = true;
+      clearTimeout(idleTimer);
+      state.stepIndex -= 1;
+      state.progress = 1;
+      updatePlayChrome();
+      if (audio) audio.playFlipWhoosh();
+      animateValue(1, 0, TIMING.AUTO_FOLD_MS * 0.85, easeOutCubic, function (v) {
+        state.progress = v;
+        renderPlayFrame();
+      }, function () {
+        state.progress = 0;
+        state.busy = false;
+        updatePlayChrome();
+        renderPlayFrame();
+        scheduleIdleDemo();
+      });
+    }
+
+    function toggleUnfold() {
+      if (state.busy) return;
+      state.isUnfolded = !state.isUnfolded;
+      if (btnUnfoldToggle) btnUnfoldToggle.setAttribute('aria-pressed', state.isUnfolded ? 'true' : 'false');
+      if (audio) audio.playPocketCrinkle();
+      animateValue(state.unfoldT, state.isUnfolded ? 1 : 0, 420, easeInOutQuad, function (v) {
+        state.unfoldT = v;
+        renderPlayFrame();
+      });
+    }
+
+    // --- 포인터 인터랙션 (직접 플랩 잡기 / 축 사영 드래그 / 탭 / 3D 엿보기) ---
+    function bindPlayStageEvents() {
+      if (!elStageBox) return;
+      let pointerId = null;
+      let startX = 0, startY = 0;
+      let lastX = 0, lastY = 0;
+      let draggingPeek = false;
+      let wrongDirWarned = false;
+
+      elStageBox.addEventListener('pointerdown', function (e) {
+        if (state.screen !== 'play' || state.busy || state.isUnfolded) return;
+        pointerId = e.pointerId;
+        startX = lastX = e.clientX;
+        startY = lastY = e.clientY;
+        wrongDirWarned = false;
+        draggingPeek = state.peekMode || e.button === 2 || e.shiftKey;
+        clearTimeout(idleTimer);
+        if (elStageBox.setPointerCapture) {
+          try { elStageBox.setPointerCapture(pointerId); } catch (_) {}
+        }
+      });
+
+      elStageBox.addEventListener('pointermove', function (e) {
+        if (pointerId === null || e.pointerId !== pointerId) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const stepDx = e.clientX - lastX;
+        const stepDy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        if (draggingPeek) {
+          state.peekYaw = Math.max(-40, Math.min(40, state.peekYaw + stepDx * 0.35));
+          state.peekPitch = Math.max(-34, Math.min(12, state.peekPitch - stepDy * 0.28));
+          renderPlayFrame();
+          return;
+        }
+
+        // 기하 파생 foldAxis(+y 위쪽 → 화면 -y 변환)에 사영
+        const axis = state.lastScene ? state.lastScene.foldAxis : { x: 0, y: 1 };
+        const screenAxisX = axis.x;
+        const screenAxisY = -axis.y;
+        const projPx = dx * screenAxisX + dy * screenAxisY;
+        const dragSpan = Math.max(120, state.stageSize * 0.44);
+        const ratio = projPx / dragSpan;
+
+        if (ratio < -0.18 && !wrongDirWarned) {
+          wrongDirWarned = true;
+          if (audio) audio.playError();
+          showFeedback('화살표 방향으로 밀어볼까요?', 1500);
+        }
+
+        const nextP = Math.max(0, Math.min(1, ratio));
+        if (Math.abs(nextP - state.progress) > 0.004) {
+          const speed = Math.hypot(stepDx, stepDy) / 24;
+          if (audio) audio.playRustle(speed, nextP);
+          state.progress = nextP;
+          renderPlayFrame();
+        }
+      });
+
+      function onPointerEnd(e) {
+        if (pointerId === null || e.pointerId !== pointerId) return;
+        const moved = Math.hypot(e.clientX - startX, e.clientY - startY);
+        pointerId = null;
+
+        if (draggingPeek) {
+          if (!state.peekMode) {
+            animateValue(1, 0, 260, easeOutCubic, function (v) {
+              state.peekPitch *= v;
+              state.peekYaw *= v;
+              renderPlayFrame();
+            }, function () { state.peekPitch = 0; state.peekYaw = 0; renderPlayFrame(); });
+          }
+          return;
+        }
+
+        if (moved < TIMING.TAP_MAX_PX) {
+          commitCurrentStep(0);
+          return;
+        }
+
+        if (state.progress >= TIMING.COMMIT_THRESHOLD) {
+          commitCurrentStep(state.progress);
+        } else {
+          if (state.progress >= TIMING.ENCOURAGE_THRESHOLD) {
+            showFeedback('거의 다 접었어요! 조금만 더 밀어주세요!', 1600);
+          }
+          animateValue(state.progress, 0, 260, easeOutCubic, function (v) {
+            state.progress = v;
+            renderPlayFrame();
+          }, function () {
+            state.progress = 0;
+            renderPlayFrame();
+            scheduleIdleDemo();
+          });
+        }
+      }
+
+      elStageBox.addEventListener('pointerup', onPointerEnd);
+      elStageBox.addEventListener('pointercancel', onPointerEnd);
+    }
+
+    // --- 3. 살아있는 3D 완성 무대 (Phase 5: 360° 턴테이블 + 놀이 액션 + 타임랩스 + 컨페티) ---
+    function enterCompleteScreen() {
+      state.orbitPitch = 48;
+      state.orbitYaw = 28;
+      state.completeUnfoldT = 0;
+      state.completeIsUnfolded = false;
+      state.finalePlaying = false;
+      state.finalePhase = 0;
+      state.timelapseActive = false;
+
+      if (elCompleteName) elCompleteName.textContent = state.model.name + ' 완성!';
+      if (elCompletePraise) {
+        elCompletePraise.textContent = PRAISES[state.praiseIndex % PRAISES.length];
+        state.praiseIndex++;
+      }
+      if (btnFinalePlay && state.model.finaleAction) {
+        btnFinalePlay.textContent = state.model.finaleAction.label;
+      }
+      if (btnCompleteUnfold) btnCompleteUnfold.textContent = '펼쳐 보기';
+
+      showScreen('complete');
+      if (audio) audio.playComplete();
+      if (typeof navigator !== 'undefined' && navigator.vibrate && !prefersReducedMotion()) {
+        try { navigator.vibrate([40, 60, 80]); } catch (_) {}
+      }
+      if (!prefersReducedMotion()) launchConfetti();
+    }
+
+    function renderCompleteScreen() {
+      if (state.screen !== 'complete' || !completeRenderer) return;
+      const m = state.model;
+      const paper = getPaper(state.selectedPaperId);
+      let stepIdx = m.steps.length;
+      let prog = 0;
+      let pitch = state.orbitPitch;
+      let yaw = state.orbitYaw;
+
+      if (state.timelapseActive) {
+        stepIdx = Math.min(m.steps.length - 1, state.timelapseStep);
+        prog = state.timelapseT;
+        pitch = 68;
+        yaw = 12 * Math.sin(state.timelapseStep * 0.6);
+      } else if (state.finalePlaying) {
+        const act = m.finaleAction ? m.finaleAction.id : '';
+        const ph = state.finalePhase;
+        if (act === 'flap') {
+          // 실제 3D 종이학 날개 힌지를 부드럽게 펄럭임!
+          stepIdx = m.steps.length - 1;
+          prog = 0.72 + 0.28 * Math.sin(ph * 4.5);
+          pitch = 46 + 5 * Math.sin(ph * 4.5);
+        } else if (act === 'fly') {
+          // 3D 비행기 선회 비행!
+          yaw = state.orbitYaw + ph * 90;
+          pitch = 40 + 16 * Math.sin(ph * 2.2);
+        } else if (act === 'float') {
+          // 3D 종이배 물결 흔들림!
+          pitch = 48 + 9 * Math.sin(ph * 2.6);
+          yaw = state.orbitYaw + 14 * Math.cos(ph * 1.9);
+        } else if (act === 'pour') {
+          pitch = 56 + 10 * Math.sin(ph * 3.0);
+        }
+      }
+
+      const scene = S.buildScene(m, stepIdx, prog, {
+        width: state.stageSize,
+        height: state.stageSize,
+        pitchDeg: pitch,
+        yawDeg: yaw,
+        unfoldT: state.timelapseActive ? 0 : state.completeUnfoldT,
+        hideGuides: true,
+        reducedMotion: prefersReducedMotion()
+      });
+      completeRenderer.render(scene, paper);
+    }
+
+    function bindCompleteTurntable() {
+      if (!elCompleteStageBox) return;
+      let ptr = null, lx = 0, ly = 0;
+      elCompleteStageBox.addEventListener('pointerdown', function (e) {
+        ptr = e.pointerId; lx = e.clientX; ly = e.clientY;
+        state.timelapseActive = false;
+        if (elCompleteStageBox.setPointerCapture) {
+          try { elCompleteStageBox.setPointerCapture(ptr); } catch (_) {}
+        }
+      });
+      elCompleteStageBox.addEventListener('pointermove', function (e) {
+        if (ptr === null || e.pointerId !== ptr) return;
+        state.orbitYaw += (e.clientX - lx) * 0.55;
+        state.orbitPitch = Math.max(-70, Math.min(86, state.orbitPitch - (e.clientY - ly) * 0.45));
+        lx = e.clientX; ly = e.clientY;
+        renderCompleteScreen();
+      });
+      function up(e) { if (e.pointerId === ptr) ptr = null; }
+      elCompleteStageBox.addEventListener('pointerup', up);
+      elCompleteStageBox.addEventListener('pointercancel', up);
+    }
+
+    function launchConfetti() {
+      if (!elConfettiCanvas) return;
+      const ctx = elConfettiCanvas.getContext('2d');
+      if (!ctx) return;
+      const w = elConfettiCanvas.width;
+      const h = elConfettiCanvas.height;
+      const colors = ['#F27D72', '#6CB8E6', '#68C4A0', '#F4C95D', '#A88EE0', '#FAF5EB'];
+      const pieces = [];
+      for (let i = 0; i < 110; i++) {
+        pieces.push({
+          x: w * 0.5 + (Math.random() - 0.5) * w * 0.4,
+          y: h * 0.3 + (Math.random() - 0.5) * 40,
+          vx: (Math.random() - 0.5) * 6.5,
+          vy: -3 - Math.random() * 5.5,
+          size: 5 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          color: colors[i % colors.length]
+        });
+      }
+      const tStart = performance.now();
+      function frame(now) {
+        const elapsed = now - tStart;
+        ctx.clearRect(0, 0, w, h);
+        if (elapsed > TIMING.CONFETTI_MS || state.screen !== 'complete') return;
+        const fade = Math.max(0, 1 - Math.max(0, elapsed - 1800) / 1100);
+        ctx.globalAlpha = fade;
+        pieces.forEach(function (p) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.16;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+          ctx.restore();
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // --- 연속 애니메이션 루프 (살랑거림 + 턴테이블 놀이 + 타임랩스) ---
+    let lastTickTime = performance.now();
+    function mainLoop(now) {
+      const dt = Math.min(0.05, (now - lastTickTime) / 1000);
+      lastTickTime = now;
+
+      if (state.screen === 'play' && !state.busy && state.progress === 0 && !state.isUnfolded && !prefersReducedMotion()) {
+        state.idlePhase += dt * 3.1;
+        renderPlayFrame();
+      } else if (state.screen === 'complete') {
+        if (state.timelapseActive) {
+          state.timelapseT += (dt * 1000) / TIMING.TIMELAPSE_STEP_MS;
+          if (state.timelapseT >= 1) {
+            state.timelapseT = 0;
+            state.timelapseStep += 1;
+            if (state.timelapseStep >= state.model.steps.length) {
+              state.timelapseActive = false;
+            }
+          }
+          renderCompleteScreen();
+        } else if (state.finalePlaying && !prefersReducedMotion()) {
+          state.finalePhase += dt;
+          if (state.finalePhase > 3.6) state.finalePlaying = false;
+          renderCompleteScreen();
+        }
+      }
+      rafId = requestAnimationFrame(mainLoop);
+    }
+
+    // --- 버튼 & 키보드 바인딩 ---
+    muteButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (audio) audio.toggleMute();
+        syncMuteUI();
+      });
+    });
+
+    if (btnResumeGo) {
+      btnResumeGo.addEventListener('click', function () {
+        const res = state.progression.resume;
+        if (res) startModel(res.modelId, res.stepIndex, res.paperId);
+      });
+    }
+    if (btnBackSelect) btnBackSelect.addEventListener('click', function () { showScreen('select'); });
+    if (btnFoldNow) btnFoldNow.addEventListener('click', function () { commitCurrentStep(state.progress); });
+    if (btnUndo) btnUndo.addEventListener('click', undoStep);
+    if (btnDemo) btnDemo.addEventListener('click', playGhostDemo);
+    if (btnUnfoldToggle) btnUnfoldToggle.addEventListener('click', toggleUnfold);
+    if (btnPeekToggle) {
+      btnPeekToggle.addEventListener('click', function () {
+        state.peekMode = !state.peekMode;
+        btnPeekToggle.setAttribute('aria-pressed', state.peekMode ? 'true' : 'false');
+        if (!state.peekMode) { state.peekPitch = 0; state.peekYaw = 0; }
+        else showFeedback('화면을 드래그해 3D로 돌려보세요!', 1500);
+        renderPlayFrame();
+      });
+    }
+    if (btnRestartModel) {
+      btnRestartModel.addEventListener('click', function () {
+        if (state.busy || state.stepIndex === 0) return;
+        startModel(state.model.id, 0, state.selectedPaperId);
+        showFeedback('처음 단계로 돌아왔어요!', 1400);
+      });
+    }
+    if (btnReadAloud) {
+      btnReadAloud.addEventListener('click', function () {
+        const step = state.model.steps[state.stepIndex];
+        if (!step) return;
+        const txt = step.title + '. ' + step.hint;
+        if (window.ReadAloud && typeof window.ReadAloud.speak === 'function') {
+          window.ReadAloud.speak(txt);
+        } else if (typeof window !== 'undefined' && window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(txt);
+          u.lang = 'ko-KR';
+          window.speechSynthesis.speak(u);
+        }
+      });
+    }
+
+    if (btnCompleteHome) btnCompleteHome.addEventListener('click', function () { showScreen('select'); });
+    if (btnCompleteAgain) btnCompleteAgain.addEventListener('click', function () { startModel(state.model.id, 0, state.selectedPaperId); });
+    if (btnFinalePlay) {
+      btnFinalePlay.addEventListener('click', function () {
+        state.timelapseActive = false;
+        state.finalePlaying = true;
+        state.finalePhase = 0;
+        if (audio) audio.playSuccess(true);
+      });
+    }
+    if (btnCompleteUnfold) {
+      btnCompleteUnfold.addEventListener('click', function () {
+        state.timelapseActive = false;
+        state.finalePlaying = false;
+        state.completeIsUnfolded = !state.completeIsUnfolded;
+        btnCompleteUnfold.textContent = state.completeIsUnfolded ? '다시 접기' : '펼쳐 보기';
+        if (audio) audio.playPocketCrinkle();
+        animateValue(state.completeUnfoldT, state.completeIsUnfolded ? 1 : 0, 500, easeInOutQuad, function (v) {
+          state.completeUnfoldT = v;
+          renderCompleteScreen();
+        });
+      });
+    }
+    if (btnCompleteTimelapse) {
+      btnCompleteTimelapse.addEventListener('click', function () {
+        state.finalePlaying = false;
+        state.completeUnfoldT = 0;
+        state.timelapseActive = true;
+        state.timelapseStep = 0;
+        state.timelapseT = 0;
+      });
+    }
+
+    // 키보드 접근성 (Enter/Space/화살표 = 접기, Backspace = 되돌리기)
+    document.addEventListener('keydown', function (e) {
+      if (state.screen !== 'play' || state.busy) return;
+      if (e.key === 'Enter' || e.key === ' ' || e.key.indexOf('Arrow') === 0) {
+        e.preventDefault();
+        commitCurrentStep(state.progress);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        undoStep();
       }
     });
-  }
 
-  /* ── 축하 ────────────────────────────────────────────────────── */
-
-  let confettiRaf = 0;
-
-  function celebrate(colors) {
-    if (reducedMotion() || !els.confetti || !els.confetti.getContext) return;
-    const ctx = els.confetti.getContext('2d');
-    if (!ctx) return;
-    const width = root.innerWidth || 800;
-    const height = root.innerHeight || 600;
-    els.confetti.width = width;
-    els.confetti.height = height;
-    const palette = colors.filter(Boolean);
-    /* 작은 종이를 찢어 뿌린 느낌: 길쭉한 사각형이 회전하며 떨어진다. */
-    const pieces = Array.from({ length: 110 }, () => ({
-      x: Math.random() * width,
-      y: -30 - Math.random() * height * 0.5,
-      vx: (Math.random() - 0.5) * 2.4,
-      vy: 2 + Math.random() * 3.4,
-      width: 5 + Math.random() * 7,
-      height: 8 + Math.random() * 8,
-      color: palette[Math.floor(Math.random() * palette.length)],
-      rotation: Math.random() * Math.PI,
-      spin: (Math.random() - 0.5) * 0.24,
-      sway: Math.random() * Math.PI * 2,
-    }));
-    const startedAt = performance.now();
-    if (confettiRaf) root.cancelAnimationFrame(confettiRaf);
-    const frame = (now) => {
-      const elapsed = now - startedAt;
-      ctx.clearRect(0, 0, width, height);
-      ctx.globalAlpha = elapsed > 2400 ? Math.max(0, 1 - (elapsed - 2400) / 500) : 1;
-      pieces.forEach((piece) => {
-        piece.sway += 0.05;
-        piece.x += piece.vx + Math.sin(piece.sway) * 0.7;
-        piece.y += piece.vy;
-        piece.rotation += piece.spin;
-        ctx.save();
-        ctx.translate(piece.x, piece.y);
-        ctx.rotate(piece.rotation);
-        ctx.fillStyle = piece.color;
-        ctx.fillRect(-piece.width / 2, -piece.height / 2, piece.width, piece.height * 0.55);
-        ctx.restore();
-      });
-      if (elapsed < 2900) {
-        confettiRaf = root.requestAnimationFrame(frame);
-      } else {
-        confettiRaf = 0;
-        ctx.clearRect(0, 0, width, height);
-      }
-    };
-    confettiRaf = root.requestAnimationFrame(frame);
-  }
-
-  /* ── 이벤트 · 초기화 ────────────────────────────────────────── */
-
-  function backToModels() {
-    clearTimers();
-    state.model = null;
-    state.step = 0;
-    state.phase = 'idle';
-    state.drag = null;
-    renderModelList();
-    showScreen('models');
-  }
-
-  function onClick(node, handler) {
-    if (node) node.addEventListener('click', handler);
-  }
-
-  function bindEvents() {
-    onClick(byId('back-to-models'), () => {
-      Sound.click();
-      backToModels();
+    // 클라우드 동기화 수신 시 목록 자동 재렌더
+    window.addEventListener('sync-stats-updated', function () {
+      state.progression = loadProgression();
+      if (state.screen === 'select') renderSelectScreen();
     });
-    onClick(byId('choose-another'), () => {
-      Sound.click();
-      backToModels();
-    });
-    onClick(byId('replay-model'), () => {
-      if (!state.model) return;
-      Sound.click();
-      startModel(state.model.id);
-    });
-    onClick(els.foldButton, () => {
-      Sound.unlock();
-      void commitFold();
-    });
-    onClick(els.undoButton, () => void undoFold());
-    onClick(els.replayButton, () => void replayStep());
-    if (els.soundButton) els.soundButton.addEventListener('click', toggleSound);
-    bindReadAloud();
-    els.stage.addEventListener('pointerdown', onPointerDown);
-    els.stage.addEventListener('pointermove', onPointerMove);
-    els.stage.addEventListener('pointerup', onPointerUp);
-    els.stage.addEventListener('pointercancel', onPointerCancel);
-    els.stage.addEventListener('keydown', onStageKeydown);
-    root.addEventListener('cloud-sync-complete', () => {
-      state.saved = readProgress();
-      renderModelList();
-    });
-  }
 
-  let initialized = false;
+    window.addEventListener('resize', function () {
+      if (state.screen === 'play') { resizeStage(elStageBox, playRenderer); renderPlayFrame(); }
+      else if (state.screen === 'complete') { resizeStage(elCompleteStageBox, completeRenderer); renderCompleteScreen(); }
+    });
 
-  function init() {
-    if (initialized) return;
-    initialized = true;
-    state.saved = readProgress();
-    bindEvents();
-    renderModelList();
-    renderSoundButton();
-    showScreen('models');
+    bindPlayStageEvents();
+    bindCompleteTurntable();
+    syncMuteUI();
+    showScreen('select');
+    if (typeof requestAnimationFrame === 'function') {
+      rafId = requestAnimationFrame(mainLoop);
+    }
 
-    /* 시험·디버깅용 표면. 아이 화면은 이 객체를 쓰지 않는다. */
-    root.OrigamiGame = Object.freeze({
-      storageKey: Core.STORAGE_KEY,
-      /* 테스트가 '얼마나 오래 걸리는 동작인지' 상수를 복제하지 않도록 그대로 노출한다. */
-      timings: Object.freeze({
-        STEP_MS,
-        FOLD_MS,
-        LAND_MS,
-        UNFOLD_MS,
-        STITCH_MS,
-        REPLAY_MS,
-        REPLAY_HOLD,
-        REPLAY_BACK,
-        COMMIT_AT,
-        RETURN_AT,
-        TAP_SLOP,
-        DRAG_TRAVEL,
-      }),
-      startModel,
-      fold: () => commitFold(),
-      undo: () => undoFold(),
-      replayStep: () => replayStep(),
-      setFoldProgress,
-      getState() {
+    // --- 기존 계약 호환 테스트 표면 (window.OrigamiGame) ---
+    const api = {
+      TIMING: TIMING,
+      getState: function () {
         return {
-          screen: document.body.dataset.screen,
-          modelId: state.model ? state.model.id : null,
-          step: state.step,
-          phase: state.phase,
-          progress: Core.normalizeProgress(state.saved),
+          screen: state.screen,
+          modelId: state.model.id,
+          stepIndex: state.stepIndex,
+          totalSteps: state.model.steps.length,
+          progress: state.progress,
+          paperId: state.selectedPaperId,
+          busy: state.busy,
+          progression: state.progression
         };
       },
-    });
+      startModel: startModel,
+      foldCurrent: function () { commitCurrentStep(state.progress); },
+      undo: undoStep,
+      toggleUnfold: toggleUnfold,
+      playDemo: playGhostDemo,
+      destroy: function () {
+        clearTimeout(idleTimer);
+        if (rafId) cancelAnimationFrame(rafId);
+      }
+    };
+
+    root.OrigamiGame = api;
+    return api;
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  } else {
-    init();
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initOrigamiApp);
+    } else {
+      initOrigamiApp();
+    }
   }
-})(typeof window !== 'undefined' ? window : globalThis);
+})(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -41,7 +41,7 @@ for (const id of REQUIRED_IDS) {
 const EXPECTED_SCRIPT_ORDER = [
   'mesh3d.js', 'fold.js', 'solvers3d.js', 'core.js',
   'scene.js', 'finale-fx.js', 'render-canvas.js', 'art.js',
-  'audio.js', 'origami.js'
+  'audio.js', 'origami-storage.js', 'origami-input.js', 'origami.js'
 ];
 let lastIdx = -1;
 for (const src of EXPECTED_SCRIPT_ORDER) {

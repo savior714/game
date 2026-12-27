@@ -15,7 +15,7 @@ last_verified: 2026-12-26
 - Math curriculum skill → mastery → adaptive daily goal vertical slice는 **구현되어 동작 중**이다(`learning/math/{skills,evidence,mastery,adaptive-selector,daily-goal,placement,retention,choices}.js`).
 - child-facing 기능은 확인된 Supabase 로그인 session이 필수이며, session이 없거나 확인할 수 없으면 `learning/auth/auth-gate.js`가 fail-closed로 차단한다.
 - 종이접기 자유 놀이(`games/origami/index.html`)는 로그인 gate를 유지하되 학습 적격·5분 제한 없이 컵·비행기·배·학 4개 도안(총 42단계)을 제공한다. 놀이 시간 하루 상한(`shared/domain/play-allowance.js`)을 다른 보상 게임과 동일하게 적용하고, 진행 키 `aidengame.origami.progression`은 SyncEngine과 LocalBackup의 게임 진행 목록에 등록되어 있다. 보호자 화면에는 `games/origami/guardian-summary.js` 요약 카드가 마운트되고 `cloud-sync-complete` 때 갱신된다. 이어 접기는 도안 1건만 저장하는 단일 `resume`을 의도적으로 유지한다(다른 도안을 열면 이전 이어 접기가 덮어써진다). 렌더·동작 결함의 진단·교정·검증 내역은 `docs/troubleshooting.md` 장부가 소유한다.
-- 에이전트 작업 스킬 `blast-radius`(변경의 파급 범위와 안전 근거를 실행으로 증명)와 `correct`(반복 실수를 클래스로 묶어 최고 수준에서 차단)를 pstack(백노프로프 미러, MIT)에서 사본으로 들였다. 원본은 `~/Documents/emr-live/opencode-config/opencode-skills/`이고 전역 스킬 디렉터리에 심링크되어 있다. 원칙 3개(측정 수치, 컨텍스트 방어, 전제 공격)는 전역 AGENTS.md의 작업 원칙 절이 소유한다.
+- pstack(백노프로프 미러, MIT)에서는 스킬을 들이지 않는다. 요지 — 변경의 안전 사실 하나를 실행으로 증명, 반복 교정은 최고 수준에서 차단, 측정 수치·컨텍스트·전제 원칙 — 만 이 저장소 AGENTS.md 실행 규칙 11~15에 문구로 흡수했다. 2026-12-27 결정: 전역 설정(emr 저장소)에는 남기지 않는다.
 
 ## Verified baseline
 

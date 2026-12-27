@@ -809,6 +809,12 @@
     const guides = (!isCompletedView && state && !o.hideGuides)
       ? buildGuides(prevMesh, state, cam, t)
       : { type: 'none', opacity: 0, creaseSegments: [], arrows: [], ghosts: [], targets: [] };
+    // 접기 진행 중(t=0)에는 가이드가 켜져 있다가 접기·다림질을 거쳐 펼침으로 넘어간다.
+    // 펼침 구간에서 가이드 불투명도를 진행도에서 다시 그리면 0→1로 튀어 접기 동작이
+    // 되살아 난 것처럼 보이므로, 펼침 중에는 가이드를 숨긴다.
+    if (o.unfolding && actionType === 'crease') {
+      guides.opacity = 0;
+    }
 
     // 8. 주름 확정 다림질(Ironing) 세그먼트
     const ironingLines = (o.ironingProgress > 0 && guides.creaseSegments.length)

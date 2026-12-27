@@ -353,7 +353,9 @@
       });
 
       out.faces = renderedFaces;
-      if (isCrease && effT >= 0.999) {
+      // 영구 주름선: 접힌 채(effT=1)와 펼침 중(unfolding) 내내 보여 준다.
+      // 펼침 중에는 주름이 확정된 상태이므로 주름선이 사라지면 접기가 되돌아간 것처럼 보인다.
+      if (isCrease && (effT >= 0.999 || (opts && opts.unfolding))) {
         out.creases = nextMesh.creases.slice();
       }
       return out;

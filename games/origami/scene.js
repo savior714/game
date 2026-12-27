@@ -331,8 +331,6 @@
 
   // --- 전순서(Painter's Order) 정렬 헬퍼 ---
 
-  const STACK_DEPTH_BIAS = 0.0025;
-
   function safeNum(v) {
     return typeof v === 'number' && Number.isFinite(v) ? v : 0;
   }
@@ -352,45 +350,36 @@
     return Math.abs(sum) * 0.5;
   }
 
-  // 평면 메시에서 면의 초기 법선 z 부호(+1 / -1) — 접기 전 위상 방향의 기준값
-  function computeFaceNormalZ(verts) {
-    if (!verts || verts.length < 3) return 1;
-    const v0 = verts[0];
-    let nz = 0;
-    for (let i = 1; i < verts.length - 1; i++) {
-      const v1 = verts[i];
-      const v2 = verts[i + 1];
-      nz += (v1.x - v0.x) * (v2.y - v0.y) - (v1.y - v0.y) * (v2.x - v0.x);
+  // 한 플랩(스트립 무리)의 대표 깊이: 같은 parentId(또는 자기 면)의 중심 깊이 평균.
+  // 스트립 6개가 중심 깊이로 서로를 넘나들며 순서가 왕복하는 깜빡임을 막는다.
+  function buildGroupDepthMap(polygons) {
+    const sums = Object.create(null);
+    const counts = Object.create(null);
+    for (let i = 0; i < polygons.length; i++) {
+      const p = polygons[i];
+      const key = p.parentId !== undefined ? 'p' + p.parentId : 'f' + p.id;
+      sums[key] = (sums[key] || 0) + safeNum(p.avgCamZ);
+      counts[key] = (counts[key] || 0) + 1;
     }
-    return nz >= 0 ? 1 : -1;
-  }
-
-  // 접기 전(prevMesh) 면 ID → 법선 z 부호 맵. 스트립 분할 면은 parentId로 부모를 조회한다.
-  function buildBaseNormalSignMap(prevMesh) {
     const map = Object.create(null);
-    const faces = (prevMesh && prevMesh.faces) ? prevMesh.faces : [];
-    for (let i = 0; i < faces.length; i++) {
-      const f = faces[i];
-      map[String(f.id)] = computeFaceNormalZ(f.verts);
+    for (const key in sums) {
+      // 대칭 기하의 그룹 간 부동소수 차이는 1e-6 수준으로 요동쳐 순서가 프레임마다 뒤집힌다.
+      // 4자리 반올림으로 소음을 없앤다(서로 다른 그룹의 실제 깊이 차는 이보다 훨씬 크다).
+      map[key] = Math.round((sums[key] / counts[key]) * 10000) / 10000;
     }
     return map;
   }
 
-  // 동일 layerBucket 내 전체 다각형이 공유하는 평면 정렬 여부 (추이성 보장을 위해 버킷+액션 타입에만 의존)
-  function isCoplanarBucket(actionType, layerBucket) {
-    if (actionType === 'rotate' || actionType === 'turnOver') return true;
-    if ((actionType === 'valley' || actionType === 'mountain' || actionType === 'crease') && layerBucket === 0) {
-      return true;
-    }
-    return false;
+  function groupKeyOf(p) {
+    return p.parentId !== undefined ? 'p' + p.parentId : 'f' + p.id;
   }
 
   function comparePolygons(a, b) {
     if (a._sortBucket !== b._sortBucket) return a._sortBucket - b._sortBucket;
-    if (a._sortPrimary !== b._sortPrimary) return a._sortPrimary - b._sortPrimary;
+    if (a._sortGroup !== b._sortGroup) return a._sortGroup - b._sortGroup;
+    if (a._sortStrip !== b._sortStrip) return a._sortStrip - b._sortStrip;
     if (a._sortRank !== b._sortRank) return a._sortRank - b._sortRank;
     if (a._sortNegZ !== b._sortNegZ) return a._sortNegZ - b._sortNegZ;
-    if (a._sortStrip !== b._sortStrip) return a._sortStrip - b._sortStrip;
     if (a._sortId !== b._sortId) return a._sortId < b._sortId ? -1 : 1;
     return a._sortIdx - b._sortIdx;
   }
@@ -398,37 +387,25 @@
   /**
    * 단항 키 튜플 사전식 정렬: 각 다각형의 키는 자기 속성만으로 계산되므로
    * 반대칭성·추이성이 수학적으로 보장된다(구 비교기의 쌍별 임계/단항 부호 결함 제거).
-   * 평면 버킷은 위상 stackRank 순, 3D 버킷은 연속 깊이(-avgCamZ) + 겹 보정 순.
+   * 1차 버킷, 2차 플랩 그룹 대표 깊이(원경 먼저), 3차 스트립 순서(같은 무리는 항상 같은 순서),
+   * 4차 겹 위상(카메라 쪽 기준, 프레임 안에서 항상 같은 부호), 5차 자기 중심 깊이.
    */
-  function sortPolygonsDeterministic(polygons, actionType, camFrontSide, baseSignMap, turnOverStackSign) {
-    const camSign = camFrontSide ? 1 : -1;
-
+  function sortPolygonsDeterministic(polygons, camSign, groupDepthMap) {
     for (let i = 0; i < polygons.length; i++) {
       const p = polygons[i];
       const bucket = safeNum(p.layerBucket);
       const rank = safeNum(p.stackRank);
       const avgCamZ = safeNum(p.avgCamZ);
-      const coplanar = isCoplanarBucket(actionType, bucket);
+      const gKey = groupKeyOf(p);
+      const groupDepth = groupDepthMap[gKey];
+      const gDepth = (typeof groupDepth === 'number' && Number.isFinite(groupDepth)) ? groupDepth : avgCamZ;
 
-      let stackSign;
-      if (coplanar) {
-        stackSign = (actionType === 'turnOver')
-          ? ((turnOverStackSign === 1 || turnOverStackSign === -1) ? turnOverStackSign : camSign)
-          : camSign;
-      } else {
-        const key = p.parentId !== undefined ? String(p.parentId) : String(p.id);
-        const baseSign = (baseSignMap && baseSignMap[key] === -1) ? -1 : 1;
-        const faceSign = p.facingCam ? 1 : -1;
-        stackSign = baseSign * faceSign;
-      }
-
-      const signedRank = stackSign * rank;
       p._sortBucket = bucket;
       // Painter's Order(오름차순 = 먼저 그릴 뒤쪽 → 나중 그릴 앞쪽)
-      p._sortPrimary = coplanar ? signedRank : (-avgCamZ + signedRank * STACK_DEPTH_BIAS);
-      p._sortRank = signedRank;
+      p._sortGroup = -gDepth;
+      p._sortStrip = p.stripIndex !== undefined ? p.stripIndex : -1;
+      p._sortRank = camSign * rank;
       p._sortNegZ = -avgCamZ;
-      p._sortStrip = safeNum(p.stripIndex);
       p._sortId = p.id !== undefined ? String(p.id) : '';
       p._sortIdx = i;
     }
@@ -817,13 +794,8 @@
 
     // 4. BSP 버킷 + 깊이 + 위상 stackRank 결정론적 정렬 (Painter's Order: 먼저 그릴 것 → 앞)
     //    단항 키 튜플 사전식 비교 — 쌍별 임계·단항 부호 결함 없이 대칭·추이 보장
-    const baseSignMap = buildBaseNormalSignMap(prevMesh);
-    let turnOverStackSign = 0;
-    if (actionType === 'turnOver' && activeMesh.faces.length) {
-      const sheetNormal = M.faceNormal(activeMesh.faces[0].verts);
-      turnOverStackSign = M.dot(sheetNormal, cam.back) >= 0 ? 1 : -1;
-    }
-    sortPolygonsDeterministic(polygons, actionType, camFrontSide, baseSignMap, turnOverStackSign);
+    const groupDepthMap = buildGroupDepthMap(polygons);
+    sortPolygonsDeterministic(polygons, camFrontSide ? 1 : -1, groupDepthMap);
 
     // 5. 작업대 앰비언트 그림자 실루엣 (z=0 바탕 면들)
     const tableShadowPolys = polygons

@@ -496,3 +496,41 @@ def test_e2e_keyboard_contextmenu_and_tablet_landscape(browser, static_server):
         assert not errors, f"키보드·우클릭·태블릿 가로 오류: {errors}"
     finally:
         ctx.close()
+
+
+def test_e2e_service_worker_offline_reload(browser, static_server):
+    """⑨ 오프라인: 서비스 워커가 쉘을 캐싱해 네트워크 없이 새로고침해도 페이지가 열린다"""
+    ctx = browser.new_context(
+        viewport={"width": 1280, "height": 840}, reduced_motion="reduce"
+    )
+    page = ctx.new_page()
+    page.add_init_script(
+        "if (!sessionStorage.getItem('__origami_e2e_cleared')) {"
+        "  localStorage.clear();"
+        "  sessionStorage.setItem('__origami_e2e_cleared', '1');"
+        "}"
+        "window.supabase = { createClient: () => ({ auth: { "
+        "getSession: async () => ({ data: { session: { user: { email: 'tester@aiden.test' } } } }), "
+        "onAuthStateChange: () => {} } }) };"
+    )
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.goto(f"{static_server}/games/origami/index.html", wait_until="networkidle")
+        page.wait_for_selector("#screen-select:not([hidden])")
+
+        # 서비스 워커 등록과 사전 캐시 완료를 기다린다.
+        sw_state = page.evaluate(
+            "() => navigator.serviceWorker.ready.then(r => (r.active ? r.active.state : 'none'))"
+        )
+        assert sw_state == "activated", f"서비스 워커 미활성: {sw_state}"
+
+        # 오프라인 전환 후 새로고침: 쉘이 캐시에서 서빙되고 게이트(mock 세션)가 열린다.
+        ctx.set_offline(True)
+        page.reload(wait_until="load")
+        page.wait_for_selector("#screen-select:not([hidden])", timeout=10000)
+        assert page.evaluate("navigator.serviceWorker.controller !== null"), "새로고침 페이지가 워커 제어 없음"
+        assert page.locator(".ori-model-card").count() == 4
+        assert not errors, f"오프라인 새로고침 오류: {errors}"
+    finally:
+        ctx.close()

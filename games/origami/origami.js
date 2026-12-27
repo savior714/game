@@ -1048,6 +1048,15 @@
       rafId = requestAnimationFrame(mainLoop);
     }
 
+    // 오프라인 캐시: http(s)로 열린 페이지에서만 등록한다(file:// 등에서는 무의미).
+    if (typeof navigator !== 'undefined' && navigator.serviceWorker &&
+        typeof location !== 'undefined' &&
+        (location.protocol === 'https:' || location.protocol === 'http:')) {
+      try {
+        navigator.serviceWorker.register('origami-sw.js', { scope: './' });
+      } catch (_) { /* 등록 실패는 플레이에 영향이 없다 */ }
+    }
+
     // --- 기존 계약 호환 테스트 표면 (window.OrigamiGame) ---
     const api = {
       TIMING: TIMING,

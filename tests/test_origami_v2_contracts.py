@@ -133,3 +133,17 @@ def test_memory_records_four_models_and_passed_browser_tests():
     assert "3개 도안" not in memory
     assert "4개 도안" in memory
     assert "Chromium 실행 파일이 없어 현재 BLOCKED" not in memory
+
+
+def test_service_worker_caches_shell_and_is_registered():
+    """오프라인 캐시: 서비스 워커가 쉘·게이트·상한 모듈·supabase CDN을 캐싱하고 origami.js가 등록한다"""
+    sw = (ORIGAMI_DIR / "origami-sw.js").read_text(encoding="utf-8")
+    for asset in (
+        "index.html", "styles.css", "origami.js", "origami-input.js", "origami-storage.js",
+        "../../learning/auth/auth-gate.js", "../../learning/auth/auth.js",
+        "../../shared/domain/play-allowance.js", "../../learning/sync/sync-engine.js",
+    ):
+        assert asset in sw, f"서비스 워커 사전 캐시 목록 누락: {asset}"
+    assert "supabase-js@2" in sw, "게이트가 쓰는 supabase CDN 스크립트 캐싱 누락"
+    js = (ORIGAMI_DIR / "origami.js").read_text(encoding="utf-8")
+    assert "navigator.serviceWorker.register('origami-sw.js'" in js

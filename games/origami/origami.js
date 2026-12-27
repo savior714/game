@@ -71,6 +71,17 @@
     sculpt3D: '입체 완성!'
   };
 
+  // 회전 단계는 배지에 방향·각도를 함께 보여 준다 (초딩이 밀기 전에 방향을 먼저 인지)
+  function formatActionBadge(action) {
+    if (!action) return '접기';
+    if (action.type === 'rotate') {
+      const deg = action.angleDeg || -90;
+      const dir = deg < 0 ? '시계 ↻' : '반시계 ↺';
+      return '종이 돌리기 · ' + dir + ' ' + Math.abs(Math.round(deg)) + '°';
+    }
+    return ACTION_LABELS[action.type] || '접기';
+  }
+
   const TIMING = {
     COMMIT_THRESHOLD: 0.62,
     ENCOURAGE_THRESHOLD: 0.24,
@@ -473,7 +484,7 @@
 
       if (elPlayModelName) elPlayModelName.textContent = m.name;
       if (elStepCounter) elStepCounter.textContent = (state.stepIndex + 1) + ' / ' + m.steps.length;
-      if (elActionBadge) elActionBadge.textContent = ACTION_LABELS[step.action.type] || '접기';
+      if (elActionBadge) elActionBadge.textContent = formatActionBadge(step.action);
       if (elStepTitle) elStepTitle.textContent = step.title;
       if (elStepHint) elStepHint.textContent = step.hint;
       if (elStepAnnouncer) {

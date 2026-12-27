@@ -329,11 +329,120 @@
     };
   }
 
+  // --- 전순서(Painter's Order) 정렬 헬퍼 ---
+
+  const STACK_DEPTH_BIAS = 0.0025;
+
+  function safeNum(v) {
+    return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+  }
+
+  function smoothstep(edge0, edge1, x) {
+    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function polygonArea2D(pts) {
+    let sum = 0;
+    for (let i = 0, n = pts.length; i < n; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % n];
+      sum += a.x * b.y - b.x * a.y;
+    }
+    return Math.abs(sum) * 0.5;
+  }
+
+  // 평면 메시에서 면의 초기 법선 z 부호(+1 / -1) — 접기 전 위상 방향의 기준값
+  function computeFaceNormalZ(verts) {
+    if (!verts || verts.length < 3) return 1;
+    const v0 = verts[0];
+    let nz = 0;
+    for (let i = 1; i < verts.length - 1; i++) {
+      const v1 = verts[i];
+      const v2 = verts[i + 1];
+      nz += (v1.x - v0.x) * (v2.y - v0.y) - (v1.y - v0.y) * (v2.x - v0.x);
+    }
+    return nz >= 0 ? 1 : -1;
+  }
+
+  // 접기 전(prevMesh) 면 ID → 법선 z 부호 맵. 스트립 분할 면은 parentId로 부모를 조회한다.
+  function buildBaseNormalSignMap(prevMesh) {
+    const map = Object.create(null);
+    const faces = (prevMesh && prevMesh.faces) ? prevMesh.faces : [];
+    for (let i = 0; i < faces.length; i++) {
+      const f = faces[i];
+      map[String(f.id)] = computeFaceNormalZ(f.verts);
+    }
+    return map;
+  }
+
+  // 동일 layerBucket 내 전체 다각형이 공유하는 평면 정렬 여부 (추이성 보장을 위해 버킷+액션 타입에만 의존)
+  function isCoplanarBucket(actionType, layerBucket) {
+    if (actionType === 'rotate' || actionType === 'turnOver') return true;
+    if ((actionType === 'valley' || actionType === 'mountain' || actionType === 'crease') && layerBucket === 0) {
+      return true;
+    }
+    return false;
+  }
+
+  function comparePolygons(a, b) {
+    if (a._sortBucket !== b._sortBucket) return a._sortBucket - b._sortBucket;
+    if (a._sortPrimary !== b._sortPrimary) return a._sortPrimary - b._sortPrimary;
+    if (a._sortRank !== b._sortRank) return a._sortRank - b._sortRank;
+    if (a._sortNegZ !== b._sortNegZ) return a._sortNegZ - b._sortNegZ;
+    if (a._sortStrip !== b._sortStrip) return a._sortStrip - b._sortStrip;
+    if (a._sortId !== b._sortId) return a._sortId < b._sortId ? -1 : 1;
+    return a._sortIdx - b._sortIdx;
+  }
+
+  /**
+   * 단항 키 튜플 사전식 정렬: 각 다각형의 키는 자기 속성만으로 계산되므로
+   * 반대칭성·추이성이 수학적으로 보장된다(구 비교기의 쌍별 임계/단항 부호 결함 제거).
+   * 평면 버킷은 위상 stackRank 순, 3D 버킷은 연속 깊이(-avgCamZ) + 겹 보정 순.
+   */
+  function sortPolygonsDeterministic(polygons, actionType, camFrontSide, baseSignMap, turnOverStackSign) {
+    const camSign = camFrontSide ? 1 : -1;
+
+    for (let i = 0; i < polygons.length; i++) {
+      const p = polygons[i];
+      const bucket = safeNum(p.layerBucket);
+      const rank = safeNum(p.stackRank);
+      const avgCamZ = safeNum(p.avgCamZ);
+      const coplanar = isCoplanarBucket(actionType, bucket);
+
+      let stackSign;
+      if (coplanar) {
+        stackSign = (actionType === 'turnOver')
+          ? ((turnOverStackSign === 1 || turnOverStackSign === -1) ? turnOverStackSign : camSign)
+          : camSign;
+      } else {
+        const key = p.parentId !== undefined ? String(p.parentId) : String(p.id);
+        const baseSign = (baseSignMap && baseSignMap[key] === -1) ? -1 : 1;
+        const faceSign = p.facingCam ? 1 : -1;
+        stackSign = baseSign * faceSign;
+      }
+
+      const signedRank = stackSign * rank;
+      p._sortBucket = bucket;
+      // Painter's Order(오름차순 = 먼저 그릴 뒤쪽 → 나중 그릴 앞쪽)
+      p._sortPrimary = coplanar ? signedRank : (-avgCamZ + signedRank * STACK_DEPTH_BIAS);
+      p._sortRank = signedRank;
+      p._sortNegZ = -avgCamZ;
+      p._sortStrip = safeNum(p.stripIndex);
+      p._sortId = p.id !== undefined ? String(p.id) : '';
+      p._sortIdx = i;
+    }
+
+    polygons.sort(comparePolygons);
+    return polygons;
+  }
+
   /**
    * 들려 있는 플랩의 3D 정점을 주 광원 방향으로 바닥 평면(z=0)에 투영해 그림자 폴리곤 생성
+   * — maxZ 컷오프를 에르미트 램프로 부드럽게 만들고, 면적×리프트 가중치를 실어 렌더러 가중평균에 쓴다.
    */
-  function computeCastShadows(activeMesh, cam, actionType) {
-    if (actionType === 'mountain' || actionType === 'rotate') return [];
+  function computeCastShadows(activeMesh, cam, actionType, camFrontSide) {
+    if (actionType === 'mountain' || actionType === 'rotate' || camFrontSide === false) return [];
     const shadows = [];
 
     activeMesh.faces.forEach(function (f) {
@@ -344,8 +453,9 @@
         if (v.z > 0) sumZ += v.z;
         if (v.z > maxZ) maxZ = v.z;
       });
-      if (maxZ < 0.004) return;
+      if (maxZ <= 0.002) return;
 
+      const liftFade = smoothstep(0.002, 0.035, maxZ);
       const avgZ = sumZ / f.verts.length;
       const projPts = f.verts.map(function (v) {
         const zClamped = Math.max(0, v.z);
@@ -355,11 +465,14 @@
         return { x: p2.x, y: p2.y };
       });
 
+      const area = Math.max(1, polygonArea2D(projPts));
+      const rawAlpha = Math.max(0.04, 0.20 / (1 + avgZ * 2.5));
       shadows.push({
         points: projPts,
         avgZ: avgZ,
         blurPx: 2.5 + Math.min(26, avgZ * 34),
-        alpha: Math.max(0.05, 0.22 / (1 + avgZ * 2.5))
+        alpha: rawAlpha * liftFade,
+        weight: area * liftFade
       });
     });
 
@@ -368,9 +481,85 @@
 
   // --- 요시자와-랜들렛 가이드 씬 생성 ---
 
+  // 가이드 불투명도: 접기류는 드래그 즉시 페이드, 회전은 확정 임계(0.62)까지 선명 유지
+  function computeGuideOpacity(type, progress) {
+    const p = Math.max(0, Math.min(1, progress || 0));
+    if (type === 'rotate') {
+      if (p <= 0.62) return 1 - p * 0.25; // 확정 임계(0.62)까지 1.00 → 0.845 유지
+      return Math.max(0, 0.845 * (1 - (p - 0.62) / 0.32));
+    }
+    return Math.max(0, 1 - p * 2.4);
+  }
+
+  // 회전 단계 가이드: 진행 방향(foldAxis↘)과 같은 시계 이중 아크 + 최종 위치 유령 + 착지 링 + 각도 라벨
+  function buildRotateGuides(prevMesh, state, cam, fade) {
+    const b = M.meshBounds3D(prevMesh);
+    const cx = (b.minX + b.maxX) / 2;
+    const cy = (b.minY + b.maxY) / 2;
+    const rad = Math.max(b.maxX - b.minX, b.maxY - b.minY) * 0.58;
+    const deg = (state.guide && state.guide.angleDeg) || -90;
+    const isCW = deg < 0;
+
+    // foldAxis(시계: (1,-1,0)→화면↘)와 현 방향을 일치: 12시(0.52π) → 3시(0.02π) 시계 스윕
+    const a0 = isCW ? Math.PI * 0.52 : -Math.PI * 0.02;
+    const a1 = isCW ? Math.PI * 0.02 : Math.PI * 0.48;
+    const am = (a0 + a1) / 2;
+    const outerR = rad * 1.04;
+    const innerR = rad * 0.90;
+    const ctrlFactor = 1.29; // 90° 원호 정점이 정확히 r에 놓이는 2차 베지어 제어반경
+    const innerInset = isCW ? -0.06 : 0.06;
+
+    const outerEnd = projectPoint(cam, M.v3(cx + outerR * Math.cos(a1), cy + outerR * Math.sin(a1), 0.02));
+    const labelPt = projectPoint(cam, M.v3(cx + rad * 1.28 * Math.cos(am), cy + rad * 1.28 * Math.sin(am), 0.05));
+
+    // 최종 방향 유령 윤곽(회전 완료 메시 state.next) — 기존 ghosts 스키마 { kind, points } 준수
+    const ghosts = [];
+    if (state.next && state.next.faces) {
+      state.next.faces.forEach(function (f) {
+        const pts = f.verts.map(function (v) {
+          const p = projectPoint(cam, M.v3(v.x, v.y, 0.005));
+          return { x: p.x, y: p.y };
+        });
+        ghosts.push({ kind: 'rotate', points: pts });
+      });
+    }
+
+    // 착지 링 — 기존 targets 스키마 { x, y } 준수(반지름은 art.js에서 고정)
+    const targets = [{ x: outerEnd.x, y: outerEnd.y }];
+
+    return {
+      type: 'rotate',
+      opacity: fade,
+      creaseSegments: [],
+      arrows: [
+        {
+          kind: 'rotate',
+          start: projectPoint(cam, M.v3(cx + outerR * Math.cos(a0), cy + outerR * Math.sin(a0), 0.02)),
+          ctrl: projectPoint(cam, M.v3(cx + outerR * ctrlFactor * Math.cos(am), cy + outerR * ctrlFactor * Math.sin(am), 0.05)),
+          end: outerEnd
+        },
+        {
+          kind: 'rotateInner',
+          start: projectPoint(cam, M.v3(cx + innerR * Math.cos(a0 + innerInset), cy + innerR * Math.sin(a0 + innerInset), 0.02)),
+          ctrl: projectPoint(cam, M.v3(cx + innerR * ctrlFactor * Math.cos(am), cy + innerR * ctrlFactor * Math.sin(am), 0.04)),
+          end: projectPoint(cam, M.v3(cx + innerR * Math.cos(a1 - innerInset), cy + innerR * Math.sin(a1 - innerInset), 0.02))
+        }
+      ],
+      ghosts: ghosts,
+      targets: targets,
+      labels: [
+        {
+          x: labelPt.x,
+          y: labelPt.y,
+          text: (isCW ? '↻ ' : '↺ ') + Math.abs(Math.round(deg)) + '°'
+        }
+      ]
+    };
+  }
+
   function buildGuides(prevMesh, state, cam, progress) {
     const type = state.actionType;
-    const fade = Math.max(0, 1 - progress * 2.4); // 드래그 시작하면 부드럽게 페이드아웃
+    const fade = computeGuideOpacity(type, progress);
 
     // 복합 3D 접기(squashOrOpen / reverseFold / sculpt3D) 커스텀 3D 아치 화살표 투영
     if (Array.isArray(state.guideArrows3D) && state.guideArrows3D.length) {
@@ -415,27 +604,7 @@
     }
 
     if (type === 'rotate') {
-      const b = M.meshBounds3D(prevMesh);
-      const cx = (b.minX + b.maxX) / 2;
-      const cy = (b.minY + b.maxY) / 2;
-      const rad = Math.max(b.maxX - b.minX, b.maxY - b.minY) * 0.58;
-      const deg = (state.guide && state.guide.angleDeg) || -90;
-      const a0 = Math.PI * 0.35;
-      const a1 = a0 + (deg < 0 ? -Math.PI * 0.45 : Math.PI * 0.45);
-      const am = (a0 + a1) / 2;
-      return {
-        type: 'rotate',
-        opacity: fade,
-        creaseSegments: [],
-        arrows: [{
-          kind: 'rotate',
-          start: projectPoint(cam, M.v3(cx + rad * Math.cos(a0), cy + rad * Math.sin(a0), 0.02)),
-          ctrl: projectPoint(cam, M.v3(cx + rad * 1.18 * Math.cos(am), cy + rad * 1.18 * Math.sin(am), 0.05)),
-          end: projectPoint(cam, M.v3(cx + rad * Math.cos(a1), cy + rad * Math.sin(a1), 0.02))
-        }],
-        ghosts: [],
-        targets: []
-      };
+      return buildRotateGuides(prevMesh, state, cam, fade);
     }
 
     // valley / mountain / crease
@@ -631,6 +800,7 @@
 
       polygons.push({
         id: f.id,
+        parentId: f.parentId,
         points: projVerts,
         stackRank: f.stackRank,
         layerBucket: layerBucket,
@@ -646,27 +816,22 @@
     });
 
     // 4. BSP 버킷 + 깊이 + 위상 stackRank 결정론적 정렬 (Painter's Order: 먼저 그릴 것 → 앞)
-    polygons.sort(function (a, b) {
-      if (a.layerBucket !== b.layerBucket) {
-        return a.layerBucket - b.layerBucket;
-      }
-      // 동일 평면/밀착 겹(ΔcamZ < 0.015)은 절대 깜빡이지 않도록 위상 stackRank 우선
-      const dz = b.avgCamZ - a.avgCamZ;
-      if (Math.abs(dz) > 0.015) {
-        return dz; // camZ 큰 것(멀리 있는 것) 먼저
-      }
-      // 같은 평면에서는 카메라를 향한 쪽이 위로 오도록 stackRank 방향 결정
-      const rankSign = a.facingCam ? 1 : -1;
-      return (a.stackRank - b.stackRank) * rankSign;
-    });
+    //    단항 키 튜플 사전식 비교 — 쌍별 임계·단항 부호 결함 없이 대칭·추이 보장
+    const baseSignMap = buildBaseNormalSignMap(prevMesh);
+    let turnOverStackSign = 0;
+    if (actionType === 'turnOver' && activeMesh.faces.length) {
+      const sheetNormal = M.faceNormal(activeMesh.faces[0].verts);
+      turnOverStackSign = M.dot(sheetNormal, cam.back) >= 0 ? 1 : -1;
+    }
+    sortPolygonsDeterministic(polygons, actionType, camFrontSide, baseSignMap, turnOverStackSign);
 
     // 5. 작업대 앰비언트 그림자 실루엣 (z=0 바탕 면들)
     const tableShadowPolys = polygons
       .filter(function (p) { return !p.isMovingFlap || actionType === 'turnOver' || actionType === 'rotate'; })
       .map(function (p) { return p.points; });
 
-    // 6. 실시간 플랩 투사 그림자
-    const castShadows = computeCastShadows(activeMesh, cam, actionType);
+    // 6. 실시간 플랩 투사 그림자 (뒷면 관찰 시 종이 위 얹힘 방지)
+    const castShadows = computeCastShadows(activeMesh, cam, actionType, camFrontSide);
 
     // 7. 요시자와-랜들렛 가이드
     const guides = (!isCompletedView && state && !o.hideGuides)
@@ -690,6 +855,7 @@
       polygons: polygons,
       tableShadowPolys: tableShadowPolys,
       castShadows: castShadows,
+      shadowUnderPaper: actionType === 'turnOver',
       guides: guides,
       ironingLines: ironingLines,
       ironingProgress: o.ironingProgress || 0,
@@ -727,6 +893,7 @@
     projectPoint: projectPoint,
     fitCamera: fitCamera,
     buildScene: buildScene,
-    hitTestMovingFlap: hitTestMovingFlap
+    hitTestMovingFlap: hitTestMovingFlap,
+    comparePolygons: comparePolygons
   };
 });

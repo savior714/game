@@ -42,14 +42,14 @@
         const len = Math.floor(ctx.sampleRate * 1.0);
         noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
         const data = noiseBuf.getChannelData(0);
-        // 핑크 성향 부드러운 종이 노이즈
+        // 핑크 성향 부드러운 종이 노이즈 — 하드 클리핑 대신 tanh 소프트 제한
         let b0 = 0, b1 = 0, b2 = 0;
         for (let i = 0; i < len; i++) {
           const white = Math.random() * 2 - 1;
           b0 = 0.997 * b0 + white * 0.029;
           b1 = 0.985 * b1 + white * 0.032;
           b2 = 0.950 * b2 + white * 0.048;
-          data[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + white * 0.18) * 1.8));
+          data[i] = Math.tanh((b0 + b1 + b2 + white * 0.08) * 0.85);
         }
       }
       return ctx;
@@ -84,27 +84,35 @@
       osc.stop(t0 + dur + 0.02);
     }
 
-    function playFilteredNoise(startOffset, dur, freqStart, freqEnd, q, gainVal) {
+    function playFilteredNoise(startOffset, dur, freqStart, freqEnd, q, gainVal, opts) {
       const c = ensureContext();
       if (!c || !noiseBuf) return;
       const t0 = c.currentTime + (startOffset || 0);
+      const safeDur = Math.max(0.03, dur || 0.12);
+      const filterType = (opts && opts.filterType) || 'bandpass';
+      const rawAttack = (opts && typeof opts.attack === 'number')
+        ? opts.attack
+        : Math.min(0.03, safeDur * 0.25);
+      const attack = Math.max(0.008, Math.min(rawAttack, safeDur * 0.55));
+      const peakGain = Math.max(0.001, gainVal || 0.08);
+
       const src = c.createBufferSource();
       src.buffer = noiseBuf;
       const filter = c.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.Q.setValueAtTime(q || 1.6, t0);
-      filter.frequency.setValueAtTime(freqStart, t0);
-      filter.frequency.exponentialRampToValueAtTime(Math.max(80, freqEnd), t0 + dur);
+      filter.type = filterType;
+      filter.Q.setValueAtTime(q || 0.8, t0);
+      filter.frequency.setValueAtTime(Math.max(80, freqStart), t0);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(80, freqEnd), t0 + safeDur);
 
       const g = c.createGain();
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(gainVal || 0.16, t0 + Math.min(0.03, dur * 0.25));
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      g.gain.linearRampToValueAtTime(peakGain, t0 + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + safeDur);
 
       src.connect(filter);
       filter.connect(g);
       g.connect(c.destination);
-      src.start(t0, Math.random() * 0.4, dur + 0.02);
+      src.start(t0, Math.random() * 0.4, safeDur + 0.02);
     }
 
     /** 드래그 중 실시간 종이 쓸림 (접힘 각도 sin(πt)에 따라 필터 공명 변조) */
@@ -114,27 +122,58 @@
       lastRustleAt = now;
       const clamped = Math.max(0.15, Math.min(1, intensity || 0.5));
       const arc = Math.sin(Math.PI * Math.max(0, Math.min(1, progress || 0.5)));
-      const f0 = 900 + arc * 1300;
-      playFilteredNoise(0, 0.13, f0, f0 * 0.78, 1.8, 0.09 * clamped);
+      const f0 = 1050 + arc * 850;
+      playFilteredNoise(0, 0.16, f0, f0 * 0.84, 0.85, 0.052 * clamped, {
+        filterType: 'bandpass',
+        attack: 0.038
+      });
     }
 
-    /** 착지 + 손톱으로 주름선을 스윽 다리는 소리 */
+    /** 착지 + 손톱으로 주름선을 스윽 다리는 소리 (뭉근한 종이 안착) */
     function playCreaseIron() {
-      playFilteredNoise(0, 0.055, 650, 320, 1.2, 0.18);      // 찰싹 착지
-      playFilteredNoise(0.04, 0.24, 3200, 1650, 2.4, 0.14);  // 스으윽 다림질
+      // 1) 뭉근한 종이 안착 몸통 (저역 로우패스 + 둥근 32ms 어택)
+      playFilteredNoise(0.000, 0.13, 340, 210, 0.70, 0.075, {
+        filterType: 'lowpass',
+        attack: 0.032
+      });
+      // 2) 종이 사이 빠져나가는 부드러운 공기 결
+      playFilteredNoise(0.008, 0.11, 1400, 950, 0.65, 0.030, {
+        filterType: 'bandpass',
+        attack: 0.025
+      });
+      // 3) 손가락으로 접선 다림질 (저-Q 따뜻한 쓸림)
+      playFilteredNoise(0.055, 0.24, 2100, 1350, 0.85, 0.055, {
+        filterType: 'bandpass',
+        attack: 0.045
+      });
     }
 
-    /** 종이 뒤집기/회전 휘릭 소리 */
+    /** 종이 뒤집기/회전 휘릭 소리 (가벼운 색종이 스르륵) */
     function playFlipWhoosh() {
-      playFilteredNoise(0, 0.14, 240, 580, 1.3, 0.15);
-      playFilteredNoise(0.11, 0.16, 560, 210, 1.4, 0.12);
+      playFilteredNoise(0.000, 0.17, 620, 1150, 0.75, 0.052, {
+        filterType: 'bandpass',
+        attack: 0.045
+      });
+      playFilteredNoise(0.120, 0.15, 480, 240, 0.70, 0.055, {
+        filterType: 'lowpass',
+        attack: 0.035
+      });
     }
 
-    /** 사각주머니·모자·꽃잎 펼칠 때 바스락 3연타 */
+    /** 사각주머니·모자·꽃잎 펼칠 때 바스락 (부드러운 두 결 + 눌러 안착) */
     function playPocketCrinkle() {
-      playFilteredNoise(0.00, 0.08, 1800, 1100, 2.0, 0.12);
-      playFilteredNoise(0.07, 0.09, 2300, 1300, 2.2, 0.13);
-      playFilteredNoise(0.15, 0.11, 1500, 900, 1.8, 0.11);
+      playFilteredNoise(0.000, 0.095, 1550, 1050, 0.95, 0.048, {
+        filterType: 'bandpass',
+        attack: 0.022
+      });
+      playFilteredNoise(0.085, 0.115, 1900, 1200, 0.90, 0.052, {
+        filterType: 'bandpass',
+        attack: 0.028
+      });
+      playFilteredNoise(0.165, 0.130, 360, 220, 0.70, 0.060, {
+        filterType: 'lowpass',
+        attack: 0.032
+      });
     }
 
     /** 단계 성공 차임 (마일스톤이면 3화음 아르페지오) */

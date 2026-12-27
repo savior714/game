@@ -229,10 +229,12 @@
         }
         if (split.neg) {
           split.neg.id = nextId++;
+          split.neg.parentId = face.id;
           nextPool.push(split.neg);
         }
         if (split.pos) {
           split.pos.id = nextId++;
+          split.pos.parentId = face.id;
           movingGroups[gIdx].faces.push(split.pos);
         }
       });

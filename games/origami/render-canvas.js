@@ -270,13 +270,22 @@
 
     /**
      * Layer 3: 들려 있는 플랩의 실시간 투사 그림자 (단일 블러 버킷 최적화)
+     * — 면적×리프트 가중 평균으로 스트립 분할·진입/이탈 시 프레임별 뜀 제거
      */
     function drawCastShadows(shadows) {
-      if (!shadows.length) return;
-      let sumBlur = 0, sumAlpha = 0;
-      shadows.forEach(function (s) { sumBlur += s.blurPx; sumAlpha += s.alpha; });
-      const avgBlur = sumBlur / shadows.length;
-      const avgAlpha = sumAlpha / shadows.length;
+      if (!shadows || !shadows.length) return;
+      let sumW = 0, sumBlurW = 0, sumAlphaW = 0;
+      for (let i = 0; i < shadows.length; i++) {
+        const s = shadows[i];
+        const w = (typeof s.weight === 'number' && s.weight > 0) ? s.weight : 1;
+        sumW += w;
+        sumBlurW += s.blurPx * w;
+        sumAlphaW += s.alpha * w;
+      }
+      if (sumW <= 0) return;
+      const avgBlur = sumBlurW / sumW;
+      const avgAlpha = sumAlphaW / sumW;
+      if (avgAlpha < 0.002) return;
 
       ctx.save();
       ctx.shadowColor = 'rgba(42, 30, 18, ' + avgAlpha.toFixed(3) + ')';
@@ -452,18 +461,23 @@
       drawTableShadow(scene.tableShadowPolys);
 
       // Layer 2 & 3: 바탕 면 → 실시간 투사 그림자 → 들린 이동 플랩 순으로 자연 합성
+      // (turnOver은 전체 종이가 뒤집히므로 책상 위·모든 종이 아래에 그림자)
+      const hasCastShadows = Boolean(scene.castShadows && scene.castShadows.length);
       let shadowsDrawn = false;
+      if (hasCastShadows && scene.shadowUnderPaper) {
+        drawCastShadows(scene.castShadows);
+        shadowsDrawn = true;
+      }
       for (let i = 0; i < scene.polygons.length; i++) {
         const poly = scene.polygons[i];
-        if (!shadowsDrawn && poly.layerBucket > 0 && scene.castShadows.length) {
+        if (!shadowsDrawn && hasCastShadows && (poly.layerBucket > 0 || poly.isMovingFlap)) {
           drawCastShadows(scene.castShadows);
           shadowsDrawn = true;
         }
         drawPaperPolygon(poly, p, scene.paperWidth, scene.paperHeight);
       }
-      if (!shadowsDrawn && scene.castShadows.length) {
-        drawCastShadows(scene.castShadows);
-      }
+      // 루프 후 fallback 없음: 그림자는 자기를 드리운 이동 플랩 앞에 그려져야 하므로
+      // 모든 종이 면 위에 얹힐 물리적 이유가 없음(그림자 원천 면은 항상 isMovingFlap).
 
       // Layer 4: 다림질 확정 빛 스윕
       if (scene.ironingProgress > 0 && scene.ironingLines.length) {

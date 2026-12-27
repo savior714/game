@@ -65,6 +65,7 @@
   function cloneFace(f) {
     return {
       id: f.id,
+      parentId: f.parentId,
       verts: f.verts.map(cloneVert),
       frontUp: f.frontUp,
       stackRank: f.stackRank,

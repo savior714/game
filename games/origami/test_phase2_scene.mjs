@@ -125,6 +125,104 @@ for (const model of C.MODELS) {
   assert.ok(unfoldScene.polygons.some((p) => p.creases.length > 0), `${model.id} 전개도에 주름선이 없음`);
 }
 
+// 1-g. 전순서 비교기 불변식: 전 도안 × 전 단계 × 21프레임 — 인접 역전 0, 반대칭성·추이성 성립
+{
+  const SWEEP = 21;
+  let checked = 0;
+  for (const model of C.MODELS) {
+    for (let i = 0; i < model.steps.length; i++) {
+      for (let k = 0; k < SWEEP; k++) {
+        const t = k / (SWEEP - 1);
+        const scene = S.buildScene(model, i, t, { width: STAGE_W, height: STAGE_H });
+        const polys = scene.polygons;
+        // (a) 최종 순서가 비교기 키의 비감소 순이어야 한다(인접 역전 0)
+        for (let j = 1; j < polys.length; j++) {
+          assert.ok(S.comparePolygons(polys[j - 1], polys[j]) <= 0,
+            `${model.id} ${i} t=${t.toFixed(2)} 인접 역전`);
+        }
+        // (b) 반대칭성: cmp(a,b) === -cmp(b,a)
+        if (polys.length > 1) {
+          const a = polys[0];
+          const b = polys[polys.length - 1];
+          assert.equal(S.comparePolygons(a, b), -S.comparePolygons(b, a),
+            `${model.id} ${i} t=${t.toFixed(2)} 반대칭성 위반`);
+        }
+        // (c) 추이성: a≤b, b≤c면 a≤c
+        if (polys.length > 2) {
+          const a = polys[0];
+          const b = polys[(polys.length / 2) | 0];
+          const c = polys[polys.length - 1];
+          if (S.comparePolygons(a, b) <= 0 && S.comparePolygons(b, c) <= 0) {
+            assert.ok(S.comparePolygons(a, c) <= 0,
+              `${model.id} ${i} t=${t.toFixed(2)} 추이성 위반`);
+          }
+        }
+        checked++;
+      }
+    }
+  }
+  console.log(`\n✓ 전순서 비교기 불변식: ${checked}프레임, 인접 역전 0, 반대칭성·추이성 성립`);
+}
+
+// 1-h. 투사 그림자 레이어링·프레임 간 연속성 (종이 위 얹힘 0, 알파 급반전 0)
+{
+  let shadowFrames = 0;
+  for (const model of C.MODELS) {
+    for (let i = 0; i < model.steps.length; i++) {
+      let prevAvg = null;
+      for (let k = 0; k <= 20; k++) {
+        const t = k / 20;
+        const scene = S.buildScene(model, i, t, { width: STAGE_W, height: STAGE_H });
+        const sh = scene.castShadows;
+        if (!sh.length) { prevAvg = null; continue; }
+        shadowFrames++;
+        if (scene.actionType === 'turnOver') {
+          // 뒤집기: 책상 위·전체 종이 아래
+          assert.ok(scene.shadowUnderPaper === true, `${model.id} ${i} turnOver shadowUnderPaper 누락`);
+        } else {
+          // 그림자를 드리울 이동 플랩이 반드시 존재해야 렌더러가 종이 아래에 삽입한다
+          assert.ok(scene.polygons.some((p) => p.layerBucket > 0 || p.isMovingFlap),
+            `${model.id} ${i} t=${t} 그림자 위 이동 플랩 없음`);
+          assert.ok(scene.shadowUnderPaper !== true, `${model.id} ${i} 불필요한 shadowUnderPaper`);
+        }
+        // 연속성: 가중 평균 알파가 인접 프레임에서 급반전하지 않는다(구 하드 컷오프 0→0.22 점프 방지)
+        let sumW = 0, sumA = 0;
+        sh.forEach((s) => { sumW += s.weight; sumA += s.alpha * s.weight; });
+        const avg = sumA / sumW;
+        if (prevAvg !== null) {
+          assert.ok(Math.abs(avg - prevAvg) < 0.15,
+            `${model.id} ${i} t=${t} 그림자 알파 급변 ${prevAvg.toFixed(3)}→${avg.toFixed(3)}`);
+        }
+        prevAvg = avg;
+      }
+    }
+  }
+  console.log(`✓ 투사 그림자 레이어링·연속성: 그림자 ${shadowFrames}프레임, 종이 위 얹힘 0, 알파 급변 없음`);
+}
+
+// 1-i. plane-5 회전 가이드: 이중 시계 아크 + 방향 라벨 + 유령 윤곽 + 착지 링 + 페이드 유지
+{
+  const plane = C.getModel('plane');
+  const rotIdx = plane.steps.findIndex((s) => s.action.type === 'rotate');
+  assert.ok(rotIdx >= 0, 'plane에 rotate 단계 없음');
+  const scene = S.buildScene(plane, rotIdx, 0.5, { width: STAGE_W, height: STAGE_H });
+  const g = scene.guides;
+  assert.equal(g.type, 'rotate');
+  assert.equal(g.arrows.length, 2, '회전 이중 아크 누락');
+  assert.equal(g.arrows[0].kind, 'rotate');
+  assert.equal(g.arrows[1].kind, 'rotateInner');
+  assert.ok(g.labels && g.labels.length === 1 && g.labels[0].text === '↻ 90°', '회전 방향 라벨 누락');
+  assert.ok(g.ghosts.length > 0, '회전 유령 윤곽 누락');
+  assert.ok(g.targets.length === 1 && Number.isFinite(g.targets[0].x) && Number.isFinite(g.targets[0].y), '회전 착지 링 누락');
+  assert.ok(g.opacity >= 0.8, `진행도 0.5에서 회전 가이드 페이드: ${g.opacity}`);
+  const svg = A.renderStepSVG(plane, rotIdx, 0,
+    C.PAPERS.find((p) => p.id === plane.defaultPaper) || C.PAPERS[0],
+    { width: STAGE_W, height: STAGE_H });
+  assert.ok(svg.includes('↻ 90°'), '정적 SVG 회전 라벨 누락');
+  assert.ok(!svg.includes('NaN') && !svg.includes('undefined'), '정적 SVG 회전 라벨 NaN/undefined');
+  console.log(`✓ plane-5 회전 가이드: 이중 아크·'↻ 90°' 라벨·유령·착지 링·페이드 유지`);
+}
+
 // 2. Canvas 2D 렌더러: 10종 색종이(단색 + 4종 패턴) 전체 드로우 + 다림질 글로우 스모크 검증
 {
   const mockCanvas = createMockCanvas();

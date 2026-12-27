@@ -14,7 +14,7 @@ last_verified: 2026-12-26
 - 제품 방향과 경계는 `AGENTS.md` 제품 판단 절이 소유한다.
 - Math curriculum skill → mastery → adaptive daily goal vertical slice는 **구현되어 동작 중**이다(`learning/math/{skills,evidence,mastery,adaptive-selector,daily-goal,placement,retention,choices}.js`).
 - child-facing 기능은 확인된 Supabase 로그인 session이 필수이며, session이 없거나 확인할 수 없으면 `learning/auth/auth-gate.js`가 fail-closed로 차단한다.
-- 종이접기 자유 놀이(`games/origami/index.html`)는 로그인 gate를 유지하되 학습 적격·5분 제한 없이 컵·비행기·배·학 4개 도안(총 42단계)을 제공한다. 놀이 시간 하루 상한(`shared/domain/play-allowance.js`)을 다른 보상 게임과 동일하게 적용하고, 진행 키 `aidengame.origami.progression`은 SyncEngine과 LocalBackup의 게임 진행 목록에 등록되어 있다. 보호자 화면에는 `games/origami/guardian-summary.js` 요약 카드가 마운트되고 `cloud-sync-complete` 때 갱신된다. 이어 접기는 도안 1건만 저장하는 단일 `resume`을 의도적으로 유지한다(다른 도안을 열면 이전 이어 접기가 덮어써진다).
+- 종이접기 자유 놀이(`games/origami/index.html`)는 로그인 gate를 유지하되 학습 적격·5분 제한 없이 컵·비행기·배·학 4개 도안(총 42단계)을 제공한다. 놀이 시간 하루 상한(`shared/domain/play-allowance.js`)을 다른 보상 게임과 동일하게 적용하고, 진행 키 `aidengame.origami.progression`은 SyncEngine과 LocalBackup의 게임 진행 목록에 등록되어 있다. 보호자 화면에는 `games/origami/guardian-summary.js` 요약 카드가 마운트되고 `cloud-sync-complete` 때 갱신된다. 이어 접기는 도안 1건만 저장하는 단일 `resume`을 의도적으로 유지한다(다른 도안을 열면 이전 이어 접기가 덮어써진다). 렌더·동작 결함의 진단·교정·검증 내역은 `docs/troubleshooting.md` 장부가 소유한다.
 
 ## Verified baseline
 

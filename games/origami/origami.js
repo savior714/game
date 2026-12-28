@@ -647,51 +647,59 @@
         }
 
         // 주름 다림질 글로우
-        animateValue(0, 1, TIMING.IRONING_MS, null, function (p) {
-          state.ironingProgress = p;
-          renderPlayFrame();
-        }, function () {
-          state.ironingProgress = 0;
+        function finishStep() {
+          const nextCount = state.stepIndex + 1;
+          const saved = C.recordFold(state.progression, state.model.id, nextCount, state.selectedPaperId);
+          storage.saveProgression(saved);
 
-          function finishStep() {
-            const nextCount = state.stepIndex + 1;
-            const saved = C.recordFold(state.progression, state.model.id, nextCount, state.selectedPaperId);
-            storage.saveProgression(saved);
-
-            if (step.milestone) {
-              showMilestone(step.milestone);
-              if (audio) audio.playSuccess(true);
-            } else if (nextCount < state.model.steps.length) {
-              if (audio) audio.playSuccess(false);
-            }
-
-            if (nextCount >= state.model.steps.length) {
-              state.busy = false;
-              enterCompleteScreen();
-            } else {
-              state.stepIndex = nextCount;
-              state.progress = 0;
-              state.unfoldingCrease = false;
-              state.peekPitch = 0;
-              state.peekYaw = 0;
-              state.busy = false;
-              updatePlayChrome();
-              renderPlayFrame();
-              scheduleIdleDemo();
-            }
+          if (step.milestone) {
+            showMilestone(step.milestone);
+            if (audio) audio.playSuccess(true);
+          } else if (nextCount < state.model.steps.length) {
+            if (audio) audio.playSuccess(false);
           }
 
-          // crease 타입은 주름 확정 후 스르륵 다시 펼쳐지며 영구 주름선 각인!
-          if (type === 'crease') {
-            state.unfoldingCrease = true;
-            animateValue(0, 1, TIMING.UNFOLD_CREASES_MS, easeOutCubic, function (v) {
-              state.progress = v;
-              renderPlayFrame();
-            }, finishStep);
+          if (nextCount >= state.model.steps.length) {
+            state.busy = false;
+            enterCompleteScreen();
           } else {
-            finishStep();
+            state.stepIndex = nextCount;
+            state.progress = 0;
+            state.unfoldingCrease = false;
+            state.peekPitch = 0;
+            state.peekYaw = 0;
+            state.busy = false;
+            updatePlayChrome();
+            renderPlayFrame();
+            scheduleIdleDemo();
           }
-        });
+        }
+
+        // crease는 접었다 펴기를 한 동작으로: 접기 끝자리에 다림질 빛이 스치면서
+        // 종이가 곧바로 스르륵 펴지고 영구 주름선이 각인된다. 다림질에서 접힌 채를
+        // 멈추고 두고 펼침을 따로 재생하면 접기가 되돌아간 것처럼 보인다.
+        if (type === 'crease') {
+          state.unfoldingCrease = true;
+          const ironMs = TIMING.IRONING_MS;
+          const unMs = TIMING.UNFOLD_CREASES_MS;
+          animateValue(0, 1, unMs, easeOutCubic, function (v) {
+            state.progress = v;
+            // 다림질 빛은 펼침과 같은 프레임에서 스친다(별도 대기 없이 한 동작).
+            state.ironingProgress = Math.min(1, (v * unMs) / ironMs);
+            renderPlayFrame();
+          }, function () {
+            state.ironingProgress = 0;
+            finishStep();
+          });
+        } else {
+          animateValue(0, 1, TIMING.IRONING_MS, null, function (p) {
+            state.ironingProgress = p;
+            renderPlayFrame();
+          }, function () {
+            state.ironingProgress = 0;
+            finishStep();
+          });
+        }
       });
     }
 

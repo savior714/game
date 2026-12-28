@@ -120,6 +120,7 @@ def test_e2e_cup_full_flow_and_3d_turntable(browser, static_server):
             box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.22, steps=8
         )
         page.mouse.up()
+        wait_ready(page)
         assert page.evaluate("window.OrigamiGame.getState().stepIndex") == 1
 
         # 전개도 토글 확인
@@ -131,7 +132,7 @@ def test_e2e_cup_full_flow_and_3d_turntable(browser, static_server):
 
         # 나머지 단계 완료 → 3D 완성 화면 진입
         for _ in range(6):
-            page.locator("#btn-fold-now").click()
+            fold_once(page)
         page.wait_for_selector("#screen-complete:not([hidden])")
 
         # 360° 턴테이블 드래그 + 물 채우기 놀이 버튼
@@ -172,7 +173,7 @@ def test_e2e_tablet_portrait_768x1024_and_resume(browser, static_server):
 
         # 6단계(모자 마일스톤)까지 접고 새로고침
         for _ in range(6):
-            page.locator("#btn-fold-now").click()
+            fold_once(page)
         assert page.evaluate("window.OrigamiGame.getState().stepIndex") == 6
 
         page.reload(wait_until="networkidle")
@@ -194,6 +195,7 @@ def test_e2e_keyboard_only_crane_completion(browser, static_server):
         page.locator('[data-model-id="crane"]').click()
         page.wait_for_selector("#screen-play:not([hidden])")
         for _ in range(15):
+            wait_ready(page)
             page.keyboard.press("Enter")
         page.wait_for_selector("#screen-complete:not([hidden])")
         assert "종이학" in page.locator("#complete-model-name").text_content()
@@ -221,6 +223,25 @@ def open_guardian_page(browser, base_url, viewport=None):
         f"{base_url}/learning/reward/guardian/index.html", wait_until="networkidle"
     )
     return ctx, page, errors
+
+
+def wait_ready(page, timeout=8000):
+    """접기 애니메이션이 끝나 다음 입력을 받을 수 있는 상태까지 기다린다."""
+    page.wait_for_function(
+        "window.OrigamiGame && window.OrigamiGame.getState().busy === false",
+        timeout=timeout,
+    )
+
+
+def fold_once(page):
+    """'접기!'를 누르고 그 단계의 접기 애니메이션이 끝날 때까지 기다린다.
+
+    접기는 결과로 툭 넘어가지 않고 접히는 과정을 재생하므로(동작 줄이기에서도 짧게
+    재생된다) 누른 직후에 상태를 읽으면 아직 이전 단계다.
+    """
+    wait_ready(page)
+    page.locator("#btn-fold-now").click()
+    wait_ready(page)
 
 
 def seed_origami_progress(page, payload):
@@ -356,7 +377,7 @@ def test_e2e_sync_receive_rerenders_select(browser, static_server):
         # 작업대 플레이 중 수신: 화면이 강제 초기화되지 않고 양쪽 진행도가 모두 보존된다
         page.locator('[data-model-id="cup"]').click()
         page.wait_for_selector("#screen-play:not([hidden])")
-        page.locator("#btn-fold-now").click()
+        fold_once(page)
         assert page.evaluate("window.OrigamiGame.getState().stepIndex") == 1
         page.evaluate("""() => {
             localStorage.setItem('aidengame.origami.progression', JSON.stringify({
@@ -394,7 +415,7 @@ def test_e2e_gallery_same_model_different_paper(browser, static_server):
             page.locator('[data-model-id="cup"]').click()
             page.wait_for_selector("#screen-play:not([hidden])")
             for _ in range(7):
-                page.locator("#btn-fold-now").click()
+                fold_once(page)
             page.wait_for_selector("#screen-complete:not([hidden])")
             page.locator("#btn-complete-home").click()
             page.wait_for_selector("#screen-select:not([hidden])")
@@ -532,7 +553,7 @@ def test_e2e_keyboard_contextmenu_and_tablet_landscape(browser, static_server):
 
         # 완성 화면 진입 후에도 전체화면 버튼 존재 + 가로 넘침 없음
         for _ in range(5):
-            page.locator("#btn-fold-now").click()
+            fold_once(page)
         page.wait_for_selector("#screen-complete:not([hidden])")
         assert page.locator("#btn-fullscreen-complete").is_visible()
         assert not page.evaluate(

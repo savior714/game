@@ -86,13 +86,19 @@
     COMMIT_THRESHOLD: 0.62,
     ENCOURAGE_THRESHOLD: 0.24,
     TAP_MAX_PX: 14,
-    AUTO_FOLD_MS: 420,
-    DEMO_MS: 900,
-    IRONING_MS: 260,
-    UNFOLD_CREASES_MS: 380,
+    // 접기 한 동작: 아이가 "종이가 접히는 과정"을 눈으로 따라갈 수 있는 길이.
+    // 420ms는 중간 자세(플랩이 일어선 순간)를 인지하기 전에 끝나 버려 전환처럼 보였다.
+    FOLD_MS: 640,
+    DEMO_MS: 980,
+    IRONING_MS: 280,
+    UNFOLD_CREASES_MS: 420,
     IDLE_DEMO_DELAY_MS: 3500,
     TIMELAPSE_STEP_MS: 320,
-    CONFETTI_MS: 2900
+    CONFETTI_MS: 2900,
+    // 동작 줄이기(prefers-reduced-motion): 접는 과정 자체는 학습 내용이라 지우지 않고,
+    // 카메라 이동·곡면 탄성만 끈 채로 길이를 줄여 재생한다(0으로 만들면 결과만 툭 바뀐다).
+    REDUCED_MOTION_SCALE: 0.45,
+    REDUCED_MOTION_MAX_MS: 320
   };
 
   function prefersReducedMotion() {
@@ -558,14 +564,19 @@
     }
 
     function animateValue(from, to, ms, easeFn, onUpdate, onDone) {
-      if (prefersReducedMotion() || ms <= 0) {
+      // 동작 줄이기에서는 애니메이션을 "없애지" 않고 줄인다.
+      // 접는 과정이 사라지면 단계가 결과만 툭 바뀌어 무엇을 했는지 알 수 없다.
+      const duration = prefersReducedMotion()
+        ? Math.min(TIMING.REDUCED_MOTION_MAX_MS, ms * TIMING.REDUCED_MOTION_SCALE)
+        : ms;
+      if (duration <= 0 || from === to) {
         onUpdate(to);
         if (onDone) onDone();
         return;
       }
       const start = performance.now();
       function tick(now) {
-        const raw = Math.min(1, (now - start) / ms);
+        const raw = Math.min(1, (now - start) / duration);
         const val = from + (to - from) * (easeFn ? easeFn(raw) : raw);
         onUpdate(val);
         if (raw < 1) {
@@ -637,8 +648,11 @@
         else if (type === 'squashOrOpen' || type === 'reverseFold') audio.playPocketCrinkle();
       }
 
-      const remainingMs = Math.max(120, Math.round(TIMING.AUTO_FOLD_MS * (1 - fromProgress)));
-      animateValue(fromProgress, 1, remainingMs, easeOutCubic, function (v) {
+      // 손으로 이미 밀어 둔 진행도가 있으면 남은 구간만 이어서(급하게) 마무리하고,
+      // 탭·버튼으로 시작한 접기는 천천히 출발해 천천히 착지시킨다.
+      const remainingMs = Math.max(180, Math.round(TIMING.FOLD_MS * (1 - fromProgress)));
+      const foldEase = fromProgress > 0.05 ? easeOutCubic : easeInOutQuad;
+      animateValue(fromProgress, 1, remainingMs, foldEase, function (v) {
         state.progress = v;
         renderPlayFrame();
       }, function () {
@@ -712,7 +726,7 @@
       state.progress = 1;
       updatePlayChrome();
       if (audio) audio.playFlipWhoosh();
-      animateValue(1, 0, TIMING.AUTO_FOLD_MS * 0.85, easeOutCubic, function (v) {
+      animateValue(1, 0, TIMING.FOLD_MS * 0.7, easeOutCubic, function (v) {
         state.progress = v;
         renderPlayFrame();
       }, function () {

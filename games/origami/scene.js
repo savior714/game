@@ -76,15 +76,8 @@
     };
   }
 
-  /**
-   * 3D 메쉬(들)의 바운딩을 안전 여백 안에 딱 맞추는 카메라 자동 피팅
-   */
-  function fitCamera(meshes, stageW, stageH, viewOpts) {
-    const o = viewOpts || {};
-    const padding = o.padding !== undefined ? o.padding : 0.14;
-    const maxScaleRatio = o.maxScaleRatio || 0.78;
-
-    // 1. 대상 메쉬들의 3D 중심 계산
+  /** 메쉬들의 xy 바운딩 중심 (z는 작업대 바닥 0) */
+  function meshesCenter3D(meshes) {
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     meshes.forEach(function (mesh) {
       const b = M.meshBounds3D(mesh);
@@ -93,8 +86,121 @@
       if (b.maxX > maxX) maxX = b.maxX;
       if (b.maxY > maxY) maxY = b.maxY;
     });
+    if (!Number.isFinite(minX)) return M.v3(0, 0, 0);
+    return M.v3((minX + maxX) / 2, (minY + maxY) / 2, 0);
+  }
 
-    const target = M.v3((minX + maxX) / 2, (minY + maxY) / 2, 0);
+  /** 정규화 투영 공간(px, py)에서 메쉬들이 차지하는 범위 */
+  function projectedBounds(meshes, probeCam) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    meshes.forEach(function (mesh) {
+      mesh.faces.forEach(function (f) {
+        f.verts.forEach(function (v) {
+          const pr = projectPoint(probeCam, v);
+          if (pr.px < minX) minX = pr.px;
+          if (pr.px > maxX) maxX = pr.px;
+          if (pr.py < minY) minY = pr.py;
+          if (pr.py > maxY) maxY = pr.py;
+        });
+      });
+    });
+    if (!Number.isFinite(minX) || !Number.isFinite(minY)) {
+      return { minX: -0.5, maxX: 0.5, minY: -0.5, maxY: 0.5 };
+    }
+    return { minX: minX, maxX: maxX, minY: minY, maxY: maxY };
+  }
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  /** 양 끝에서 값과 기울기가 모두 0인 종 모양 창 (접기 중 카메라 연출용) */
+  function bell(t) {
+    const s = Math.sin(Math.PI * Math.max(0, Math.min(1, t)));
+    return s * s;
+  }
+
+  /** 0→1 부드러운 가속·감속 곡선 */
+  function smoothStep(t) {
+    const x = Math.max(0, Math.min(1, t));
+    return x * x * (3 - 2 * x);
+  }
+
+  /**
+   * 투영 범위로부터 무대에 딱 맞는 카메라를 만든다.
+   * probeCam은 각도·거리·타깃(자세)만 빌려 쓴다.
+   */
+  function cameraFromBounds(bounds, stageW, stageH, probeCam, viewOpts) {
+    const o = viewOpts || {};
+    const padding = o.padding !== undefined ? o.padding : 0.14;
+    const maxScaleRatio = o.maxScaleRatio || 0.78;
+
+    const spanX = Math.max(0.25, bounds.maxX - bounds.minX);
+    const spanY = Math.max(0.25, bounds.maxY - bounds.minY);
+    const availW = stageW * (1 - padding * 2);
+    const availH = stageH * (1 - padding * 2);
+    const rawScale = Math.min(availW / spanX, availH / spanY);
+    const maxScale = Math.min(stageW, stageH) * maxScaleRatio;
+    const scale = Math.min(rawScale, maxScale) * (o.zoom || 1);
+
+    // 투영 중심이 정확히 무대 중앙에 오도록 미세 중심 보정
+    const midPx = (bounds.minX + bounds.maxX) / 2;
+    const midPy = (bounds.minY + bounds.maxY) / 2;
+
+    return createCamera({
+      pitchDeg: probeCam.pitchDeg,
+      yawDeg: probeCam.yawDeg,
+      distance: probeCam.dist,
+      target: probeCam.target,
+      scale: scale,
+      cx: stageW / 2 - midPx * scale,
+      cy: stageH / 2 + midPy * scale
+    });
+  }
+
+  /**
+   * 3D 메쉬(들)의 바운딩을 안전 여백 안에 딱 맞추는 카메라 자동 피팅
+   */
+  function fitCamera(meshes, stageW, stageH, viewOpts) {
+    const o = viewOpts || {};
+    const target = meshesCenter3D(meshes);
+    const probeCam = createCamera({
+      pitchDeg: o.pitchDeg !== undefined ? o.pitchDeg : 76,
+      yawDeg: o.yawDeg || 0,
+      distance: o.distance || DEFAULT_CAM_DIST,
+      target: target,
+      scale: 1,
+      cx: 0,
+      cy: 0
+    });
+    return cameraFromBounds(projectedBounds(meshes, probeCam), stageW, stageH, probeCam, o);
+  }
+
+  /**
+   * 접는 동안 카메라가 "연속"으로 움직이게 하는 피팅.
+   *
+   * 단계마다 [이전 자세, 중간 자세, 다음 자세] 전체를 한 번에 피팅하면 진행도와
+   * 무관하게 한 값으로 고정되므로, 단계가 바뀌는 순간 줌·중심이 툭 튄다.
+   * 대신 시작 자세의 범위 → 끝 자세의 범위를 진행도로 보간하고, 중간(가장 입체적인)
+   * 자세의 범위를 양 끝에서 기울기가 0인 창(bell)으로 얹는다. t=0과 t=1에서는 각각
+   * 시작·끝 자세의 피팅값과 정확히 일치하므로 이웃 단계와 이음새 없이 이어진다.
+   */
+  function fitCameraRolling(startMesh, endMesh, midMesh, t, stageW, stageH, viewOpts) {
+    const o = viewOpts || {};
+    const tt = Math.max(0, Math.min(1, t));
+    const padding = o.padding !== undefined ? o.padding : 0.14;
+    const maxScaleRatio = o.maxScaleRatio || 0.78;
+
+    const startTarget = meshesCenter3D([startMesh]);
+    const endTarget = meshesCenter3D([endMesh]);
+    const relief = bell(tt);
+
+    // 카메라는 시작→끝 자세의 중심만 따라간다. 중간 자세의 무게중심까지 섞으면
+    // 접는 동안 화면이 옆으로 흔들려 아이가 종이를 놓친다.
+    const target = M.v3(
+      lerp(startTarget.x, endTarget.x, tt),
+      lerp(startTarget.y, endTarget.y, tt),
+      0
+    );
+
     const probeCam = createCamera({
       pitchDeg: o.pitchDeg !== undefined ? o.pitchDeg : 76,
       yawDeg: o.yawDeg || 0,
@@ -105,31 +211,64 @@
       cy: 0
     });
 
-    // 2. 정규화 투영 공간(px, py) 범위 측정
-    let pMinX = Infinity, pMaxX = -Infinity, pMinY = Infinity, pMaxY = -Infinity;
-    meshes.forEach(function (mesh) {
-      mesh.faces.forEach(function (f) {
-        f.verts.forEach(function (v) {
-          const pr = projectPoint(probeCam, v);
-          if (pr.px < pMinX) pMinX = pr.px;
-          if (pr.px > pMaxX) pMaxX = pr.px;
-          if (pr.py < pMinY) pMinY = pr.py;
-          if (pr.py > pMaxY) pMaxY = pr.py;
-        });
-      });
-    });
+    function measure(bounds) {
+      const spanX = Math.max(0.25, bounds.maxX - bounds.minX);
+      const spanY = Math.max(0.25, bounds.maxY - bounds.minY);
+      const availW = stageW * (1 - padding * 2);
+      const availH = stageH * (1 - padding * 2);
+      const rawScale = Math.min(availW / spanX, availH / spanY);
+      const maxScale = Math.min(stageW, stageH) * maxScaleRatio;
+      return {
+        scale: Math.min(rawScale, maxScale) * (o.zoom || 1),
+        centerX: (bounds.minX + bounds.maxX) / 2,
+        centerY: (bounds.minY + bounds.maxY) / 2
+      };
+    }
 
-    const spanX = Math.max(0.25, pMaxX - pMinX);
-    const spanY = Math.max(0.25, pMaxY - pMinY);
-    const availW = stageW * (1 - padding * 2);
-    const availH = stageH * (1 - padding * 2);
-    const rawScale = Math.min(availW / spanX, availH / spanY);
-    const maxScale = Math.min(stageW, stageH) * maxScaleRatio;
-    const scale = Math.min(rawScale, maxScale) * (o.zoom || 1);
+    const bStart = projectedBounds([startMesh], probeCam);
+    const bEnd = projectedBounds([endMesh], probeCam);
+    const bMid = projectedBounds([startMesh, endMesh, midMesh], probeCam);
+    // 지금 그리는 자세는 언제나 화면 안에 있어야 한다(중간 자세 봉투만으로는
+    // t=0.25 같은 지점에서 종이가 무대 밖으로 살짝 나갈 수 있다).
+    const bNow = o.currentMesh ? projectedBounds([o.currentMesh], probeCam) : null;
 
-    // 투영 중심이 정확히 무대 중앙에 오도록 미세 중심 보정
-    const midPx = (pMinX + pMaxX) / 2;
-    const midPy = (pMinY + pMaxY) / 2;
+    const startFit = measure(bStart);
+    const endFit = measure(bEnd);
+    const cxPx = lerp(startFit.centerX, endFit.centerX, tt);
+    const cyPx = lerp(startFit.centerY, endFit.centerY, tt);
+
+    // 스케일은 로그 공간에서 보간한다. 선형 보간은 종이가 작아질수록 확대 속도가
+    // 빨라져 착지 순간에 카메라가 튀어 들어가는 것처럼 보인다.
+    const baseScale = Math.exp(lerp(Math.log(startFit.scale), Math.log(endFit.scale), tt));
+
+    // 중간(가장 입체적인) 자세가 필요로 하는 만큼만, 화면 중심은 고정한 채 넓힌다.
+    let midHalfW = Math.max(cxPx - bMid.minX, bMid.maxX - cxPx);
+    let midHalfH = Math.max(cyPx - bMid.minY, bMid.maxY - cyPx);
+    if (bNow) {
+      midHalfW = Math.max(midHalfW, cxPx - bNow.minX, bNow.maxX - cxPx);
+      midHalfH = Math.max(midHalfH, cyPx - bNow.minY, bNow.maxY - cyPx);
+    }
+    // 지금 자세는 창(window)과 무관하게 항상 담는다.
+    const nowHalfW = bNow ? Math.max(cxPx - bNow.minX, bNow.maxX - cxPx) : 0;
+    const nowHalfH = bNow ? Math.max(cyPx - bNow.minY, bNow.maxY - cyPx) : 0;
+    const midScale = measure({
+      minX: cxPx - midHalfW, maxX: cxPx + midHalfW,
+      minY: cyPx - midHalfH, maxY: cyPx + midHalfH
+    }).scale;
+    // 착지 직전에 카메라가 튀어 들어가지 않도록, 중간 확대 완화는 양 끝에서
+    // 기울기가 0인 sin² 창을 쓰고 완화 폭도 18%로 제한한다.
+    const shrink = Math.max(0.78, Math.min(1, midScale / baseScale));
+    const shrinkWindow = relief * relief;
+    let scale = baseScale * (1 - (1 - shrink) * shrinkWindow);
+
+    // 현재 자세가 봉투보다 크면 그만큼 더 물러난다(무대 밖으로 나가지 않게).
+    if (bNow) {
+      const needScale = measure({
+        minX: cxPx - nowHalfW, maxX: cxPx + nowHalfW,
+        minY: cyPx - nowHalfH, maxY: cyPx + nowHalfH
+      }).scale;
+      scale = Math.min(scale, needScale);
+    }
 
     return createCamera({
       pitchDeg: probeCam.pitchDeg,
@@ -137,8 +276,8 @@
       distance: probeCam.dist,
       target: target,
       scale: scale,
-      cx: stageW / 2 - midPx * scale,
-      cy: stageH / 2 + midPy * scale
+      cx: stageW / 2 - cxPx * scale,
+      cy: stageH / 2 + cyPx * scale
     });
   }
 
@@ -654,6 +793,26 @@
   // --- 메인 씬 빌더 ---
 
   /**
+   * 접는 방향(foldAxis)에 맞춰 시선을 조금 돌린다.
+   *
+   * 주름선이 세로인 단계는 위에서 내려다보는 시선을 아무리 눕혀도(pitch) 일어서는
+   * 플랩의 법선이 시선과 수직이 되어 사라진다. 접는 방향과 시선의 수평 성분을
+   * 맞출수록 플랩이 정면으로 보이므로, 필요한 요 각도를 "가장 가까운 쪽"으로
+   * 계산해 gain만큼만, ±32°까지만 쓴다. (180° 반대 해는 같은 만족도를 주지만
+   * 화면이 상하로 뒤집혀 아이가 방향을 잃는다.)
+   */
+  function foldViewYaw(foldAxis, gain) {
+    if (!foldAxis || !gain) return 0;
+    const fx = foldAxis.x || 0;
+    const fy = foldAxis.y || 0;
+    if (Math.hypot(fx, fy) < 1e-6) return 0;
+    let deg = (Math.atan2(fx, -fy) * 180) / Math.PI;
+    while (deg > 90) deg -= 180;
+    while (deg < -90) deg += 180;
+    return Math.max(-32, Math.min(32, deg * gain));
+  }
+
+  /**
    * 특정 모델·단계·진행도의 완전한 2D 투영 씬 그래프(IR) 생성
    * @param {Object} model - OrigamiCore 도안 객체
    * @param {number} stepIndex - 현재 단계 인덱스 (0 ~ steps.length - 1), 완성 뷰는 steps.length
@@ -697,41 +856,66 @@
       }
     }
 
-    // 1. 시네마틱 카메라 각도 코레오그래피 (복합 3D 접기 자동 틸트-인)
+    // 1. 시네마틱 카메라 각도 코레오그래피 (접기 자동 틸트-인)
+    //
+    // 종이 한 장을 거의 수직으로 내려다보는 76° 시선에서는, 주름선을 축으로 일어서는
+    // 플랩이 화면에서 거의 "모서리"로 보인다(중간 자세 투영 면적이 20% 수준까지 줄어
+    // 접히는 과정이 사라지고 결과만 툭 나타난다). 그래서 접기 동작마다 중간 자세에서
+    // 시선을 옆으로 눕혀(틸트-인) 플랩이 일어서는 높이를 보게 한다. 양 끝에서 기울기가
+    // 0인 창(bell)을 쓰므로 t=0·t=1에서는 기본 시선(76°, 0°)으로 정확히 돌아온다.
+    const TILT_IN = {
+      valley: { pitch: 20, yaw: 6, align: 0.5 },
+      crease: { pitch: 18, yaw: 6, align: 0.5 },
+      mountain: { pitch: 18, yaw: 9, align: 0.5 },
+      // 뒤집기는 중간에 종이가 정확히 옆으로 서서 사라진다. 요(yaw)를 함께 돌려
+      // 얇은 단면이 아니라 "돌아가는 판"으로 보이게 한다.
+      turnOver: { pitch: 18, yaw: 0, align: 0.45 },
+      squashOrOpen: { pitch: 22, yaw: 14, align: 0.4 },
+      reverseFold: { pitch: 22, yaw: 14, align: 0.4 }
+    };
     let pitchDeg = o.pitchDeg !== undefined ? o.pitchDeg : (isCompletedView ? 52 : 76);
     let yawDeg = o.yawDeg !== undefined ? o.yawDeg : (isCompletedView ? 28 : 0);
     if (!o.reducedMotion && !isCompletedView && state) {
-      const sinT = Math.sin(Math.PI * t);
-      if (actionType === 'mountain') {
-        pitchDeg -= 12 * sinT;
-        yawDeg += 11 * sinT;
-      } else if (actionType === 'turnOver') {
-        pitchDeg -= 10 * sinT;
-      } else if (actionType === 'squashOrOpen' || actionType === 'reverseFold') {
-        // 주머니 속 벌어짐과 안쪽 접힘이 한눈에 보이도록 76° → 54° 입체 틸트
-        pitchDeg -= 22 * sinT;
-        yawDeg += 14 * sinT;
+      // 양 끝(t=0·t=1)에서 기울기가 0인 창을 써야 단계가 시작·종료되는 프레임에서
+      // 카메라가 갑자기 출발/정지하며 화면이 튀지 않는다.
+      const win = bell(t);
+      const tilt = TILT_IN[actionType];
+      if (tilt) {
+        pitchDeg -= tilt.pitch * win;
+        yawDeg += (tilt.yaw + foldViewYaw(state.foldAxis, tilt.align)) * win;
       } else if (actionType === 'sculpt3D') {
         // 입체 완성 시 자연스럽게 3D 전시 앵글(52°, 28°)로 전환!
-        pitchDeg = 76 - 24 * t;
-        yawDeg = 28 * t;
+        const k = smoothStep(t);
+        pitchDeg = 76 - 24 * k;
+        yawDeg = 28 * k;
       }
     }
     pitchDeg += (o.peekPitch || 0);
     yawDeg += (o.peekYaw || 0);
     pitchDeg = Math.max(-80, Math.min(89, pitchDeg));
 
-    // 2. 단계 전후 연속 피팅 (이음새 튐 방지).
-    //    중간 자세(가장 입체적인 순간)까지 피팅에 넣어 서 있는 종이가 무대 밖으로 나가지 않게 한다.
-    const fitMeshes = isCompletedView
-      ? [activeMesh]
-      : [prevMesh, state.next, state.evaluateAt(0.5)];
-    const cam = fitCamera(fitMeshes, stageW, stageH, {
+    // 2. 단계 사이 연속 카메라 피팅.
+    //    시작 자세 → 끝 자세 범위를 진행도로 보간하고, 중간(가장 입체적인) 자세의
+    //    범위를 bell 창으로 얹어 서 있는 종이가 무대 밖으로 나가지 않게 한다.
+    const camOpts = {
       pitchDeg: pitchDeg,
       yawDeg: yawDeg,
       padding: o.padding !== undefined ? o.padding : 0.14,
       zoom: o.zoom || 1
-    });
+    };
+    let cam;
+    if (isCompletedView) {
+      cam = fitCamera([activeMesh], stageW, stageH, camOpts);
+    } else {
+      let midPose = null;
+      try {
+        midPose = state.evaluateAt(0.5);
+      } catch (_) {
+        midPose = state.next;
+      }
+      camOpts.currentMesh = activeMesh;
+      cam = fitCameraRolling(prevMesh, state.next, midPose || state.next, t, stageW, stageH, camOpts);
+    }
 
     // 3. 각 면을 투영·음영·주름선 클리핑·정렬 메타데이터로 변환
     const camFrontSide = cam.back.z >= 0; // 카메라가 종이 위(+z)에서 내려다보는지
@@ -871,6 +1055,7 @@
     projectPoint: projectPoint,
     fitCamera: fitCamera,
     buildScene: buildScene,
+    fitCameraRolling: fitCameraRolling,
     hitTestMovingFlap: hitTestMovingFlap,
     comparePolygons: comparePolygons
   };

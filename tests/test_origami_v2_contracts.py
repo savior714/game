@@ -32,6 +32,7 @@ def run_node_json(js_code: str):
         "test_phase2_scene.mjs",
         "test_phase3_complex.mjs",
         "test_phase5_sync_migration.mjs",
+        "test_fold_motion.mjs",
         "test_origami_smoke_v2.mjs",
     ],
 )

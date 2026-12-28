@@ -62,6 +62,27 @@ function createFakeEnv(initialStorage = {}) {
   const syncPushes = [];
   const dispatchedEvents = [];
 
+  // --- 결정론적 가상 프레임 펌프 ---
+  // 실제 브라우저의 requestAnimationFrame 콜백을 16ms 간격의 가상 시계로 즉시 소화한다.
+  // (접기 애니메이션이 한 프레임도 그려지지 않고 끝나던 회귀를 잡는 계기)
+  let rafClock = 0;
+  let rafSeq = 1;
+  const rafQueue = [];
+  const envRef = {};
+  function pumpFrames(maxFrames = 600) {
+    const activeGame = envRef.sandbox ? envRef.sandbox.OrigamiGame : null;
+    if (!activeGame) return 0;
+    let frames = 0;
+    for (; frames < maxFrames && rafQueue.length; frames++) {
+      rafClock += 16;
+      const batch = rafQueue.splice(0, rafQueue.length);
+      for (const fn of batch) fn(rafClock);
+      const st = activeGame.getState();
+      if (!st.busy && st.progress === 0) { frames++; break; }
+    }
+    return frames;
+  }
+
   function createMockCtx() {
     return {
       fillStyle: '', strokeStyle: '', lineWidth: 1, lineCap: 'butt',
@@ -129,6 +150,8 @@ function createFakeEnv(initialStorage = {}) {
         pointerId: 1, button: 0, shiftKey: false, clientX: 0, clientY: 0
       }, evt);
       (this.listeners[type] || []).forEach((fn) => fn(e));
+      // 브라우저라면 다음 프레임에 그려질 접기 애니메이션을 즉시 소화한다.
+      pumpFrames();
     }
     click() { if (!this.disabled) this.dispatch('click'); }
     getBoundingClientRect() { return { width: 480, height: 480, left: 0, top: 0 }; }
@@ -143,6 +166,8 @@ function createFakeEnv(initialStorage = {}) {
     const el = new FakeElement(match[1], match[2]);
     byId.set(match[2], el);
   }
+
+  let reducedMotion = true;
 
   const docListeners = Object.create(null);
   const winListeners = Object.create(null);
@@ -159,15 +184,16 @@ function createFakeEnv(initialStorage = {}) {
     dispatch(type, evt = {}) {
       const e = Object.assign({ preventDefault() {} }, evt);
       (docListeners[type] || []).forEach((fn) => fn(e));
+      pumpFrames();
     }
   };
 
   const sandbox = {
     console, Math, Date, Number, String, Array, Object, Map, Set, JSON, Error,
-    performance: { now: () => Date.now() },
+    performance: { now: () => rafClock },
     setTimeout: () => 1, // idle demo 타이머 비동기 누수 방지
     clearTimeout: () => {},
-    requestAnimationFrame: () => 1,
+    requestAnimationFrame: (fn) => { rafQueue.push(fn); return rafSeq++; },
     cancelAnimationFrame: () => {},
     CustomEvent: class CustomEvent {
       constructor(type, init) { this.type = type; this.detail = init?.detail; }
@@ -183,7 +209,8 @@ function createFakeEnv(initialStorage = {}) {
     document: documentMock,
     navigator: { vibrate: () => {} },
     devicePixelRatio: 2,
-    matchMedia: (q) => ({ matches: q.includes('prefers-reduced-motion') }), // 즉시 완료 결정론 실행
+    // 기본은 동작 줄이기 ON(가장 짧은 재생 = 최소 조건). 시험 5에서 끈 상태도 확인한다.
+    matchMedia: (q) => ({ matches: reducedMotion && q.includes('prefers-reduced-motion') }),
     addEventListener(type, fn) {
       if (!winListeners[type]) winListeners[type] = [];
       winListeners[type].push(fn);
@@ -193,13 +220,51 @@ function createFakeEnv(initialStorage = {}) {
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
 
+  // 그려진 씬(단계·진행도)을 기록해 "애니메이션이 실제로 재생됐는지"를 검사한다.
+  const sceneCalls = [];
+  const originalRunInContext = vm.runInContext;
   const ctx = vm.createContext(sandbox);
+
   for (const file of EXPECTED_SCRIPT_ORDER) {
     const code = fs.readFileSync(path.join(__dirname, file), 'utf8');
-    vm.runInContext(code, ctx, { filename: file });
+    originalRunInContext(code, ctx, { filename: file });
+    if (file === 'scene.js') {
+      const sceneMod = sandbox.OrigamiScene;
+      const buildScene = sceneMod.buildScene;
+      sceneMod.buildScene = function (model, stepIndex, progress, opts) {
+        if (sceneCalls.length < 5000) {
+          const step = model.steps[stepIndex];
+          sceneCalls.push({
+            modelId: model.id,
+            stepIndex,
+            progress: progress || 0,
+            actionType: step ? step.action.type : 'completed'
+          });
+        }
+        return buildScene.apply(sceneMod, arguments);
+      };
+    }
   }
 
-  return { sandbox, byId, store, syncPushes, dispatchedEvents, documentMock };
+  envRef.sandbox = sandbox;
+
+  // 시험 표면을 직접 호출하는 경로(foldCurrent/undo/playDemo)도 프레임을 소화한다.
+  const api = sandbox.OrigamiGame;
+  if (api) {
+    for (const key of ['foldCurrent', 'undo', 'playDemo', 'startModel']) {
+      const original = api[key];
+      api[key] = function () {
+        const result = original.apply(api, arguments);
+        pumpFrames();
+        return result;
+      };
+    }
+  }
+
+  return {
+    sandbox, byId, store, syncPushes, dispatchedEvents, documentMock, sceneCalls, pumpFrames,
+    setReducedMotion(v) { reducedMotion = Boolean(v); }
+  };
 }
 
 // --- 3. 전 과정 런타임 시나리오 검증 ---
@@ -226,9 +291,35 @@ stage.dispatch('pointerup',   { pointerId: 1, clientX: 240, clientY: 160 });
 assert.equal(game.getState().stepIndex, 1, '드래그 접기 확정 실패');
 
 // 2단계: 짧은 탭(<14px) → 자동 접기!
+const tapClockBefore = env.sandbox.performance.now();
 stage.dispatch('pointerdown', { pointerId: 2, clientX: 240, clientY: 240 });
 stage.dispatch('pointerup',   { pointerId: 2, clientX: 244, clientY: 242 });
+const tapElapsedMs = env.sandbox.performance.now() - tapClockBefore;
 assert.equal(game.getState().stepIndex, 2, '짧은 탭 접기 실패');
+
+// 접기 애니메이션 계약: 한 단계가 확정되는 동안 "접히는 중간 자세" 프레임이 여러 장
+// 그려져야 한다. 중간 프레임이 없으면 결과만 툭 바뀐 것과 같다(2026-12-28 회귀).
+const tapFrames = env.sceneCalls.filter(
+  (c) => c.modelId === 'cup' && c.stepIndex === 1 && c.progress > 0.05 && c.progress < 0.95
+);
+assert.ok(
+  tapFrames.length >= 8,
+  `접기 중간 프레임 부족: ${tapFrames.length}장 (애니메이션 없이 결과로 전환됨)`
+);
+const tapProgress = tapFrames.map((c) => c.progress);
+assert.ok(
+  Math.max(...tapProgress) - Math.min(...tapProgress) > 0.5,
+  '접기 중간 프레임의 진행도 폭이 너무 좁음'
+);
+// 프레임 수만으로는 "길이 0"을 잡지 못한다. 가상 시계로 실제 재생 시간도 확인한다.
+// 동작 줄이기에서도 접기는 0ms가 아니라 줄어든 길이(≈288ms)로 재생되어야 한다.
+assert.ok(
+  tapElapsedMs >= 150 && tapElapsedMs <= 2000,
+  `접기 재생 시간이 비정상: ${Math.round(tapElapsedMs)}ms (0에 가까우면 결과로 툭 전환)`
+);
+console.log(
+  `✓ 2-b. 접기 애니메이션 중간 프레임 ${tapFrames.length}장 / ${Math.round(tapElapsedMs)}ms 재생 확인 (동작 줄이기 환경)`
+);
 
 // 되돌리기(Backspace 키보드) → 1단계 복귀
 env.documentMock.dispatch('keydown', { key: 'Backspace' });
@@ -299,5 +390,31 @@ const finalProg = g2.getState().progression;
 assert.deepEqual(finalProg.completed.sort(), ['boat', 'crane', 'cup', 'plane']);
 assert.equal(finalProg.gallery.length, 4);
 console.log('✓ 4. 정통 4도안 총 42단계 런타임 전 과정 완주 및 갤러리 4종 등록 통과');
+
+// 5. 동작 줄이기 OFF: 접기 한 단계가 줄이지 않은 길이(≈640ms)로 재생되는지 확인.
+//    (동작 줄이기 ON만 시험하면 "길이 0" 회귀를 놓친다.)
+const normalEnv = createFakeEnv();
+normalEnv.setReducedMotion(false);
+const normalGame = normalEnv.sandbox.OrigamiGame;
+normalGame.startModel('cup', 0, 'peach');
+assert.equal(normalGame.getState().screen, 'play');
+const normalClockBefore = normalEnv.sandbox.performance.now();
+normalEnv.byId.get('btn-fold-now').click();
+const normalElapsedMs = normalEnv.sandbox.performance.now() - normalClockBefore;
+const normalFrames = normalEnv.sceneCalls.filter(
+  (c) => c.modelId === 'cup' && c.stepIndex === 0 && c.progress > 0.05 && c.progress < 0.95
+);
+assert.equal(normalGame.getState().stepIndex, 1, '동작 줄이기 OFF 접기 확정 실패');
+assert.ok(
+  normalElapsedMs >= 500,
+  `접기 재생 시간이 너무 짧음: ${Math.round(normalElapsedMs)}ms (640ms 이상이어야 과정이 보인다)`
+);
+assert.ok(
+  normalFrames.length >= 25,
+  `접기 중간 프레임 부족: ${normalFrames.length}장`
+);
+console.log(
+  `✓ 5. 동작 줄이기 OFF: 접기 1단계 ${Math.round(normalElapsedMs)}ms / 중간 프레임 ${normalFrames.length}장 재생`
+);
 
 console.log('\n🎉 Phase 6 Node 런타임 전체 스모크 테스트 100% 통과!\n');

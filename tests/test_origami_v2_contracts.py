@@ -103,7 +103,7 @@ def test_hub_card_lists_all_four_models():
     """허브 종이접기 카드 문구가 core.js의 4종 도안(컵·비행기·배·학)을 모두 가리킨다"""
     hub = (ROOT / "index.html").read_text(encoding="utf-8")
     start = hub.index('id="origami-entry-button"')
-    card = hub[start:start + 2000]
+    card = hub[start : start + 2000]
     for keyword in ("컵", "비행기", "배", "학"):
         assert keyword in card, f"허브 종이접기 카드에 도안 키워드 누락: {keyword}"
 
@@ -119,17 +119,23 @@ def test_origami_page_loads_play_allowance_after_gate():
 
 def test_guardian_page_mounts_origami_summary():
     """보호자 화면이 종이접기 요약 스크립트·컨테이너·마운트 호출을 모두 갖는다"""
-    guardian_html = (ROOT / "learning" / "reward" / "guardian" / "index.html").read_text(encoding="utf-8")
+    guardian_html = (
+        ROOT / "learning" / "reward" / "guardian" / "index.html"
+    ).read_text(encoding="utf-8")
     assert 'src="../../../games/origami/guardian-summary.js"' in guardian_html
     assert 'id="origami-summary-section"' in guardian_html
-    guardian_js = (ROOT / "learning" / "reward" / "guardian" / "guardian.js").read_text(encoding="utf-8")
+    guardian_js = (ROOT / "learning" / "reward" / "guardian" / "guardian.js").read_text(
+        encoding="utf-8"
+    )
     assert "renderOrigamiSummary" in guardian_js
     assert "OrigamiGuardianSummary" in guardian_js
 
 
 def test_memory_records_four_models_and_passed_browser_tests():
     """MEMORY.md가 낡은 '3개 도안'·'Chromium 없음 BLOCKED' 서술을 남기지 않는다"""
-    memory = (ROOT / "docs" / "agent-context" / "memory" / "MEMORY.md").read_text(encoding="utf-8")
+    memory = (ROOT / "docs" / "agent-context" / "memory" / "MEMORY.md").read_text(
+        encoding="utf-8"
+    )
     assert "3개 도안" not in memory
     assert "4개 도안" in memory
     assert "Chromium 실행 파일이 없어 현재 BLOCKED" not in memory
@@ -139,9 +145,15 @@ def test_service_worker_caches_shell_and_is_registered():
     """오프라인 캐시: 서비스 워커가 쉘·게이트·상한 모듈·supabase CDN을 캐싱하고 origami.js가 등록한다"""
     sw = (ORIGAMI_DIR / "origami-sw.js").read_text(encoding="utf-8")
     for asset in (
-        "index.html", "styles.css", "origami.js", "origami-input.js", "origami-storage.js",
-        "../../learning/auth/auth-gate.js", "../../learning/auth/auth.js",
-        "../../shared/domain/play-allowance.js", "../../learning/sync/sync-engine.js",
+        "index.html",
+        "styles.css",
+        "origami.js",
+        "origami-input.js",
+        "origami-storage.js",
+        "../../learning/auth/auth-gate.js",
+        "../../learning/auth/auth.js",
+        "../../shared/domain/play-allowance.js",
+        "../../learning/sync/sync-engine.js",
     ):
         assert asset in sw, f"서비스 워커 사전 캐시 목록 누락: {asset}"
     assert "supabase-js@2" in sw, "게이트가 쓰는 supabase CDN 스크립트 캐싱 누락"

@@ -97,8 +97,10 @@
     CONFETTI_MS: 2900,
     // 동작 줄이기(prefers-reduced-motion): 접는 과정 자체는 학습 내용이라 지우지 않고,
     // 카메라 이동·곡면 탄성만 끈 채로 길이를 줄여 재생한다(0으로 만들면 결과만 툭 바뀐다).
-    REDUCED_MOTION_SCALE: 0.45,
-    REDUCED_MOTION_MAX_MS: 320
+    // 0.45배/320ms(288ms)는 크롬에서 접기 단계가 툭 끊기는 것처럼 느껴져 최소한 눈으로
+    // 따라갈 수 있는 길이(448ms)로 완화한다.
+    REDUCED_MOTION_SCALE: 0.7,
+    REDUCED_MOTION_MAX_MS: 450
   };
 
   function prefersReducedMotion() {
@@ -574,9 +576,10 @@
         if (onDone) onDone();
         return;
       }
-      const start = performance.now();
+      let start = null;
       function tick(now) {
-        const raw = Math.min(1, (now - start) / duration);
+        if (start === null) start = now;
+        const raw = Math.min(1, Math.max(0, (now - start) / duration));
         const val = from + (to - from) * (easeFn ? easeFn(raw) : raw);
         onUpdate(val);
         if (raw < 1) {

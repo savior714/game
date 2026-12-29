@@ -204,6 +204,8 @@
     const ctx = canvas.getContext('2d');
     const texCache = new Map();
     let dpr = 1;
+    let deskCache = null;
+    let deskCacheKey = '';
 
     function getTexture(paper, isFront) {
       const key = (paper.id || 'default') + (isFront ? ':F' : ':B');
@@ -226,24 +228,46 @@
     }
 
     /**
-     * Layer 0: 따뜻한 공예 작업대 배경
+     * Layer 0: 따뜻한 공예 작업대 배경 (오프스크린 캐시로 매 프레임 그라디언트/도트 재생성 제거)
      */
     function drawCraftDesk(w, h) {
+      const key = w + 'x' + h + '@' + dpr;
+      if (!deskCache || deskCacheKey !== key) {
+        const off = createOffscreenCanvas(Math.max(1, Math.round(w * dpr)), Math.max(1, Math.round(h * dpr)), o.offscreenFactory);
+        if (off) {
+          const octx = off.getContext('2d');
+          if (octx) {
+            octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const grad = octx.createRadialGradient(w * 0.5, h * 0.45, w * 0.08, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+            grad.addColorStop(0, '#FBF7F0');
+            grad.addColorStop(0.65, '#F2EAE0');
+            grad.addColorStop(1, '#E6DCCF');
+            octx.fillStyle = grad;
+            octx.fillRect(0, 0, w, h);
+
+            // 은은한 공예 커팅 매트 도트 격자
+            octx.fillStyle = 'rgba(130, 112, 92, 0.11)';
+            const step = 28;
+            for (let y = step; y < h; y += step) {
+              for (let x = step; x < w; x += step) {
+                octx.fillRect(x - 0.75, y - 0.75, 1.5, 1.5);
+              }
+            }
+            deskCache = off;
+            deskCacheKey = key;
+          }
+        }
+      }
+      if (deskCache && ctx.drawImage) {
+        ctx.drawImage(deskCache, 0, 0, w, h);
+        return;
+      }
       const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, w * 0.08, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
       grad.addColorStop(0, '#FBF7F0');
       grad.addColorStop(0.65, '#F2EAE0');
       grad.addColorStop(1, '#E6DCCF');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
-
-      // 은은한 공예 커팅 매트 도트 격자
-      ctx.fillStyle = 'rgba(130, 112, 92, 0.11)';
-      const step = 28;
-      for (let y = step; y < h; y += step) {
-        for (let x = step; x < w; x += step) {
-          ctx.fillRect(x - 0.75, y - 0.75, 1.5, 1.5);
-        }
-      }
     }
 
     /**
@@ -313,15 +337,16 @@
       if (pts.length < 3) return;
       const isStrip = poly.stripIndex !== undefined;
 
-      // 2-a. 상층 겹 미세 접촉 그림자 (겹 구분 명확화)
+      // 2-a. 상층 겹 미세 접촉 그림자 (겹 구분 명확화 — 폴리곤별 shadowBlur 제거로 데스크톱 Chrome 프레임 저하 방지)
       if (!isStrip && poly.stackRank > 0 && !poly.isMovingFlap) {
         ctx.save();
-        ctx.shadowColor = 'rgba(48, 36, 24, 0.14)';
-        ctx.shadowBlur = 3.5;
-        ctx.shadowOffsetX = 0.6;
-        ctx.shadowOffsetY = 1.5;
-        ctx.fillStyle = poly.showingFront ? paper.front : paper.back;
-        tracePoly(ctx, pts);
+        ctx.fillStyle = 'rgba(48, 36, 24, 0.11)';
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x + 0.8, pts[0].y + 1.8);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x + 0.8, pts[i].y + 1.8);
+        }
+        ctx.closePath();
         ctx.fill();
         ctx.restore();
       }
